@@ -26,22 +26,27 @@ import os
 
 class BrandChassis(Chassis):
 
-    @classmethod
+    @staticmethod
     def detect():
-        vendorDetectFunc = None
+        vendorObj = None
         for vendorModName in Handy.get_vendor_module_names():
+            vendorDetectFunc = None
             try:
                 exec("from . import %s" % (vendorModName))
                 vendorDetectFunc = eval("%s.detect" % (vendorModName))
             except ModuleNotFoundError:
                 assert False
-            ret = vendorDetectFunc()
-            if ret is not None:
-                assert isinstance(ret, BrandChassis)
-                return ret
-        return None
+            vendorObj = vendorDetectFunc()
+            if vendorObj is not None:
+                assert isinstance(vendorObj, BrandChassisVendor)
+                break
 
-    def __init__(self):
+        if vendorObj is not None:
+            return BrandChassis(vendorObj)
+        else:
+            return None
+
+    def __init__(self, vendorObj):
         super().__init__()
 
         self._vendorObj = None

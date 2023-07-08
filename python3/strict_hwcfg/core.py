@@ -92,6 +92,7 @@ class Chassis(abc.ABCS):
     def get(cls):
         ret = BrandChassis.detect()
         if ret is not None:
+            assert isinstance(ret, BrandChassis)
             return ret
         else:
             return AssembledChassis()

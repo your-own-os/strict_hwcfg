@@ -36,7 +36,7 @@ class BrandChassisVendorImpl(BrandChassisVendor):
     def get_name(self):
         return "aliyun-vm"              # FIXME
 
-    def detect(self):
+    def system_detect(self):
         manu = Util.dmiDecodeWithCache("system-manufacturer")
         if manu != "Alibaba Cloud":
             return None
@@ -49,12 +49,15 @@ class BrandChassisVendorImpl(BrandChassisVendor):
 
         return (model, None, sn)
 
-    def get_chassis_type(self, model, block):
+    def system_get_chassis_type(self, model, block):
         assert block is None
         return self._MODELS[model]
 
-    def get_device_tree_spec(self, model, block):
+    def system_get_device_tree_spec(self, model, block):
         assert block is None
+
+    def device_detect(self, dev_path):
+        return None
 
 
     # def _hwSpec(self):

@@ -30,7 +30,7 @@ class BrandChassisVendorImpl(BrandChassisVendor):
     def get_name(self):
         return "hp"              # FIXME
 
-    def detect(self):
+    def system_detect(self):
         manu = Util.dmiDecodeWithCache("system-manufacturer")
         if manu not in ["Hewlett-Packard", "HP"]:
             return None
@@ -42,7 +42,7 @@ class BrandChassisVendorImpl(BrandChassisVendor):
 
         return (model, None, sn)
 
-    def get_chassis_type(self, model, block):
+    def system_get_chassis_type(self, model, block):
         assert block is None
 
         if model == "EliteBook 820 G1":
@@ -57,8 +57,11 @@ class BrandChassisVendorImpl(BrandChassisVendor):
             return Chassis.TYPE_LAPTOP
         assert False
 
-    def get_device_tree_spec(self, model, block):
+    def system_get_device_tree_spec(self, model, block):
         assert block is None
+
+    def device_detect(self, dev_path):
+        return None
 
     def _convert_model_name(self, model):
         if model == "HP EliteBook 820 G1":

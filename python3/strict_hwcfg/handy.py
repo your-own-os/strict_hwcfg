@@ -27,7 +27,24 @@ import json
 
 class Handy:
 
-get_vendor_module_names
+    @staticmethod
+    def getVendorModuleNames():
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        ret = []
+        for fn in os.listdir(selfDir):
+            if fn.startswith("vendor_"):
+                assert fn.endswith(".py")
+                ret.append(fn.replace(".py", ""))
+        return sorted(ret)
+
+    @staticmethod
+    def modName2vendorName(modName):
+        assert modName.startswith("vendor_")
+        return modName[len("vendor_"):].replace("_", "-")
+
+    @staticmethod
+    def vendorName2modName(vendorName):
+        return "vendor_" + vendorName.replace("-", "_")
 
 
 class SeatHandy:

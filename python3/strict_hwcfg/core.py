@@ -161,7 +161,7 @@ class BrandChassis(Chassis):
 
     @staticmethod
     def detect():
-        for vendorModName in Handy.get_vendor_module_names():
+        for vendorModName in Handy.getVendorModuleNames():
             vendorObj = None
             try:
                 exec("from . import %s" % (vendorModName))

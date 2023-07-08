@@ -111,6 +111,11 @@ class Chassis(abc.ABCS):
     def chassis_type(self):
         pass
 
+    @property
+    @abc.abstractmethod
+    def usage(self):                        # FIXME: name is bad
+        pass
+
     @abc.abstractmethod
     def get_device_tree(self):
         assert False

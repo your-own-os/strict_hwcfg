@@ -21,7 +21,25 @@
 # THE SOFTWARE.
 
 
+import os
+
+
 class BrandChassis(Chassis):
+
+    @classmethod
+    def detect():
+        vendorDetectFunc = None
+        for vendorModName in Handy.get_vendor_module_names():
+            try:
+                exec("from . import %s" % (vendorModName))
+                vendorDetectFunc = eval("%s.detect" % (vendorModName))
+            except ModuleNotFoundError:
+                assert False
+            ret = vendorDetectFunc()
+            if ret is not None:
+                assert isinstance(ret, BrandChassis)
+                return ret
+        return None
 
     def __init__(self):
         super().__init__()
@@ -60,6 +78,30 @@ class BrandChassis(Chassis):
 
     def get_change_list(self):
         assert False
+
+
+class Handy:
+
+    @staticmethod
+    def get_vendor_module_names():
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        ret = []
+        for fn in os.listdir(selfDir):
+            if fn.startswith("vendor_"):
+                assert fn.endswith(".py")
+                ret.append(fn.replace(".py", ""))
+        return sorted(ret)
+
+    @staticmethod
+    def modName2vendorName(modName):
+        assert modName.startswith("vendor_")
+        return modName[len("vendor_"):].replace("_", "-")
+
+    @staticmethod
+    def vendorName2modName(vendorName):
+        return "vendor_" + vendorName.replace("-", "_")
+
+
 
 
 class _PcAsus:

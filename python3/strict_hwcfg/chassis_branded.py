@@ -21,24 +21,32 @@
 # THE SOFTWARE.
 
 
-class ChassisBranded(Chassis):
+class BrandChassis(Chassis):
 
     def __init__(self):
         super().__init__()
 
-        self.vendor = None
-        self.model = None
-        self.serialNumber = None
-        self.hwSpec = None                    # dict
-        self.changeList = []
+        self._vendorObj = None
+        self._model = None
+        self._block = None
+        self._serialNumber = None
 
     @property
     def chassis_type(self):
         assert False
 
     @property
+    def vendor(self):
+        return self._vendorObj.name
+
+    @property
     def model(self):
-        assert False
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
 
     @property
     def serial_number(self):
@@ -52,3 +60,213 @@ class ChassisBranded(Chassis):
 
     def get_change_list(self):
         assert False
+
+
+class _PcAsus:
+
+    def info(self):
+        manuStrList = [
+            "ASUSTeK COMPUTER INC.",
+        ]
+
+        self.manu = FmUtil.dmiDecodeWithCache("system-manufacturer")
+        if self.manu not in manuStrList:
+            return None
+
+        self.model = FmUtil.dmiDecodeWithCache("system-product-name")
+        self.sn = FmUtil.dmiDecodeWithCache("system-serial-number")
+
+        ret = ChassisPcBranded()
+        ret.vendor = "ASUS"
+        ret.model = self.model
+        ret.hwSpec = self._hwSpec()
+        ret.serialNumber = self.sn
+        ret.arch = "amd64"
+        ret.chassis_type = self._chassisType()
+        ret.hwDict = _UtilHwDict.get(ret.hwSpec)
+        ret.changeList = self._changeList(ret.hwSpec, ret.hwDict)
+        ret.kernelCfgRules = self._kernelCfgRules()
+        ret.useFlags = self._useFlags()
+        ret.grubExtraWaitTime = 0
+        return ret
+
+    def _hwSpec(self):
+        ret = {
+        }
+
+        if self.model == "T300CHI":
+            return ret
+        assert False
+
+    def _chassisType(self):
+        if self.model == "T300CHI":
+            return Chassis.TABLET
+        assert False
+
+    def _changeList(self, origHwDict, hwDict):
+        return []
+
+    def _kernelCfgRules(self):
+        ret = _Util.kernelCfgRules()
+        if self.model == "T300CHI":
+            ret = _Util.kernelCfgRulesForOnlyNewestIntelCpu(ret)
+            return ret
+        assert False
+
+    def _useFlags(self):
+        ret = _Util.getUseFlags("amd64")
+        ret.update(_Util.getUseFlags2())
+        return ret
+
+
+class _PcHp:
+
+    def info(self):
+        self.manu = FmUtil.dmiDecodeWithCache("system-manufacturer")
+        if self.manu not in ["Hewlett-Packard", "HP"]:
+            return None
+
+        self.model = FmUtil.dmiDecodeWithCache("system-product-name")
+        self.sn = FmUtil.dmiDecodeWithCache("system-serial-number")
+
+        ret = ChassisPcBranded()
+        ret.vendor = "HP"
+        ret.model = self._name()
+        ret.hwSpec = self._hwSpec()
+        ret.serialNumber = self.sn
+        ret.arch = "amd64"
+        ret.chassis_type = self._chassisType()
+        ret.hwDict = _UtilHwDict.get(ret.hwSpec)
+        ret.changeList = self._changeList(ret.hwSpec, ret.hwDict)
+        ret.kernelCfgRules = self._kernelCfgRules()
+        ret.useFlags = self._useFlags()
+        ret.grubExtraWaitTime = 0
+        return ret
+
+    def _name(self):
+        if self.model == "HP EliteBook 820 G1":
+            return self.model.replace("HP ", "")
+        if self.model == "HP EliteBook 820 G3":
+            return self.model.replace("HP ", "")
+        if self.model == "HP EliteBook 840 G1":
+            return self.model.replace("HP ", "")
+        if self.model == "HP EliteBook 840 G3":
+            return self.model.replace("HP ", "")
+        if self.model == "HP EliteBook 850 G1":
+            return self.model.replace("HP ", "")
+        assert False
+
+    def _hwSpec(self):
+        ret = {
+            "fan": {
+                "only-fan": {
+                    "model": "Embedded",
+                    "power": "weak",
+                },
+            },
+        }
+
+        if self.model == "HP EliteBook 820 G1":
+            return ret
+        if self.model == "HP EliteBook 820 G3":
+            return ret
+        if self.model == "HP EliteBook 840 G1":
+            ret.update({
+                "cpu": {
+                    "vendor": "Intel",
+                    "model": "i7-4600U",
+                    "cores": 4,
+                }
+            })
+            return ret
+        if self.model == "HP EliteBook 840 G3":
+            return ret
+        if self.model == "HP EliteBook 850 G1":
+            return ret
+        assert False
+
+    def _chassisType(self):
+        if self.model == "HP EliteBook 820 G1":
+            return Chassis.LAPTOP
+        if self.model == "HP EliteBook 820 G3":
+            return Chassis.LAPTOP
+        if self.model == "HP EliteBook 840 G1":
+            return Chassis.LAPTOP
+        if self.model == "HP EliteBook 840 G3":
+            return Chassis.LAPTOP
+        if self.model == "HP EliteBook 850 G1":
+            return Chassis.LAPTOP
+        assert False
+
+    def _changeList(self, origHwDict, hwDict):
+        return []
+
+    def _kernelCfgRules(self):
+        ret = _Util.kernelCfgRules()
+        if self.model == "HP EliteBook 820 G1":
+            ret = _Util.kernelCfgRulesForOnlyNewestIntelCpu(ret)
+            return ret
+        if self.model == "HP EliteBook 820 G3":
+            ret = _Util.kernelCfgRulesForOnlyNewestIntelCpu(ret)
+            return ret
+        if self.model == "HP EliteBook 840 G1":
+            ret = _Util.kernelCfgRulesForOnlyNewestIntelCpu(ret)
+            return ret
+        if self.model == "HP EliteBook 840 G3":
+            ret = _Util.kernelCfgRulesForOnlyNewestIntelCpu(ret)
+            return ret
+        if self.model == "HP EliteBook 850 G1":
+            ret = _Util.kernelCfgRulesForOnlyNewestIntelCpu(ret)
+            return ret
+        assert False
+
+    def _useFlags(self):
+        ret = _Util.getUseFlags("amd64")
+        ret.update(_Util.getUseFlags2())
+        return ret
+
+
+class _PcDiy:
+
+    def info(self):
+        _tmpHwSpec = {
+            "fan": {
+                "only-fan": {
+                    "model": "Embedded",
+                    "power": "strong",
+                },
+            },
+        }
+
+        ret = ChassisPcAssembled()
+        ret.arch = "amd64"
+        ret.hwDict = _UtilHwDict.get(_tmpHwSpec)
+        ret.chassis_type = Chassis.COMPUTER              # FIXME
+        ret.kernelCfgRules = _Util.kernelCfgRules()
+        ret.useFlags = self._useFlags()
+        ret.grubExtraWaitTime = 0
+        return ret
+
+    def _useFlags(self):
+        ret = _Util.getUseFlags("amd64")
+        ret.update(_Util.getUseFlags2())
+        return ret
+
+    def getCase(self, lastUpdateTimeToBeUpdated):
+        return _Util.readHwCfgFile("CASE", lastUpdateTimeToBeUpdated)
+
+    def getPower(self, lastUpdateTimeToBeUpdated):
+        return _Util.readHwCfgFile("POWER", lastUpdateTimeToBeUpdated)
+
+    def getMobo(self, lastUpdateTimeToBeUpdated):
+        return None
+
+    def getCpu(self, lastUpdateTimeToBeUpdated):
+        buf = ""
+        with open("/proc/cpuinfo", "r") as f:
+            buf = f.read()
+        m = re.search("^model name *: (.*)$", buf, re.M)
+        if m is not None:
+            return [m.group(1)]
+        return _Util.readHwCfgFile("CPU", lastUpdateTimeToBeUpdated)
+

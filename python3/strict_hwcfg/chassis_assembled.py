@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-class ChassisAssembled(Chassis):
+class AssembledChassis(Chassis):
 
     def __init__(self):
         super().__init__()

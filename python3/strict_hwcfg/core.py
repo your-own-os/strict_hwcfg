@@ -141,11 +141,19 @@ class Seat:
 class BrandChassisVendor:
 
     @abc.abstractmethod
+    def get_name(self):
+        pass
+
+    @abc.abstractmethod
     def detect(self):
         pass
 
     @abc.abstractmethod
-    def get_device_tree_spec(self, model):
+    def get_chassis_type(self, model, block):
+        assert False
+
+    @abc.abstractmethod
+    def get_device_tree_spec(self, model, block):
         assert False
 
 

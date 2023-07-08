@@ -28,43 +28,40 @@ class BrandChassis(Chassis):
 
     @staticmethod
     def detect():
-        vendorObj = None
-        model = None
-        block = None
-        serialNumber = None
         for vendorModName in Handy.get_vendor_module_names():
-            vendorDetectFunc = None
+            vendorObj = None
             try:
                 exec("from . import %s" % (vendorModName))
-                vendorDetectFunc = eval("%s.detect" % (vendorModName))
+                vendorObj = eval("%s.BrandChassisVendor" % (vendorModName))
             except ModuleNotFoundError:
                 assert False
-            ret = vendorDetectFunc()
-            if ret is not None:
-                vendorObj, model, block, serialNumber = ret
-                assert isinstance(vendorObj, BrandChassisVendor)
-                break
 
-        if vendorObj is not None:
-            return BrandChassis(vendorObj, model, block, serialNumber)
-        else:
-            return None
+            if vendorObj is None:
+                continue
+
+            ret = vendorObj.detect()
+            if ret is None:
+                continue
+            
+            return BrandChassis(vendorObj, *ret)
+
+        return None
 
     def __init__(self, vendorObj, model, block, serialNumber):
         super().__init__()
 
         self._vendorObj = vendorObj
         self._model = model
-        self._block = block
-        self._serialNumber = serialNumber
+        self._block = block                     # can be None
+        self._serialNumber = serialNumber       # can be None
 
     @property
     def chassis_type(self):
-        assert False
+        return self._vendorObj.get_chassis_type(self._model, self._block)
 
     @property
     def vendor(self):
-        return self._vendorObj.name
+        return self._vendorObj.get_name()
 
     @property
     def model(self):
@@ -77,13 +74,13 @@ class BrandChassis(Chassis):
 
     @property
     def serial_number(self):
-        assert False
+        return self._serialNumber
 
     def get_device_tree(self):
         assert False
 
     def get_device_tree_spec(self):
-        assert False
+        return self._vendorObj.get_device_tree_spec(self._model, self._blocks)
 
     def get_change_list(self):
         assert False

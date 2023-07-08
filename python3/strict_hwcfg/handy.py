@@ -25,20 +25,6 @@ import os
 import json
 
 
-class SeatConfig:
-
-    def __init__(self):
-
-    def get_seat_names(self):
-        # we use seat order in config
-        return self.cfgDict.keys()
-
-    def get_seat_config(self, seat_name):
-        return self.cfgDict[seat_name]
-
-    def _check(self):
-
-
 class SeatHandy:
 
     @staticmethod
@@ -48,7 +34,9 @@ class SeatHandy:
         cfgDict = dict()
         if not os.path.exists(cfgFile):
             cfgDict["seat-main"] = {
-                "default-seat": True,
+                "monitor-layout": {
+                    "type": "single-monitor",
+                },
                 "peripheral-interface-wildcards": [
                     "*",
                 ],

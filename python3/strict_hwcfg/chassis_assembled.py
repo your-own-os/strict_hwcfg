@@ -21,6 +21,9 @@
 # THE SOFTWARE.
 
 
+from .util import Util
+
+
 class AssembledChassis(Chassis):
 
     def __init__(self):

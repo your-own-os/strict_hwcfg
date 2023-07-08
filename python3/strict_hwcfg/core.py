@@ -257,6 +257,9 @@ class Vendor:
     def get_name(self):
         return self._i.get_name()
 
+    def get_all_products(self):
+        return self._i.get_all_products()
+
     def query_service_for(self, model, block, serial_number):
         return self._i.query_service_for(model, block, serial_number)
 

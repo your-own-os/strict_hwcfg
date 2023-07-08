@@ -63,6 +63,9 @@ class HardwareVendorImpl(InternalHardwareVendor):
     def device_detect(self, dev_path):
         return None
 
+    def get_all_products(self):
+        return [(x, None) for x in self._MODELS.keys()]
+
     def query_service_for(self, model, block, serial_number):
         assert False
 

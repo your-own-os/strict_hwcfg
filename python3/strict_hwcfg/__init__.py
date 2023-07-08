@@ -35,9 +35,6 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from .core import get_machine
-from .core import get_device
-
 from .core import Machine
 from .core import BrandedMachine
 from .core import AssembledMachine
@@ -53,3 +50,9 @@ from .errors import StorageLayoutCreateError
 from .errors import StorageLayoutAddDiskError
 from .errors import StorageLayoutRemoveDiskError
 from .errors import StorageLayoutParseError
+
+from .core import get_vendor
+from .core import get_all_vendors
+
+from .core import get_machine
+from .core import get_device

@@ -53,6 +53,10 @@ class InternalHardwareVendor:
         pass
 
     @abc.abstractmethod
+    def get_all_products(self):
+        pass
+
+    @abc.abstractmethod
     def query_service_for(self, model, block, serial_number):
         pass
 

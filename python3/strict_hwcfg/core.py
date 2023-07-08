@@ -55,7 +55,7 @@ class MachineUsage:
     DATABASE_SERVICE_MONGODB = 9
 
 
-class HwInfo:
+class HwCfg:
 
     """
     self.hwDict example:
@@ -99,7 +99,7 @@ class HwInfo:
         self.grubExtraWaitTime = None         # int
 
 
-class HwInfoPcBranded(HwInfo):
+class HwCfgPcBranded(HwCfg):
 
     def __init__(self):
         super().__init__()
@@ -111,7 +111,7 @@ class HwInfoPcBranded(HwInfo):
         self.changeList = []
 
 
-class HwInfoPcAssembled(HwInfo):
+class HwCfgPcAssembled(HwCfg):
 
     def __init__(self):
         super().__init__()
@@ -178,7 +178,7 @@ class _PcAliyun:
         self.model = FmUtil.getMachineInfoWithCache("ALIYUN-HWNAME")
         assert self.model in self._MODELS
 
-        ret = HwInfoPcBranded()
+        ret = HwCfgPcBranded()
         ret.vendor = "ALIYUN"
         ret.model = self.model
         ret.hwSpec = self._hwSpec()
@@ -237,7 +237,7 @@ class _PcAsus:
         self.model = FmUtil.dmiDecodeWithCache("system-product-name")
         self.sn = FmUtil.dmiDecodeWithCache("system-serial-number")
 
-        ret = HwInfoPcBranded()
+        ret = HwCfgPcBranded()
         ret.vendor = "ASUS"
         ret.model = self.model
         ret.hwSpec = self._hwSpec()
@@ -290,7 +290,7 @@ class _PcHp:
         self.model = FmUtil.dmiDecodeWithCache("system-product-name")
         self.sn = FmUtil.dmiDecodeWithCache("system-serial-number")
 
-        ret = HwInfoPcBranded()
+        ret = HwCfgPcBranded()
         ret.vendor = "HP"
         ret.model = self._name()
         ret.hwSpec = self._hwSpec()
@@ -399,7 +399,7 @@ class _PcDiy:
             },
         }
 
-        ret = HwInfoPcAssembled()
+        ret = HwCfgPcAssembled()
         ret.arch = "amd64"
         ret.hwDict = _UtilHwDict.get(_tmpHwSpec)
         ret.chassis_type = ChassisType.COMPUTER              # FIXME
@@ -414,10 +414,10 @@ class _PcDiy:
         return ret
 
     def getCase(self, lastUpdateTimeToBeUpdated):
-        return _Util.readHwInfoFile("CASE", lastUpdateTimeToBeUpdated)
+        return _Util.readHwCfgFile("CASE", lastUpdateTimeToBeUpdated)
 
     def getPower(self, lastUpdateTimeToBeUpdated):
-        return _Util.readHwInfoFile("POWER", lastUpdateTimeToBeUpdated)
+        return _Util.readHwCfgFile("POWER", lastUpdateTimeToBeUpdated)
 
     def getMobo(self, lastUpdateTimeToBeUpdated):
         return None
@@ -429,13 +429,13 @@ class _PcDiy:
         m = re.search("^model name *: (.*)$", buf, re.M)
         if m is not None:
             return [m.group(1)]
-        return _Util.readHwInfoFile("CPU", lastUpdateTimeToBeUpdated)
+        return _Util.readHwCfgFile("CPU", lastUpdateTimeToBeUpdated)
 
 
 class _Util:
 
     @staticmethod
-    def readHwInfoFile(fn, lastUpdateTimeToBeUpdated):
+    def readHwCfgFile(fn, lastUpdateTimeToBeUpdated):
         if os.path.exists(FmConst.machineInfoFile):
             with open(fn, "r") as f:
                 return f.read().split("\n")[0]
@@ -595,11 +595,11 @@ class _UtilHwDict:
         ret["sensor"] = dict()
 
 
-class DevHwInfoDb:
+class DevHwCfgDb:
 
     @staticmethod
-    def getDevHwInfo(vendorId, deviceId):
-        ret = DevHwInfoDb._doGetDrm(vendorId, deviceId)
+    def getDevHwCfg(vendorId, deviceId):
+        ret = DevHwCfgDb._doGetDrm(vendorId, deviceId)
         if ret is not None:
             return ret
 

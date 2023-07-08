@@ -53,8 +53,16 @@ class InternalHardwareVendor:
         pass
 
     @abc.abstractmethod
-    def get_knowledge(self, model, block, konwledge_type):
+    def query_service_for(self, model, block, serial_number):
+        pass
+
+    @abc.abstractmethod
+    def query_knowledge_for(self, model, block, konwledge_type):
         # these knowledge is in text format, can show to user, can also feed to GPT
+        pass
+
+    @abc.abstractmethod
+    def apply_oem_repair(self, model, block, serial_number):
         pass
 
 

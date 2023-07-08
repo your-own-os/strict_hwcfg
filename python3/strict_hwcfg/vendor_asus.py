@@ -64,6 +64,15 @@ class HardwareVendorImpl(InternalHardwareVendor):
     def device_detect(self, dev_path):
         return None
 
+    def query_service_for(self, model, block, serial_number):
+        assert False
+
+    def query_knowledge_for(self, model, block, konwledge_type):
+        assert False
+
+    def apply_oem_repair(self, model, block, serial_number):
+        assert False
+
 
     # def _hwSpec(self):
     #     ret = {

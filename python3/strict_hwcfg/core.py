@@ -169,15 +169,15 @@ class AssembledChassis(Chassis):
             r = Util.getMachineInfoWithCache("CHASSIS")
             if r is not None:
                 if r == "computer":
-                    self._chassisType = Chassis.COMPUTER
+                    self._chassisType = Chassis.TYPE_COMPUTER
                 elif r == "laptop":
-                    self._chassisType = Chassis.LAPTOP
+                    self._chassisType = Chassis.TYPE_LAPTOP
                 elif r == "tablet":
-                    self._chassisType = Chassis.TABLET
+                    self._chassisType = Chassis.TYPE_TABLET
                 elif r == "handset":
-                    self._chassisType = Chassis.HANDSET
+                    self._chassisType = Chassis.TYPE_HANDSET
                 elif r == "headless":
-                    self._chassisType = Chassis.HEADLESS
+                    self._chassisType = Chassis.TYPE_HEADLESS
                 else:
                     assert False
 
@@ -220,7 +220,8 @@ class Vendor:
     KNOWLEDGE_TYPE_PURCHASE = "purchase"
     KNOWLEDGE_TYPE_PURCHASE_SERVICE = "purchase-service"
     KNOWLEDGE_TYPE_OEM_REPAIR = "oem-repair"
-    KNOWLEDGE_TYPE_REPAIR = "repair"
+    KNOWLEDGE_TYPE_SELF_REPAIR = "self-repair"
+    KNOWLEDGE_TYPE_SELL = "sell"
     KNOWLEDGE_TYPE_DESTROY = "destroy"
 
     def __init__(self, internalHardwareVendor):
@@ -233,7 +234,7 @@ class Vendor:
         return self._i.get_name()
 
     def query_service_for(self, model, block, serial_number):
-        pass
+        return self._i.query_service_for(model, block, serial_number)
 
     def query_knowledge_for(self, model, block, knowledge_type):
         # these knowledge is in text format, can show to user, can also feed to GPT
@@ -241,13 +242,15 @@ class Vendor:
             self.KNOWLEDGE_TYPE_PURCHASE,
             self.KNOWLEDGE_TYPE_PURCHASE_SERVICE,
             self.KNOWLEDGE_TYPE_OEM_MAINTENANCE,
-            self.KNOWLEDGE_TYPE_REPAIR,
+            self.KNOWLEDGE_TYPE_SELF_REPAIR,
+            self.KNOWLEDGE_TYPE_SELL,
             self.KNOWLEDGE_TYPE_DESTROY,
         ]
         return self._i.get_knowledge(model, block, knowledge_type)
 
     def apply_oem_repair(self, model, block, serial_number):
-        pass
+        return self._i.apply_oem_repair(model, block, serial_number)
+
 
 def detect():
     for vendorModName in Handy.getVendorModuleNames():

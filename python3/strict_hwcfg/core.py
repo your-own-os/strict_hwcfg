@@ -172,7 +172,7 @@ class BrandChassis(Chassis):
             if vendorObj is None:
                 continue
 
-            ret = vendorObj.detect()
+            ret = vendorObj.detect_system()
             if ret is None:
                 continue
 
@@ -190,7 +190,7 @@ class BrandChassis(Chassis):
 
     @property
     def chassis_type(self):
-        return self._vendorObj.get_chassis_type(self._model, self._block)
+        return self._vendorObj.system_get_chassis_type(self._model, self._block)
 
     @property
     def vendor(self):
@@ -210,7 +210,7 @@ class BrandChassis(Chassis):
         return self._serialNumber
 
     def get_device_tree_spec(self):
-        return self._vendorObj.get_device_tree_spec(self._model, self._blocks)
+        return self._vendorObj.system_get_device_tree_spec(self._model, self._blocks)
 
     def get_change_list(self):
         assert False
@@ -248,13 +248,17 @@ class BrandChassisVendor:
         pass
 
     @abc.abstractmethod
-    def detect(self):
+    def system_detect(self):
         pass
 
     @abc.abstractmethod
-    def get_chassis_type(self, model, block):
+    def system_get_chassis_type(self, model, block):
         assert False
 
     @abc.abstractmethod
-    def get_device_tree_spec(self, model, block):
+    def system_get_device_tree_spec(self, model, block):
         assert False
+
+    @abc.abstractmethod
+    def device_detect(self, dev_path):
+        pass

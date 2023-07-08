@@ -41,6 +41,8 @@ from .core import AssembledChassis
 
 from .core import Seat
 
+from .core import Vendor
+
 from .errors import StorageLayoutError
 from .errors import StorageLayoutCreateError
 from .errors import StorageLayoutAddDiskError

@@ -40,7 +40,7 @@ class MachineUsage:
     DATABASE_SERVICE_MONGODB = 9
 
 
-class Chassis(abc.ABCS):
+class Chassis(abc.ABC):
 
     """
     self.hwDict example:
@@ -80,15 +80,6 @@ class Chassis(abc.ABCS):
     TYPE_TABLET = 3
     TYPE_HANDSET = 4
     TYPE_HEADLESS = 5
-
-    @classmethod
-    def get(cls):
-        ret = BrandChassis.detect()
-        if ret is not None:
-            assert isinstance(ret, BrandChassis)
-            return ret
-        else:
-            return AssembledChassis()
 
     def __init__(self):
         self._seatCfgDict = SeatHandy.readSeatCfg()
@@ -130,6 +121,44 @@ class Chassis(abc.ABCS):
         return ret
 
 
+class BrandChassis(Chassis):
+
+    def __init__(self, vendorObj, model, block, serialNumber):
+        super().__init__()
+
+        self._innerVendorObj = vendorObj
+        self._model = model
+        self._block = block                     # can be None
+        self._serialNumber = serialNumber       # can be None
+
+    @property
+    def chassis_type(self):
+        return self._innerVendorObj.system_get_chassis_type(self._model, self._block)
+
+    @property
+    def vendor(self):
+        return Vendor(self._innerVendorObj)
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
+
+    @property
+    def serial_number(self):
+        return self._serialNumber
+
+    def get_device_tree_spec(self):
+        return self._innerVendorObj.system_get_device_tree_spec(self._model, self._blocks)
+
+    def get_change_list(self):
+        assert False
+
+
 class AssembledChassis(Chassis):
 
     def __init__(self):
@@ -157,63 +186,8 @@ class AssembledChassis(Chassis):
         return self._chassisType
 
 
-class BrandChassis(Chassis):
-
-    @staticmethod
-    def detect():
-        for vendorModName in Handy.getVendorModuleNames():
-            vendorObj = None
-            try:
-                exec("from . import %s" % (vendorModName))
-                vendorObj = eval("%s.HardwareVendorImpl" % (vendorModName))
-            except ModuleNotFoundError:
-                assert False
-
-            if vendorObj is None:
-                continue
-
-            ret = vendorObj.detect_system()
-            if ret is None:
-                continue
-
-            return BrandChassis(vendorObj, *ret)
-
-        return None
-
-    def __init__(self, vendorObj, model, block, serialNumber):
-        super().__init__()
-
-        self._vendorObj = vendorObj
-        self._model = model
-        self._block = block                     # can be None
-        self._serialNumber = serialNumber       # can be None
-
-    @property
-    def chassis_type(self):
-        return self._vendorObj.system_get_chassis_type(self._model, self._block)
-
-    @property
-    def vendor(self):
-        return self._vendorObj.get_name()
-
-    @property
-    def model(self):
-        return self._model
-
-    @property
-    def block(self):
-        # block are sub-model that are not known to ordinal customers, it's optional
-        return self._block
-
-    @property
-    def serial_number(self):
-        return self._serialNumber
-
-    def get_device_tree_spec(self):
-        return self._vendorObj.system_get_device_tree_spec(self._model, self._blocks)
-
-    def get_change_list(self):
-        assert False
+class Device:
+    pass
 
 
 class Seat:
@@ -241,28 +215,53 @@ class Seat:
         return []
 
 
-class HardwareVendor:
+class Vendor:
 
-    @abc.abstractmethod
+    KNOWLEDGE_TYPE_PURCHASE = "purchase"
+    KNOWLEDGE_TYPE_PURCHASE_SERVICE = "purchase-service"
+    KNOWLEDGE_TYPE_OEM_REPAIR = "oem-repair"
+    KNOWLEDGE_TYPE_REPAIR = "repair"
+    KNOWLEDGE_TYPE_DESTROY = "destroy"
+
+    def __init__(self, internalHardwareVendor):
+        self._i = internalHardwareVendor
+
     def get_id(self):
-        pass
+        return self._i.get_id()
 
-    @abc.abstractmethod
     def get_name(self):
+        return self._i.get_name()
+
+    def query_service_for(self, model, block, serial_number):
         pass
 
-    @abc.abstractmethod
-    def system_detect(self):
+    def query_knowledge_for(self, model, block, knowledge_type):
+        # these knowledge is in text format, can show to user, can also feed to GPT
+        assert knowledge_type in [
+            self.KNOWLEDGE_TYPE_PURCHASE,
+            self.KNOWLEDGE_TYPE_PURCHASE_SERVICE,
+            self.KNOWLEDGE_TYPE_OEM_MAINTENANCE,
+            self.KNOWLEDGE_TYPE_REPAIR,
+            self.KNOWLEDGE_TYPE_DESTROY,
+        ]
+        return self._i.get_knowledge(model, block, knowledge_type)
+
+    def apply_oem_repair(self, model, block, serial_number):
         pass
 
-    @abc.abstractmethod
-    def system_get_chassis_type(self, model, block):
-        assert False
+def detect():
+    for vendorModName in Handy.getVendorModuleNames():
+        vendorObj = Handy.getVendorModule(vendorModName)
+        ret = vendorObj.system_detect()
+        if ret is not None:
+            return BrandChassis(vendorObj, *ret)
+    return AssembledChassis()
 
-    @abc.abstractmethod
-    def system_get_device_tree_spec(self, model, block):
-        assert False
 
-    @abc.abstractmethod
-    def device_detect(self, dev_path):
-        pass
+def detect_device(dev_path):
+    for vendorModName in Handy.getVendorModuleNames():
+        vendorObj = Handy.getVendorModule(vendorModName)
+        ret = vendorObj.device_detect(dev_path)
+        if ret is not None:
+            return ret
+    return None

@@ -22,7 +22,40 @@
 
 
 import os
+import abc
 import json
+
+
+class InternalHardwareVendor:
+
+    @abc.abstractmethod
+    def get_id(self):
+        pass
+
+    @abc.abstractmethod
+    def get_name(self):
+        pass
+
+    @abc.abstractmethod
+    def system_detect(self):
+        pass
+
+    @abc.abstractmethod
+    def system_get_chassis_type(self, model, block):
+        assert False
+
+    @abc.abstractmethod
+    def system_get_device_tree_spec(self, model, block):
+        assert False
+
+    @abc.abstractmethod
+    def device_detect(self, dev_path):
+        pass
+
+    @abc.abstractmethod
+    def get_knowledge(self, model, block, konwledge_type):
+        # these knowledge is in text format, can show to user, can also feed to GPT
+        pass
 
 
 class Handy:
@@ -36,6 +69,14 @@ class Handy:
                 assert fn.endswith(".py")
                 ret.append(fn.replace(".py", ""))
         return sorted(ret)
+
+    @staticmethod
+    def getVendorModule(vendorModuleName):
+        try:
+            exec("from . import %s" % (vendorModuleName))
+            return eval("%s.HardwareVendorImpl" % (vendorModuleName))
+        except ModuleNotFoundError:
+            assert False
 
     @staticmethod
     def modName2vendorName(modName):

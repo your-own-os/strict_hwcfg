@@ -32,15 +32,6 @@ from fm_util import FmUtil
 from fm_param import FmConst
 
 
-class Chassis:
-
-    COMPUTER = 1
-    LAPTOP = 2
-    TABLET = 3
-    HANDSET = 4
-    HEADLESS = 5
-
-
 class MachineUsage:
 
     OFFICE = 1
@@ -90,7 +81,7 @@ class Chassis:
     }
     """
 
-    TYPE_COMPUTER = 1
+    TYPE_WORKSTATION = 1
     TYPE_LAPTOP = 2
     TYPE_TABLET = 3
     TYPE_HANDSET = 4

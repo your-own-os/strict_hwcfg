@@ -29,37 +29,29 @@ class CheckError(Exception):
     pass
 
 
-class StorageLayoutCreateError(StorageLayoutError):
-    pass
+# class StorageLayoutAddDiskError(StorageLayoutError):
+
+#     def __init__(self, disk_devpath, message):
+#         self.disk_devpath = disk_devpath
+#         self.message = message
 
 
-class StorageLayoutMountError(StorageLayoutError):
-    pass
+# class StorageLayoutReleaseDiskError(StorageLayoutError):
+
+#     def __init__(self, disk_devpath, message):
+#         self.disk_devpath = disk_devpath
+#         self.message = message
 
 
-class StorageLayoutAddDiskError(StorageLayoutError):
+# class StorageLayoutRemoveDiskError(StorageLayoutError):
 
-    def __init__(self, disk_devpath, message):
-        self.disk_devpath = disk_devpath
-        self.message = message
-
-
-class StorageLayoutReleaseDiskError(StorageLayoutError):
-
-    def __init__(self, disk_devpath, message):
-        self.disk_devpath = disk_devpath
-        self.message = message
+#     def __init__(self, disk_devpath, message):
+#         self.disk_devpath = disk_devpath
+#         self.message = message
 
 
-class StorageLayoutRemoveDiskError(StorageLayoutError):
+# class StorageLayoutParseError(StorageLayoutError):
 
-    def __init__(self, disk_devpath, message):
-        self.disk_devpath = disk_devpath
-        self.message = message
-
-
-class StorageLayoutParseError(StorageLayoutError):
-
-    def __init__(self, layout_name, message):
-        self.layout_name = layout_name
-        self.message = message
+#     def __init__(self, layout_name, message):
+#         self.layout_name = layout_name
+#         self.message = message

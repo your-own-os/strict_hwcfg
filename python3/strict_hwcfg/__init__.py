@@ -45,11 +45,8 @@ from .core import Seat
 
 from .core import Vendor
 
-from .errors import StorageLayoutError
-from .errors import StorageLayoutCreateError
-from .errors import StorageLayoutAddDiskError
-from .errors import StorageLayoutRemoveDiskError
-from .errors import StorageLayoutParseError
+from .errors import ConfigError
+from .errors import CheckError
 
 from .core import get_vendor
 from .core import get_all_vendors

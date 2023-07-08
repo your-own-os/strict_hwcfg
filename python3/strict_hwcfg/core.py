@@ -26,20 +26,6 @@ from .util import Util
 from .handy import Handy, SeatHandy
 
 
-class MachineUsage:
-
-    OFFICE = 1
-    DEVELOPMENT = 2
-    ROUTER = 3
-    GAMING = 4
-
-    MINING_BITCOIN = 5
-    MINING_ETH = 6
-    MINING_XMR = 7
-    DATABASE_SERVICE_MARIADB = 8
-    DATABASE_SERVICE_MONGODB = 9
-
-
 class Machine(abc.ABC):
 
     """
@@ -87,12 +73,6 @@ class Machine(abc.ABC):
     @property
     @abc.abstractmethod
     def machine_type(self):
-        pass
-
-    # FIXME: name is bad
-    @property
-    @abc.abstractmethod
-    def usage(self):
         pass
 
     def get_system_devices(self):

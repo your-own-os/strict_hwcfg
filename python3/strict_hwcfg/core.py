@@ -28,9 +28,7 @@ import glob
 import copy
 import pathlib
 import multiprocessing
-from collections import OrderedDict
-from fm_util import FmUtil
-from fm_param import FmConst
+from .handy import SeatConfig
 
 
 class MachineUsage:
@@ -98,7 +96,7 @@ class Chassis(abc.ABCS):
             return AssembledChassis()
 
     def __init__(self):
-        self._seatDict = []
+        self._seatCfgDict = SeatHandy.readSeatCfg()
 
     @property
     @abc.abstractmethod
@@ -124,11 +122,17 @@ class Chassis(abc.ABCS):
     def get_device_tree(self):
         pass
 
-    def get_all_seats(self):
-        return self._seatDict
+    def get_seat_names(self):
+        # we use seat order in config
+        return self._seatCfgDict.keys()
 
     def get_seat(self, seat_name):
-        return self._seatDict[seat_name]
+        return self._seatCfgDict[seat_name]
+
+    def generate_udev_rules(self):
+        ret = dict()
+        ret.update(SeatHandy.generateUdevRules(self._seatCfgDict))
+        return ret
 
 
 class AssembledChassis(Chassis):
@@ -219,18 +223,27 @@ class BrandChassis(Chassis):
 
 class Seat:
 
-    def __init__(self):
+    def __init__(self, parent, name):
+        self._parent = parent
         self._name = name
 
     @property
     def name(self):
         return self._name
 
+    def get_monitor_layout(self):
+        pass
+
     def get_peripheral_interfaces(self):
         pass
 
     def get_peripheral_devices(self):
         pass
+
+    def check_config_matchness(self):
+        # FIXME
+        cfg = self._parent._seatCfgDict[self._name]
+        return []
 
 
 class BrandChassisVendor:

@@ -68,7 +68,6 @@ class Util:
         return cls._getMachineInfoCache.get(key, None)
 
 
-
 class _Util:
 
     @staticmethod

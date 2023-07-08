@@ -25,7 +25,11 @@ from enum import Enum, auto
 
 
 
-class ChassisError(Exception):
+class ConfigError(Exception):
+    pass
+
+
+class CheckError(Exception):
     pass
 
 

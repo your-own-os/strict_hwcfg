@@ -22,10 +22,13 @@
 
 
 from .util import Util
-from .core import Chassis, BrandChassisVendor
+from .core import Chassis, HardwareVendor
 
 
-class BrandChassisVendorImpl(BrandChassisVendor):
+class HardwareVendorImpl(HardwareVendor):
+
+    def get_id(self):
+        return "hp"
 
     def get_name(self):
         return "hp"              # FIXME

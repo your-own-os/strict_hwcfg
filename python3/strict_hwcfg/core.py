@@ -165,7 +165,7 @@ class BrandChassis(Chassis):
             vendorObj = None
             try:
                 exec("from . import %s" % (vendorModName))
-                vendorObj = eval("%s.BrandChassisVendorImpl" % (vendorModName))
+                vendorObj = eval("%s.HardwareVendorImpl" % (vendorModName))
             except ModuleNotFoundError:
                 assert False
 
@@ -241,7 +241,11 @@ class Seat:
         return []
 
 
-class BrandChassisVendor:
+class HardwareVendor:
+
+    @abc.abstractmethod
+    def get_id(self):
+        pass
 
     @abc.abstractmethod
     def get_name(self):

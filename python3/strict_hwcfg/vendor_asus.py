@@ -22,16 +22,19 @@
 
 
 from .util import Util
-from .core import Chassis, BrandChassisVendor
+from .core import Chassis, HardwareVendor
 
 
-class BrandChassisVendorImpl(BrandChassisVendor):
+class HardwareVendorImpl(HardwareVendor):
 
     _MODELS = {
         "T300CHI": (
             Chassis.TYPE_TABLET,      # chassis type
         )
     }
+
+    def get_id(self):
+        return "asus"
 
     def get_name(self):
         return "asus"              # FIXME

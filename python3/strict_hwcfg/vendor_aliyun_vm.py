@@ -22,10 +22,10 @@
 
 
 from .util import Util
-from .core import Chassis, BrandChassisVendor
+from .core import Chassis, HardwareVendor
 
 
-class BrandChassisVendorImpl(BrandChassisVendor):
+class HardwareVendorImpl(HardwareVendor):
 
     _MODELS = {
         "ecs.t1.small": (
@@ -33,8 +33,11 @@ class BrandChassisVendorImpl(BrandChassisVendor):
         ),
     }
 
+    def get_id(self):
+        return "aliyun"
+
     def get_name(self):
-        return "aliyun-vm"              # FIXME
+        return "aliyun"              # FIXME
 
     def system_detect(self):
         manu = Util.dmiDecodeWithCache("system-manufacturer")
@@ -58,6 +61,9 @@ class BrandChassisVendorImpl(BrandChassisVendor):
 
     def device_detect(self, dev_path):
         return None
+
+    def get_knowledge(self, )
+
 
 
     # def _hwSpec(self):

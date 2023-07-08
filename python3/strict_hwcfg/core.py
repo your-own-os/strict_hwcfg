@@ -101,7 +101,7 @@ class Chassis(abc.ABCS):
     # FIXME: name is bad
     @property
     @abc.abstractmethod
-    def usage(self):                        
+    def usage(self):
         pass
 
     def get_system_devices(self):
@@ -175,7 +175,7 @@ class BrandChassis(Chassis):
             ret = vendorObj.detect()
             if ret is None:
                 continue
-            
+
             return BrandChassis(vendorObj, *ret)
 
         return None
@@ -258,5 +258,3 @@ class BrandChassisVendor:
     @abc.abstractmethod
     def get_device_tree_spec(self, model, block):
         assert False
-
-

@@ -154,15 +154,6 @@ class DevHwCfgDb:
 
 
 
-        # deprecated
-        self.arch = None                      # str
-        self.hwDict = None                    # dict
-        self.kernelCfgRules = None            # ordered-dict(section-name,section-content)
-        self.useFlags = None                  # ordered-dict(section-name,section-content)
-        self.grubExtraWaitTime = None         # int
-
-
-
 
 
 

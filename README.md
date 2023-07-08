@@ -1,4 +1,4 @@
-# strict_hdds
+# strict_hwcfg
 
 #### 介绍
 Ensures only some optimized harddisk layouts are used.

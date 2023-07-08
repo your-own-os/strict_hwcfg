@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 
-# strict_hdds - strict harddisks
+# strict_hwcfg - strict harddisks
 #
 # Copyright (c) 2020-2021 Fpemud <fpemud@sina.com>
 #
@@ -23,7 +23,7 @@
 # THE SOFTWARE.
 
 """
-strict_hdds
+strict_hwcfg
 
 @author: Fpemud
 @license: GPLv3 License

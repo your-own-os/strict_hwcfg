@@ -17,14 +17,14 @@ if not platform.startswith('linux'):
 
 # Do setup
 setup(
-    name='strict_hdds',
+    name='strict_hwcfg',
     version='0.0.1',
-    description='Ensures only some optimized harddisk layouts are used.',
+    description='Check and configure your hardware in a strict manner.',
     author='Fpemud',
     author_email='fpemud@sina.com',
 	maintainer='Fpemud',
 	maintainer_email='fpemud@sina.com',
-    url='http://github.com/fpemud/strict_hdds',
+    url='http://github.com/fpemud/strict_hwcfg',
     download_url='',
     license='GPLv3 License',
     platforms='Linux',
@@ -39,12 +39,12 @@ setup(
         'Topic :: Software Development :: Libraries :: Python Modules',
     ],
     packages=[
-        'strict_hdds',
+        'strict_hwcfg',
     ],
     package_dir={
-        'strict_hdds': 'python3/strict_hdds',
+        'strict_hwcfg': 'python3/strict_hwcfg',
     },
-    scripts=[
-        'tools/strict_hdds',
-    ],
+    # scripts=[
+    #     'tools/strict_hwcfg',
+    # ],
 )

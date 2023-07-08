@@ -251,10 +251,12 @@ class Vendor:
     def __init__(self, internalHardwareVendor):
         self._i = internalHardwareVendor
 
-    def get_id(self):
+    @property
+    def id(self):
         return self._i.get_id()
 
-    def get_name(self):
+    @property
+    def name(self):
         return self._i.get_name()
 
     def get_all_products(self):

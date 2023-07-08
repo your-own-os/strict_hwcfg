@@ -36,8 +36,8 @@ __version__ = "0.0.1"
 
 
 from .core import Chassis
-from .chassis_branded import BrandChassis
-from .chassis_assembled import AssembledChassis
+from .core import BrandChassis
+from .core import AssembledChassis
 
 
 

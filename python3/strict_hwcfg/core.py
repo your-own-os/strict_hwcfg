@@ -120,6 +120,92 @@ class Chassis(abc.ABCS):
         return self._seatDict[seat_name]
 
 
+class AssembledChassis(Chassis):
+
+    def __init__(self):
+        super().__init__()
+
+        self._chassisType = None
+        if True:
+            r = Util.getMachineInfoWithCache("CHASSIS")
+            if r is not None:
+                if r == "computer":
+                    self._chassisType = Chassis.COMPUTER
+                elif r == "laptop":
+                    self._chassisType = Chassis.LAPTOP
+                elif r == "tablet":
+                    self._chassisType = Chassis.TABLET
+                elif r == "handset":
+                    self._chassisType = Chassis.HANDSET
+                elif r == "headless":
+                    self._chassisType = Chassis.HEADLESS
+                else:
+                    assert False
+
+    @property
+    def chassis_type(self):
+        return self._chassisType
+
+
+class BrandChassis(Chassis):
+
+    @staticmethod
+    def detect():
+        for vendorModName in Handy.get_vendor_module_names():
+            vendorObj = None
+            try:
+                exec("from . import %s" % (vendorModName))
+                vendorObj = eval("%s.BrandChassisVendorImpl" % (vendorModName))
+            except ModuleNotFoundError:
+                assert False
+
+            if vendorObj is None:
+                continue
+
+            ret = vendorObj.detect()
+            if ret is None:
+                continue
+            
+            return BrandChassis(vendorObj, *ret)
+
+        return None
+
+    def __init__(self, vendorObj, model, block, serialNumber):
+        super().__init__()
+
+        self._vendorObj = vendorObj
+        self._model = model
+        self._block = block                     # can be None
+        self._serialNumber = serialNumber       # can be None
+
+    @property
+    def chassis_type(self):
+        return self._vendorObj.get_chassis_type(self._model, self._block)
+
+    @property
+    def vendor(self):
+        return self._vendorObj.get_name()
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
+
+    @property
+    def serial_number(self):
+        return self._serialNumber
+
+    def get_device_tree_spec(self):
+        return self._vendorObj.get_device_tree_spec(self._model, self._blocks)
+
+    def get_change_list(self):
+        assert False
+
+
 class Seat:
 
     def __init__(self):
@@ -149,211 +235,3 @@ class BrandChassisVendor:
         assert False
 
 
-
-
-
-class _Util:
-
-    @staticmethod
-    def readHwCfgFile(fn, lastUpdateTimeToBeUpdated):
-        if os.path.exists(FmConst.machineInfoFile):
-            with open(fn, "r") as f:
-                return f.read().split("\n")[0]
-        return None
-
-    @staticmethod
-    def kernelCfgRules():
-        ret = OrderedDict()
-        for fullfn in sorted(glob.glob(os.path.join(FmConst.dataDir, "kernel-config-rules", "*.rules"))):
-            fn = os.path.basename(fullfn)
-            rname = fn[:len(".rules") * -1]
-            m = re.fullmatch("[0-9]+-(.*)", rname)
-            if m is not None:
-                rname = m.group(1)
-            with open(fullfn, "r") as f:
-                ret[rname] = f.read()
-        return ret
-
-    @staticmethod
-    def kernelCfgRulesNoPowerSave(kernelCfgRules):
-        if True:
-            rname = "hardware-management-and-monitor"
-
-            buf = ""
-            buf += "ACPI_PROCESSOR=n\n"
-            buf += "[symbols:ACPI]=m,y\n"
-            kernelCfgRules[rname] = kernelCfgRules[rname].replace("[symbols:ACPI]=m,y\n", buf)
-
-            kernelCfgRules[rname] = kernelCfgRules[rname].replace("[symbols:/Power management and ACPI options/CPU Frequency scaling]=y\n", "")
-            kernelCfgRules[rname] = kernelCfgRules[rname].replace("INTEL_IDLE=y\n", "")
-            kernelCfgRules[rname] = kernelCfgRules[rname].replace("[symbols:/Power management and ACPI options/CPU Idle]=y\n", "")
-
-        return kernelCfgRules
-
-    @staticmethod
-    def kernelCfgRulesForOnlyNewestIntelCpu(kernelCfgRules):
-        if True:
-            rname = "hardware-management-and-monitor"
-
-            toBeReplaced = "[symbols:/Power management and ACPI options/CPU Frequency scaling]=y\n"
-            buf = ""
-            buf += "CPU_FREQ=y\n"
-            buf += "CPU_FREQ_STAT=y\n"
-            buf += "X86_INTEL_PSTATE=y\n"
-            buf += "/Power management and ACPI options/CPU Frequency scaling/CPU Frequency scaling/Default CPUFreq governor=CPU_FREQ_DEFAULT_GOV_PERFORMANCE\n"
-            buf += "[symbols:/Power management and ACPI options/CPU Frequency scaling]=n\n"
-            kernelCfgRules[rname] = kernelCfgRules[rname].replace(toBeReplaced, buf)
-
-        return kernelCfgRules
-
-    @staticmethod
-    def getUseFlags(arch):
-        ret = OrderedDict()
-
-        if arch == "amd64":
-            buf = ""
-            buf += "# ACPI must be used for x86 series architecture\n"
-            buf += "*/* acpi\n"
-            buf += "\n"
-            buf += "# Position-Independent-Code is used for x86 series architecture\n"
-            buf += "*/* pic\n"
-            buf += "\n"
-            buf += "# abi_x86_64 -> global support, abi_x86_32 -> per-package support, abi_x86_x32 -> disable\n"
-            buf += "*/* ABI_X86: -* 64\n"
-            buf += "\n"
-            buf += "# support all the common x86 cpu flags\n"
-            buf += "*/* CPU_FLAGS_X86: -* aes avx avx2 avx512f f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
-            ret["general"] = buf
-        else:
-            assert False
-
-        return ret
-
-    @staticmethod
-    def getUseFlags2():
-        ret = OrderedDict()
-
-        if True:
-            buf = ""
-            buf += "*/* bluetooth\n"
-            ret["bluetooth"] = buf
-
-        if True:
-            buf = ""
-            buf += "# support all the common video cards\n"
-            buf += "*/* VIDEO_CARDS: -* amdgpu intel nouveau radeon radeonsi virgl vmware\n"            # FIXME: amdgpu disappeared?
-            ret["graphics"] = buf
-
-        return ret
-
-    @staticmethod
-    def getUseFlags3():
-        ret = OrderedDict()
-
-        if True:
-            buf = ""
-            buf += "# support only common video standard\n"
-            buf += "*/* VIDEO_CARDS: -* vesa\n"
-            ret["graphics"] = buf
-
-        return ret
-
-
-class _UtilHwDict:
-
-    @staticmethod
-    def get(hwSpec):
-        if hwSpec is not None:
-            ret = copy.deepcopy(hwSpec)
-        else:
-            ret = dict()
-
-        _UtilHwDict._getCpuInfo(ret)
-        _UtilHwDict._getMemInfo(ret)
-        _UtilHwDict._getSensorInfo(ret)
-        return ret
-
-    @staticmethod
-    def _getCpuInfo(ret):
-        buf = pathlib.Path("/proc/cpuinfo").read_text()
-
-        ret["cpu"] = dict()
-
-        ret["cpu"]["vendor"] = "Unknown"
-        if True:
-            m = re.search(r'vendor_id\s*:\s*(\S+)', buf, re.M)
-            if m is not None:
-                if m.group(1) == "GenuineIntel":
-                    ret["cpu"]["vendor"] = "Intel"
-                if m.group(1) == "AuthenticAMD":
-                    ret["cpu"]["vendor"] = "AMD"
-
-        ret["cpu"]["model"] = "Unknown"
-        if True:
-            m = re.search(r'model name\s*:\s*(.*)', buf, re.M)
-            if m is not None:
-                # intel models
-                if "i7-4600U" in m.group(1):
-                    ret["cpu"]["model"] = "i7-4600U"
-
-                # amd models
-                if "Ryzen Threadripper 1920X" in m.group(1):
-                    ret["cpu"]["model"] = "Ryzen Threadripper 1920X"
-                if "Ryzen Threadripper 2990WX" in m.group(1):
-                    ret["cpu"]["model"] = "Ryzen Threadripper 2990WX"
-
-        ret["cpu"]["cores"] = multiprocessing.cpu_count()
-
-    @staticmethod
-    def _getMemInfo(ret):
-        ret["memory"] = {
-            "size": FmUtil.getPhysicalMemorySize(),         # memory size in GiB
-        }
-
-    @staticmethod
-    def _getSensorInfo(ret):
-        ret["sensor"] = dict()
-
-
-class DevHwCfgDb:
-
-    @staticmethod
-    def getDevHwCfg(vendorId, deviceId):
-        ret = DevHwCfgDb._doGetDrm(vendorId, deviceId)
-        if ret is not None:
-            return ret
-
-        return None
-
-    @staticmethod
-    def _doGetDrm(vendorId, deviceId):
-        # returns: {
-        #     "mem": 8,           # unit: GB
-        #     "fp64": 760,        # unit: gflops
-        #     "fp32": 13200,      # unit: gflops
-        #     "fp16": 24500,      # unit: gflops
-        # }
-
-        if vendorId == 0x1002 and deviceId == 0x66af:
-            # AMD Radeon VII, https://www.amd.com/en/products/graphics/amd-radeon-vii
-            return {
-                "mem": 16 * 1024 * 1024 * 1024,                # 16GiB
-                "fp64": int(3.46 * 1024),                      # 3.46 TFLOPs
-                "fp32": int(13.8 * 1024),                      # 13.8 TFLOPs
-                "fp16": int(27.7 * 1024),                      # 27.7 TFLOPs
-            }
-
-        # unknown device
-        return None
-
-
-
-
-
-
-        # deprecated
-        self.arch = None                      # str
-        self.hwDict = None                    # dict
-        self.kernelCfgRules = None            # ordered-dict(section-name,section-content)
-        self.useFlags = None                  # ordered-dict(section-name,section-content)
-        self.grubExtraWaitTime = None         # int

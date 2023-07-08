@@ -66,3 +66,165 @@ class Util:
                         continue
                     cls._getMachineInfoCache[m.group(1)] = m.group(2).strip("\"")
         return cls._getMachineInfoCache.get(key, None)
+
+
+
+class _Util:
+
+    @staticmethod
+    def readHwCfgFile(fn, lastUpdateTimeToBeUpdated):
+        if os.path.exists(FmConst.machineInfoFile):
+            with open(fn, "r") as f:
+                return f.read().split("\n")[0]
+        return None
+
+
+class _UtilHwDict:
+
+    @staticmethod
+    def get(hwSpec):
+        if hwSpec is not None:
+            ret = copy.deepcopy(hwSpec)
+        else:
+            ret = dict()
+
+        _UtilHwDict._getCpuInfo(ret)
+        _UtilHwDict._getMemInfo(ret)
+        _UtilHwDict._getSensorInfo(ret)
+        return ret
+
+    @staticmethod
+    def _getCpuInfo(ret):
+        buf = pathlib.Path("/proc/cpuinfo").read_text()
+
+        ret["cpu"] = dict()
+
+        ret["cpu"]["vendor"] = "Unknown"
+        if True:
+            m = re.search(r'vendor_id\s*:\s*(\S+)', buf, re.M)
+            if m is not None:
+                if m.group(1) == "GenuineIntel":
+                    ret["cpu"]["vendor"] = "Intel"
+                if m.group(1) == "AuthenticAMD":
+                    ret["cpu"]["vendor"] = "AMD"
+
+        ret["cpu"]["model"] = "Unknown"
+        if True:
+            m = re.search(r'model name\s*:\s*(.*)', buf, re.M)
+            if m is not None:
+                # intel models
+                if "i7-4600U" in m.group(1):
+                    ret["cpu"]["model"] = "i7-4600U"
+
+                # amd models
+                if "Ryzen Threadripper 1920X" in m.group(1):
+                    ret["cpu"]["model"] = "Ryzen Threadripper 1920X"
+                if "Ryzen Threadripper 2990WX" in m.group(1):
+                    ret["cpu"]["model"] = "Ryzen Threadripper 2990WX"
+
+        ret["cpu"]["cores"] = multiprocessing.cpu_count()
+
+    @staticmethod
+    def _getMemInfo(ret):
+        ret["memory"] = {
+            "size": FmUtil.getPhysicalMemorySize(),         # memory size in GiB
+        }
+
+    @staticmethod
+    def _getSensorInfo(ret):
+        ret["sensor"] = dict()
+
+
+class DevHwCfgDb:
+
+    @staticmethod
+    def getDevHwCfg(vendorId, deviceId):
+        ret = DevHwCfgDb._doGetDrm(vendorId, deviceId)
+        if ret is not None:
+            return ret
+
+        return None
+
+    @staticmethod
+    def _doGetDrm(vendorId, deviceId):
+        # returns: {
+        #     "mem": 8,           # unit: GB
+        #     "fp64": 760,        # unit: gflops
+        #     "fp32": 13200,      # unit: gflops
+        #     "fp16": 24500,      # unit: gflops
+        # }
+
+        if vendorId == 0x1002 and deviceId == 0x66af:
+            # AMD Radeon VII, https://www.amd.com/en/products/graphics/amd-radeon-vii
+            return {
+                "mem": 16 * 1024 * 1024 * 1024,                # 16GiB
+                "fp64": int(3.46 * 1024),                      # 3.46 TFLOPs
+                "fp32": int(13.8 * 1024),                      # 13.8 TFLOPs
+                "fp16": int(27.7 * 1024),                      # 27.7 TFLOPs
+            }
+
+        # unknown device
+        return None
+
+
+
+
+
+
+        # deprecated
+        self.arch = None                      # str
+        self.hwDict = None                    # dict
+        self.kernelCfgRules = None            # ordered-dict(section-name,section-content)
+        self.useFlags = None                  # ordered-dict(section-name,section-content)
+        self.grubExtraWaitTime = None         # int
+
+
+
+
+
+
+
+# class _PcDiy:
+
+#     def info(self):
+#         _tmpHwSpec = {
+#             "fan": {
+#                 "only-fan": {
+#                     "model": "Embedded",
+#                     "power": "strong",
+#                 },
+#             },
+#         }
+
+#         ret = ChassisPcAssembled()
+#         ret.arch = "amd64"
+#         ret.hwDict = _UtilHwDict.get(_tmpHwSpec)
+#         ret.chassis_type = Chassis.COMPUTER              # FIXME
+#         ret.kernelCfgRules = _Util.kernelCfgRules()
+#         ret.useFlags = self._useFlags()
+#         ret.grubExtraWaitTime = 0
+#         return ret
+
+#     def _useFlags(self):
+#         ret = _Util.getUseFlags("amd64")
+#         ret.update(_Util.getUseFlags2())
+#         return ret
+
+#     def getCase(self, lastUpdateTimeToBeUpdated):
+#         return _Util.readHwCfgFile("CASE", lastUpdateTimeToBeUpdated)
+
+#     def getPower(self, lastUpdateTimeToBeUpdated):
+#         return _Util.readHwCfgFile("POWER", lastUpdateTimeToBeUpdated)
+
+#     def getMobo(self, lastUpdateTimeToBeUpdated):
+#         return None
+
+#     def getCpu(self, lastUpdateTimeToBeUpdated):
+#         buf = ""
+#         with open("/proc/cpuinfo", "r") as f:
+#             buf = f.read()
+#         m = re.search("^model name *: (.*)$", buf, re.M)
+#         if m is not None:
+#             return [m.group(1)]
+#         return _Util.readHwCfgFile("CPU", lastUpdateTimeToBeUpdated)
+

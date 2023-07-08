@@ -35,3 +35,20 @@ class ChassisBranded(Chassis):
     @property
     def chassis_type(self):
         assert False
+
+    @property
+    def model(self):
+        assert False
+
+    @property
+    def serial_number(self):
+        assert False
+
+    def get_device_tree(self):
+        assert False
+
+    def get_device_tree_spec(self):
+        assert False
+
+    def get_change_list(self):
+        assert False

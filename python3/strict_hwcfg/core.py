@@ -89,10 +89,12 @@ class Chassis(abc.ABCS):
     TYPE_HEADLESS = 5
 
     @classmethod
-    def detect(cls):
+    def get(cls):
         assert False
 
     def __init__(self):
+        self._seatDict = []
+
         # deprecated
         self.arch = None                      # str
         self.hwDict = None                    # dict
@@ -104,6 +106,30 @@ class Chassis(abc.ABCS):
     @abc.abstractmethod
     def chassis_type(self):
         pass
+
+    @abc.abstractmethod
+    def get_device_tree(self):
+        assert False
+
+    @abc.abstractmethod
+    def get_all_seats(self):
+        return self._seatDict
+
+    @abc.abstractmethod
+    def get_seat(self, seat_name):
+        return self._seatDict[seat_name]
+
+
+class Seat:
+
+    def __init__(self):
+        self._name = name
+
+    @property
+    def name(self):
+        return self._name
+
+
 
 
 

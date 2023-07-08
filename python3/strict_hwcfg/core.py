@@ -276,16 +276,16 @@ class Vendor:
         return self._i.apply_oem_repair(model, block, serial_number)
 
 
-def detect():
+def get_machine():
     for vendorModName in Handy.getVendorModuleNames():
         vendorObj = Handy.getVendorModule(vendorModName)
-        ret = vendorObj.system_detect()
+        ret = vendorObj.machine_detect()
         if ret is not None:
             return BrandedMachine(vendorObj, *ret)
     return AssembledMachine()
 
 
-def detect_device(dev_path):
+def get_device(dev_path):
     for vendorModName in Handy.getVendorModuleNames():
         vendorObj = Handy.getVendorModule(vendorModName)
         ret = vendorObj.device_detect(dev_path)

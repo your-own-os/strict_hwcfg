@@ -32,7 +32,7 @@ from fm_util import FmUtil
 from fm_param import FmConst
 
 
-class ChassisType:
+class Chassis:
 
     COMPUTER = 1
     LAPTOP = 2
@@ -55,7 +55,7 @@ class MachineUsage:
     DATABASE_SERVICE_MONGODB = 9
 
 
-class HwCfg:
+class Chassis:
 
     """
     self.hwDict example:
@@ -90,16 +90,22 @@ class HwCfg:
     }
     """
 
+    TYPE_COMPUTER = 1
+    TYPE_LAPTOP = 2
+    TYPE_TABLET = 3
+    TYPE_HANDSET = 4
+    TYPE_HEADLESS = 5
+
     def __init__(self):
         self.arch = None                      # str
-        self.chassis_type = None              # ChassisType
+        self.chassis_type = None              # chassis type
         self.hwDict = None                    # dict
         self.kernelCfgRules = None            # ordered-dict(section-name,section-content)
         self.useFlags = None                  # ordered-dict(section-name,section-content)
         self.grubExtraWaitTime = None         # int
 
 
-class HwCfgPcBranded(HwCfg):
+class HwCfgPcBranded(Chassis):
 
     def __init__(self):
         super().__init__()
@@ -111,7 +117,7 @@ class HwCfgPcBranded(HwCfg):
         self.changeList = []
 
 
-class HwCfgPcAssembled(HwCfg):
+class HwCfgPcAssembled(Chassis):
 
     def __init__(self):
         super().__init__()
@@ -143,15 +149,15 @@ class FmMachineInfoGetter:
         r = FmUtil.getMachineInfoWithCache("CHASSIS")
         if r is not None:
             if r == "computer":
-                ret.chassis_type = ChassisType.COMPUTER
+                ret.chassis_type = Chassis.COMPUTER
             elif r == "laptop":
-                ret.chassis_type = ChassisType.LAPTOP
+                ret.chassis_type = Chassis.LAPTOP
             elif r == "tablet":
-                ret.chassis_type = ChassisType.TABLET
+                ret.chassis_type = Chassis.TABLET
             elif r == "handset":
-                ret.chassis_type = ChassisType.HANDSET
+                ret.chassis_type = Chassis.HANDSET
             elif r == "headless":
-                ret.chassis_type = ChassisType.HEADLESS
+                ret.chassis_type = Chassis.HEADLESS
             else:
                 assert False
 
@@ -184,7 +190,7 @@ class _PcAliyun:
         ret.hwSpec = self._hwSpec()
         ret.serialNumber = self.sn
         ret.arch = "amd64"
-        ret.chassis_type = ChassisType.COMPUTER
+        ret.chassis_type = Chassis.COMPUTER
         ret.hwDict = self._hwDict(ret.hwSpec)
         ret.changeList = self._changeList(ret.hwSpec, ret.hwDict)
         ret.kernelCfgRules = self._kernelCfgRules()
@@ -261,7 +267,7 @@ class _PcAsus:
 
     def _chassisType(self):
         if self.model == "T300CHI":
-            return ChassisType.TABLET
+            return Chassis.TABLET
         assert False
 
     def _changeList(self, origHwDict, hwDict):
@@ -348,15 +354,15 @@ class _PcHp:
 
     def _chassisType(self):
         if self.model == "HP EliteBook 820 G1":
-            return ChassisType.LAPTOP
+            return Chassis.LAPTOP
         if self.model == "HP EliteBook 820 G3":
-            return ChassisType.LAPTOP
+            return Chassis.LAPTOP
         if self.model == "HP EliteBook 840 G1":
-            return ChassisType.LAPTOP
+            return Chassis.LAPTOP
         if self.model == "HP EliteBook 840 G3":
-            return ChassisType.LAPTOP
+            return Chassis.LAPTOP
         if self.model == "HP EliteBook 850 G1":
-            return ChassisType.LAPTOP
+            return Chassis.LAPTOP
         assert False
 
     def _changeList(self, origHwDict, hwDict):
@@ -402,7 +408,7 @@ class _PcDiy:
         ret = HwCfgPcAssembled()
         ret.arch = "amd64"
         ret.hwDict = _UtilHwDict.get(_tmpHwSpec)
-        ret.chassis_type = ChassisType.COMPUTER              # FIXME
+        ret.chassis_type = Chassis.COMPUTER              # FIXME
         ret.kernelCfgRules = _Util.kernelCfgRules()
         ret.useFlags = self._useFlags()
         ret.grubExtraWaitTime = 0

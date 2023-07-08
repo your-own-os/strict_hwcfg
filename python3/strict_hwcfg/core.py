@@ -123,10 +123,10 @@ class Chassis(abc.ABC):
 
 class BrandChassis(Chassis):
 
-    def __init__(self, vendorObj, model, block, serialNumber):
+    def __init__(self, innerVendorObj, model, block, serialNumber):
         super().__init__()
 
-        self._innerVendorObj = vendorObj
+        self._innerVendorObj = innerVendorObj
         self._model = model
         self._block = block                     # can be None
         self._serialNumber = serialNumber       # can be None
@@ -187,7 +187,31 @@ class AssembledChassis(Chassis):
 
 
 class Device:
-    pass
+
+    def __init__(self, innerVendorObj, model, block, serialNumber):
+        super().__init__()
+
+        self._innerVendorObj = innerVendorObj
+        self._model = model
+        self._block = block                     # can be None
+        self._serialNumber = serialNumber       # can be None
+
+    @property
+    def vendor(self):
+        return Vendor(self._innerVendorObj)
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
+
+    @property
+    def serial_number(self):
+        return self._serialNumber
 
 
 class Seat:

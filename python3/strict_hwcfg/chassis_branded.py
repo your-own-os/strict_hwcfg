@@ -32,3 +32,6 @@ class ChassisBranded(Chassis):
         self.hwSpec = None                    # dict
         self.changeList = []
 
+    @property
+    def chassis_type(self):
+        assert False

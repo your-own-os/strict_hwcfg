@@ -23,6 +23,7 @@
 
 import os
 import re
+import abc
 import glob
 import copy
 import pathlib
@@ -46,7 +47,7 @@ class MachineUsage:
     DATABASE_SERVICE_MONGODB = 9
 
 
-class Chassis:
+class Chassis(abc.ABCS):
 
     """
     self.hwDict example:
@@ -93,7 +94,6 @@ class Chassis:
 
     def __init__(self):
         # deprecated
-        self._chassisType = None              # chassis type
         self.arch = None                      # str
         self.hwDict = None                    # dict
         self.kernelCfgRules = None            # ordered-dict(section-name,section-content)
@@ -101,31 +101,10 @@ class Chassis:
         self.grubExtraWaitTime = None         # int
 
     @property
+    @abc.abstractmethod
     def chassis_type(self):
-        return self._chassisType
+        pass
 
-
-
-
-class HwCfgPcBranded(Chassis):
-
-    def __init__(self):
-        super().__init__()
-
-        self.vendor = None
-        self.model = None
-        self.serialNumber = None
-        self.hwSpec = None                    # dict
-        self.changeList = []
-
-
-class HwCfgPcAssembled(Chassis):
-
-    def __init__(self):
-        super().__init__()
-
-        self.hwInfoFile = None
-        self.lastUpdateTime = None
 
 
 class FmMachineInfoGetter:
@@ -186,7 +165,7 @@ class _PcAliyun:
         self.model = FmUtil.getMachineInfoWithCache("ALIYUN-HWNAME")
         assert self.model in self._MODELS
 
-        ret = HwCfgPcBranded()
+        ret = ChassisPcBranded()
         ret.vendor = "ALIYUN"
         ret.model = self.model
         ret.hwSpec = self._hwSpec()
@@ -245,7 +224,7 @@ class _PcAsus:
         self.model = FmUtil.dmiDecodeWithCache("system-product-name")
         self.sn = FmUtil.dmiDecodeWithCache("system-serial-number")
 
-        ret = HwCfgPcBranded()
+        ret = ChassisPcBranded()
         ret.vendor = "ASUS"
         ret.model = self.model
         ret.hwSpec = self._hwSpec()
@@ -298,7 +277,7 @@ class _PcHp:
         self.model = FmUtil.dmiDecodeWithCache("system-product-name")
         self.sn = FmUtil.dmiDecodeWithCache("system-serial-number")
 
-        ret = HwCfgPcBranded()
+        ret = ChassisPcBranded()
         ret.vendor = "HP"
         ret.model = self._name()
         ret.hwSpec = self._hwSpec()
@@ -407,7 +386,7 @@ class _PcDiy:
             },
         }
 
-        ret = HwCfgPcAssembled()
+        ret = ChassisPcAssembled()
         ret.arch = "amd64"
         ret.hwDict = _UtilHwDict.get(_tmpHwSpec)
         ret.chassis_type = Chassis.COMPUTER              # FIXME

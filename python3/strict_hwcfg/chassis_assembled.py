@@ -28,3 +28,7 @@ class ChassisAssembled(Chassis):
 
         self.hwInfoFile = None
         self.lastUpdateTime = None
+
+    @property
+    def chassis_type(self):
+        assert False

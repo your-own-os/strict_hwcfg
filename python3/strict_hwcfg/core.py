@@ -242,9 +242,11 @@ class Vendor:
     def get_all_products(self):
         return self._i.get_all_products()
 
+    # FIXME: should not be in this project
     def query_service_for(self, model, block, serial_number):
         return self._i.query_service_for(model, block, serial_number)
 
+    # FIXME: should not be in this project
     def query_knowledge_for(self, model, block, knowledge_type):
         # these knowledge is in text format, can show to user, can also feed to GPT
         assert knowledge_type in [
@@ -257,6 +259,7 @@ class Vendor:
         ]
         return self._i.get_knowledge(model, block, knowledge_type)
 
+    # FIXME: should not be in this project
     def apply_oem_repair(self, model, block, serial_number):
         return self._i.apply_oem_repair(model, block, serial_number)
 

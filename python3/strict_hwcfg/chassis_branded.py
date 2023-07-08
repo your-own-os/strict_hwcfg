@@ -32,7 +32,7 @@ class BrandChassis(Chassis):
             vendorObj = None
             try:
                 exec("from . import %s" % (vendorModName))
-                vendorObj = eval("%s.BrandChassisVendor" % (vendorModName))
+                vendorObj = eval("%s.BrandChassisVendorImpl" % (vendorModName))
             except ModuleNotFoundError:
                 assert False
 
@@ -75,9 +75,6 @@ class BrandChassis(Chassis):
     @property
     def serial_number(self):
         return self._serialNumber
-
-    def get_device_tree(self):
-        assert False
 
     def get_device_tree_spec(self):
         return self._vendorObj.get_device_tree_spec(self._model, self._blocks)

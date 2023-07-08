@@ -21,64 +21,63 @@
 # THE SOFTWARE.
 
 
-class BrandChassisVendor:
+from .util import Util
 
-    _MODELS = [
-        "ecs.t1.small",
-    ]
+
+class BrandChassisVendorImpl(BrandChassisVendor):
+
+    _MODELS = {
+        "ecs.t1.small": (Chassis.TYPE_HEADLESS),
+    }
 
     def detect(self):
-        self.manu = FmUtil.dmiDecodeWithCache("system-manufacturer")
-        if self.manu != "Alibaba Cloud":
+        manu = Util.dmiDecodeWithCache("system-manufacturer")
+        if manu != "Alibaba Cloud":
             return None
-        assert FmUtil.dmiDecodeWithCache("system-product-name") == "Alibaba Cloud ECS"
+        assert Util.dmiDecodeWithCache("system-product-name") == "Alibaba Cloud ECS"
 
-        self.sn = FmUtil.dmiDecodeWithCache("system-serial-number")
+        sn = Util.dmiDecodeWithCache("system-serial-number")
 
-        self.model = FmUtil.getMachineInfoWithCache("ALIYUN-HWNAME")
-        assert self.model in self._MODELS
+        model = Util.getMachineInfoWithCache("ALIYUN-HWNAME")
+        assert model in self._MODELS
 
-        ret = ChassisPcBranded()
-        ret.vendor = "ALIYUN"
-        ret.model = self.model
-        ret.hwSpec = self._hwSpec()
-        ret.serialNumber = self.sn
-        ret.arch = "amd64"
-        ret.chassis_type = Chassis.COMPUTER
-        ret.hwDict = self._hwDict(ret.hwSpec)
-        ret.changeList = self._changeList(ret.hwSpec, ret.hwDict)
-        ret.kernelCfgRules = self._kernelCfgRules()
-        ret.useFlags = self._useFlags()
-        ret.grubExtraWaitTime = 20
-        return ret
+        return (model, None, sn)
 
-    def _hwSpec(self):
-        ret = {
-        }
+    def get_chassis_type(self, model, block):
+        assert block is None
+        return self._MODELS[model]
 
-        if self.model == "ecs.t1.small":
-            return ret
-        assert False
+    def get_device_tree_spec(self, model, block):
+        assert block is None
 
-    def _hwDict(self, hwSpec):
-        ret = _UtilHwDict.get(hwSpec)
-        if "sensor" in ret:
-            del ret["sensor"]
 
-        return ret
+    # def _hwSpec(self):
+    #     ret = {
+    #     }
 
-    def _changeList(self, origHwDict, hwDict):
-        return []
+    #     if self.model == "ecs.t1.small":
+    #         return ret
+    #     assert False
 
-    def _kernelCfgRules(self):
-        ret = _Util.kernelCfgRules()
-        ret = _Util.kernelCfgRulesNoPowerSave(ret)
-        if self.model == "ecs.t1.small":
-            return ret
-        assert False
+    # def _hwDict(self, hwSpec):
+    #     ret = _UtilHwDict.get(hwSpec)
+    #     if "sensor" in ret:
+    #         del ret["sensor"]
 
-    def _useFlags(self):
-        ret = _Util.getUseFlags("amd64")
-        ret.update(_Util.getUseFlags3())
-        return ret
+    #     return ret
+
+    # def _changeList(self, origHwDict, hwDict):
+    #     return []
+
+    # def _kernelCfgRules(self):
+    #     ret = _Util.kernelCfgRules()
+    #     ret = _Util.kernelCfgRulesNoPowerSave(ret)
+    #     if self.model == "ecs.t1.small":
+    #         return ret
+    #     assert False
+
+    # def _useFlags(self):
+    #     ret = _Util.getUseFlags("amd64")
+    #     ret.update(_Util.getUseFlags3())
+    #     return ret
 

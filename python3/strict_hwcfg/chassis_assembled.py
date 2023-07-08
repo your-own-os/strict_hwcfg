@@ -32,3 +32,56 @@ class AssembledChassis(Chassis):
     @property
     def chassis_type(self):
         assert False
+
+
+
+
+
+
+
+
+
+class _PcDiy:
+
+    def info(self):
+        _tmpHwSpec = {
+            "fan": {
+                "only-fan": {
+                    "model": "Embedded",
+                    "power": "strong",
+                },
+            },
+        }
+
+        ret = ChassisPcAssembled()
+        ret.arch = "amd64"
+        ret.hwDict = _UtilHwDict.get(_tmpHwSpec)
+        ret.chassis_type = Chassis.COMPUTER              # FIXME
+        ret.kernelCfgRules = _Util.kernelCfgRules()
+        ret.useFlags = self._useFlags()
+        ret.grubExtraWaitTime = 0
+        return ret
+
+    def _useFlags(self):
+        ret = _Util.getUseFlags("amd64")
+        ret.update(_Util.getUseFlags2())
+        return ret
+
+    def getCase(self, lastUpdateTimeToBeUpdated):
+        return _Util.readHwCfgFile("CASE", lastUpdateTimeToBeUpdated)
+
+    def getPower(self, lastUpdateTimeToBeUpdated):
+        return _Util.readHwCfgFile("POWER", lastUpdateTimeToBeUpdated)
+
+    def getMobo(self, lastUpdateTimeToBeUpdated):
+        return None
+
+    def getCpu(self, lastUpdateTimeToBeUpdated):
+        buf = ""
+        with open("/proc/cpuinfo", "r") as f:
+            buf = f.read()
+        m = re.search("^model name *: (.*)$", buf, re.M)
+        if m is not None:
+            return [m.group(1)]
+        return _Util.readHwCfgFile("CPU", lastUpdateTimeToBeUpdated)
+

@@ -27,8 +27,13 @@ from .util import Util
 class BrandChassisVendorImpl(BrandChassisVendor):
 
     _MODELS = {
-        "ecs.t1.small": (Chassis.TYPE_HEADLESS),
+        "ecs.t1.small": (
+            Chassis.TYPE_HEADLESS,      # chassis type
+        ),
     }
+
+    def get_name(self):
+        return "aliyun-vm"              # FIXME
 
     def detect(self):
         manu = Util.dmiDecodeWithCache("system-manufacturer")

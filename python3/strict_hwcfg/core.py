@@ -82,7 +82,7 @@ class Chassis(abc.ABCS):
     }
     """
 
-    TYPE_WORKSTATION = 1
+    TYPE_COMPUTER = 1
     TYPE_LAPTOP = 2
     TYPE_TABLET = 3
     TYPE_HANDSET = 4
@@ -99,13 +99,6 @@ class Chassis(abc.ABCS):
 
     def __init__(self):
         self._seatDict = []
-
-        # deprecated
-        self.arch = None                      # str
-        self.hwDict = None                    # dict
-        self.kernelCfgRules = None            # ordered-dict(section-name,section-content)
-        self.useFlags = None                  # ordered-dict(section-name,section-content)
-        self.grubExtraWaitTime = None         # int
 
     @property
     @abc.abstractmethod
@@ -158,47 +151,6 @@ class BrandChassisVendor:
 
 
 
-
-
-class FmMachineInfoGetter:
-
-    def __init__(self, param):
-        self._param = param
-        self._obj = None
-
-    def hwInfo(self):
-        ret = None
-
-        if ret is None:
-            ret = _PcHp().info()
-        if ret is None:
-            ret = _PcAsus().info()
-        if ret is None:
-            ret = _PcAliyun().info()
-        if ret is None:
-            ret = _PcDiy().info()
-        if ret is None:
-            return ret
-
-        r = FmUtil.getMachineInfoWithCache("CHASSIS")
-        if r is not None:
-            if r == "computer":
-                ret.chassis_type = Chassis.COMPUTER
-            elif r == "laptop":
-                ret.chassis_type = Chassis.LAPTOP
-            elif r == "tablet":
-                ret.chassis_type = Chassis.TABLET
-            elif r == "handset":
-                ret.chassis_type = Chassis.HANDSET
-            elif r == "headless":
-                ret.chassis_type = Chassis.HEADLESS
-            else:
-                assert False
-
-        return ret
-
-    def machineUsage(self):
-        pass
 
 class _Util:
 
@@ -393,3 +345,15 @@ class DevHwCfgDb:
 
         # unknown device
         return None
+
+
+
+
+
+
+        # deprecated
+        self.arch = None                      # str
+        self.hwDict = None                    # dict
+        self.kernelCfgRules = None            # ordered-dict(section-name,section-content)
+        self.useFlags = None                  # ordered-dict(section-name,section-content)
+        self.grubExtraWaitTime = None         # int

@@ -26,14 +26,26 @@ class AssembledChassis(Chassis):
     def __init__(self):
         super().__init__()
 
-        self.hwInfoFile = None
-        self.lastUpdateTime = None
+        self._chassisType = None
+        if True:
+            r = Util.getMachineInfoWithCache("CHASSIS")
+            if r is not None:
+                if r == "computer":
+                    self._chassisType = Chassis.COMPUTER
+                elif r == "laptop":
+                    self._chassisType = Chassis.LAPTOP
+                elif r == "tablet":
+                    self._chassisType = Chassis.TABLET
+                elif r == "handset":
+                    self._chassisType = Chassis.HANDSET
+                elif r == "headless":
+                    self._chassisType = Chassis.HEADLESS
+                else:
+                    assert False
 
     @property
     def chassis_type(self):
-        assert False
-
-
+        return self._chassisType
 
 
 

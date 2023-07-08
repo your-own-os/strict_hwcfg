@@ -29,6 +29,9 @@ class BrandChassis(Chassis):
     @staticmethod
     def detect():
         vendorObj = None
+        model = None
+        block = None
+        serialNumber = None
         for vendorModName in Handy.get_vendor_module_names():
             vendorDetectFunc = None
             try:
@@ -36,23 +39,24 @@ class BrandChassis(Chassis):
                 vendorDetectFunc = eval("%s.detect" % (vendorModName))
             except ModuleNotFoundError:
                 assert False
-            vendorObj = vendorDetectFunc()
-            if vendorObj is not None:
+            ret = vendorDetectFunc()
+            if ret is not None:
+                vendorObj, model, block, serialNumber = ret
                 assert isinstance(vendorObj, BrandChassisVendor)
                 break
 
         if vendorObj is not None:
-            return BrandChassis(vendorObj)
+            return BrandChassis(vendorObj, model, block, serialNumber)
         else:
             return None
 
-    def __init__(self, vendorObj):
+    def __init__(self, vendorObj, model, block, serialNumber):
         super().__init__()
 
-        self._vendorObj = None
-        self._model = None
-        self._block = None
-        self._serialNumber = None
+        self._vendorObj = vendorObj
+        self._model = model
+        self._block = block
+        self._serialNumber = serialNumber
 
     @property
     def chassis_type(self):

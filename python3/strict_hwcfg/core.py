@@ -233,7 +233,7 @@ class Seat:
     def get_peripheral_devices(self):
         pass
 
-    def check_config_matchness(self):
+    def match_config(self):
         # FIXME
         cfg = self._parent._seatCfgDict[self._name]
         return []
@@ -291,4 +291,20 @@ def get_device(dev_path):
         ret = vendorObj.device_detect(dev_path)
         if ret is not None:
             return ret
+    return None
+
+
+def get_all_vendors():
+    ret = []
+    for vendorModName in Handy.getVendorModuleNames():
+        vendorObj = Handy.getVendorModule(vendorModName)
+        ret.append(Vendor(vendorObj))
+    return ret
+
+
+def get_vendor(vendor_id):
+    for vendorModName in Handy.getVendorModuleNames():
+        vendorObj = Handy.getVendorModule(vendorModName)
+        if vendor_id == vendorObj.get_id():
+            return Vendor(vendorObj)
     return None

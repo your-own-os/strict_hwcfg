@@ -27,15 +27,18 @@ import json
 
 class SeatHandy:
 
-    @staticmethod
-    def readSeatCfg():
+    MONITOR_LAYOUT_TYPE_HEADLESS = "headless"
+    MONITOR_LAYOUT_TYPE_SINGLE_MONITOR = "single-monitor"
+
+    @classmethod
+    def readSeatCfg(cls):
         cfgFile = "/etc/seat.cfg"
 
         cfgDict = dict()
         if not os.path.exists(cfgFile):
             cfgDict["seat-main"] = {
                 "monitor-layout": {
-                    "type": "single-monitor",
+                    "type": cls.MONITOR_LAYOUT_TYPE_SINGLE_MONITOR,
                 },
                 "peripheral-interface-wildcards": [
                     "*",

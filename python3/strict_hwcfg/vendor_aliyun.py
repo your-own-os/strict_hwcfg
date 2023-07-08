@@ -40,6 +40,9 @@ class HardwareVendorImpl(InternalHardwareVendor):
     def get_name(self):
         return "aliyun"              # FIXME
 
+    def get_all_products(self):
+        return [(x, None) for x in self._MODELS.keys()]
+
     def machine_detect(self):
         manu = Util.dmiDecodeWithCache("system-manufacturer")
         if manu != "Alibaba Cloud":
@@ -62,18 +65,6 @@ class HardwareVendorImpl(InternalHardwareVendor):
 
     def device_detect(self, dev_path):
         return None
-
-    def get_all_products(self):
-        return [(x, None) for x in self._MODELS.keys()]
-
-    def query_service_for(self, model, block, serial_number):
-        assert False
-
-    def query_knowledge_for(self, model, block, konwledge_type):
-        assert False
-
-    def apply_oem_repair(self, model, block, serial_number):
-        assert False
 
 
 

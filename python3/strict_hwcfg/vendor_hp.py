@@ -34,6 +34,9 @@ class HardwareVendorImpl(InternalHardwareVendor):
     def get_name(self):
         return "hp"              # FIXME
 
+    def get_all_products(self):
+        return []
+
     def machine_detect(self):
         manu = Util.dmiDecodeWithCache("system-manufacturer")
         if manu not in ["Hewlett-Packard", "HP"]:
@@ -66,18 +69,6 @@ class HardwareVendorImpl(InternalHardwareVendor):
 
     def device_detect(self, dev_path):
         return None
-
-    def get_all_products(self):
-        return []
-
-    def query_service_for(self, model, block, serial_number):
-        assert False
-
-    def query_knowledge_for(self, model, block, konwledge_type):
-        assert False
-
-    def apply_oem_repair(self, model, block, serial_number):
-        assert False
 
     def _convert_model_name(self, model):
         if model == "HP EliteBook 820 G1":

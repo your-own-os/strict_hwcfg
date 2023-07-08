@@ -40,6 +40,9 @@ class HardwareVendorImpl(InternalHardwareVendor):
     def get_name(self):
         return "asus"              # FIXME
 
+    def get_all_products(self):
+        return [(x, None) for x in self._MODELS.keys()]
+
     def machine_detect(self):
         manuStrList = [
             "ASUSTeK COMPUTER INC.",
@@ -63,18 +66,6 @@ class HardwareVendorImpl(InternalHardwareVendor):
 
     def device_detect(self, dev_path):
         return None
-
-    def get_all_products(self):
-        return [(x, None) for x in self._MODELS.keys()]
-
-    def query_service_for(self, model, block, serial_number):
-        assert False
-
-    def query_knowledge_for(self, model, block, konwledge_type):
-        assert False
-
-    def apply_oem_repair(self, model, block, serial_number):
-        assert False
 
 
     # def _hwSpec(self):

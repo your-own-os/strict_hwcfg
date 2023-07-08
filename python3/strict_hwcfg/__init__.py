@@ -39,7 +39,7 @@ from .core import Chassis
 from .core import BrandChassis
 from .core import AssembledChassis
 
-
+from .core import Seat
 
 from .errors import StorageLayoutError
 from .errors import StorageLayoutCreateError

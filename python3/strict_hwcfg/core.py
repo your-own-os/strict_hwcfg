@@ -105,13 +105,24 @@ class Chassis(abc.ABCS):
     def chassis_type(self):
         pass
 
+    # FIXME: name is bad
     @property
     @abc.abstractmethod
-    def usage(self):                        # FIXME: name is bad
+    def usage(self):                        
         pass
 
+    def get_system_devices(self):
+        pass
+
+    def get_peripheral_interfaces(self):
+        pass
+
+    def get_peripheral_devices(self):
+        pass
+
+    # FIXME?
     def get_device_tree(self):
-        assert False
+        pass
 
     def get_all_seats(self):
         return self._seatDict
@@ -214,6 +225,12 @@ class Seat:
     @property
     def name(self):
         return self._name
+
+    def get_peripheral_interfaces(self):
+        pass
+
+    def get_peripheral_devices(self):
+        pass
 
 
 class BrandChassisVendor:

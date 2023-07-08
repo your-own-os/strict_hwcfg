@@ -23,16 +23,10 @@
 
 import os
 import re
-import uuid
-import time
-import stat
-import psutil
-import crcmod
-import parted
-import struct
+import copy
 import pathlib
-import tempfile
 import subprocess
+import multiprocessing
 
 
 class Util:
@@ -66,16 +60,6 @@ class Util:
                         continue
                     cls._getMachineInfoCache[m.group(1)] = m.group(2).strip("\"")
         return cls._getMachineInfoCache.get(key, None)
-
-
-class _Util:
-
-    @staticmethod
-    def readHwCfgFile(fn, lastUpdateTimeToBeUpdated):
-        if os.path.exists(FmConst.machineInfoFile):
-            with open(fn, "r") as f:
-                return f.read().split("\n")[0]
-        return None
 
 
 class _UtilHwDict:
@@ -126,7 +110,7 @@ class _UtilHwDict:
     @staticmethod
     def _getMemInfo(ret):
         ret["memory"] = {
-            "size": FmUtil.getPhysicalMemorySize(),         # memory size in GiB
+            "size": Util.getPhysicalMemorySize(),         # memory size in GiB
         }
 
     @staticmethod

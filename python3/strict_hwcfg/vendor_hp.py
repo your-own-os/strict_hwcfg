@@ -22,28 +22,15 @@
 
 
 from .util import Util
+from .core import Chassis, BrandChassisVendor
 
 
 class BrandChassisVendorImpl(BrandChassisVendor):
-
-    _MODELS = {
-
-
-
-
-        "T300CHI": (
-            Chassis.TYPE_TABLET,      # chassis type
-        )
-    }
 
     def get_name(self):
         return "hp"              # FIXME
 
     def detect(self):
-        manuStrList = [
-            "ASUSTeK COMPUTER INC.",
-        ]
-
         manu = Util.dmiDecodeWithCache("system-manufacturer")
         if manu not in ["Hewlett-Packard", "HP"]:
             return None

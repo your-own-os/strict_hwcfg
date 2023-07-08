@@ -25,6 +25,11 @@ import os
 import json
 
 
+class Handy:
+
+get_vendor_module_names
+
+
 class SeatHandy:
 
     MONITOR_LAYOUT_TYPE_HEADLESS = "headless"

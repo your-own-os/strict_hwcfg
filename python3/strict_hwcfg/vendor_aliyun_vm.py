@@ -22,6 +22,7 @@
 
 
 from .util import Util
+from .core import Chassis, BrandChassisVendor
 
 
 class BrandChassisVendorImpl(BrandChassisVendor):

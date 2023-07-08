@@ -87,13 +87,24 @@ class Chassis:
     TYPE_HANDSET = 4
     TYPE_HEADLESS = 5
 
+    @classmethod
+    def detect(cls):
+        assert False
+
     def __init__(self):
+        # deprecated
+        self._chassisType = None              # chassis type
         self.arch = None                      # str
-        self.chassis_type = None              # chassis type
         self.hwDict = None                    # dict
         self.kernelCfgRules = None            # ordered-dict(section-name,section-content)
         self.useFlags = None                  # ordered-dict(section-name,section-content)
         self.grubExtraWaitTime = None         # int
+
+    @property
+    def chassis_type(self):
+        return self._chassisType
+
+
 
 
 class HwCfgPcBranded(Chassis):

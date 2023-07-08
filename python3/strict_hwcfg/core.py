@@ -40,7 +40,7 @@ class MachineUsage:
     DATABASE_SERVICE_MONGODB = 9
 
 
-class Chassis(abc.ABC):
+class System(abc.ABC):
 
     """
     self.hwDict example:
@@ -86,7 +86,7 @@ class Chassis(abc.ABC):
 
     @property
     @abc.abstractmethod
-    def chassis_type(self):
+    def system_type(self):
         pass
 
     # FIXME: name is bad
@@ -121,7 +121,7 @@ class Chassis(abc.ABC):
         return ret
 
 
-class BrandChassis(Chassis):
+class BrandSystem(System):
 
     def __init__(self, innerVendorObj, model, block, serialNumber):
         super().__init__()
@@ -132,8 +132,8 @@ class BrandChassis(Chassis):
         self._serialNumber = serialNumber       # can be None
 
     @property
-    def chassis_type(self):
-        return self._innerVendorObj.system_get_chassis_type(self._model, self._block)
+    def system_type(self):
+        return self._innerVendorObj.system_get_type(self._model, self._block)
 
     @property
     def vendor(self):
@@ -159,31 +159,31 @@ class BrandChassis(Chassis):
         assert False
 
 
-class AssembledChassis(Chassis):
+class AssembledSystem(System):
 
     def __init__(self):
         super().__init__()
 
-        self._chassisType = None
+        self._systemType = None
         if True:
             r = Util.getMachineInfoWithCache("CHASSIS")
             if r is not None:
                 if r == "computer":
-                    self._chassisType = Chassis.TYPE_COMPUTER
+                    self._systemType = System.TYPE_COMPUTER
                 elif r == "laptop":
-                    self._chassisType = Chassis.TYPE_LAPTOP
+                    self._systemType = System.TYPE_LAPTOP
                 elif r == "tablet":
-                    self._chassisType = Chassis.TYPE_TABLET
+                    self._systemType = System.TYPE_TABLET
                 elif r == "handset":
-                    self._chassisType = Chassis.TYPE_HANDSET
+                    self._systemType = System.TYPE_HANDSET
                 elif r == "headless":
-                    self._chassisType = Chassis.TYPE_HEADLESS
+                    self._systemType = System.TYPE_HEADLESS
                 else:
                     assert False
 
     @property
-    def chassis_type(self):
-        return self._chassisType
+    def system_type(self):
+        return self._systemType
 
 
 class Device:
@@ -281,8 +281,8 @@ def detect():
         vendorObj = Handy.getVendorModule(vendorModName)
         ret = vendorObj.system_detect()
         if ret is not None:
-            return BrandChassis(vendorObj, *ret)
-    return AssembledChassis()
+            return BrandSystem(vendorObj, *ret)
+    return AssembledSystem()
 
 
 def detect_device(dev_path):

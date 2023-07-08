@@ -41,7 +41,7 @@ class InternalHardwareVendor:
         pass
 
     @abc.abstractmethod
-    def system_get_chassis_type(self, model, block):
+    def system_get_type(self, model, block):
         assert False
 
     @abc.abstractmethod

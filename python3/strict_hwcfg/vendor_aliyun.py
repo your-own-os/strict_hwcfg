@@ -22,7 +22,7 @@
 
 
 from .util import Util
-from .core import Chassis
+from .core import System
 from .handy import InternalHardwareVendor
 
 
@@ -30,7 +30,7 @@ class HardwareVendorImpl(InternalHardwareVendor):
 
     _MODELS = {
         "ecs.t1.small": (
-            Chassis.TYPE_HEADLESS,      # chassis type
+            System.TYPE_HEADLESS,      # system type
         ),
     }
 
@@ -53,7 +53,7 @@ class HardwareVendorImpl(InternalHardwareVendor):
 
         return (model, None, sn)
 
-    def system_get_chassis_type(self, model, block):
+    def system_get_type(self, model, block):
         assert block is None
         return self._MODELS[model]
 

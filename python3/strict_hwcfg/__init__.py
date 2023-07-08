@@ -35,10 +35,10 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from .core import Chassis
-from .core import BrandChassis
-from .core import AssembledChassis
-
+from .core import System
+from .core import BrandSystem
+from .core import AssembledSystem
+from .core import Device
 from .core import Seat
 
 from .core import Vendor

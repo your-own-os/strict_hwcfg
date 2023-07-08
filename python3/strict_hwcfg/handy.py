@@ -37,15 +37,15 @@ class InternalHardwareVendor:
         pass
 
     @abc.abstractmethod
-    def system_detect(self):
+    def machine_detect(self):
         pass
 
     @abc.abstractmethod
-    def system_get_type(self, model, block):
+    def machine_get_type(self, model, block):
         assert False
 
     @abc.abstractmethod
-    def system_get_device_tree_spec(self, model, block):
+    def machine_get_spec(self, model, block):
         assert False
 
     @abc.abstractmethod

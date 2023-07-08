@@ -40,7 +40,7 @@ class MachineUsage:
     DATABASE_SERVICE_MONGODB = 9
 
 
-class System(abc.ABC):
+class Machine(abc.ABC):
 
     """
     self.hwDict example:
@@ -86,7 +86,7 @@ class System(abc.ABC):
 
     @property
     @abc.abstractmethod
-    def system_type(self):
+    def machine_type(self):
         pass
 
     # FIXME: name is bad
@@ -121,7 +121,7 @@ class System(abc.ABC):
         return ret
 
 
-class BrandSystem(System):
+class BrandedMachine(Machine):
 
     def __init__(self, innerVendorObj, model, block, serialNumber):
         super().__init__()
@@ -132,8 +132,8 @@ class BrandSystem(System):
         self._serialNumber = serialNumber       # can be None
 
     @property
-    def system_type(self):
-        return self._innerVendorObj.system_get_type(self._model, self._block)
+    def machine_type(self):
+        return self._innerVendorObj.machine_get_type(self._model, self._block)
 
     @property
     def vendor(self):
@@ -153,37 +153,37 @@ class BrandSystem(System):
         return self._serialNumber
 
     def get_device_tree_spec(self):
-        return self._innerVendorObj.system_get_device_tree_spec(self._model, self._blocks)
+        return self._innerVendorObj.machine_get_spec(self._model, self._blocks)
 
     def get_change_list(self):
         assert False
 
 
-class AssembledSystem(System):
+class AssembledMachine(Machine):
 
     def __init__(self):
         super().__init__()
 
-        self._systemType = None
+        self._machineType = None
         if True:
             r = Util.getMachineInfoWithCache("CHASSIS")
             if r is not None:
                 if r == "computer":
-                    self._systemType = System.TYPE_COMPUTER
+                    self._machineType = Machine.TYPE_COMPUTER
                 elif r == "laptop":
-                    self._systemType = System.TYPE_LAPTOP
+                    self._machineType = Machine.TYPE_LAPTOP
                 elif r == "tablet":
-                    self._systemType = System.TYPE_TABLET
+                    self._machineType = Machine.TYPE_TABLET
                 elif r == "handset":
-                    self._systemType = System.TYPE_HANDSET
+                    self._machineType = Machine.TYPE_HANDSET
                 elif r == "headless":
-                    self._systemType = System.TYPE_HEADLESS
+                    self._machineType = Machine.TYPE_HEADLESS
                 else:
                     assert False
 
     @property
-    def system_type(self):
-        return self._systemType
+    def machine_type(self):
+        return self._machineType
 
 
 class Device:
@@ -281,8 +281,8 @@ def detect():
         vendorObj = Handy.getVendorModule(vendorModName)
         ret = vendorObj.system_detect()
         if ret is not None:
-            return BrandSystem(vendorObj, *ret)
-    return AssembledSystem()
+            return BrandedMachine(vendorObj, *ret)
+    return AssembledMachine()
 
 
 def detect_device(dev_path):

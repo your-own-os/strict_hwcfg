@@ -22,7 +22,7 @@
 
 
 from .util import Util
-from .core import System
+from .core import Machine
 from .handy import InternalHardwareVendor
 
 
@@ -30,7 +30,7 @@ class HardwareVendorImpl(InternalHardwareVendor):
 
     _MODELS = {
         "T300CHI": (
-            System.TYPE_TABLET,      # system type
+            Machine.TYPE_TABLET,      # machine type
         )
     }
 
@@ -40,7 +40,7 @@ class HardwareVendorImpl(InternalHardwareVendor):
     def get_name(self):
         return "asus"              # FIXME
 
-    def system_detect(self):
+    def machine_detect(self):
         manuStrList = [
             "ASUSTeK COMPUTER INC.",
         ]
@@ -54,11 +54,11 @@ class HardwareVendorImpl(InternalHardwareVendor):
 
         return (model, None, sn)
 
-    def system_get_type(self, model, block):
+    def machine_get_type(self, model, block):
         assert block is None
         return self._MODELS[model]
 
-    def system_get_device_tree_spec(self, model, block):
+    def machine_get_spec(self, model, block):
         assert block is None
 
     def device_detect(self, dev_path):

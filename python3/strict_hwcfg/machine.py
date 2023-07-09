@@ -26,6 +26,15 @@ from .util import Util
 from .handy import Handy, SeatHandy
 
 
+def get_machine():
+    for vendorModName in VendorUtil.getVendorModuleNames():
+        vendorObj = VendorUtil.getVendorModule(vendorModName)
+        ret = vendorObj.machine_detect()
+        if ret is not None:
+            return BrandedMachine(vendorObj, *ret)
+    return AssembledMachine()
+
+
 class Machine(abc.ABC):
 
     TYPE_COMPUTER = 1
@@ -133,40 +142,33 @@ class AssembledMachine(Machine):
         return self._machineType
 
 
-class MachineSeat:
 
-    def __init__(self, parent, name):
-        self._parent = parent
-        self._name = name
+class SystemdMachineInfo:
 
-    @property
-    def name(self):
-        return self._name
+    def __init__(self):
+        self._getMachineInfoCache = dict()
 
-    def get_monitor_layout(self):
+    def get(self, key):
+        if self._getMachineInfoCache is not None:
+            return self._getMachineInfoCache.get(key, None)
+
+        self._getMachineInfoCache = dict()
+        if os.path.exists("/etc/machine-info"):
+            with open("/etc/machine-info", "r") as f:
+                for line in f.read().split("\n"):
+                    if line.startswith("#"):
+                        continue
+                    m = re.fullmatch("(.*?)=(.*)", line)
+                    if m is None:
+                        continue
+                    self._getMachineInfoCache[m.group(1)] = m.group(2).strip("\"")
+        return self._getMachineInfoCache.get(key, None)
+
+
+class MachineInfo:
+
+    def __init__(self):
         pass
-
-    def get_peripheral_interfaces(self):
-        pass
-
-    def get_peripheral_devices(self):
-        pass
-
-    def match_config(self):
-        # FIXME
-        cfg = self._parent._seatCfgDict[self._name]
-        return []
-
-
-def get_machine():
-    for vendorModName in VendorUtil.getVendorModuleNames():
-        vendorObj = VendorUtil.getVendorModule(vendorModName)
-        ret = vendorObj.machine_detect()
-        if ret is not None:
-            return BrandedMachine(vendorObj, *ret)
-    return AssembledMachine()
-
-
 
 
 

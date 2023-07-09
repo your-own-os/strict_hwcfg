@@ -51,4 +51,3 @@ from .vendor import get_all_vendors
 
 from .common import ConfigError
 from .common import CheckError
-

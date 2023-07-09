@@ -101,7 +101,7 @@ class VendorUtil:
     def getVendorModule(vendorModuleName):
         try:
             exec("from . import %s" % (vendorModuleName))
-            return eval("%s.HardwareVendorImpl" % (vendorModuleName))
+            return eval("%s.VendorImpl" % (vendorModuleName))
         except ModuleNotFoundError:
             assert False
 

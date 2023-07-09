@@ -23,10 +23,10 @@
 
 from .util import Util
 from .core import Machine
-from .handy import InternalHardwareVendor
+from .handy import InternalVendor
 
 
-class HardwareVendorImpl(InternalHardwareVendor):
+class VendorImpl(InternalVendor):
 
     _MODELS = {
         "T300CHI": (

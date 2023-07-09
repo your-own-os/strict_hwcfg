@@ -21,70 +21,33 @@
 # THE SOFTWARE.
 
 
-import os
-import abc
-import json
+class Seat:
 
+    def __init__(self, parent, name):
+        self._parent = parent
+        self._name = name
 
-class InternalHardwareVendor:
+    @property
+    def name(self):
+        return self._name
 
-    @abc.abstractmethod
-    def get_id(self):
+    def get_monitor_layout(self):
         pass
 
-    @abc.abstractmethod
-    def get_name(self):
+    def get_peripheral_interfaces(self):
         pass
 
-    @abc.abstractmethod
-    def get_all_products(self):
+    def get_peripheral_devices(self):
         pass
 
-    @abc.abstractmethod
-    def machine_detect(self):
-        pass
-
-    @abc.abstractmethod
-    def machine_get_type(self, model, block):
-        assert False
-
-    @abc.abstractmethod
-    def machine_get_spec(self, model, block):
-        assert False
-
-    @abc.abstractmethod
-    def device_detect(self, dev_path):
-        pass
+    def match_config(self):
+        # FIXME
+        cfg = self._parent._seatCfgDict[self._name]
+        return []
 
 
-class Handy:
-
-    @staticmethod
-    def getVendorModuleNames():
-        selfDir = os.path.dirname(os.path.realpath(__file__))
-        ret = []
-        for fn in os.listdir(selfDir):
-            if fn.startswith("vendor_"):
-                assert fn.endswith(".py")
-                ret.append(fn.replace(".py", ""))
-        return sorted(ret)
-
-    @staticmethod
-    def getVendorModule(vendorModuleName):
-        try:
-            exec("from . import %s" % (vendorModuleName))
-            return eval("%s.HardwareVendorImpl" % (vendorModuleName))
-        except ModuleNotFoundError:
-            assert False
-
-    @staticmethod
-    def modName2vendorName(modName):
-        assert modName.startswith("vendor_")
-        return modName[len("vendor_"):].replace("_", "-")
-
-    @staticmethod
-    def vendorName2modName(vendorName):
-        return "vendor_" + vendorName.replace("-", "_")
+def get_current_seat():
+    pass
 
 
 class SeatHandy:

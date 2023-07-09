@@ -48,7 +48,7 @@ class Machine(abc.ABC):
     def get_peripheral_interfaces(self):
         pass
 
-    def get_peripheral_devices(self):
+    def get_peripheral_devices(self, with_offline=False):
         pass
 
     # FIXME?
@@ -133,35 +133,7 @@ class AssembledMachine(Machine):
         return self._machineType
 
 
-class Device:
-
-    def __init__(self, innerVendorObj, model, block, serialNumber):
-        super().__init__()
-
-        self._innerVendorObj = innerVendorObj
-        self._model = model
-        self._block = block                     # can be None
-        self._serialNumber = serialNumber       # can be None
-
-    @property
-    def vendor(self):
-        return Vendor(self._innerVendorObj)
-
-    @property
-    def model(self):
-        return self._model
-
-    @property
-    def block(self):
-        # block are sub-model that are not known to ordinal customers, it's optional
-        return self._block
-
-    @property
-    def serial_number(self):
-        return self._serialNumber
-
-
-class Seat:
+class MachineSeat:
 
     def __init__(self, parent, name):
         self._parent = parent
@@ -186,55 +158,13 @@ class Seat:
         return []
 
 
-class Vendor:
-
-    def __init__(self, internalHardwareVendor):
-        self._i = internalHardwareVendor
-
-    @property
-    def id(self):
-        return self._i.get_id()
-
-    @property
-    def name(self):
-        return self._i.get_name()
-
-    def get_all_products(self):
-        return self._i.get_all_products()
-
-
 def get_machine():
-    for vendorModName in Handy.getVendorModuleNames():
-        vendorObj = Handy.getVendorModule(vendorModName)
+    for vendorModName in VendorUtil.getVendorModuleNames():
+        vendorObj = VendorUtil.getVendorModule(vendorModName)
         ret = vendorObj.machine_detect()
         if ret is not None:
             return BrandedMachine(vendorObj, *ret)
     return AssembledMachine()
-
-
-def get_device(dev_path):
-    for vendorModName in Handy.getVendorModuleNames():
-        vendorObj = Handy.getVendorModule(vendorModName)
-        ret = vendorObj.device_detect(dev_path)
-        if ret is not None:
-            return ret
-    return None
-
-
-def get_all_vendors():
-    ret = []
-    for vendorModName in Handy.getVendorModuleNames():
-        vendorObj = Handy.getVendorModule(vendorModName)
-        ret.append(Vendor(vendorObj))
-    return ret
-
-
-def get_vendor(vendor_id):
-    for vendorModName in Handy.getVendorModuleNames():
-        vendorObj = Handy.getVendorModule(vendorModName)
-        if vendor_id == vendorObj.get_id():
-            return Vendor(vendorObj)
-    return None
 
 
 

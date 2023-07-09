@@ -41,15 +41,14 @@ from .core import AssembledMachine
 
 from .core import Device
 
-from .core import Seat
+from .core import MachineSeat
 
-from .core import Vendor
+from .vendor import Vendor
+from .vendor import get_vendor
+from .vendor import get_all_vendors
 
 from .errors import ConfigError
 from .errors import CheckError
-
-from .core import get_vendor
-from .core import get_all_vendors
 
 from .core import get_machine
 from .core import get_device

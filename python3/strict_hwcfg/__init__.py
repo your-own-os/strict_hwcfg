@@ -35,21 +35,20 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from .core import Machine
-from .core import BrandedMachine
-from .core import AssembledMachine
+from .machine import get_machine
+from .machine import Machine
+from .machine import BrandedMachine
+from .machine import AssembledMachine
 
-from .core import Device
+from .device import get_device
+from .device import Device
 
-from .core import MachineSeat
+from .seat import Seat
 
 from .vendor import Vendor
 from .vendor import get_vendor
 from .vendor import get_all_vendors
 
-from .errors import ConfigError
-from .errors import CheckError
-
-from .core import get_machine
-from .core import get_device
+from .common import ConfigError
+from .common import CheckError
 

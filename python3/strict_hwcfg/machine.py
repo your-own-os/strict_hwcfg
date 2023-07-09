@@ -57,7 +57,7 @@ class Machine(abc.ABC):
     def get_peripheral_interfaces(self):
         pass
 
-    def get_peripheral_devices(self, with_offline=False):
+    def get_peripheral_devices(self, including_offline=False):
         pass
 
     # FIXME?
@@ -140,36 +140,6 @@ class AssembledMachine(Machine):
     @property
     def machine_type(self):
         return self._machineType
-
-
-
-class SystemdMachineInfo:
-
-    def __init__(self):
-        self._getMachineInfoCache = dict()
-
-    def get(self, key):
-        if self._getMachineInfoCache is not None:
-            return self._getMachineInfoCache.get(key, None)
-
-        self._getMachineInfoCache = dict()
-        if os.path.exists("/etc/machine-info"):
-            with open("/etc/machine-info", "r") as f:
-                for line in f.read().split("\n"):
-                    if line.startswith("#"):
-                        continue
-                    m = re.fullmatch("(.*?)=(.*)", line)
-                    if m is None:
-                        continue
-                    self._getMachineInfoCache[m.group(1)] = m.group(2).strip("\"")
-        return self._getMachineInfoCache.get(key, None)
-
-
-class MachineInfo:
-
-    def __init__(self):
-        pass
-
 
 
     """

@@ -29,6 +29,14 @@ import subprocess
 import multiprocessing
 
 
+class ConfigError(Exception):
+    pass
+
+
+class CheckError(Exception):
+    pass
+
+
 class Util:
 
     _dmiDecodeCache = dict()

@@ -28,39 +28,6 @@ from .handy import Handy, SeatHandy
 
 class Machine(abc.ABC):
 
-    """
-    self.hwDict example:
-    {
-        "mobo": {
-            "vendor": "Asrock",
-            "model": "X399 Fatality Professional Gaming",
-        },
-        "cpu": {
-            "vendor": "Intel",
-            "model": "i7-4600U",
-            "cores": 4,
-        },
-        "memory: {
-            "size": 16,             # in GiB
-        },
-        "gpu": {
-
-
-        },
-        "worker-gpu": {
-
-
-        },
-        "fan": {
-            "only-fan": {
-                "model": "Embedded",
-                "power": "weak",
-            },
-        }
-
-    }
-    """
-
     TYPE_COMPUTER = 1
     TYPE_LAPTOP = 2
     TYPE_TABLET = 3
@@ -268,3 +235,40 @@ def get_vendor(vendor_id):
         if vendor_id == vendorObj.get_id():
             return Vendor(vendorObj)
     return None
+
+
+
+
+
+    """
+    self.hwDict example:
+    {
+        "mobo": {
+            "vendor": "Asrock",
+            "model": "X399 Fatality Professional Gaming",
+        },
+        "cpu": {
+            "vendor": "Intel",
+            "model": "i7-4600U",
+            "cores": 4,
+        },
+        "memory: {
+            "size": 16,             # in GiB
+        },
+        "gpu": {
+
+
+        },
+        "worker-gpu": {
+
+
+        },
+        "fan": {
+            "only-fan": {
+                "model": "Embedded",
+                "power": "weak",
+            },
+        }
+
+    }
+    """

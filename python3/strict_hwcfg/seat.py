@@ -23,8 +23,7 @@
 
 class Seat:
 
-    def __init__(self, parent, name):
-        self._parent = parent
+    def __init__(self, name):
         self._name = name
 
     @property
@@ -42,11 +41,19 @@ class Seat:
 
     def match_config(self):
         # FIXME
-        cfg = self._parent._seatCfgDict[self._name]
+        cfgDict = SeatHandy.readSeatCfg()
         return []
 
 
-def get_current_seat():
+def get_all_seat_names():
+    pass
+
+
+def get_current_seat_name():
+    pass
+
+
+def get_seat(seat_name):
     pass
 
 

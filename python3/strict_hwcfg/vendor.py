@@ -23,8 +23,8 @@
 
 class Vendor:
 
-    def __init__(self, internalHardwareVendor):
-        self._i = internalHardwareVendor
+    def __init__(self, internalVendor):
+        self._i = internalVendor
 
     @property
     def id(self):
@@ -38,7 +38,7 @@ class Vendor:
         return self._i.get_all_products()
 
 
-class InternalHardwareVendor:
+class InternalVendor:
 
     @abc.abstractmethod
     def get_id(self):
@@ -71,21 +71,21 @@ class InternalHardwareVendor:
 
 def get_all_vendors():
     ret = []
-    for vendorModName in Handy.getVendorModuleNames():
-        vendorObj = Handy.getVendorModule(vendorModName)
+    for vendorModName in VendorUtil.getVendorModuleNames():
+        vendorObj = VendorUtil.getVendorModule(vendorModName)
         ret.append(Vendor(vendorObj))
     return ret
 
 
 def get_vendor(vendor_id):
-    for vendorModName in Handy.getVendorModuleNames():
-        vendorObj = Handy.getVendorModule(vendorModName)
+    for vendorModName in VendorUtil.getVendorModuleNames():
+        vendorObj = VendorUtil.getVendorModule(vendorModName)
         if vendor_id == vendorObj.get_id():
             return Vendor(vendorObj)
     return None
 
 
-class Handy:
+class VendorUtil:
 
     @staticmethod
     def getVendorModuleNames():

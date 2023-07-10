@@ -20,6 +20,8 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
+import os
+from gi.repository import Gio
 
 class Seat:
 
@@ -46,13 +48,36 @@ class Seat:
 
 
 def get_seat_names():
-    pass
+    obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                         Gio.DBusProxyFlags.NONE,
+                                         None,
+                                         "org.freedesktop.login1",            # bus_name
+                                         "/org/freedesktop/login1",           # object_path
+                                         "org.freedesktop.login1.Manager")    # interface_name
+    ret = obj.ListSeats("a(so)")
+    return [x[0] for x in ret]
 
 
 def get_current_seat_name():
-    pass
+    obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                         Gio.DBusProxyFlags.NONE,
+                                         None,
+                                         "org.freedesktop.login1",            # bus_name
+                                         "/org/freedesktop/login1",           # object_path
+                                         "org.freedesktop.login1.Manager")    # interface_name
+    session = obj.GetSessionByPID("o", os.pid())
+
+    obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                         Gio.DBusProxyFlags.NONE,
+                                         None,
+                                         "org.freedesktop.login1",            # bus_name
+                                         session,                             # object_path
+                                         'org.freedesktop.DBus.Properties')   # interface_name
+    seatName = obj.Get('(so)', 'org.freedesktop.login1', 'Seat')[0]
+
+    return seatName
 
 
 def get_seat(seat_name):
-    pass
-
+    # FIXME: should check that seat_name is valid?
+    return Seat(seat_name)

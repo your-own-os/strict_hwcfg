@@ -68,7 +68,7 @@ def die(msg):
 def doShowInfo():
     bVerbose = ("-v" in sys.argv or "--verbose" in sys.argv)
 
-    for obj in libdatadisks.probe_data_disks():
+    for obj in strict_hwcfg.get_all_seats():
         print("Device: %s" % (obj.dev_path))
 
         if obj.label is not None:
@@ -92,15 +92,11 @@ def doShowInfo():
         print("")
 
 
-def doAccess():
+def doAdd():
     assert False
 
 
-def doEject():
-    assert False
-
-
-def doFormat():
+def doForget():
     assert False
 
 
@@ -122,25 +118,18 @@ if __name__ == '__main__':
         doShowInfo()
         sys.exit(0)
 
-    if op == "access":
+    if op == "add":
         if len(sys.argv) >= 3 and sys.argv[2] == "--help":
             usage()
             sys.exit(0)
-        doAccess()
+        doAdd()
         sys.exit(0)
 
-    if op == "eject":
+    if op == "forget":
         if len(sys.argv) >= 3 and sys.argv[2] == "--help":
             usage()
             sys.exit(0)
-        doEject()
-        sys.exit(0)
-
-    if op == "reformat":
-        if len(sys.argv) >= 3 and sys.argv[2] == "--help":
-            usage()
-            sys.exit(0)
-        doFormat()
+        doForget()
         sys.exit(0)
 
     die('Invalid operation.')

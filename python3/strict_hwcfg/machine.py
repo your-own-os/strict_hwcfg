@@ -22,8 +22,9 @@
 
 
 import abc
-from .util import Util
-from .handy import Handy, SeatHandy
+from gi.repository import Gio
+from .commmon import Util
+from .seat import Seat
 
 
 def get_machine():
@@ -44,7 +45,15 @@ class Machine(abc.ABC):
     TYPE_HEADLESS = 5
 
     def __init__(self):
-        self._seatCfgDict = SeatHandy.readSeatCfg()
+        self._seatDict = dict()
+
+        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                            Gio.DBusProxyFlags.NONE,
+                                            None,
+                                            "org.freedesktop.login1",            # bus_name
+                                            "/org/freedesktop/login1",           # object_path
+                                            "org.freedesktop.login1.Manager")    # interface_name
+        self._seatDict = {x[0]: Seat(x[0]) for x in obj.ListSeats("a(so)")}
 
     @property
     @abc.abstractmethod

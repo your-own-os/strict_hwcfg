@@ -1,16 +1,16 @@
 #!/usr/bin/python3
 
 import sys
-import dis.commons.common
+import distutils.util
 try:
     # First try to load most advanced setuptools setup.
     from setuptools import setup
 except:
     # Fall back if setuptools is not installed.
-    from dis.commons.core import setup
+    from distutils.core import setup
 
 # check linux platform
-platform = dis.commons.common.get_platform()
+platform = distutils.util.get_platform()
 if not platform.startswith('linux'):
     sys.stderr.write("This module is not available on %s\n" % platform)
     sys.exit(1)

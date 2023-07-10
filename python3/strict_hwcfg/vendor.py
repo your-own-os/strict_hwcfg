@@ -73,7 +73,7 @@ class InternalVendor:
         pass
 
 
-def get_vendors():
+def get_all_vendors():
     ret = []
     for vendorModName in VendorUtil.getVendorModuleNames():
         vendorObj = VendorUtil.getVendorModule(vendorModName)

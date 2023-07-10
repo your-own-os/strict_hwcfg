@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .util import Util
+from .common import Util
 from .core import Machine
 from .handy import InternalVendor
 

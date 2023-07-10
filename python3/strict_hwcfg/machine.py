@@ -22,7 +22,7 @@
 
 
 import abc
-from .util import Util
+from .common import Util
 from .common import SeatHandy
 from .vendor import Vendor, VendorUtil
 

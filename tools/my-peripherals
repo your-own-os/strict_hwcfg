@@ -68,27 +68,8 @@ def die(msg):
 def doShowInfo():
     bVerbose = ("-v" in sys.argv or "--verbose" in sys.argv)
 
-    for obj in strict_hwcfg.get_all_seats():
-        print("Device: %s" % (obj.dev_path))
-
-        if obj.label is not None:
-            print("Label: %s" % (obj.label))
-
-        if bVerbose:
-            print("PartitionTableType: %s" % (obj.partition_table_type))
-            print("FileSystem: %s" % (obj.fs))
-            print("FileSystem-UUID: %s" % (obj.fs_uuid))
-
-        if obj.get_mount_point() is not None:
-            total, used = Util.getBlkDevCapacity(obj.get_partition_dev_path())
-            print("Size: %s (%s used)" % (Util.formatSize(total), Util.formatSize(used)))
-        else:
-            sz = Util.getBlkDevSize(obj.get_partition_dev_path())
-            print("Size: %s" % (Util.formatSize(sz)))
-
-        if obj.get_mount_point() is not None:
-            print("Mountpoint: %s%s" % (obj.get_mount_point(), " (read-only)" if obj.is_read_only() else ""))
-
+    for seat in strict_hwcfg.get_all_seats():
+        print("Name: %s" % (seat.name))
         print("")
 
 

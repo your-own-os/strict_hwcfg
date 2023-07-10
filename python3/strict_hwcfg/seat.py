@@ -75,7 +75,7 @@ def get_all_seats():
                                          "org.freedesktop.login1",            # bus_name
                                          "/org/freedesktop/login1",           # object_path
                                          "org.freedesktop.login1.Manager")    # interface_name
-    ret = obj.ListSeats()
+    ret = obj.ListSeats()                                                     # return type "a(so)"
     return [Seat(x[0]) for x in ret]
 
 

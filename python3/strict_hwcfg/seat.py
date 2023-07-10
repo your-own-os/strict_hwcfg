@@ -22,6 +22,7 @@
 
 import os
 from gi.repository import Gio
+from .common import SeatHandy
 
 class Seat:
 

@@ -21,6 +21,8 @@
 # THE SOFTWARE.
 
 
+from .vendor import Vendor, VendorUtil
+
 
 def get_device(dev_path):
     for vendorModName in VendorUtil.getVendorModuleNames():
@@ -57,40 +59,3 @@ class Device:
     @property
     def serial_number(self):
         return self._serialNumber
-
-
-class PeripheralInfo:
-
-    def __init__(self, user_id, user_name):
-        if user_id is None:
-            assert user_name is None
-            self._userId = None
-            self._cfgFileList = [
-                "/etc/strict_hwcfg/peripherals.json",
-            ]
-        else:
-            self._userId = user_id
-            self._userName = user_name
-            self._cfgFileList = [
-                "/etc/strict_hwcfg/peripherals.json",
-                "/home/%s/.config/strict_hwcfg/peripherals.json" % (user_name),
-            ]
-        
-    def get_all_records(self):
-        ret = dict()
-        for cfgFile in self._cfgFileList:
-            if os.path.exists(cfgFile):
-                with open(cfgFile) as f:
-                    ret.update(json.load(f))
-        return ret
-
-    def add_record(self, match, label):
-        pass
-
-    def remove_record(self, match):
-        pass
-
-    def remove_all_records(self):
-        for cfgFile in reversed(self._cfgFileList):
-            if os.path.exists(cfgFile):
-                os.unlink(cfgFile)

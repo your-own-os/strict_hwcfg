@@ -23,7 +23,8 @@
 
 import abc
 from .util import Util
-from .handy import Handy, SeatHandy
+from .common import SeatHandy
+from .vendor import Vendor, VendorUtil
 
 
 def get_machine():

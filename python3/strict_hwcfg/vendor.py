@@ -21,6 +21,10 @@
 # THE SOFTWARE.
 
 
+import os
+import abc
+
+
 class Vendor:
 
     def __init__(self, internalVendor):

@@ -48,17 +48,6 @@ class Seat:
         return []
 
 
-def get_seat_names():
-    obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                         Gio.DBusProxyFlags.NONE,
-                                         None,
-                                         "org.freedesktop.login1",            # bus_name
-                                         "/org/freedesktop/login1",           # object_path
-                                         "org.freedesktop.login1.Manager")    # interface_name
-    ret = obj.ListSeats("a(so)")
-    return [x[0] for x in ret]
-
-
 def get_current_seat_name():
     obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
                                          Gio.DBusProxyFlags.NONE,
@@ -77,6 +66,17 @@ def get_current_seat_name():
     seatName = obj.Get('(so)', 'org.freedesktop.login1', 'Seat')[0]
 
     return seatName
+
+
+def get_all_seats():
+    obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                         Gio.DBusProxyFlags.NONE,
+                                         None,
+                                         "org.freedesktop.login1",            # bus_name
+                                         "/org/freedesktop/login1",           # object_path
+                                         "org.freedesktop.login1.Manager")    # interface_name
+    ret = obj.ListSeats("a(so)")
+    return [Seat(x[0]) for x in ret]
 
 
 def get_seat(seat_name):

@@ -28,21 +28,21 @@ import strict_hwcfg
 def usage():
     if len(sys.argv) == 1 or (len(sys.argv) == 2 and sys.argv[1] == "--help"):
         print('Usage:')
-        print("   my-peripherals list    - list your peripheral collection")
-        print("   my-peripherals add     - add a device into your peripheral collection")
-        print("   my-peripherals forget  - remove a peripheral from your peripheral collection")
+        print("   peripherals list    - list your peripheral collection")
+        print("   peripherals add     - add a device into your peripheral collection")
+        print("   peripherals forget  - remove a peripheral from your peripheral collection")
         print('')
         return
 
     if len(sys.argv) == 3 and sys.argv[1] == "list" and sys.argv[2] == "--help":
         print('Usage:')
-        print('   my-peripherals list [-v|--verbose]')
+        print('   peripherals list [-v|--verbose]')
         print('')
         return
 
     if len(sys.argv) == 3 and sys.argv[1] == "add" and sys.argv[2] == "--help":
         print('Usage:')
-        print('   my-peripherals add [DEVICE] [--label LABEL]')
+        print('   peripherals add [DEVICE] [--label LABEL]')
         print('')
         print('This command add the specified device into your peripheral collection. You can also')
         print('set a label for it, or use the generated default label.')
@@ -51,13 +51,49 @@ def usage():
 
     if len(sys.argv) == 3 and sys.argv[1] == "forget" and sys.argv[2] == "--help":
         print('Usage:')
-        print('   my-peripherals forget [--id ID | --label LABEL]')
+        print('   peripherals forget [--id ID | --label LABEL]')
         print('')
         print('This command remove this specified device into your peripheral database.')
         print('')
         return
 
     assert False
+
+
+class Util:
+
+    @staticmethod
+    def get_current_seat_name():
+        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                            Gio.DBusProxyFlags.NONE,
+                                            None,
+                                            "org.freedesktop.login1",            # bus_name
+                                            "/org/freedesktop/login1",           # object_path
+                                            "org.freedesktop.login1.Manager")    # interface_name
+        session = obj.GetSessionByPID("o", os.pid())
+
+        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                            Gio.DBusProxyFlags.NONE,
+                                            None,
+                                            "org.freedesktop.login1",            # bus_name
+                                            session,                             # object_path
+                                            'org.freedesktop.DBus.Properties')   # interface_name
+        seatName = obj.Get('(so)', 'org.freedesktop.login1', 'Seat')[0]
+
+        return seatName
+
+    @staticmethod
+    def get_all_seats():
+        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                            Gio.DBusProxyFlags.NONE,
+                                            None,
+                                            "org.freedesktop.login1",            # bus_name
+                                            "/org/freedesktop/login1",           # object_path
+                                            "org.freedesktop.login1.Manager")    # interface_name
+        ret = obj.ListSeats()                                                     # return type "a(so)"
+        return [Seat(x[0]) for x in ret]
+
+
 
 
 def die(msg):
@@ -68,39 +104,16 @@ def die(msg):
 def doShowInfo():
     bVerbose = ("-v" in sys.argv or "--verbose" in sys.argv)
 
-    for obj in libdatadisks.probe_data_disks():
-        print("Device: %s" % (obj.dev_path))
-
-        if obj.label is not None:
-            print("Label: %s" % (obj.label))
-
-        if bVerbose:
-            print("PartitionTableType: %s" % (obj.partition_table_type))
-            print("FileSystem: %s" % (obj.fs))
-            print("FileSystem-UUID: %s" % (obj.fs_uuid))
-
-        if obj.get_mount_point() is not None:
-            total, used = Util.getBlkDevCapacity(obj.get_partition_dev_path())
-            print("Size: %s (%s used)" % (Util.formatSize(total), Util.formatSize(used)))
-        else:
-            sz = Util.getBlkDevSize(obj.get_partition_dev_path())
-            print("Size: %s" % (Util.formatSize(sz)))
-
-        if obj.get_mount_point() is not None:
-            print("Mountpoint: %s%s" % (obj.get_mount_point(), " (read-only)" if obj.is_read_only() else ""))
-
+    for seat in strict_hwcfg.get_all_seats():
+        print("Name: %s" % (seat.name))
         print("")
 
 
-def doAccess():
+def doAdd():
     assert False
 
 
-def doEject():
-    assert False
-
-
-def doFormat():
+def doForget():
     assert False
 
 
@@ -122,25 +135,18 @@ if __name__ == '__main__':
         doShowInfo()
         sys.exit(0)
 
-    if op == "access":
+    if op == "add":
         if len(sys.argv) >= 3 and sys.argv[2] == "--help":
             usage()
             sys.exit(0)
-        doAccess()
+        doAdd()
         sys.exit(0)
 
-    if op == "eject":
+    if op == "forget":
         if len(sys.argv) >= 3 and sys.argv[2] == "--help":
             usage()
             sys.exit(0)
-        doEject()
-        sys.exit(0)
-
-    if op == "reformat":
-        if len(sys.argv) >= 3 and sys.argv[2] == "--help":
-            usage()
-            sys.exit(0)
-        doFormat()
+        doForget()
         sys.exit(0)
 
     die('Invalid operation.')

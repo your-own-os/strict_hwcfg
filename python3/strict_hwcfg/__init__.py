@@ -43,14 +43,12 @@ from .machine import AssembledMachine
 from .device import get_device
 from .device import Device
 
-from .seat import get_all_seats
 from .seat import get_seat
-from .seat import get_current_seat
 from .seat import Seat
 
-from .vendor import Vendor
-from .vendor import get_vendor
 from .vendor import get_all_vendors
+from .vendor import get_vendor
+from .vendor import Vendor
 
 from .common import ConfigError
 from .common import CheckError

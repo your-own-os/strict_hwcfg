@@ -22,9 +22,9 @@
 
 
 import abc
-from gi.repository import Gio
-from .commmon import Util
-from .seat import Seat
+from .common import Util
+from .common import SeatHandy
+from .vendor import Vendor, VendorUtil
 
 
 def get_machine():

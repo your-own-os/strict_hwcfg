@@ -44,7 +44,8 @@ setup(
     package_dir={
         'strict_hwcfg': 'python3/strict_hwcfg',
     },
-    # scripts=[
-    #     'tools/strict_hwcfg',
-    # ],
+    scripts=[
+        'tools/my-machine',
+        'tools/my-peripherals',
+    ],
 )

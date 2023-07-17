@@ -21,100 +21,47 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
+
+import os
 import sys
-import strict_hwcfg
+from gi import Gio
+
+
+# FIXME: should not belong to this project
 
 
 def usage():
-    if len(sys.argv) == 1 or (len(sys.argv) == 2 and sys.argv[1] == "--help"):
-        print('Usage:')
-        print("   peripherals list    - list your peripheral collection")
-        print("   peripherals add     - add a device into your peripheral collection")
-        print("   peripherals forget  - remove a peripheral from your peripheral collection")
-        print('')
-        return
-
-    if len(sys.argv) == 3 and sys.argv[1] == "list" and sys.argv[2] == "--help":
-        print('Usage:')
-        print('   peripherals list [-v|--verbose]')
-        print('')
-        return
-
-    if len(sys.argv) == 3 and sys.argv[1] == "add" and sys.argv[2] == "--help":
-        print('Usage:')
-        print('   peripherals add [DEVICE] [--label LABEL]')
-        print('')
-        print('This command add the specified device into your peripheral collection. You can also')
-        print('set a label for it, or use the generated default label.')
-        print('')
-        return
-
-    if len(sys.argv) == 3 and sys.argv[1] == "forget" and sys.argv[2] == "--help":
-        print('Usage:')
-        print('   peripherals forget [--id ID | --label LABEL]')
-        print('')
-        print('This command remove this specified device into your peripheral database.')
-        print('')
-        return
-
-    assert False
+    print('Usage:')
+    print("   peripherals [-v|--verbose] - show peripheral collection of the current seat")
 
 
-class Util:
+def get_current_seat_name():
+    obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                        Gio.DBusProxyFlags.NONE,
+                                        None,
+                                        "org.freedesktop.login1",            # bus_name
+                                        "/org/freedesktop/login1",           # object_path
+                                        "org.freedesktop.login1.Manager")    # interface_name
+    session = obj.GetSessionByPID("o", os.pid())
 
-    @staticmethod
-    def get_current_seat_name():
-        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                            Gio.DBusProxyFlags.NONE,
-                                            None,
-                                            "org.freedesktop.login1",            # bus_name
-                                            "/org/freedesktop/login1",           # object_path
-                                            "org.freedesktop.login1.Manager")    # interface_name
-        session = obj.GetSessionByPID("o", os.pid())
+    obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                        Gio.DBusProxyFlags.NONE,
+                                        None,
+                                        "org.freedesktop.login1",            # bus_name
+                                        session,                             # object_path
+                                        'org.freedesktop.DBus.Properties')   # interface_name
+    seatName = obj.Get('(so)', 'org.freedesktop.login1', 'Seat')[0]
 
-        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                            Gio.DBusProxyFlags.NONE,
-                                            None,
-                                            "org.freedesktop.login1",            # bus_name
-                                            session,                             # object_path
-                                            'org.freedesktop.DBus.Properties')   # interface_name
-        seatName = obj.Get('(so)', 'org.freedesktop.login1', 'Seat')[0]
-
-        return seatName
-
-    @staticmethod
-    def get_all_seats():
-        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                            Gio.DBusProxyFlags.NONE,
-                                            None,
-                                            "org.freedesktop.login1",            # bus_name
-                                            "/org/freedesktop/login1",           # object_path
-                                            "org.freedesktop.login1.Manager")    # interface_name
-        ret = obj.ListSeats()                                                     # return type "a(so)"
-        return [Seat(x[0]) for x in ret]
+    return seatName
 
 
+def get_peripheral_show_info(peripheral):
+    return ""
 
 
 def die(msg):
     print(msg, file=sys.stderr)
     sys.exit(1)
-
-
-def doShowInfo():
-    bVerbose = ("-v" in sys.argv or "--verbose" in sys.argv)
-
-    for seat in strict_hwcfg.get_all_seats():
-        print("Name: %s" % (seat.name))
-        print("")
-
-
-def doAdd():
-    assert False
-
-
-def doForget():
-    assert False
 
 
 if __name__ == '__main__':
@@ -126,27 +73,16 @@ if __name__ == '__main__':
         usage()
         sys.exit(0)
 
-    op = sys.argv[1]
+    bVerbose = False
+    if len(sys.argv) >= 2 and sys.argv[2] in ["-v", "--verbose"]:
+        bVerbos = True
 
-    if op == "list":
-        if len(sys.argv) >= 3 and sys.argv[2] == "--help":
-            usage()
-            sys.exit(0)
-        doShowInfo()
-        sys.exit(0)
+    seatName = get_current_seat_name()
+    if seatName is not None:
+        print("You are on seat %s." % (seatName))
+        for i in range(0, 100):
+            print("  Peripheral %d: %s" % (i, get_peripheral_show_info(i)))
+    else:
+        print("Currently you are not on any seat, you have no peripheral, sorry.")
 
-    if op == "add":
-        if len(sys.argv) >= 3 and sys.argv[2] == "--help":
-            usage()
-            sys.exit(0)
-        doAdd()
-        sys.exit(0)
-
-    if op == "forget":
-        if len(sys.argv) >= 3 and sys.argv[2] == "--help":
-            usage()
-            sys.exit(0)
-        doForget()
-        sys.exit(0)
-
-    die('Invalid operation.')
+    sys.exit(0)

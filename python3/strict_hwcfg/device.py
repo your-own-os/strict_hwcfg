@@ -24,15 +24,6 @@
 from .vendor import Vendor, VendorUtil
 
 
-def get_device(dev_path):
-    for vendorModName in VendorUtil.getVendorModuleNames():
-        vendorObj = VendorUtil.getVendorModule(vendorModName)
-        ret = vendorObj.device_detect(dev_path)
-        if ret is not None:
-            return ret
-    return None
-
-
 class Device:
 
     def __init__(self, innerVendorObj, model, block, serialNumber):
@@ -59,3 +50,19 @@ class Device:
     @property
     def serial_number(self):
         return self._serialNumber
+
+    @property
+    def description(self):
+        pass
+
+    def get_interfaces(self):
+        pass
+
+    def get_interface_description(self):
+        pass
+
+    def set_description(self, description):
+        pass
+
+    def set_description_for_interface(self):
+        pass

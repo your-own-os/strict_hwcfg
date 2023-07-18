@@ -41,20 +41,20 @@ def usage():
 
 def get_current_seat_name():
     obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                        Gio.DBusProxyFlags.NONE,
-                                        None,
-                                        "org.freedesktop.login1",            # bus_name
-                                        "/org/freedesktop/login1",           # object_path
-                                        "org.freedesktop.login1.Manager")    # interface_name
-    session = obj.GetSessionByPID("o", os.pid())
+                                         Gio.DBusProxyFlags.NONE,
+                                         None,
+                                         "org.freedesktop.login1",            # bus_name
+                                         "/org/freedesktop/login1",           # object_path
+                                         "org.freedesktop.login1.Manager")    # interface_name
+    session = obj.GetSessionByPID(os.getpid())
 
     obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                        Gio.DBusProxyFlags.NONE,
-                                        None,
-                                        "org.freedesktop.login1",            # bus_name
-                                        session,                             # object_path
-                                        'org.freedesktop.DBus.Properties')   # interface_name
-    seatName = obj.Get('(so)', 'org.freedesktop.login1', 'Seat')[0]
+                                         Gio.DBusProxyFlags.NONE,
+                                         None,
+                                         "org.freedesktop.login1",            # bus_name
+                                         session,                             # object_path
+                                         'org.freedesktop.DBus.Properties')   # interface_name
+    seatName = obj.Get('org.freedesktop.login1', 'Seat')[0]
 
     return seatName
 

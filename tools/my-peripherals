@@ -24,7 +24,7 @@
 
 import os
 import sys
-from gi import Gio
+from gi.repository import Gio
 
 
 class Peripheral:
@@ -95,11 +95,7 @@ def die(msg):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) <= 1:
-        usage()
-        sys.exit(1)
-
-    if sys.argv[1] == "--help":
+    if len(sys.argv) > 1 and sys.argv[1] == "--help":
         usage()
         sys.exit(0)
 

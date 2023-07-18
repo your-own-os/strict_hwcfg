@@ -60,6 +60,10 @@ class Machine(abc.ABC):
     def machine_type(self):
         pass
 
+    @property
+    def description(self):
+        pass
+
     def get_system_devices(self):
         pass
 
@@ -79,11 +83,6 @@ class Machine(abc.ABC):
 
     def get_seat(self, seat_name):
         return self._seatCfgDict[seat_name]
-
-    def generate_udev_rules(self):
-        ret = dict()
-        ret.update(SeatHandy.generateUdevRules(self._seatCfgDict))
-        return ret
 
 
 class BrandedMachine(Machine):

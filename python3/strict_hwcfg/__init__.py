@@ -36,14 +36,13 @@ __version__ = "0.0.1"
 
 
 from .machine import get_machine
+
 from .machine import Machine
 from .machine import BrandedMachine
 from .machine import AssembledMachine
 
-from .device import get_device
 from .device import Device
 
-from .seat import get_seat
 from .seat import Seat
 
 from .vendor import get_all_vendors

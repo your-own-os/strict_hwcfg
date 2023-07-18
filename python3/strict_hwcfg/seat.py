@@ -25,11 +25,6 @@ from gi.repository import Gio
 from .common import SeatHandy
 
 
-def get_seat(seat_name):
-    # FIXME: should check that seat_name is valid?
-    return Seat(seat_name)
-
-
 class Seat:
 
     def __init__(self, name):
@@ -47,8 +42,3 @@ class Seat:
 
     def get_peripheral_devices(self):
         pass
-
-    def match_config(self):
-        # FIXME
-        cfgDict = SeatHandy.readSeatCfg()
-        return []

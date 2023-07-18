@@ -26,6 +26,14 @@ import os
 import sys
 from gi import Gio
 
+
+class Peripheral:
+
+    def __init__(self):
+        self.name = None
+        self.status = None
+
+
 def usage():
     print('Usage:')
     print('   my-peripherals [-v|--verbose]')
@@ -51,8 +59,34 @@ def get_current_seat_name():
     return seatName
 
 
-def get_peripheral_show_info(peripheral):
-    return ""
+# FIXME: we assume all peripheral belongs to a seat, we will support peripherals that (exclusively or shared) belongs to multiple seats
+def get_peripheral_name_list(seatName):
+    cfgFile = os.path.join("/etc/udev/rules.d/72-%s.rules" % (seatName))
+    if not os.path.exists(cfgFile):
+        return []
+
+    jsonStr = ""
+    if True:
+        bFlag = False
+        for line in pathlib.Path(cfgFile).read_text().split("\n"):
+            if line == "# peripheral":
+                bFlag = True
+                continue
+            if not bFlag:
+                continue
+            if line.rstrip() == "#":
+                break
+            assert line.startswith("#")
+            jsonStr += line[1:]
+
+    if jsonStr == "":
+        return []
+
+    return json.loads(jsonStr)      # returns a name list
+
+
+def get_peripheral_status(seatName, peripheralName):
+    return "Offline"
 
 
 def die(msg):
@@ -76,8 +110,16 @@ if __name__ == '__main__':
     seatName = get_current_seat_name()
     if seatName is not None:
         print("You are on seat %s." % (seatName))
-        for i in range(0, 100):
-            print("  Peripheral %d: %s" % (i, get_peripheral_show_info(i)))
+        print("  Id              Peripheral Name             Status")
+        i = 1
+        for peripheralName in get_peripheral_name_list(seatName):
+            buf = "  %s" % (str(i))
+            buf += " " * (16 - len(str(i)))
+            buf += peripheralName
+            buf += " " * (28 - len(peripheralName))
+            buf += get_peripheral_status(seatName, peripheralName)
+            print(buf)
+            i += 1
     else:
         print("Currently you are not on any seat, you have no peripheral, sorry.")
 

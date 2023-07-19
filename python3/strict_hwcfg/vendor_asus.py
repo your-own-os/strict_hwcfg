@@ -57,7 +57,7 @@ class VendorImpl(InternalVendor):
 
         return (model, None, sn)
 
-    def machine_get_type(self, model, block):
+    def machine_get_chassis_type(self, model, block):
         assert block is None
         return self._MODELS[model]
 

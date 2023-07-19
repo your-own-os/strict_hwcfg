@@ -21,8 +21,12 @@
 # THE SOFTWARE.
 
 
+import os
+import re
 import abc
+import enum
 from .common import Util
+from .common import ConfigError
 from .common import SeatHandy
 from .vendor import Vendor, VendorUtil
 
@@ -48,56 +52,16 @@ class ChassisType(enum.Enum):
 
 class Machine(abc.ABC):
 
-    def __init__(self):
-        pass
+    def __init__(self, chassis_type):
+        self._chassisType = chassis_type
 
     def get_chassis_type(self):
-        _patternDict = {
-            "computer": ChassisType.COMPUTER,       # keys are regex patterns
-            "laptop": ChassisType.LAPTOP,
-            "tablet": ChassisType.TABLET,
-            "handset": ChassisType.HANDSET,
-            "server": ChassisType.SERVER,
-            "vm": ChassisType.VM,
-        }
-
-        if os.path.exists("/etc/machine-info"):
-            with open('/etc/machine-info') as f:
-                for line in f:
-                    if line.startswith('CHASSIS='):
-                        value = line.split('=')[1].strip()
-                        for pattern, chassisType in _patternDict.items():
-                            if re.fullmatch(pattern, value):
-                                return chassisType
-                        assert False
-                return None
-        else:
-            return None
+        return self._chassisType
 
     def set_chassis_type(self, chassis_type):
-        _valueDict = {
-            ChassisType.COMPUTER: "computer",
-            ChassisType.LAPTOP: "laptop",
-            ChassisType.TABLET: "tablet",
-            ChassisType.HANDSET: "handset",
-            ChassisType.SERVER: "server",
-            ChassisType.VM: "vm",
-        }
-        with open('/etc/machine-info', 'r') as f:
-            lines = f.readlines()
-
-        bFound = False
-        for i, line in enumerate(lines):
-            if line.startswith('CHASSIS='):
-                lines[i] = 'CHASSIS=' + _valueDict[chassis_type] + '\n'
-                bFound = True
-                break
-        if not bFound:
-            lines.append('CHASSIS=' + _valueDict[chassis_type] + '\n')
-
-        with open('/etc/machine-info.tmp', 'w') as f:
-            f.writelines(lines)
-        os.rename('/etc/machine-info.tmp', '/etc/machine-info')
+        assert isinstance(chassis_type, ChassisType)
+        self._chassisType = chassis_type
+        MachineUtil.saveChassisTypeToConfig(chassis_type)
 
     @property
     def description(self):
@@ -127,6 +91,11 @@ class Machine(abc.ABC):
 class BrandedMachine(Machine):
 
     def __init__(self, innerVendorObj, model, block, serialNumber):
+        chassisType = MachineUtil.getChassisTypeFromConfig()
+        if chassisType is None:
+            chassisType = innerVendorObj.machine_get_chassis_type(model, block)
+
+
         super().__init__()
 
         self._innerVendorObj = innerVendorObj
@@ -134,9 +103,12 @@ class BrandedMachine(Machine):
         self._block = block                     # can be None
         self._serialNumber = serialNumber       # can be None
 
-    @property
-    def machine_type(self):
-        return self._innerVendorObj.machine_get_type(self._model, self._block)
+    @abc.abstractmethod
+    def get_chassis_type(self):
+        ret = MachineUtil.getChassisTypeFromConfig()
+        if ret is not None:
+            return ret
+
 
     @property
     def vendor(self):
@@ -187,6 +159,70 @@ class AssembledMachine(Machine):
     @property
     def machine_type(self):
         return self._machineType
+
+
+
+class MachineUtil:
+    
+    @staticmethod
+    def getChassisTypeFromConfig():
+        _patternDict = {
+            "computer": ChassisType.COMPUTER,       # keys are regex patterns
+            "laptop": ChassisType.LAPTOP,
+            "tablet": ChassisType.TABLET,
+            "handset": ChassisType.HANDSET,
+            "server": ChassisType.SERVER,
+            "vm": ChassisType.VM,
+        }
+
+        if os.path.exists("/etc/machine-info"):
+            with open('/etc/machine-info') as f:
+                for line in f:
+                    if line.startswith('CHASSIS='):
+                        value = line.split('=')[1].strip()
+                        for pattern, chassisType in _patternDict.items():
+                            if re.fullmatch(pattern, value):
+                                return chassisType
+                        return None
+
+        return None
+
+    @staticmethod
+    def saveChassisTypeToConfig(chassis_type):
+        _valueDict = {
+            ChassisType.COMPUTER: "computer",
+            ChassisType.LAPTOP: "laptop",
+            ChassisType.TABLET: "tablet",
+            ChassisType.HANDSET: "handset",
+            ChassisType.SERVER: "server",
+            ChassisType.VM: "vm",
+        }
+
+        with open('/etc/machine-info', 'r') as f:
+            lines = f.readlines()
+
+        bFound = False
+        for i, line in enumerate(lines):
+            if line.startswith('CHASSIS='):
+                lines[i] = 'CHASSIS=' + _valueDict[chassis_type] + '\n'
+                bFound = True
+                break
+        if not bFound:
+            lines.append('CHASSIS=' + _valueDict[chassis_type] + '\n')
+
+        with open('/etc/machine-info.tmp', 'w') as f:
+            f.writelines(lines)
+        os.rename('/etc/machine-info.tmp', '/etc/machine-info')
+
+
+
+
+
+
+
+
+
+
 
 
     """

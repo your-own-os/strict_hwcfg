@@ -53,8 +53,26 @@ class ChassisType(enum.Enum):
 
 class Machine(abc.ABC):
 
-    def __init__(self, chassis_type):
+    def __init__(self, machine_id, machine_name, chassis_type):
+        self._machineId = machine_id
+        self._machineName = machine_name
         self._chassisType = chassis_type
+
+    def get_machine_id(self):
+        return self._machineId
+
+    def set_machine_id(self, machine_id):
+        assert MachineUtil.checkMachineId(machine_id)
+        self._machineId = machine_id
+        MachineUtil.saveMachineId(machine_id)
+
+    def get_machine_name(self):
+        return self._machineName
+
+    def set_machine_name(self, machine_name):
+        assert True                                                                 # FIXME: check machine name
+        self._machineName = machine_name
+        MachineUtil.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
 
     def get_chassis_type(self):
         return self._chassisType
@@ -63,10 +81,6 @@ class Machine(abc.ABC):
         assert isinstance(chassis_type, ChassisType)
         self._chassisType = chassis_type
         MachineUtil.saveChassisTypeToConfig(chassis_type)
-
-    @property
-    def description(self):
-        pass
 
     def get_system_devices(self):
         pass
@@ -88,17 +102,30 @@ class Machine(abc.ABC):
     def get_seat(self, seat_name):
         return self._seatCfgDict[seat_name]
 
+    def check(self, auto_fix=False, error_callback=None):
+        _errCb = error_callback if error_callback is not None else MachineUtil.doNothing
+
+        if self._machineId is None:
+            _errCb("No machine id.")
+        if self._machineName is None:
+            _errCb("No machine id.")
+
+
+
 
 class BrandedMachine(Machine):
 
     def __init__(self, innerVendorObj, model, block, serialNumber):
-        machineInfoDict = MachineUtil.getMachineInfoDict()
+        machineId = MachineUtil.readMachineId()
+        machineInfoDict = MachineUtil.readFromMachineInfo()
+
+        machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
 
         chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if chassisType is None:
             chassisType = innerVendorObj.machine_get_chassis_type(model, block)
 
-        super().__init__(chassisType)
+        super().__init__(machineId, machineName, chassisType)
 
         self._innerVendorObj = innerVendorObj
         self._model = model
@@ -132,21 +159,56 @@ class BrandedMachine(Machine):
 class AssembledMachine(Machine):
 
     def __init__(self):
-        machineInfoDict = MachineUtil.getMachineInfoDict()
+        machineId = MachineUtil.readMachineId()
+        machineInfoDict = MachineUtil.readFromMachineInfo()
+
+        machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
+
         if "HARDWARE_VENDOR" in machineInfoDict:
             raise ConfigError("HARDWARE_VENDOR property should not exist in /etc/machine-info for assembled machine")
         if "HARDWARE_MODEL" in machineInfoDict:
             raise ConfigError("HARDWARE_MODEL property should not exist in /etc/machine-info for assembled machine")
 
         chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
-        super().__init__(chassisType)
+
+        super().__init__(machineId, machineName, chassisType)
 
 
 
 class MachineUtil:
-    
+
     @staticmethod
-    def getMachineInfoDict():
+    def doNothing(msg):
+        pass
+
+    @staticmethod
+    def readMachineId():
+        if os.path.exists("/etc/machine-id"):
+            return pathlib.Path("/etc/machine-id").read_text().strip("\n")
+        else:
+            return None
+
+    @staticmethod
+    def generateMachineId():
+        # FIXME: generate machine id by hardward information and random
+        return "0" * 32
+
+    @staticmethod
+    def checkMachineId(machine_id):
+        if len(machine_id) != 32:
+            return False
+        if any([c not in '0123456789abcdef' for c in machine_id]):
+            return False
+        return True
+
+    @staticmethod
+    def saveMachineId(machine_id):
+        with open("/etc/machine-id.tmp", "w") as f:
+            f.write(machine_id + "\n")
+        os.rename('/etc/machine-id.tmp', '/etc/machine-id')
+
+    @staticmethod
+    def readFromMachineInfo():
         ret = dict()
         if os.path.exists("/etc/machine-info"):
             with open("/etc/machine-info", "r") as f:
@@ -158,6 +220,26 @@ class MachineUtil:
                         continue
                     ret[m.group(1)] = m.group(2).strip("\"")
         return ret
+
+    @staticmethod
+    def saveToMachineInfo(key, value):
+        assert key in ["CHASSIS", "PRETTY_HOSTNAME", "HARDWARE_VENDOR", "HARDWARE_MODEL"]
+
+        with open('/etc/machine-info', 'r') as f:
+            lines = f.readlines()
+
+        bFound = False
+        for i, line in enumerate(lines):
+            if line.startswith(key + '='):
+                lines[i] = key + '=' + value + '\n'
+                bFound = True
+                break
+        if not bFound:
+            lines.append(key + '=' + value + '\n')
+
+        with open('/etc/machine-info.tmp', 'w') as f:
+            f.writelines(lines)
+        os.rename('/etc/machine-info.tmp', '/etc/machine-info')
 
     @staticmethod
     def getChassisTypeFromMachineInfoDict(machineInfoDict):
@@ -205,9 +287,6 @@ class MachineUtil:
         with open('/etc/machine-info.tmp', 'w') as f:
             f.writelines(lines)
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
-
-
-
 
 
 

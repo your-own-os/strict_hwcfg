@@ -36,29 +36,86 @@ def get_machine():
     return AssembledMachine()
 
 
+class ChassisType(enum.Enum):
+
+    COMPUTER = enum.auto()
+    LAPTOP = enum.auto()
+    TABLET = enum.auto()
+    HANDSET = enum.auto()
+    SERVER = enum.auto()
+    VM = enum.auto()
+
+
 class Machine(abc.ABC):
 
-    TYPE_COMPUTER = 1
-    TYPE_LAPTOP = 2
-    TYPE_TABLET = 3
-    TYPE_HANDSET = 4
-    TYPE_HEADLESS = 5
 
     def __init__(self):
-        self._seatDict = dict()
-
-        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                            Gio.DBusProxyFlags.NONE,
-                                            None,
-                                            "org.freedesktop.login1",            # bus_name
-                                            "/org/freedesktop/login1",           # object_path
-                                            "org.freedesktop.login1.Manager")    # interface_name
-        self._seatDict = {x[0]: Seat(x[0]) for x in obj.ListSeats("a(so)")}
-
-    @property
-    @abc.abstractmethod
-    def machine_type(self):
         pass
+
+    def get_machine_id(self):
+        if not os.path.exists("/etc/machine-id"):
+            # FIXME: ensure machine id must exists?
+            return None
+
+        return pathlib.Path("/etc/machine-id").read_text().strip("\n")
+
+    def set_machine_id(self, machine_id):
+        # FIXME: assert machine_id is valid
+
+        # FIXME: should we use atomic write?
+        with open("/etc/machine-id", "w") as f:
+            f.write(machine_id + "\n")                      # FIXME: is \n needed in standard?
+
+    def get_chassis_type(self):
+        _patternDict = {
+            "computer": ChassisType.COMPUTER,       # keys are regex patterns
+            "laptop": ChassisType.LAPTOP,
+            "tablet": ChassisType.TABLET,
+            "handset": ChassisType.HANDSET,
+            "server": ChassisType.SERVER,
+            "vm": ChassisType.VM,
+        }
+
+        if not os.path.exists("/etc/machine-info"):
+            # FIXME: ensure chassis type must exists?
+            return None
+
+        with open('/etc/machine-info') as f:
+            for line in f:
+                if line.startswith('CHASSIS='):
+                    value = line.split('=')[1].strip()
+                    for pattern, chassisType in _patternDict.items():
+                        if re.fullmatch(pattern, value):
+                            return chassisType
+                    assert False
+
+        # FIXME: ensure chassis type must exists?
+        return None
+
+    def set_chassis_type(self, chassis_type):
+        _valueDict = {
+            ChassisType.COMPUTER: "computer",
+            ChassisType.LAPTOP: "laptop",
+            ChassisType.TABLET: "tablet",
+            ChassisType.HANDSET: "handset",
+            ChassisType.SERVER: "server",
+            ChassisType.VM: "vm",
+        }
+        with open('/etc/machine-info', 'r') as f:
+            lines = f.readlines()
+
+        bFound = False
+        for i, line in enumerate(lines):
+            if line.startswith('CHASSIS='):
+                lines[i] = 'CHASSIS=' + _valueDict[chassis_type] + '\n'
+                bFound = True
+                break
+        if not bFound:
+            lines.append('CHASSIS=' + _valueDict[chassis_type] + '\n')
+
+        # FIXME: should we use atomic write?
+        with open('/etc/machine-info', 'w') as f:
+            f.writelines(lines)
 
     @property
     def description(self):

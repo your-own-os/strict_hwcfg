@@ -106,11 +106,14 @@ class Machine(abc.ABC):
         _errCb = error_callback if error_callback is not None else MachineUtil.doNothing
 
         if self._machineId is None:
-            _errCb("No machine id.")
+            if auto_fix:
+                self.set_machine_id(MachineUtil.generateMachineId())
+            else:
+                _errCb("No machine id configured.")
         if self._machineName is None:
-            _errCb("No machine id.")
-
-
+            _errCb("No machine name configured.")
+        if self._chassisType is None:
+            _errCb("No chassis type configured.")
 
 
 class BrandedMachine(Machine):

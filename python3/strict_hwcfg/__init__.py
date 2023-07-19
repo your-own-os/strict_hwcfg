@@ -37,6 +37,8 @@ __version__ = "0.0.1"
 
 from .machine import get_machine
 
+from .machine import ChassisType
+
 from .machine import Machine
 from .machine import BrandedMachine
 from .machine import AssembledMachine

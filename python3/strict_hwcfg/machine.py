@@ -58,24 +58,27 @@ class Machine(abc.ABC):
         self._machineName = machine_name
         self._chassisType = chassis_type
 
-    def get_machine_id(self):
+    @property
+    def machine_id(self):
         return self._machineId
+
+    @property
+    def machine_name(self):
+        return self._machineName
+
+    @property
+    def chassis_type(self):
+        return self._chassisType
 
     def set_machine_id(self, machine_id):
         assert MachineUtil.checkMachineId(machine_id)
         self._machineId = machine_id
         MachineUtil.saveMachineId(machine_id)
 
-    def get_machine_name(self):
-        return self._machineName
-
     def set_machine_name(self, machine_name):
         assert True                                                                 # FIXME: check machine name
         self._machineName = machine_name
         MachineUtil.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
-
-    def get_chassis_type(self):
-        return self._chassisType
 
     def set_chassis_type(self, chassis_type):
         assert isinstance(chassis_type, ChassisType)
@@ -175,7 +178,6 @@ class AssembledMachine(Machine):
         chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
 
         super().__init__(machineId, machineName, chassisType)
-
 
 
 class MachineUtil:

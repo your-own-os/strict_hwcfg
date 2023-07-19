@@ -52,7 +52,7 @@ class Device:
         return self._serialNumber
 
     @property
-    def description(self):
+    def device_name(self):
         pass
 
     def get_interfaces(self):

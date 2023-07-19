@@ -44,6 +44,18 @@ class Seat:
         pass
 
 
+class StraitSeat:
+
+    def __init__(self):
+        pass
+
+    def get_seat_names(self):
+        # we use seat order in config
+        return self._seatCfgDict.keys()
+
+    def get_seat(self, seat_name):
+        return self._seatCfgDict[seat_name]
+
 
 
 # fpemud-os: kill CONFIG_VT, use seat-main instead of seat0

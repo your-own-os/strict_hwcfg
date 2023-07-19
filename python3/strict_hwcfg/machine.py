@@ -50,13 +50,25 @@ class ChassisType(enum.Enum):
     VM = enum.auto()
     CONTAINER = enum.auto()
 
+    def has_seats(self):
+        if self == ChassisType.COMPUTER:
+            return True
+        return False
+
 
 class Machine(abc.ABC):
 
     def __init__(self, machine_id, machine_name, chassis_type):
         self._machineId = machine_id
+
         self._machineName = machine_name
+
         self._chassisType = chassis_type
+
+        if self._chassisType.has_seats():
+            self._seatStrait = SeatStrait()
+        else:
+            self._seatStrait = None
 
     @property
     def machine_id(self):
@@ -69,21 +81,6 @@ class Machine(abc.ABC):
     @property
     def chassis_type(self):
         return self._chassisType
-
-    def set_machine_id(self, machine_id):
-        assert MachineUtil.checkMachineId(machine_id)
-        self._machineId = machine_id
-        MachineUtil.saveMachineId(machine_id)
-
-    def set_machine_name(self, machine_name):
-        assert True                                                                 # FIXME: check machine name
-        self._machineName = machine_name
-        MachineUtil.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
-
-    def set_chassis_type(self, chassis_type):
-        assert isinstance(chassis_type, ChassisType)
-        self._chassisType = chassis_type
-        MachineUtil.saveChassisTypeToConfig(chassis_type)
 
     def get_system_devices(self):
         pass
@@ -105,6 +102,40 @@ class Machine(abc.ABC):
     def get_seat(self, seat_name):
         return self._seatCfgDict[seat_name]
 
+    def set_machine_id(self, machine_id):
+        assert MachineUtil.checkMachineId(machine_id)
+
+        if machine_id == self._machineId:
+            return
+
+        self._machineId = machine_id
+        MachineUtil.saveMachineId(machine_id)
+
+    def set_machine_name(self, machine_name):
+        assert MachineUtil.checkMachineNmae(machine_name)
+
+        if machine_name == self._machineName:
+            return
+
+        self._machineName = machine_name
+        MachineUtil.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
+
+    def set_chassis_type(self, chassis_type):
+        assert isinstance(chassis_type, ChassisType)
+
+        if chassis_type == self._chassisType:
+            return
+
+        self._chassisType = chassis_type
+        if self._chassisType.has_seats():
+            if self._seatStrait is None:
+                self._seatStrait = SeatStrait()
+        else:
+            if self._seatStrait is not None:
+                self._seatStrait = None
+
+        MachineUtil.saveChassisTypeToConfig(chassis_type)
+
     def check(self, auto_fix=False, error_callback=None):
         _errCb = error_callback if error_callback is not None else MachineUtil.doNothing
 
@@ -117,6 +148,12 @@ class Machine(abc.ABC):
             _errCb("No machine name configured.")
         if self._chassisType is None:
             _errCb("No chassis type configured.")
+
+    def __getattr__(self, attr):
+        if attr in ["get_seat_names", "get_seat"]:                                              # FIXME: ugly
+            if self._seatStrait is not None:
+                return getattr(self._seatStrait, attr)
+        raise AttributeError(f"'{self.__class__.name}' object has no attribute '{attr}'")       # ugly, from PEP-562, a string which is same as system error message
 
 
 class BrandedMachine(Machine):
@@ -200,6 +237,8 @@ class MachineUtil:
 
     @staticmethod
     def checkMachineId(machine_id):
+        if machine_id is None:
+            return False
         if len(machine_id) != 32:
             return False
         if any([c not in '0123456789abcdef' for c in machine_id]):
@@ -245,6 +284,12 @@ class MachineUtil:
         with open('/etc/machine-info.tmp', 'w') as f:
             f.writelines(lines)
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
+
+    @staticmethod
+    def checkMachineName(machine_name):
+        if machine_name is None:
+            return False
+        return True
 
     @staticmethod
     def getChassisTypeFromMachineInfoDict(machineInfoDict):

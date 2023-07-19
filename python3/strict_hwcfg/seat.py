@@ -42,3 +42,10 @@ class Seat:
 
     def get_peripheral_devices(self):
         pass
+
+
+
+
+# fpemud-os: kill CONFIG_VT, use seat-main instead of seat0
+
+TAG=="seat", ENV{ID_SEAT}="seat-main"

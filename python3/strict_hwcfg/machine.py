@@ -58,11 +58,12 @@ class Machine(abc.ABC):
             return None
 
     def set_machine_id(self, machine_id):
-        # FIXME: assert machine_id is valid
+        assert len(machine_id) == 32
+        assert all([c in '0123456789abcdef' for c in machine_id])
 
-        # FIXME: should we use atomic write?
-        with open("/etc/machine-id", "w") as f:
-            f.write(machine_id + "\n")                      # FIXME: is \n needed in standard?
+        with open("/etc/machine-id.tmp", "w") as f:
+            f.write(machine_id + "\n")
+        os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
     def get_chassis_type(self):
         _patternDict = {
@@ -74,21 +75,18 @@ class Machine(abc.ABC):
             "vm": ChassisType.VM,
         }
 
-        if not os.path.exists("/etc/machine-info"):
-            # FIXME: ensure chassis type must exists?
+        if os.path.exists("/etc/machine-info"):
+            with open('/etc/machine-info') as f:
+                for line in f:
+                    if line.startswith('CHASSIS='):
+                        value = line.split('=')[1].strip()
+                        for pattern, chassisType in _patternDict.items():
+                            if re.fullmatch(pattern, value):
+                                return chassisType
+                        assert False
+                return None
+        else:
             return None
-
-        with open('/etc/machine-info') as f:
-            for line in f:
-                if line.startswith('CHASSIS='):
-                    value = line.split('=')[1].strip()
-                    for pattern, chassisType in _patternDict.items():
-                        if re.fullmatch(pattern, value):
-                            return chassisType
-                    assert False
-
-        # FIXME: ensure chassis type must exists?
-        return None
 
     def set_chassis_type(self, chassis_type):
         _valueDict = {
@@ -111,9 +109,9 @@ class Machine(abc.ABC):
         if not bFound:
             lines.append('CHASSIS=' + _valueDict[chassis_type] + '\n')
 
-        # FIXME: should we use atomic write?
-        with open('/etc/machine-info', 'w') as f:
+        with open('/etc/machine-info.tmp', 'w') as f:
             f.writelines(lines)
+        os.rename('/etc/machine-info.tmp', '/etc/machine-info')
 
     @property
     def description(self):

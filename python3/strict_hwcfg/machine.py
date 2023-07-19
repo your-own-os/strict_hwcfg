@@ -48,6 +48,7 @@ class ChassisType(enum.Enum):
     HANDSET = enum.auto()
     SERVER = enum.auto()
     VM = enum.auto()
+    CONTAINER = enum.auto()
 
 
 class Machine(abc.ABC):
@@ -91,24 +92,18 @@ class Machine(abc.ABC):
 class BrandedMachine(Machine):
 
     def __init__(self, innerVendorObj, model, block, serialNumber):
-        chassisType = MachineUtil.getChassisTypeFromConfig()
+        machineInfoDict = MachineUtil.getMachineInfoDict()
+
+        chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if chassisType is None:
             chassisType = innerVendorObj.machine_get_chassis_type(model, block)
 
-
-        super().__init__()
+        super().__init__(chassisType)
 
         self._innerVendorObj = innerVendorObj
         self._model = model
         self._block = block                     # can be None
         self._serialNumber = serialNumber       # can be None
-
-    @abc.abstractmethod
-    def get_chassis_type(self):
-        ret = MachineUtil.getChassisTypeFromConfig()
-        if ret is not None:
-            return ret
-
 
     @property
     def vendor(self):
@@ -137,54 +132,51 @@ class BrandedMachine(Machine):
 class AssembledMachine(Machine):
 
     def __init__(self):
-        super().__init__()
+        machineInfoDict = MachineUtil.getMachineInfoDict()
+        if "HARDWARE_VENDOR" in machineInfoDict:
+            raise ConfigError("HARDWARE_VENDOR property should not exist in /etc/machine-info for assembled machine")
+        if "HARDWARE_MODEL" in machineInfoDict:
+            raise ConfigError("HARDWARE_MODEL property should not exist in /etc/machine-info for assembled machine")
 
-        self._machineType = None
-        if True:
-            r = Util.getMachineInfoWithCache("CHASSIS")
-            if r is not None:
-                if r == "computer":
-                    self._machineType = Machine.TYPE_COMPUTER
-                elif r == "laptop":
-                    self._machineType = Machine.TYPE_LAPTOP
-                elif r == "tablet":
-                    self._machineType = Machine.TYPE_TABLET
-                elif r == "handset":
-                    self._machineType = Machine.TYPE_HANDSET
-                elif r == "headless":
-                    self._machineType = Machine.TYPE_HEADLESS
-                else:
-                    assert False
-
-    @property
-    def machine_type(self):
-        return self._machineType
+        chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
+        super().__init__(chassisType)
 
 
 
 class MachineUtil:
     
     @staticmethod
-    def getChassisTypeFromConfig():
-        _patternDict = {
+    def getMachineInfoDict():
+        ret = dict()
+        if os.path.exists("/etc/machine-info"):
+            with open("/etc/machine-info", "r") as f:
+                for line in f.read().split("\n"):
+                    if line.startswith("#"):
+                        continue
+                    m = re.fullmatch("(.*?)=(.*)", line)
+                    if m is None:
+                        continue
+                    ret[m.group(1)] = m.group(2).strip("\"")
+        return ret
+
+    @staticmethod
+    def getChassisTypeFromMachineInfoDict(machineInfoDict):
+        value = machineInfoDict.get("CHASSIS", None)
+        if value is None:
+            return None
+
+        patternDict = {
             "computer": ChassisType.COMPUTER,       # keys are regex patterns
             "laptop": ChassisType.LAPTOP,
             "tablet": ChassisType.TABLET,
             "handset": ChassisType.HANDSET,
             "server": ChassisType.SERVER,
             "vm": ChassisType.VM,
+            "container": ChassisType.CONTAINER,
         }
-
-        if os.path.exists("/etc/machine-info"):
-            with open('/etc/machine-info') as f:
-                for line in f:
-                    if line.startswith('CHASSIS='):
-                        value = line.split('=')[1].strip()
-                        for pattern, chassisType in _patternDict.items():
-                            if re.fullmatch(pattern, value):
-                                return chassisType
-                        return None
-
+        for pattern, chassisType in patternDict.items():
+            if re.fullmatch(pattern, value):
+                return chassisType
         return None
 
     @staticmethod

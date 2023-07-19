@@ -135,25 +135,6 @@ class Util:
         cls._dmiDecodeCache[key] = ret
         return ret
 
-    _getMachineInfoCache = dict()
-
-    @classmethod
-    def getMachineInfoWithCache(cls, key):
-        if cls._getMachineInfoCache is not None:
-            return cls._getMachineInfoCache.get(key, None)
-
-        cls._getMachineInfoCache = dict()
-        if os.path.exists("/etc/machine-info"):
-            with open("/etc/machine-info", "r") as f:
-                for line in f.read().split("\n"):
-                    if line.startswith("#"):
-                        continue
-                    m = re.fullmatch("(.*?)=(.*)", line)
-                    if m is None:
-                        continue
-                    cls._getMachineInfoCache[m.group(1)] = m.group(2).strip("\"")
-        return cls._getMachineInfoCache.get(key, None)
-
 
 class _UtilHwDict:
 

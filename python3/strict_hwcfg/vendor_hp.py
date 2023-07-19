@@ -23,10 +23,10 @@
 
 from .common import Util
 from .core import Machine
-from .handy import InternalVendor
+from .handy import VendorPlugin
 
 
-class VendorImpl(InternalVendor):
+class VendorPluginImpl(VendorPlugin):
 
     def get_id(self):
         return "hp"

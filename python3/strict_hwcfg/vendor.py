@@ -42,7 +42,7 @@ class Vendor:
         return self._i.get_all_products()
 
 
-class InternalVendor:
+class VendorPlugin:
 
     @abc.abstractmethod
     def get_id(self):
@@ -105,7 +105,7 @@ class VendorUtil:
     def getVendorModule(vendorModuleName):
         try:
             exec("from . import %s" % (vendorModuleName))
-            return eval("%s.VendorImpl" % (vendorModuleName))
+            return eval("%s.VendorPluginImpl" % (vendorModuleName))
         except ModuleNotFoundError:
             assert False
 

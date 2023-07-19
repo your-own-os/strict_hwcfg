@@ -48,16 +48,14 @@ class ChassisType(enum.Enum):
 
 class Machine(abc.ABC):
 
-
     def __init__(self):
         pass
 
     def get_machine_id(self):
-        if not os.path.exists("/etc/machine-id"):
-            # FIXME: ensure machine id must exists?
+        if os.path.exists("/etc/machine-id"):
+            return pathlib.Path("/etc/machine-id").read_text().strip("\n")
+        else:
             return None
-
-        return pathlib.Path("/etc/machine-id").read_text().strip("\n")
 
     def set_machine_id(self, machine_id):
         # FIXME: assert machine_id is valid

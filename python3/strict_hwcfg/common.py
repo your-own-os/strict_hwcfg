@@ -124,10 +124,6 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
 
 class Util:
 
-    @staticmethod
-    def doNothing(msg):
-        pass
-
     _dmiDecodeCache = dict()
 
     @classmethod

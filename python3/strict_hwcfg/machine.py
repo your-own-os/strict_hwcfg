@@ -51,20 +51,6 @@ class Machine(abc.ABC):
     def __init__(self):
         pass
 
-    def get_machine_id(self):
-        if os.path.exists("/etc/machine-id"):
-            return pathlib.Path("/etc/machine-id").read_text().strip("\n")
-        else:
-            return None
-
-    def set_machine_id(self, machine_id):
-        assert len(machine_id) == 32
-        assert all([c in '0123456789abcdef' for c in machine_id])
-
-        with open("/etc/machine-id.tmp", "w") as f:
-            f.write(machine_id + "\n")
-        os.rename('/etc/machine-id.tmp', '/etc/machine-id')
-
     def get_chassis_type(self):
         _patternDict = {
             "computer": ChassisType.COMPUTER,       # keys are regex patterns

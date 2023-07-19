@@ -5,7 +5,6 @@ Check and configure your hardware in a strict manner.
 
 
 涉及配置文件：
-/etc/machine-id
 /etc/machine-info
 
 

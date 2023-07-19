@@ -4,7 +4,14 @@
 Check and configure your hardware in a strict manner.
 
 
+Don't support pure dynamic PnP and seat. Aka, we have a pre-configured device and seat range, all dynamics should be in this range.
+If we want to have a controlled and user-friendly environment, we must adopt the above specification.
+
+
+
+
 涉及配置文件：
+/etc/machine-id
 /etc/machine-info
 
 

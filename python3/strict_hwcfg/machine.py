@@ -50,25 +50,15 @@ class ChassisType(enum.Enum):
     VM = enum.auto()
     CONTAINER = enum.auto()
 
-    def has_seats(self):
-        if self == ChassisType.COMPUTER:
-            return True
-        return False
-
 
 class Machine(abc.ABC):
 
-    def __init__(self, machine_id, machine_name, chassis_type):
-        self._machineId = machine_id
+    def __init__(self, machineId, machineName, chassisType, machineInfoDict):
+        self._machineId = machineId
 
-        self._machineName = machine_name
+        self._machineName = machineName
 
-        self._chassisType = chassis_type
-
-        if self._chassisType.has_seats():
-            self._seatStrait = SeatStrait()
-        else:
-            self._seatStrait = None
+        self._chassisType = chassisType
 
     @property
     def machine_id(self):
@@ -89,6 +79,9 @@ class Machine(abc.ABC):
         pass
 
     def get_peripheral_devices(self, including_offline=False):
+        pass
+
+    def get_monitor_layout(self):
         pass
 
     # FIXME?
@@ -127,13 +120,6 @@ class Machine(abc.ABC):
             return
 
         self._chassisType = chassis_type
-        if self._chassisType.has_seats():
-            if self._seatStrait is None:
-                self._seatStrait = SeatStrait()
-        else:
-            if self._seatStrait is not None:
-                self._seatStrait = None
-
         MachineUtil.saveChassisTypeToConfig(chassis_type)
 
     def check(self, auto_fix=False, error_callback=None):
@@ -148,12 +134,6 @@ class Machine(abc.ABC):
             _errCb("No machine name configured.")
         if self._chassisType is None:
             _errCb("No chassis type configured.")
-
-    def __getattr__(self, attr):
-        if attr in ["get_seat_names", "get_seat"]:                                              # FIXME: ugly
-            if self._seatStrait is not None:
-                return getattr(self._seatStrait, attr)
-        raise AttributeError(f"'{self.__class__.name}' object has no attribute '{attr}'")       # ugly, from PEP-562, a string which is same as system error message
 
 
 class BrandedMachine(Machine):
@@ -378,3 +358,8 @@ class MachineUtil:
 
     }
     """
+
+
+# fpemud-os: kill CONFIG_VT, use seat-main instead of seat0
+
+TAG=="seat", ENV{ID_SEAT}="seat-main"

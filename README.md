@@ -11,6 +11,13 @@ Check and configure your hardware in a strict manner.
 
 
 
+ID_SYSFS_ATTRIBUTE_MODEL
+ID_MODEL
+ID_VENDOR
+
+
+
+
     KNOWLEDGE_TYPE_PURCHASE = "purchase"
     KNOWLEDGE_TYPE_PURCHASE_SERVICE = "purchase-service"
     KNOWLEDGE_TYPE_OEM_REPAIR = "oem-repair"

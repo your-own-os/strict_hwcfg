@@ -31,19 +31,23 @@ from .vendor import Vendor, VendorUtil
 
 
 def get_machine():
-    machineInfoDict = MachineUtil.readFromMachineInfo()
-    vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
-    model = machineInfoDict.get("HARDWARE_MODEL", None)
+    # use vendor and model in /etc/machine-info
+    vendor = None
+    model = None
+    if True:
+        machineInfoDict = MachineUtil.readFromMachineInfo()
+        vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
+        model = machineInfoDict.get("HARDWARE_MODEL", None)
+        if vendor is not None and model is None:
+            raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
+        if vendor is None and model is not None:
+            raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
 
-    if vendor is not None and model is None:
-        raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
-    if vendor is None and model is not None:
-        raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
-
+    # use udev to recognize vendor and model (duplicate with /etc/machine-info?)
     if vendor is None:
-        # use udev to recognize vendor and model
         pass
 
+    # use machine_detect() to get vendor and model
     for vendorModName in VendorUtil.getVendorModuleNames():
         vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
         if vendor is not None:

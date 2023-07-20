@@ -40,6 +40,10 @@ def get_machine():
     if vendor is None and model is not None:
         raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
 
+    if vendor is None:
+        # use udev to recognize vendor and model
+        pass
+
     for vendorModName in VendorUtil.getVendorModuleNames():
         vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
         if vendor is not None:
@@ -115,7 +119,7 @@ class Machine(abc.ABC):
         MachineUtil.saveMachineId(machine_id)
 
     def set_machine_name(self, machine_name):
-        assert MachineUtil.checkMachineNmae(machine_name)
+        assert MachineUtil.checkMachineName(machine_name)
 
         if machine_name == self._machineName:
             return
@@ -148,25 +152,25 @@ class Machine(abc.ABC):
 
 class BrandedMachine(Machine):
 
-    def __init__(self, innerVendorObj, model, block, serialNumber, machineInfoDict):
+    def __init__(self, vendorPluginObj, model, block, serialNumber, machineInfoDict):
         machineId = MachineUtil.readMachineId()
 
         machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
 
         chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if chassisType is None:
-            chassisType = innerVendorObj.machine_get_chassis_type(model, block)
+            chassisType = vendorPluginObj.machine_get_chassis_type(model, block)
 
         super().__init__(machineId, machineName, chassisType)
 
-        self._innerVendorObj = innerVendorObj
+        self._vendorPluginObj = vendorPluginObj
         self._model = model
         self._block = block                     # can be None
         self._serialNumber = serialNumber       # can be None
 
     @property
     def vendor(self):
-        return Vendor(self._innerVendorObj)
+        return Vendor(self._vendorPluginObj)
 
     @property
     def model(self):
@@ -182,10 +186,18 @@ class BrandedMachine(Machine):
         return self._serialNumber
 
     def get_device_tree_spec(self):
-        return self._innerVendorObj.machine_get_spec(self._model, self._blocks)
+        return self._vendorPluginObj.machine_get_spec(self._model, self._blocks)
 
     def get_change_list(self):
         assert False
+
+    def check(self, auto_fix=False, error_callback=None):
+        super().check(auto_fix, error_callback)
+
+        _errCb = error_callback if error_callback is not None else MachineUtil.doNothing
+
+        # check udev vendor and model
+        pass
 
 
 class AssembledMachine(Machine):

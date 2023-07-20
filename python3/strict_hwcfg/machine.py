@@ -25,6 +25,7 @@ import os
 import re
 import abc
 import enum
+import pyudev
 import pathlib
 from .common import ConfigError
 from .vendor import Vendor, VendorUtil
@@ -79,6 +80,8 @@ class ChassisType(enum.Enum):
 class Machine(abc.ABC):
 
     def __init__(self, machineId, machineName, chassisType):
+        self._context = pyudev.Context()
+
         self._machineId = machineId
         self._machineName = machineName
         self._chassisType = chassisType
@@ -238,7 +241,7 @@ class Machine(abc.ABC):
                     else:
                         raise ConfigError("invalid content in %s" % (fullfn))
 
-                retPeripheralDict[pMatch] = Peripheral(pName, pVendor, pModel, None, None, pRemovable)
+                retPeripheralDict[pMatch] = Peripheral(self, pName, pVendor, pModel, None, None, pRemovable)
                 continue
 
             # ignore other section type

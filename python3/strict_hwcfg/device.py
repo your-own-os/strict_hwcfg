@@ -70,15 +70,15 @@ class Device:
 
 class Peripheral:
 
-    def __init__(self, name, vendor, model, block, serialNumber, bRemovable):
+    def __init__(self, parent, name, vendor, model, block, serialNumber, bRemovable):
+        self._parent = parent
+
         self._name = None
         self._vendor = None
         self._model = None
         self._block = None
         self._serialNumber = None
-
         self._bRemovable = None
-        self._bConnected = None
 
     @property
     def peripheral_name(self):
@@ -105,7 +105,13 @@ class Peripheral:
         return self._bRemovable
 
     def is_online(self):
-        return self._bConnected
+        tlist = self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)
+        if len(tlist) == 0:
+            return False
+        elif len(tlist) == 1:
+            return True
+        else:
+            assert False
     
     def get_device(self):
         pass

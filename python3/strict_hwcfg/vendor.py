@@ -98,7 +98,10 @@ class VendorUtil:
         for fn in os.listdir(selfDir):
             if fn.startswith("vendor_"):
                 assert fn.endswith(".py")
-                ret.append(fn.replace(".py", ""))
+                s = fn.replace(".py", "")
+                if s == "vendor_null":
+                    continue
+                ret.append(s)
         return sorted(ret)
 
     @staticmethod
@@ -108,6 +111,10 @@ class VendorUtil:
             return eval("%s.VendorPluginImpl" % (vendorModuleName))
         except ModuleNotFoundError:
             assert False
+
+    @staticmethod
+    def getNullVendorModule():
+        return VendorUtil.getVendorModule("vendor_null")
 
     @staticmethod
     def modName2vendorName(modName):

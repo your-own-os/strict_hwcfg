@@ -24,7 +24,7 @@
 import enum
 
 
-class DeviceType(enum.Enum):
+class ComponentType(enum.Enum):
 
     MOTHER_BOARD = enum.auto()
     CPU = enum.auto()
@@ -45,7 +45,7 @@ class DeviceType(enum.Enum):
     PUMP = enum.auto()
 
 
-class ModuleType(enum.Enum):
+class DeviceType(enum.Enum):
 
     CAMERA = enum.auto()
     MICROPHONE = enum.auto()

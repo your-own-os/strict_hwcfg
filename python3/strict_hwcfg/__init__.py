@@ -38,15 +38,12 @@ __version__ = "0.0.1"
 from .machine import get_machine
 
 from .const import ChassisType
+from .const import ComponentType
 from .const import DeviceType
-from .const import ModuleType
 
 from .machine import Machine
-from .machine import BrandedMachine
-from .machine import AssembledMachine
-
-from .device import Peripheral
-from .device import Device
+from .machine import Peripheral
+from .machine import Component
 
 from .vendor import get_all_vendors
 from .vendor import get_vendor

@@ -32,48 +32,185 @@ from .vendor import Vendor, VendorUtil
 from .device import Peripheral
 
 
-def get_machine():
-    # use vendor and model in /etc/machine-info
-    vendor = None
-    model = None
-    if True:
-        machineInfoDict = MachineUtil.readFromMachineInfo()
-        vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
-        model = machineInfoDict.get("HARDWARE_MODEL", None)
-        if vendor is not None and model is None:
-            raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
-        if vendor is None and model is not None:
-            raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
+"""
+self.hwDict example:
+{
+    "mobo": {
+        "vendor": "Asrock",
+        "model": "X399 Fatality Professional Gaming",
+    },
+    "cpu": {
+        "vendor": "Intel",
+        "model": "i7-4600U",
+        "cores": 4,
+    },
+    "memory: {
+        "size": 16,             # in GiB
+    },
+    "gpu": {
 
-    # use udev to recognize vendor and model (duplicate with /etc/machine-info?)
-    if vendor is None:
+
+    },
+    "worker-gpu": {
+
+
+    },
+    "fan": {
+        "only-fan": {
+            "model": "Embedded",
+            "power": "weak",
+        },
+    }
+
+}
+"""
+
+
+class Component:
+
+    def __init__(self, vendorPlugin, model, block, serialNumber):
+        super().__init__()
+
+        self._vendorPlugin = vendorPlugin
+        self._model = model
+        self._block = block                     # can be None
+        self._serialNumber = serialNumber       # can be None
+
+    @property
+    def name(self):
         pass
 
-    # use machine_detect() to get vendor and model
-    for vendorModName in VendorUtil.getVendorModuleNames():
-        vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
-        if vendor is not None:
-            if vendorPluginObj.get_id() != vendor:
-                continue
-            return BrandedMachine(vendorPluginObj, model, None, None, machineInfoDict)
+    @property
+    def vendor(self):
+        return self._vendorPlugin.get_id()
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
+
+    @property
+    def serial_number(self):
+        return self._serialNumber
+
+    def get_interfaces(self):
+        pass
+
+    def get_interface_name(self):
+        pass
+
+    def set_name(self, name):
+        pass
+
+    def set_name_for_interface(self):
+        pass
+
+
+class Peripheral:
+
+    def __init__(self, parent, name, vendor, model, block, serialNumber, bRemovable):
+        self._parent = parent
+
+        self._name = None
+        self._vendor = None
+        self._model = None
+        self._block = None
+        self._serialNumber = None
+        self._bRemovable = None
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def vendor(self):
+        return self._vendor
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
+
+    @property
+    def serial_number(self):
+        return self._serialNumber
+
+    def is_removable(self):
+        return self._bRemovable
+
+    def is_online(self):
+        tlist = self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)
+        if len(tlist) == 0:
+            return False
+        elif len(tlist) == 1:
+            return True
         else:
-            ret = vendorPluginObj.machine_detect()
-            if ret is not None:
-                return BrandedMachine(vendorPluginObj, *ret, machineInfoDict)
-    if vendor is not None:
-        raise ConfigError("HARDWARE_VENDOR property value in /etc/machine-info is not supported")
-
-    return AssembledMachine(machineInfoDict)
+            assert False
+    
+    def get_device(self):
+        pass
 
 
-class Machine(abc.ABC):
+class Machine:
 
-    def __init__(self, machineId, machineName, chassisType):
+    @staticmethod
+    def get():
+        # use vendor and model in /etc/machine-info
+        vendor = None
+        model = None
+        if True:
+            machineInfoDict = MachineUtil.readFromMachineInfo()
+            vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
+            model = machineInfoDict.get("HARDWARE_MODEL", None)
+            if vendor is not None and model is None:
+                raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
+            if vendor is None and model is not None:
+                raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
+
+        # use udev to recognize vendor and model (duplicate with /etc/machine-info?)
+        if vendor is None:
+            pass
+
+        # use machine_detect() to get vendor and model
+        for vendorModName in VendorUtil.getVendorModuleNames():
+            vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
+            if vendor is not None:
+                if vendorPluginObj.get_id() != vendor:
+                    continue
+                return Machine(vendorPluginObj, model, None, None, machineInfoDict)
+            else:
+                ret = vendorPluginObj.machine_detect()
+                if ret is not None:
+                    return Machine(vendorPluginObj, *ret, machineInfoDict)
+        if vendor is not None:
+            raise ConfigError("HARDWARE_VENDOR property value in /etc/machine-info is not supported")
+
+        return Machine(VendorUtil.getNullVendorModule(), None, None, None, machineInfoDict)
+
+    def __init__(self, vendorPluginObj, model, block, serialNumber, machineInfoDict):
+        self._vendorPluginObj = vendorPluginObj
         self._context = pyudev.Context()
 
-        self._machineId = machineId
-        self._machineName = machineName
-        self._chassisType = chassisType
+        self._machineId = MachineUtil.readMachineId()
+
+        self._machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
+
+        self._model = model                     # can be None
+        self._block = block                     # can be None
+        self._serialNumber = serialNumber       # can be None
+
+        self._chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
+        if self._chassisType is None:
+            self._chassisType = vendorPluginObj.machine_get_chassis_type(model, block)
+
         self._peripheralDict = self._readRuleFile()
 
     @property
@@ -83,6 +220,23 @@ class Machine(abc.ABC):
     @property
     def machine_name(self):
         return self._machineName
+
+    @property
+    def vendor(self):
+        return self._vendorPluginObj.get_id()
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
+
+    @property
+    def serial_number(self):
+        return self._serialNumber
 
     @property
     def chassis_type(self):
@@ -155,8 +309,20 @@ class Machine(abc.ABC):
                 self.set_machine_id(MachineUtil.generateMachineId())
             else:
                 _errCb("No machine id configured.")
+
         if self._machineName is None:
             _errCb("No machine name configured.")
+
+        if self._vendorPluginObj.get_id() == "vendor_null":
+            machineInfoDict = MachineUtil.readFromMachineInfo()
+            if "HARDWARE_VENDOR" in machineInfoDict:
+                _errCb("HARDWARE_VENDOR property should not exist in /etc/machine-info for assembled machine.")
+            if "HARDWARE_MODEL" in machineInfoDict:
+                _errCb("HARDWARE_MODEL property should not exist in /etc/machine-info for assembled machine.")
+        else:
+            # FIXME: check udev vendor and model
+            pass
+
         if self._chassisType is None:
             _errCb("No chassis type configured.")
 
@@ -267,79 +433,6 @@ class Machine(abc.ABC):
         fullfn, buf = self._generateRuleFile()
         with open(fullfn, "w") as f:
             f.write(buf)
-
-
-class BrandedMachine(Machine):
-
-    def __init__(self, vendorPluginObj, model, block, serialNumber, machineInfoDict):
-        machineId = MachineUtil.readMachineId()
-
-        machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
-
-        chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
-        if chassisType is None:
-            chassisType = vendorPluginObj.machine_get_chassis_type(model, block)
-
-        super().__init__(machineId, machineName, chassisType)
-
-        self._vendorPluginObj = vendorPluginObj
-        self._model = model
-        self._block = block                     # can be None
-        self._serialNumber = serialNumber       # can be None
-
-    @property
-    def vendor(self):
-        return self._vendorPluginObj.get_id()
-
-    @property
-    def model(self):
-        return self._model
-
-    @property
-    def block(self):
-        # block are sub-model that are not known to ordinal customers, it's optional
-        return self._block
-
-    @property
-    def serial_number(self):
-        return self._serialNumber
-
-    def get_device_tree_spec(self):
-        return self._vendorPluginObj.machine_get_spec(self._model, self._blocks)
-
-    def get_change_list(self):
-        assert False
-
-    def check(self, auto_fix=False, error_callback=None):
-        super().check(auto_fix, error_callback)
-
-        _errCb = error_callback if error_callback is not None else MachineUtil.doNothing
-
-        # FIXME: check udev vendor and model
-        pass
-
-
-class AssembledMachine(Machine):
-
-    def __init__(self, machineInfoDict):
-        machineId = MachineUtil.readMachineId()
-
-        machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
-
-        chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
-
-        super().__init__(machineId, machineName, chassisType)
-
-    def check(self, auto_fix=False, error_callback=None):
-        super().check(auto_fix, error_callback)
-
-        _errCb = error_callback if error_callback is not None else MachineUtil.doNothing
-
-        machineInfoDict = MachineUtil.readFromMachineInfo()
-        if "HARDWARE_VENDOR" in machineInfoDict:
-            _errCb("HARDWARE_VENDOR property should not exist in /etc/machine-info for assembled machine.")
-        if "HARDWARE_MODEL" in machineInfoDict:
-            _errCb("HARDWARE_MODEL property should not exist in /etc/machine-info for assembled machine.")
 
 
 class MachineUtil:

@@ -70,33 +70,27 @@ def get_peripheral_list(seatName):
         return ret
 
     context = pyudev.Context()
-    bFlag = False
     for line in pathlib.Path(cfgFile).read_text().split("\n"):
-        if line == "# peripheral":
-            bFlag = True
+        line = line.strip()
+        if line == "" or line.startswith("#"):
             continue
-        if not bFlag:
-            continue
-        if bFlag and line.startswith("#"):
-            break
 
-        m = re.search(r'ENV\{ID_PERIPHERAL_NAME\}="(.*?)"', line)
+        m = re.search(r'ENV\{ID_COMPONENT_NAME\}="(.*?)"', line)
         if m is None:
             continue
         pName = m.group(1)
 
-        m = re.search(r'ENV\{ID_PERIPHERAL_REMOVEABLE\}=([0-9]+)', line)
-        if m is None:
-            pRemovable = True
+        m = re.search(r'TAG+="peripheral"', line)
+        if m is not None:
+            pRemovable = False
         else:
-            if m.group(1) == "1":
+            m = re.search(r'TAG+="removable-peripheral"', line)
+            if m is not None:
                 pRemovable = True
-            elif m.group(1) == "0":
-                pRemovable = False
             else:
-                die("Invalid content in %s" % (cfgFile))
+                continue
 
-        tlist = context.list_devices(tag=seatName, ID_PERIPHERAL_NAME=pName)
+        tlist = context.list_devices(tag=seatName, ID_COMPONENT_NAME=pName)
         if len(tlist) == 0:
             if pRemovable:
                 pStatus = "Not Connected"

@@ -21,6 +21,9 @@
 # THE SOFTWARE.
 
 
+from .handy import VendorPlugin
+
+
 class VendorPluginImpl(VendorPlugin):
 
     def get_id(self):

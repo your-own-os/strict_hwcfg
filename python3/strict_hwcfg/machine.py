@@ -23,13 +23,11 @@
 
 import os
 import re
-import abc
-import enum
 import pyudev
 import pathlib
+from .const import ChassisType
 from .common import ConfigError
-from .vendor import Vendor, VendorUtil
-from .device import Peripheral
+from .vendor import VendorUtil
 
 
 """
@@ -68,51 +66,7 @@ self.hwDict example:
 
 class Component:
 
-    def __init__(self, vendorPlugin, model, block, serialNumber):
-        super().__init__()
-
-        self._vendorPlugin = vendorPlugin
-        self._model = model
-        self._block = block                     # can be None
-        self._serialNumber = serialNumber       # can be None
-
-    @property
-    def name(self):
-        pass
-
-    @property
-    def vendor(self):
-        return self._vendorPlugin.get_id()
-
-    @property
-    def model(self):
-        return self._model
-
-    @property
-    def block(self):
-        # block are sub-model that are not known to ordinal customers, it's optional
-        return self._block
-
-    @property
-    def serial_number(self):
-        return self._serialNumber
-
-    def get_interfaces(self):
-        pass
-
-    def get_interface_name(self):
-        pass
-
-    def set_name(self, name):
-        pass
-
-    def set_name_for_interface(self):
-        pass
-
-
-class Peripheral:
-
-    def __init__(self, parent, name, vendor, model, block, serialNumber, bRemovable):
+    def __init__(self, parent, name, vendor, model, block, serialNumber, bPeripheral, bRemovable):
         self._parent = parent
 
         self._name = None
@@ -120,7 +74,9 @@ class Peripheral:
         self._model = None
         self._block = None
         self._serialNumber = None
+        self._bPeripheral = None
         self._bRemovable = None
+
         self._bOnLine = None
 
         self.refresh()
@@ -146,12 +102,24 @@ class Peripheral:
     def serial_number(self):
         return self._serialNumber
 
+    def is_peripheral(self):
+        return self._bPeripheral
+
     def is_removable(self):
         return self._bRemovable
 
     def is_online(self):
         return self._bOnLine
-    
+
+    def get_interfaces(self):
+        pass
+
+    def get_interface_name(self):
+        pass
+
+    def set_name_for_interface(self):
+        pass
+
     def refresh(self):
         self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
 
@@ -160,11 +128,11 @@ class Machine:
 
     @staticmethod
     def get():
-        # use vendor and model in /etc/machine-info
+        # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
+        machineInfoDict = MachineUtil.readFromMachineInfo()
         vendor = None
         model = None
         if True:
-            machineInfoDict = MachineUtil.readFromMachineInfo()
             vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
             model = machineInfoDict.get("HARDWARE_MODEL", None)
             if vendor is not None and model is None:
@@ -172,9 +140,15 @@ class Machine:
             if vendor is None and model is not None:
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
 
-        # use udev to recognize vendor and model (duplicate with /etc/machine-info?)
+        # use udev to recognize vendor and model
+        udevContext = pyudev.Context()
         if vendor is None:
-            pass
+            ret = udevContext.list_devices(path="/devices/virtual/dmi/id")
+            if len(ret) > 0:
+                assert len(ret) == 1
+                ret = ret[0]
+                vendor = ret.properties("ID_VENDOR")
+                model = ret.properties("ID_MODEL")
 
         # use machine_detect() to get vendor and model
         for vendorModName in VendorUtil.getVendorModuleNames():
@@ -182,17 +156,17 @@ class Machine:
             if vendor is not None:
                 if vendorPluginObj.get_id() != vendor:
                     continue
-                return Machine(vendorPluginObj, model, None, None, machineInfoDict)
+                return Machine(vendorPluginObj, model, None, None, udevContext, machineInfoDict)
             else:
                 ret = vendorPluginObj.machine_detect()
                 if ret is not None:
-                    return Machine(vendorPluginObj, *ret, machineInfoDict)
+                    return Machine(vendorPluginObj, *ret, udevContext, machineInfoDict)
         if vendor is not None:
             raise ConfigError("HARDWARE_VENDOR property value in /etc/machine-info is not supported")
 
-        return Machine(VendorUtil.getNullVendorModule(), None, None, None, machineInfoDict)
+        return Machine(VendorUtil.getNullVendorModule(), None, None, None, udevContext, machineInfoDict)
 
-    def __init__(self, vendorPluginObj, model, block, serialNumber, machineInfoDict):
+    def __init__(self, vendorPluginObj, model, block, serialNumber, udevContext, machineInfoDict):
         self._vendorPluginObj = vendorPluginObj
         self._context = pyudev.Context()
 
@@ -208,7 +182,7 @@ class Machine:
         if self._chassisType is None:
             self._chassisType = vendorPluginObj.machine_get_chassis_type(model, block)
 
-        self._peripheralDict = self._readRuleFile()
+        self._componentDict = self._readRuleFile()
 
     @property
     def machine_id(self):
@@ -240,10 +214,7 @@ class Machine:
         return self._chassisType
 
     def get_components(self):
-        pass
-
-    def get_peripherals(self):
-        return self._peripheralDict.values()
+        return self._componentDict.values()
 
     def get_interfaces(self):
         pass
@@ -254,8 +225,8 @@ class Machine:
     def get_loudspeaker_layout(self):
         pass
 
-    def refresh_peripherals(self):
-        for v in self._peripheralDict.values():
+    def refresh(self):
+        for v in self._componentDict.values():
             v.refresh()
 
     def set_machine_id(self, machine_id):
@@ -285,44 +256,41 @@ class Machine:
         self._chassisType = chassis_type
         MachineUtil.saveChassisTypeToConfig(chassis_type)
 
-    def add_peripheral(self, peripheral_name, match_pattern, removable=True):
-        for pObj in self._peripheralDict.values():
-            assert pObj.peripheral_name != peripheral_name
+    def add_peripheral(self, name, match_pattern, removable=True):
+        for obj in self._componentDict.values():
+            assert obj.name != name
 
-        self._peripheralDict[match_pattern] = Peripheral(peripheral_name, None, None, None, None, removable)
+        self._componentDict[match_pattern] = Component(name, None, None, None, None, removable)
         self._writeRuleFile()
 
-    def remove_peripheral(self, peripheral_name):
-        for m, pObj in self._peripheralDict.items():
-            if pObj.peripheral_name == peripheral_name:
-                del self._peripheralDict[m]
+    def remove_peripheral(self, name):
+        for m, obj in self._componentDict.items():
+            if obj.name == name:
+                del self._componentDict[m]
                 return
         assert False
 
     def check(self, auto_fix=False, error_callback=None):
-        _errCb = error_callback if error_callback is not None else MachineUtil.doNothing
+        errCb = error_callback if error_callback is not None else MachineUtil.doNothing
+        machineInfoDict = MachineUtil.readFromMachineInfo()
 
         if self._machineId is None:
             if auto_fix:
                 self.set_machine_id(MachineUtil.generateMachineId())
             else:
-                _errCb("No machine id configured.")
+                errCb("No machine id configured.")
 
         if self._machineName is None:
-            _errCb("No machine name configured.")
+            errCb("No machine name configured.")
 
-        if self._vendorPluginObj.get_id() == "vendor_null":
-            machineInfoDict = MachineUtil.readFromMachineInfo()
-            if "HARDWARE_VENDOR" in machineInfoDict:
-                _errCb("HARDWARE_VENDOR property should not exist in /etc/machine-info for assembled machine.")
-            if "HARDWARE_MODEL" in machineInfoDict:
-                _errCb("HARDWARE_MODEL property should not exist in /etc/machine-info for assembled machine.")
-        else:
-            # FIXME: check udev vendor and model
-            pass
+        if "HARDWARE_VENDOR" in machineInfoDict and self._vendorPluginObj.get_id() != machineInfoDict["HARDWARE_VENDOR"]:
+            errCb("invalid HARDWARE_VENDOR property in /etc/machine-info.")
+
+        if "HARDWARE_MODEL" in machineInfoDict and self._vendorPluginObj.get_id() != machineInfoDict["HARDWARE_MODEL"]:
+            errCb("invalid HARDWARE_MODEL property in /etc/machine-info.")
 
         if self._chassisType is None:
-            _errCb("No chassis type configured.")
+            errCb("No chassis type configured.")
 
         # FIXME
         # fpemud-os: kill CONFIG_VT, use seat-main instead of seat0
@@ -334,7 +302,7 @@ class Machine:
                     with open(fullfn, "w") as f:
                         f.write(buf)
                 else:
-                    _errCb("Invalid content for %s." % (fullfn))
+                    errCb("Invalid content for %s." % (fullfn))
 
     def _readRuleFile(self):
         fullfn = "/etc/udev/rules.d/72-seat-main.rules"
@@ -346,9 +314,11 @@ class Machine:
         for line in pathlib.Path(fullfn).read_text().split("\n"):
             if section is None:
                 if line == "# seat":
-                    section = "seat"            # seat section
+                    section = "seat"                  # seat section
+                elif line == "# system component":
+                    section = "system-component"      # system-component section
                 elif line == "# peripheral":
-                    section = "peripheral"      # peripheral section
+                    section = "peripheral"            # peripheral section
                 else:
                     pass
                 continue
@@ -364,37 +334,39 @@ class Machine:
             if section == "seat":
                 continue
 
+            if section == "system-component":
+                continue
+
             if section == "peripheral":
-                m = re.search(r'(.*), ENV\{ID_PERIPHERAL_NAME\}="(.*?)"', line)
+                m = re.search(r'(.*), ENV\{ID_COMPONENT_NAME\}="(.*?)"', line)
                 if m is None:
                     continue
                 pMatch = m.group(1)
                 pName = m.group(2)
 
-                m = re.search(r'ENV\{ID_PERIPHERAL_VENDOR\}="(.*?)"', line)
+                m = re.search(r'ENV\{ID_COMPONENT_VENDOR\}="(.*?)"', line)
                 if m is None:
                     pVendor = None
                 else:
                     pVendor = m.group(1)
 
-                m = re.search(r'ENV\{ID_PERIPHERAL_MODEL\}="(.*?)"', line)
+                m = re.search(r'ENV\{ID_COMPONENT_MODEL\}="(.*?)"', line)
                 if m is None:
                     pModel = None
                 else:
                     pModel = m.group(1)
 
-                m = re.search(r'ENV\{ID_PERIPHERAL_REMOVEABLE\}=([0-9]+)', line)
-                if m is None:
-                    pRemovable = True
+                m = re.search(r'TAG+="peripheral"', line)
+                if m is not None:
+                    pRemovable = False
                 else:
-                    if m.group(1) == "1":
+                    m = re.search(r'TAG+="removable-peripheral"', line)
+                    if m is not None:
                         pRemovable = True
-                    elif m.group(1) == "0":
-                        pRemovable = False
                     else:
                         raise ConfigError("invalid content in %s" % (fullfn))
 
-                retPeripheralDict[pMatch] = Peripheral(self, pName, pVendor, pModel, None, None, pRemovable)
+                retPeripheralDict[pMatch] = Component(self, pName, pVendor, pModel, None, None, pRemovable)
                 continue
 
             # ignore other section type
@@ -413,14 +385,16 @@ class Machine:
             buf += "\n"
         if True:
             buf += "# peripheral\n"
-            for m, pObj in self._peripheralDict.items():
-                buf += '%s, ENV{ID_PERIPHERAL_NAME}="%s"' % (m, pObj.peripheral_name)
-                if pObj.vendor is not None:
-                    buf += ', ENV{ID_PERIPHERAL_VENDOR}="%s"' % (pObj.vendor)
-                if pObj.model is not None:
-                    buf += ', ENV{ID_PERIPHERAL_MODEL}="%s"' % (pObj.model)
-                if not pObj.is_removable():
-                    buf += ', ENV{ID_PERIPHERAL_REMOVEABLE}=0'
+            for m, obj in self._componentDict.items():
+                buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (m, obj.name)
+                if obj.vendor is not None:
+                    buf += ', ENV{ID_COMPONENT_VENDOR}="%s"' % (obj.vendor)
+                if obj.model is not None:
+                    buf += ', ENV{ID_COMPONENT_MODEL}="%s"' % (obj.model)
+                if not obj.is_removable():
+                    buf += ', TAG+="peripheral"'
+                else:
+                    buf += ', TAG+="removable-peripheral"'
                 buf += "\n"
             buf += "\n"
             buf += "\n"

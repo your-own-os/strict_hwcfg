@@ -42,7 +42,6 @@ from .const import ComponentType
 from .const import DeviceType
 
 from .machine import Machine
-from .machine import Peripheral
 from .machine import Component
 
 from .vendor import get_all_vendors

@@ -260,13 +260,15 @@ class Machine:
         for obj in self._componentDict.values():
             assert obj.name != name
 
-        self._componentDict[match_pattern] = Component(name, None, None, None, None, removable)
+        self._componentDict[match_pattern] = Component(name, None, None, None, None, True, removable)
         self._writeRuleFile()
 
     def remove_peripheral(self, name):
         for m, obj in self._componentDict.items():
             if obj.name == name:
+                assert obj.is_peripheral()
                 del self._componentDict[m]
+                self._writeRuleFile()
                 return
         assert False
 

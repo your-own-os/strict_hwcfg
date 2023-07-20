@@ -23,15 +23,18 @@
 
 
 import os
+import re
 import sys
+import pyudev
+import pathlib
 from gi.repository import Gio
 
 
 class Peripheral:
 
-    def __init__(self):
-        self.name = None
-        self.status = None
+    def __init__(self, name, status):
+        self.name = name
+        self.status = status
 
 
 def usage():
@@ -59,42 +62,57 @@ def get_current_seat_name():
     return seatName
 
 
-# FIXME: we assume all peripheral belongs to a seat, we will support peripherals that (exclusively or shared) belongs to multiple seats
-def get_peripheral_name_list(seatName):
+def get_peripheral_list(seatName):
+    ret = []
+
     cfgFile = os.path.join("/etc/udev/rules.d/72-%s.rules" % (seatName))
     if not os.path.exists(cfgFile):
-        return []
+        return ret
 
-    jsonStr = ""
-    if True:
-        bFlag = False
-        for line in pathlib.Path(cfgFile).read_text().split("\n"):
-            if line == "# peripheral":
-                bFlag = True
-                continue
-            if not bFlag:
-                continue
-            if line.rstrip() == "#":
-                break
-            assert line.startswith("#")
-            jsonStr += line[1:]
+    context = pyudev.Context()
+    bFlag = False
+    for line in pathlib.Path(cfgFile).read_text().split("\n"):
+        if line == "# peripheral":
+            bFlag = True
+            continue
+        if not bFlag:
+            continue
+        if bFlag and line.startswith("#"):
+            break
 
-    if jsonStr == "":
-        return []
+        m = re.search(r'ENV\{ID_PERIPHERAL_NAME\}="(.*?)"', line)
+        if m is None:
+            continue
+        pName = m.group(1)
 
-    return json.loads(jsonStr)      # returns a name list
+        m = re.search(r'ENV\{ID_PERIPHERAL_REMOVEABLE\}=([0-9]+)', line)
+        if m is None:
+            pRemovable = True
+        else:
+            if m.group(1) == "1":
+                pRemovable = True
+            elif m.group(1) == "0":
+                pRemovable = False
+            else:
+                die("Invalid content in %s" % (cfgFile))
 
+        tlist = context.list_devices(tag=seatName, ID_PERIPHERAL_NAME=pName)
+        if len(tlist) == 0:
+            if pRemovable:
+                pStatus = "Not Connected"
+            else:
+                pStatus = "Offline"
+        elif len(tlist) == 1:
+            if pRemovable:
+                pStatus = "Connected"
+            else:
+                pStatus = "Online"
+        else:
+            die("Invalid udev information for peripheral %s" % (pName))
 
-def get_peripheral_status(seatName, peripheralNameList):
-    if len(peripheralNameList) == 0:
-        return []
+        ret.append(Peripheral(pName, pStatus))
 
-    ret = []
-    for dev in pyudev.Context().list_devices(tag=seatName):
-
-
-
-    return "Offline"
+    return ret
 
 
 def die(msg):
@@ -115,14 +133,13 @@ if __name__ == '__main__':
     if seatName is not None:
         print("You are on seat %s." % (seatName))
         print("  Id              Peripheral Name             Status")
-        pList = get_peripheral_name_list(seatName)
-        sDict = get_peripheral_status(pList)
+        pList = get_peripheral_list(seatName)
         for i in range(0, len(pList)):
             buf = "  %d" % (i + 1)
             buf += " " * (16 - len(str(i + 1)))
-            buf += pList[i]
-            buf += " " * (28 - len(pList[i]))
-            buf += sDict[pList[i]]
+            buf += pList[i].name
+            buf += " " * (28 - len(pList[i].name))
+            buf += pList[i].status
             print(buf)
     else:
         print("Currently you are not on any seat, you have no peripheral, sorry.")

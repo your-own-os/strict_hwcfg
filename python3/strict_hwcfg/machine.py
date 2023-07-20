@@ -209,7 +209,7 @@ class Machine(abc.ABC):
                 continue
 
             if section == "peripheral":
-                m = re.search(r'(.*), ENV\{ID_PERIPHERAL_NAME\}=".*?"', line)
+                m = re.search(r'(.*), ENV\{ID_PERIPHERAL_NAME\}="(.*?)"', line)
                 if m is None:
                     continue
                 pMatch = m.group(1)

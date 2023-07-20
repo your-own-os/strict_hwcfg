@@ -27,16 +27,32 @@ import abc
 import enum
 from .common import Util
 from .common import ConfigError
-from .common import SeatHandy
 from .vendor import Vendor, VendorUtil
 
 
 def get_machine():
+    machineInfoDict = MachineUtil.readFromMachineInfo()
+    vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
+    model = machineInfoDict.get("HARDWARE_MODEL", None)
+
+    if vendor is not None and model is None:
+        raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
+    if vendor is None and model is not None:
+        raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
+
     for vendorModName in VendorUtil.getVendorModuleNames():
-        vendorObj = VendorUtil.getVendorModule(vendorModName)
-        ret = vendorObj.machine_detect()
-        if ret is not None:
-            return BrandedMachine(vendorObj, *ret)
+        vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
+        if vendor is not None:
+            if vendorPluginObj.get_id() != vendor:
+                continue
+            return BrandedMachine(vendorPluginObj, model, None, None)
+        else:
+            ret = vendorPluginObj.machine_detect()
+            if ret is not None:
+                return BrandedMachine(vendorPluginObj, *ret)
+    if vendor is not None:
+        raise ConfigError("invalid HARDWARE_VENDOR property in /etc/machine-info")
+
     return AssembledMachine()
 
 
@@ -53,11 +69,9 @@ class ChassisType(enum.Enum):
 
 class Machine(abc.ABC):
 
-    def __init__(self, machineId, machineName, chassisType, machineInfoDict):
+    def __init__(self, machineId, machineName, chassisType):
         self._machineId = machineId
-
         self._machineName = machineName
-
         self._chassisType = chassisType
 
     @property
@@ -84,16 +98,12 @@ class Machine(abc.ABC):
     def get_monitor_layout(self):
         pass
 
+    def get_loudspeaker_layout(self):
+        pass
+
     # FIXME?
     def get_device_tree(self):
         pass
-
-    def get_seat_names(self):
-        # we use seat order in config
-        return self._seatCfgDict.keys()
-
-    def get_seat(self, seat_name):
-        return self._seatCfgDict[seat_name]
 
     def set_machine_id(self, machine_id):
         assert MachineUtil.checkMachineId(machine_id)

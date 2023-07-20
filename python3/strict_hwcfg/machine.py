@@ -25,9 +25,10 @@ import os
 import re
 import abc
 import enum
-from .common import Util
+import pathlib
 from .common import ConfigError
 from .vendor import Vendor, VendorUtil
+from .device import Peripheral
 
 
 def get_machine():
@@ -81,6 +82,7 @@ class Machine(abc.ABC):
         self._machineId = machineId
         self._machineName = machineName
         self._chassisType = chassisType
+        self._peripheralDict = self._readRuleFile()
 
     @property
     def machine_id(self):
@@ -94,23 +96,22 @@ class Machine(abc.ABC):
     def chassis_type(self):
         return self._chassisType
 
+    def get_peripherals(self):
+        return self._peripheralDict.values()
+
     def get_system_devices(self):
         pass
 
     def get_peripheral_interfaces(self):
         pass
 
-    def get_peripheral_devices(self, including_offline=False):
+    def get_peripheral_devices(self):
         pass
 
     def get_monitor_layout(self):
         pass
 
     def get_loudspeaker_layout(self):
-        pass
-
-    # FIXME?
-    def get_device_tree(self):
         pass
 
     def set_machine_id(self, machine_id):
@@ -140,6 +141,20 @@ class Machine(abc.ABC):
         self._chassisType = chassis_type
         MachineUtil.saveChassisTypeToConfig(chassis_type)
 
+    def add_peripheral(self, peripheral_name, match_pattern, removable=True):
+        for pObj in self._peripheralDict.values():
+            assert pObj.peripheral_name != peripheral_name
+
+        self._peripheralDict[match_pattern] = Peripheral(peripheral_name, None, None, None, None, removable)
+        self._writeRuleFile()
+
+    def remove_peripheral(self, peripheral_name):
+        for m, pObj in self._peripheralDict.items():
+            if pObj.peripheral_name == peripheral_name:
+                del self._peripheralDict[m]
+                return
+        assert False
+
     def check(self, auto_fix=False, error_callback=None):
         _errCb = error_callback if error_callback is not None else MachineUtil.doNothing
 
@@ -152,6 +167,114 @@ class Machine(abc.ABC):
             _errCb("No machine name configured.")
         if self._chassisType is None:
             _errCb("No chassis type configured.")
+
+        # FIXME
+        # fpemud-os: kill CONFIG_VT, use seat-main instead of seat0
+        # should be removed after logind can use seat0
+        if True:
+            fullfn, buf = self._generateRuleFile()
+            if not os.path.exists(fullfn) or pathlib.Path(fullfn).read_text() != buf:
+                if auto_fix:
+                    with open(fullfn, "w") as f:
+                        f.write(buf)
+                else:
+                    _errCb("Invalid content for %s." % (fullfn))
+
+    def _readRuleFile(self):
+        fullfn = "/etc/udev/rules.d/72-seat-main.rules"
+
+        retPeripheralDict = dict()
+
+        section = None
+        preEnd = False
+        for line in pathlib.Path(fullfn).read_text().split("\n"):
+            if section is None:
+                if line == "# seat":
+                    section = "seat"            # seat section
+                elif line == "# peripheral":
+                    section = "peripheral"      # peripheral section
+                else:
+                    pass
+                continue
+            else:
+                if line == "":
+                    if not preEnd:
+                        preEnd = True
+                    else:
+                        section = None          # exit section after two consecutive \n
+                        preEnd = False
+                    continue
+                
+            if section == "seat":
+                continue
+
+            if section == "peripheral":
+                m = re.search(r'(.*), ENV\{ID_PERIPHERAL_NAME\}=".*?"', line)
+                if m is None:
+                    continue
+                pMatch = m.group(1)
+                pName = m.group(2)
+
+                m = re.search(r'ENV\{ID_PERIPHERAL_VENDOR\}="(.*?)"', line)
+                if m is None:
+                    pVendor = None
+                else:
+                    pVendor = m.group(1)
+
+                m = re.search(r'ENV\{ID_PERIPHERAL_MODEL\}="(.*?)"', line)
+                if m is None:
+                    pModel = None
+                else:
+                    pModel = m.group(1)
+
+                m = re.search(r'ENV\{ID_PERIPHERAL_REMOVEABLE\}=([0-9]+)', line)
+                if m is None:
+                    pRemovable = True
+                else:
+                    if m.group(1) == "1":
+                        pRemovable = True
+                    elif m.group(1) == "0":
+                        pRemovable = False
+                    else:
+                        raise ConfigError("invalid content in %s" % (fullfn))
+
+                retPeripheralDict[pMatch] = Peripheral(pName, pVendor, pModel, None, None, pRemovable)
+                continue
+
+            # ignore other section type
+            pass
+
+        return retPeripheralDict
+
+    def _generateRuleFile(self):
+        fullfn = "/etc/udev/rules.d/72-seat-main.rules"
+
+        buf = ""
+        if True:
+            buf += "# seat\n"
+            buf += 'TAG=="seat", ENV{ID_SEAT}="seat-main"\n'
+            buf += "\n"
+            buf += "\n"
+        if True:
+            buf += "# peripheral\n"
+            for m, pObj in self._peripheralDict.items():
+                buf += '%s, ENV{ID_PERIPHERAL_NAME}="%s"' % (m, pObj.peripheral_name)
+                if pObj.vendor is not None:
+                    buf += ', ENV{ID_PERIPHERAL_VENDOR}="%s"' % (pObj.vendor)
+                if pObj.model is not None:
+                    buf += ', ENV{ID_PERIPHERAL_MODEL}="%s"' % (pObj.model)
+                if not pObj.is_removable():
+                    buf += ', ENV{ID_PERIPHERAL_REMOVEABLE}=0'
+                buf += "\n"
+            buf += "\n"
+            buf += "\n"
+
+        return (fullfn, buf)
+
+    def _writeRuleFile(self):
+        fullfn, buf = self._generateRuleFile()
+        with open(fullfn, "w") as f:
+            f.write(buf)
 
 
 class BrandedMachine(Machine):
@@ -211,14 +334,20 @@ class AssembledMachine(Machine):
 
         machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
 
-        if "HARDWARE_VENDOR" in machineInfoDict:
-            raise ConfigError("HARDWARE_VENDOR property should not exist in /etc/machine-info for assembled machine")
-        if "HARDWARE_MODEL" in machineInfoDict:
-            raise ConfigError("HARDWARE_MODEL property should not exist in /etc/machine-info for assembled machine")
-
         chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
 
         super().__init__(machineId, machineName, chassisType)
+
+    def check(self, auto_fix=False, error_callback=None):
+        super().check(auto_fix, error_callback)
+
+        _errCb = error_callback if error_callback is not None else MachineUtil.doNothing
+
+        machineInfoDict = MachineUtil.readFromMachineInfo()
+        if "HARDWARE_VENDOR" in machineInfoDict:
+            _errCb("HARDWARE_VENDOR property should not exist in /etc/machine-info for assembled machine.")
+        if "HARDWARE_MODEL" in machineInfoDict:
+            _errCb("HARDWARE_MODEL property should not exist in /etc/machine-info for assembled machine.")
 
 
 class MachineUtil:
@@ -382,8 +511,3 @@ class MachineUtil:
 
     }
     """
-
-
-# fpemud-os: kill CONFIG_VT, use seat-main instead of seat0
-
-TAG=="seat", ENV{ID_SEAT}="seat-main"

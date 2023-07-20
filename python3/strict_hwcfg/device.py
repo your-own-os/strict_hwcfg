@@ -26,10 +26,10 @@ from .vendor import Vendor, VendorUtil
 
 class Device:
 
-    def __init__(self, innerVendorObj, model, block, serialNumber):
+    def __init__(self, vendorObjPlugin, model, block, serialNumber):
         super().__init__()
 
-        self._innerVendorObj = innerVendorObj
+        self._innerVendorObj = vendorObjPlugin
         self._model = model
         self._block = block                     # can be None
         self._serialNumber = serialNumber       # can be None
@@ -65,4 +65,47 @@ class Device:
         pass
 
     def set_description_for_interface(self):
+        pass
+
+
+class Peripheral:
+
+    def __init__(self, name, vendor, model, block, serialNumber, bRemovable):
+        self._name = None
+        self._vendor = None
+        self._model = None
+        self._block = None
+        self._serialNumber = None
+
+        self._bRemovable = None
+        self._bConnected = None
+
+    @property
+    def peripheral_name(self):
+        return self._name
+
+    @property
+    def vendor(self):
+        return self._vendor
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
+
+    @property
+    def serial_number(self):
+        return self._serialNumber
+
+    def is_removable(self):
+        return self._bRemovable
+
+    def is_online(self):
+        return self._bConnected
+    
+    def get_device(self):
         pass

@@ -45,15 +45,15 @@ def get_machine():
         if vendor is not None:
             if vendorPluginObj.get_id() != vendor:
                 continue
-            return BrandedMachine(vendorPluginObj, model, None, None)
+            return BrandedMachine(vendorPluginObj, model, None, None, machineInfoDict)
         else:
             ret = vendorPluginObj.machine_detect()
             if ret is not None:
-                return BrandedMachine(vendorPluginObj, *ret)
+                return BrandedMachine(vendorPluginObj, *ret, machineInfoDict)
     if vendor is not None:
-        raise ConfigError("invalid HARDWARE_VENDOR property in /etc/machine-info")
+        raise ConfigError("HARDWARE_VENDOR property value in /etc/machine-info is not supported")
 
-    return AssembledMachine()
+    return AssembledMachine(machineInfoDict)
 
 
 class ChassisType(enum.Enum):
@@ -148,9 +148,8 @@ class Machine(abc.ABC):
 
 class BrandedMachine(Machine):
 
-    def __init__(self, innerVendorObj, model, block, serialNumber):
+    def __init__(self, innerVendorObj, model, block, serialNumber, machineInfoDict):
         machineId = MachineUtil.readMachineId()
-        machineInfoDict = MachineUtil.readFromMachineInfo()
 
         machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
 
@@ -191,9 +190,8 @@ class BrandedMachine(Machine):
 
 class AssembledMachine(Machine):
 
-    def __init__(self):
+    def __init__(self, machineInfoDict):
         machineId = MachineUtil.readMachineId()
-        machineInfoDict = MachineUtil.readFromMachineInfo()
 
         machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
 

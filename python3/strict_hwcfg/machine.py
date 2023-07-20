@@ -66,17 +66,6 @@ def get_machine():
     return AssembledMachine(machineInfoDict)
 
 
-class ChassisType(enum.Enum):
-
-    COMPUTER = enum.auto()
-    LAPTOP = enum.auto()
-    TABLET = enum.auto()
-    HANDSET = enum.auto()
-    SERVER = enum.auto()
-    VM = enum.auto()
-    CONTAINER = enum.auto()
-
-
 class Machine(abc.ABC):
 
     def __init__(self, machineId, machineName, chassisType):

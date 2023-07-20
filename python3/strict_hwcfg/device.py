@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-import enum
+from .const import DeviceType, ModuleType
 from .vendor import Vendor, VendorUtil
 
 
@@ -59,18 +59,6 @@ self.hwDict example:
 
 }
 """
-
-class DeviceType(enum.Enum):
-
-    MOTHER_BOARD = enum.auto()
-    CPU = enum.auto()
-    MEMORY = enum.auto()
-    GRAPHICS_CARD = enum.auto()
-    COMPUTING_CARD = enum.auto()
-    SOUND_CARD = enum.auto()
-    FIXED_DISK = enum.auto()
-    FAN = enum.auto()
-    PUMP = enum.auto()
 
 
 class Device:

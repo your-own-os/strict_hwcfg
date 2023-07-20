@@ -121,6 +121,9 @@ class Peripheral:
         self._block = None
         self._serialNumber = None
         self._bRemovable = None
+        self._bOnLine = None
+
+        self.refresh()
 
     @property
     def name(self):
@@ -147,16 +150,10 @@ class Peripheral:
         return self._bRemovable
 
     def is_online(self):
-        tlist = self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)
-        if len(tlist) == 0:
-            return False
-        elif len(tlist) == 1:
-            return True
-        else:
-            assert False
+        return self._bOnLine
     
-    def get_device(self):
-        pass
+    def refresh(self):
+        self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
 
 
 class Machine:
@@ -242,16 +239,13 @@ class Machine:
     def chassis_type(self):
         return self._chassisType
 
+    def get_components(self):
+        pass
+
     def get_peripherals(self):
         return self._peripheralDict.values()
 
-    def get_system_devices(self):
-        pass
-
-    def get_peripheral_interfaces(self):
-        pass
-
-    def get_peripheral_devices(self):
+    def get_interfaces(self):
         pass
 
     def get_monitor_layout(self):
@@ -259,6 +253,10 @@ class Machine:
 
     def get_loudspeaker_layout(self):
         pass
+
+    def refresh_peripherals(self):
+        for v in self._peripheralDict.values():
+            v.refresh()
 
     def set_machine_id(self, machine_id):
         assert MachineUtil.checkMachineId(machine_id)

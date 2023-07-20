@@ -300,7 +300,7 @@ class BrandedMachine(Machine):
 
     @property
     def vendor(self):
-        return Vendor(self._vendorPluginObj)
+        return self._vendorPluginObj.get_id()
 
     @property
     def model(self):
@@ -326,7 +326,7 @@ class BrandedMachine(Machine):
 
         _errCb = error_callback if error_callback is not None else MachineUtil.doNothing
 
-        # check udev vendor and model
+        # FIXME: check udev vendor and model
         pass
 
 
@@ -473,44 +473,3 @@ class MachineUtil:
         with open('/etc/machine-info.tmp', 'w') as f:
             f.writelines(lines)
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
-
-
-
-
-
-
-
-
-
-    """
-    self.hwDict example:
-    {
-        "mobo": {
-            "vendor": "Asrock",
-            "model": "X399 Fatality Professional Gaming",
-        },
-        "cpu": {
-            "vendor": "Intel",
-            "model": "i7-4600U",
-            "cores": 4,
-        },
-        "memory: {
-            "size": 16,             # in GiB
-        },
-        "gpu": {
-
-
-        },
-        "worker-gpu": {
-
-
-        },
-        "fan": {
-            "only-fan": {
-                "model": "Embedded",
-                "power": "weak",
-            },
-        }
-
-    }
-    """

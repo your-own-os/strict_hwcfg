@@ -21,22 +21,75 @@
 # THE SOFTWARE.
 
 
+import enum
 from .vendor import Vendor, VendorUtil
+
+
+
+
+"""
+self.hwDict example:
+{
+    "mobo": {
+        "vendor": "Asrock",
+        "model": "X399 Fatality Professional Gaming",
+    },
+    "cpu": {
+        "vendor": "Intel",
+        "model": "i7-4600U",
+        "cores": 4,
+    },
+    "memory: {
+        "size": 16,             # in GiB
+    },
+    "gpu": {
+
+
+    },
+    "worker-gpu": {
+
+
+    },
+    "fan": {
+        "only-fan": {
+            "model": "Embedded",
+            "power": "weak",
+        },
+    }
+
+}
+"""
+
+class DeviceType(enum.Enum):
+
+    MOTHER_BOARD = enum.auto()
+    CPU = enum.auto()
+    MEMORY = enum.auto()
+    GRAPHICS_CARD = enum.auto()
+    COMPUTING_CARD = enum.auto()
+    SOUND_CARD = enum.auto()
+    FIXED_DISK = enum.auto()
+    FAN = enum.auto()
+    PUMP = enum.auto()
 
 
 class Device:
 
-    def __init__(self, vendorObjPlugin, model, block, serialNumber):
+    def __init__(self, vendorPlugin, model, block, serialNumber):
         super().__init__()
 
-        self._innerVendorObj = vendorObjPlugin
+        self._vendorPlugin = vendorPlugin
         self._model = model
         self._block = block                     # can be None
         self._serialNumber = serialNumber       # can be None
 
     @property
+    def name(self):
+        pass
+
+    @property
     def vendor(self):
-        return Vendor(self._innerVendorObj)
+        return self._vendorPlugin.get_id()
 
     @property
     def model(self):
@@ -51,20 +104,16 @@ class Device:
     def serial_number(self):
         return self._serialNumber
 
-    @property
-    def device_name(self):
-        pass
-
     def get_interfaces(self):
         pass
 
-    def get_interface_description(self):
+    def get_interface_name(self):
         pass
 
-    def set_description(self, description):
+    def set_name(self, name):
         pass
 
-    def set_description_for_interface(self):
+    def set_name_for_interface(self):
         pass
 
 
@@ -81,7 +130,7 @@ class Peripheral:
         self._bRemovable = None
 
     @property
-    def peripheral_name(self):
+    def name(self):
         return self._name
 
     @property

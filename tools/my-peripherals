@@ -126,11 +126,10 @@ if __name__ == '__main__':
     seatName = get_current_seat_name()
     if seatName is not None:
         print("You are on seat %s." % (seatName))
-        print("  Id              Peripheral Name             Status")
+        print("\n")
+        print("Peripheral Name             Status")
         pList = get_peripheral_list(seatName)
         for i in range(0, len(pList)):
-            buf = "  %d" % (i + 1)
-            buf += " " * (16 - len(str(i + 1)))
             buf += pList[i].name
             buf += " " * (28 - len(pList[i].name))
             buf += pList[i].status

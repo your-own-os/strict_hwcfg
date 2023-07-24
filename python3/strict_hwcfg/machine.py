@@ -196,7 +196,7 @@ class Machine:
 
         self._type = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if self._type is None:
-            self._type = vendorPluginObj.machine_get_chassis_type(model, block)
+            self._type = vendorPluginObj.machine_get_chassis_type(self._model, self._block)
 
         self._componentDict = self._readRuleFile()
 
@@ -262,14 +262,14 @@ class Machine:
         self._machineName = machine_name
         MachineUtil.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
 
-    def set_chassis_type(self, chassis_type):
-        assert isinstance(chassis_type, MachineType)
+    def set_machine_type(self, machine_type):
+        assert isinstance(machine_type, MachineType)
 
-        if chassis_type == self._type:
+        if machine_type == self._type:
             return
 
-        self._type = chassis_type
-        MachineUtil.saveChassisTypeToConfig(chassis_type)
+        self._type = machine_type
+        MachineUtil.saveChassisTypeToConfig(machine_type)
 
     def add_peripheral(self, name, match_pattern, removable=True):
         for obj in self._componentDict.values():

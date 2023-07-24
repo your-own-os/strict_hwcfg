@@ -102,6 +102,10 @@ class Component:
     def serial_number(self):
         return self._serialNumber
 
+    @property
+    def component_type(self):
+        assert False
+
     def is_peripheral(self):
         return self._bPeripheral
 
@@ -122,6 +126,18 @@ class Component:
 
     def refresh(self):
         self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
+
+
+class BlacklistedDevice:
+
+    def __init__(self, device_type, component_matcher, device_matcher):
+        self._deviceType = device_type
+        self._cMatcher = component_matcher
+        self._dMatcher = device_matcher
+
+    @property
+    def device_type(self):
+        assert False
 
 
 class Machine:
@@ -212,6 +228,10 @@ class Machine:
     @property
     def chassis_type(self):
         return self._chassisType
+
+    def get_blacklisted_devices(self):
+
+BlacklistedDevice
 
     def get_components(self):
         return self._componentDict.values()

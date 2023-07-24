@@ -24,6 +24,17 @@
 import enum
 
 
+class ChassisType(enum.Enum):
+
+    COMPUTER = enum.auto()
+    LAPTOP = enum.auto()
+    TABLET = enum.auto()
+    HANDSET = enum.auto()
+    SERVER = enum.auto()
+    VM = enum.auto()
+    CONTAINER = enum.auto()
+
+
 class ComponentType(enum.Enum):
 
     MOTHER_BOARD = enum.auto()
@@ -54,13 +65,11 @@ class DeviceType(enum.Enum):
     LOUDSPEAKER = enum.auto()
     BATTERY = enum.auto()
 
+    MALE_CONNECTOR_USB_2_0 = enum.auto()
+    MALE_CONNECTOR_USB_3_0 = enum.auto()
+    MALE_CONNECTOR_HDMI_1_4 = enum.auto()
 
-class ChassisType(enum.Enum):
+    FEMALE_CONNECTOR_USB_2_0 = enum.auto()          # we can have male_connector, female_connector and combo_connector
+    FEMALE_CONNECTOR_USB_3_0 = enum.auto()          # we think there's no standalone cable, cable must be part of a component, so that we can only focus on connector
+    FEMALE_CONNECTOR_HDMI_2_0 = enum.auto()
 
-    COMPUTER = enum.auto()
-    LAPTOP = enum.auto()
-    TABLET = enum.auto()
-    HANDSET = enum.auto()
-    SERVER = enum.auto()
-    VM = enum.auto()
-    CONTAINER = enum.auto()

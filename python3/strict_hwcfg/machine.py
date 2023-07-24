@@ -265,7 +265,7 @@ class Machine:
         self._type = machine_type
         MachineUtil.saveChassisTypeToConfig(machine_type)
 
-    def add_peripheral(self, name, match_pattern, removable=True):
+    def add_peripheral(self, name, match_pattern, removable=True, always_on=False):
         for obj in self._componentDict.values():
             assert obj.name != name
 

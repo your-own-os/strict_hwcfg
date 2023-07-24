@@ -130,14 +130,14 @@ class Component:
 
 class BlacklistedDevice:
 
-    def __init__(self, device_type, component_matcher, device_matcher):
-        self._deviceType = device_type
+    def __init__(self, name, component_matcher, device_matcher):
+        self._name = name
         self._cMatcher = component_matcher
         self._dMatcher = device_matcher
 
     @property
-    def device_type(self):
-        assert False
+    def name(self):
+        return self._name
 
 
 class Machine:

@@ -73,3 +73,18 @@ class DeviceType(enum.Enum):
     FEMALE_CONNECTOR_USB_3_0 = enum.auto()          # we think there's no standalone cable, cable must be part of a component, so that we can only focus on connector
     FEMALE_CONNECTOR_HDMI_2_0 = enum.auto()
 
+    def is_connector(self):
+        assert False
+
+    def is_male_connector(self):
+        assert False
+
+    def is_female_connector(self):
+        assert False
+
+    def is_combo_connector(self):
+        assert False
+
+    @staticmethod
+    def are_connectors_compatible(connector1, connector2, strict=False):
+        assert False

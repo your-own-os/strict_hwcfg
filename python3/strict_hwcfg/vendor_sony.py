@@ -44,5 +44,8 @@ class VendorPluginImpl(VendorPlugin):
     def machine_get_spec(self, model, block):
         assert False
 
-    def device_detect(self, dev_path):
+    def component_detect(self, dev_path):
         return None
+
+    def component_get_type(self, model, block):
+        assert False

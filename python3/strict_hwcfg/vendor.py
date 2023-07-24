@@ -69,7 +69,11 @@ class VendorPlugin:
         assert False
 
     @abc.abstractmethod
-    def device_detect(self, dev_path):
+    def component_detect(self, dev_path):
+        pass
+
+    @abc.abstractmethod
+    def component_get_type(self, model, block):
         pass
 
 

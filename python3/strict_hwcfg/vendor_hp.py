@@ -67,8 +67,11 @@ class VendorPluginImpl(VendorPlugin):
     def machine_get_spec(self, model, block):
         assert block is None
 
-    def device_detect(self, dev_path):
+    def component_detect(self, dev_path):
         return None
+
+    def component_get_type(self, model, block):
+        assert False
 
     def _convert_model_name(self, model):
         if model == "HP EliteBook 820 G1":

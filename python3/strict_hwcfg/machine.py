@@ -115,13 +115,7 @@ class Component:
     def is_online(self):
         return self._bOnLine
 
-    def get_interfaces(self):
-        pass
-
-    def get_interface_name(self):
-        pass
-
-    def set_name_for_interface(self):
+    def get_devices(self, **kwargs):
         pass
 
     def refresh(self):
@@ -231,7 +225,7 @@ class Machine:
     def get_components(self):
         return self._componentDict.values()
 
-    def get_interfaces(self):
+    def get_connectors(self):
         pass
 
     def get_monitor_layout(self):

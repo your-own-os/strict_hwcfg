@@ -24,7 +24,7 @@
 import enum
 
 
-class ChassisType(enum.Enum):
+class MachineType(enum.Enum):
 
     COMPUTER = enum.auto()
     LAPTOP = enum.auto()

@@ -37,7 +37,7 @@ __version__ = "0.0.1"
 
 from .machine import get_machine
 
-from .const import ChassisType
+from .const import MachineType
 from .const import ComponentType
 from .const import DeviceType
 

@@ -25,7 +25,7 @@ import os
 import re
 import pyudev
 import pathlib
-from .const import ChassisType
+from .const import MachineType
 from .common import ConfigError
 from .vendor import VendorUtil
 
@@ -194,18 +194,14 @@ class Machine:
         self._block = block                     # can be None
         self._serialNumber = serialNumber       # can be None
 
-        self._chassisType = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
-        if self._chassisType is None:
-            self._chassisType = vendorPluginObj.machine_get_chassis_type(model, block)
+        self._type = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
+        if self._type is None:
+            self._type = vendorPluginObj.machine_get_chassis_type(model, block)
 
         self._componentDict = self._readRuleFile()
 
     @property
-    def machine_id(self):
-        return self._machineId
-
-    @property
-    def machine_name(self):
+    def name(self):
         return self._machineName
 
     @property
@@ -226,12 +222,11 @@ class Machine:
         return self._serialNumber
 
     @property
-    def chassis_type(self):
-        return self._chassisType
+    def machine_type(self):
+        return self._type
 
     def get_blacklisted_devices(self):
-
-BlacklistedDevice
+        assert False
 
     def get_components(self):
         return self._componentDict.values()
@@ -268,12 +263,12 @@ BlacklistedDevice
         MachineUtil.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
 
     def set_chassis_type(self, chassis_type):
-        assert isinstance(chassis_type, ChassisType)
+        assert isinstance(chassis_type, MachineType)
 
-        if chassis_type == self._chassisType:
+        if chassis_type == self._type:
             return
 
-        self._chassisType = chassis_type
+        self._type = chassis_type
         MachineUtil.saveChassisTypeToConfig(chassis_type)
 
     def add_peripheral(self, name, match_pattern, removable=True):
@@ -311,7 +306,7 @@ BlacklistedDevice
         if "HARDWARE_MODEL" in machineInfoDict and self._vendorPluginObj.get_id() != machineInfoDict["HARDWARE_MODEL"]:
             errCb("invalid HARDWARE_MODEL property in /etc/machine-info.")
 
-        if self._chassisType is None:
+        if self._type is None:
             errCb("No chassis type configured.")
 
         # FIXME
@@ -510,13 +505,13 @@ class MachineUtil:
             return None
 
         patternDict = {
-            "computer": ChassisType.COMPUTER,       # keys are regex patterns
-            "laptop": ChassisType.LAPTOP,
-            "tablet": ChassisType.TABLET,
-            "handset": ChassisType.HANDSET,
-            "server": ChassisType.SERVER,
-            "vm": ChassisType.VM,
-            "container": ChassisType.CONTAINER,
+            "computer": MachineType.COMPUTER,       # keys are regex patterns
+            "laptop": MachineType.LAPTOP,
+            "tablet": MachineType.TABLET,
+            "handset": MachineType.HANDSET,
+            "server": MachineType.SERVER,
+            "vm": MachineType.VM,
+            "container": MachineType.CONTAINER,
         }
         for pattern, chassisType in patternDict.items():
             if re.fullmatch(pattern, value):
@@ -526,12 +521,12 @@ class MachineUtil:
     @staticmethod
     def saveChassisTypeToConfig(chassis_type):
         _valueDict = {
-            ChassisType.COMPUTER: "computer",
-            ChassisType.LAPTOP: "laptop",
-            ChassisType.TABLET: "tablet",
-            ChassisType.HANDSET: "handset",
-            ChassisType.SERVER: "server",
-            ChassisType.VM: "vm",
+            MachineType.COMPUTER: "computer",
+            MachineType.LAPTOP: "laptop",
+            MachineType.TABLET: "tablet",
+            MachineType.HANDSET: "handset",
+            MachineType.SERVER: "server",
+            MachineType.VM: "vm",
         }
 
         with open('/etc/machine-info', 'r') as f:

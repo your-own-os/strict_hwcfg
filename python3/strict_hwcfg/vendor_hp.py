@@ -49,7 +49,7 @@ class VendorPluginImpl(VendorPlugin):
 
         return (model, None, sn)
 
-    def machine_get_chassis_type(self, model, block):
+    def machine_get_type(self, model, block):
         assert block is None
 
         if model == "EliteBook 820 G1":

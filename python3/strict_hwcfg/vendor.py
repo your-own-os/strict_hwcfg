@@ -61,7 +61,7 @@ class VendorPlugin:
         pass
 
     @abc.abstractmethod
-    def machine_get_chassis_type(self, model, block):
+    def machine_get_type(self, model, block):
         assert False
 
     @abc.abstractmethod

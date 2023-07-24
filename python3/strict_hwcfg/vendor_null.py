@@ -38,7 +38,7 @@ class VendorPluginImpl(VendorPlugin):
     def machine_detect(self):
         return (None, None, None)
 
-    def machine_get_chassis_type(self, model, block):
+    def machine_get_type(self, model, block):
         return None
 
     def machine_get_spec(self, model, block):

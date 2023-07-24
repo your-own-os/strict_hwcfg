@@ -190,7 +190,7 @@ class Machine:
 
         self._type = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if self._type is None:
-            self._type = vendorPluginObj.machine_get_chassis_type(self._model, self._block)
+            self._type = vendorPluginObj.machine_get_type(self._model, self._block)
 
         self._componentDict = self._readRuleFile()
 

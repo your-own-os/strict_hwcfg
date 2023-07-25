@@ -76,6 +76,10 @@ class VendorPlugin:
     def component_get_type(self, model, block):
         pass
 
+    @abc.abstractmethod
+    def component_get_spec(self, model, block):
+        pass
+
 
 def get_all_vendors():
     ret = []

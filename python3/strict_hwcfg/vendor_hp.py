@@ -73,6 +73,9 @@ class VendorPluginImpl(VendorPlugin):
     def component_get_type(self, model, block):
         assert False
 
+    def component_get_spec(self, model, block):
+        assert False
+
     def _convert_model_name(self, model):
         if model == "HP EliteBook 820 G1":
             return model.replace("HP ", "")

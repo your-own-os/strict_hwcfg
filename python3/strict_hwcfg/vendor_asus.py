@@ -70,6 +70,9 @@ class VendorPluginImpl(VendorPlugin):
     def component_get_type(self, model, block):
         assert False
 
+    def component_get_spec(self, model, block):
+        assert False
+
     # def _hwSpec(self):
     #     ret = {
     #     }

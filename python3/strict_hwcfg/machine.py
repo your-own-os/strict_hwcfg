@@ -349,8 +349,8 @@ class Machine:
             if section is None:
                 if line == "# seat":
                     section = "seat"                  # seat section
-                elif line == "# system component":
-                    section = "system-component"      # system-component section
+                elif line == "# component":
+                    section = "component"             # component section
                 elif line == "# peripheral":
                     section = "peripheral"            # peripheral section
                 else:
@@ -368,7 +368,8 @@ class Machine:
             if section == "seat":
                 continue
 
-            if section == "system-component":
+            if section == "component":
+                # FIXME
                 continue
 
             if section == "peripheral":
@@ -418,18 +419,22 @@ class Machine:
             buf += "\n"
             buf += "\n"
         if True:
-            buf += "# peripheral\n"
+            buf += "# component\n"
             for m, obj in self._componentDict.items():
                 buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (m, obj.name)
                 if obj.vendor is not None:
                     buf += ', ENV{ID_COMPONENT_VENDOR}="%s"' % (obj.vendor)
                 if obj.model is not None:
                     buf += ', ENV{ID_COMPONENT_MODEL}="%s"' % (obj.model)
+            buf += "\n"
+            buf += "\n"
+        if True:
+            buf += "# peripheral\n"
+            for m, obj in self._componentDict.items():
                 if not obj.is_removable():
-                    buf += ', TAG+="peripheral"'
+                    buf += '%s, TAG+="peripheral"\n' % (m)
                 else:
-                    buf += ', TAG+="removable-peripheral"'
-                buf += "\n"
+                    buf += '%s, TAG+="removable-peripheral"\n' % (m)
             buf += "\n"
             buf += "\n"
 
@@ -567,3 +572,5 @@ class MachineInfoUtil:
         with open('/etc/machine-info.tmp', 'w') as f:
             f.writelines(lines)
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
+
+

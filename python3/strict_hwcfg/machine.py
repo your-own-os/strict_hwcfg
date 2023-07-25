@@ -67,7 +67,12 @@ self.hwDict example:
 
 class Component:
 
-    def __init__(self, parent, name, vendor, model, block, serialNumber, bPeripheral, bRemovable, bDumb):
+    def __init__(self, parent, name, vendor, model, block, serial, bPeripheral, bRemovable, bDumb):
+        if vendor is None:
+            assert model is None and block is None and serial is None
+        elif model is None:
+            assert block is None and serial is None
+
         if not bDumb:
             assert bPeripheral is True and bRemovable is False
 
@@ -183,9 +188,14 @@ class Machine:
         if vendor is not None:
             raise ConfigError("HARDWARE_VENDOR property value in /etc/machine-info is not supported")
 
-        return Machine(VendorUtil.getNullVendorModule(), None, None, None, udevContext, machineInfoDict)
+        return Machine(None, None, None, None, udevContext, machineInfoDict)
 
     def __init__(self, vendorPluginObj, model, block, serial, udevContext, machineInfoDict):
+        if vendorPluginObj is None:
+            assert model is None and block is None and serial is None
+        elif model is None:
+            assert block is None and serial is None
+
         self._vendorPluginObj = vendorPluginObj
         self._context = pyudev.Context()
 
@@ -199,7 +209,8 @@ class Machine:
 
         self._type = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if self._type is None:
-            self._type = vendorPluginObj.machine_get_type(self._model, self._block)
+            if self._vendorPluginObj is not None:
+                self._type = self._vendorPluginObj.machine_get_type(self._model, self._block)
 
         self._componentDict = self._readRuleFile()
         self._dumbComponentDict = DumbComponentInfo.read()
@@ -210,7 +221,10 @@ class Machine:
 
     @property
     def vendor(self):
-        return self._vendorPluginObj.get_id()
+        if self._vendorPluginObj is not None:
+            return self._vendorPluginObj.get_id()
+        else:
+            return None
 
     @property
     def model(self):
@@ -336,10 +350,10 @@ class Machine:
         if self._machineName is None:
             errCb("No machine name configured.")
 
-        if "HARDWARE_VENDOR" in machineInfoDict and self._vendorPluginObj.get_id() != machineInfoDict["HARDWARE_VENDOR"]:
+        if "HARDWARE_VENDOR" in machineInfoDict and (self._vendorPluginObj is None or self._vendorPluginObj.get_id() != machineInfoDict["HARDWARE_VENDOR"]):
             errCb("invalid HARDWARE_VENDOR property in /etc/machine-info.")
 
-        if "HARDWARE_MODEL" in machineInfoDict and self._vendorPluginObj.get_id() != machineInfoDict["HARDWARE_MODEL"]:
+        if "HARDWARE_MODEL" in machineInfoDict and self._model != machineInfoDict["HARDWARE_MODEL"]:
             errCb("invalid HARDWARE_MODEL property in /etc/machine-info.")
 
         if self._type is None:

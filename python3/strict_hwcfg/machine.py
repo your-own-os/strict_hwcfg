@@ -590,7 +590,7 @@ class DumbComponentInfo:
 
     @staticmethod
     def read():
-        fullfn = "/etc/udev/unmanaged-component.json"
+        fullfn = "/etc/udev/dumb-component.json"
         if not os.path.exists(fullfn):
             return {}
         with open(fullfn) as f:
@@ -598,9 +598,10 @@ class DumbComponentInfo:
 
     @staticmethod
     def write(data):
-        fullfn = "/etc/udev/unmanaged-component.json"
+        fullfn = "/etc/udev/dumb-component.json"
+        os.makedirs(os.path.dirname(fullfn))
         with open(fullfn, "w") as f:
-            return json.dump(data, f)
+            return json.dump(data, f, indent=4)
 
 
 class MyUtil:

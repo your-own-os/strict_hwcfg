@@ -27,10 +27,10 @@ from .handy import VendorPlugin
 class VendorPluginImpl(VendorPlugin):
 
     def get_id(self):
-        return "null"
+        return "asrock"
 
     def get_name(self):
-        return "Null"
+        return "Asrock"
 
     def get_all_products(self):
         return []

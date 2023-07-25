@@ -275,10 +275,6 @@ class Machine:
         self._type = machine_type
         MachineInfo.saveChassisTypeToConfig(machine_type)
 
-    def add_component(self, name, match_pattern, is_peripheral=False, is_removable=True):
-        assert all([name != v.name for v in self._componentDict.values()])
-        assert all([name != k for k in self._dumbComponentDict.keys()])
-
     def add_component(self, name, vendor=None, model=None, block=None, serial=None, is_peripheral=False, is_removable=False, is_dumb=False, match_pattern=None):
         assert all([name != v.name for v in self._componentDict.values()])
         assert all([name != k for k in self._dumbComponentDict.keys()])
@@ -303,7 +299,15 @@ class Machine:
                                                       bDumb=is_dumb)
             DumbComponentInfo.write(self._dumbComponentDict)
 
-    def remove_peripheral(self, name):
+    def add_component_by_udev_device(self, name, device, is_peripheral=False, is_removable=False):
+        assert all([name != v.name for v in self._componentDict.values()])
+        assert all([name != k for k in self._dumbComponentDict.keys()])
+        assert isinstance(device, pyudev.Device)
+
+        # FIXME: should auto detect or calculate vendor, model, block, serial, match_pattern
+        assert False
+
+    def remove_component(self, name):
         for m, obj in self._componentDict.items():
             if obj.name == name:
                 assert obj.is_peripheral()

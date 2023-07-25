@@ -23,6 +23,7 @@
 
 import os
 import re
+import json
 import pyudev
 import pathlib
 from .const import MachineType
@@ -201,6 +202,7 @@ class Machine:
             self._type = vendorPluginObj.machine_get_type(self._model, self._block)
 
         self._componentDict = self._readRuleFile()
+        self._unmanagedComponentDict = UnmanagedComponentInfo.read()
 
     @property
     def name(self):
@@ -274,7 +276,8 @@ class Machine:
         MachineInfoUtil.saveChassisTypeToConfig(machine_type)
 
     def add_peripheral(self, name, match_pattern, removable=True):
-        assert all([name != x.name for x in self._componentDict.values()])
+        assert all([name != v.name for v in self._componentDict.values()])
+        assert all([name != k for k in self._unmanagedComponentDict.keys()])
 
         self._componentDict[match_pattern] = Component(name, None, None, None, None,
                                                        bPeripheral=True,
@@ -283,13 +286,14 @@ class Machine:
         self._writeRuleFile()
 
     def add_unmanagable_peripheral(self, name, vendor=None, model=None, block=None, serialNumber=None):
-        assert all([name != x.name for x in self._componentDict.values()])
+        assert all([name != v.name for v in self._componentDict.values()])
+        assert all([name != k for k in self._unmanagedComponentDict.keys()])
         if vendor is None:
             assert model is None and block is None and serialNumber is None
         elif model is None:
             assert block is None and serialNumber is None
 
-        self._componentDict[match_pattern] = Component(name, vendor, model, block, serialNumber,
+        self._unmanagedComponentDict[name] = Component(name, vendor, model, block, serialNumber,
                                                        bPeripheral=True,
                                                        bManagable=False,
                                                        bRemovable=False)
@@ -302,6 +306,13 @@ class Machine:
                 del self._componentDict[m]
                 self._writeRuleFile()
                 return
+
+        for k in self._unmanagedComponentDict.keys():
+            if k == name:
+                del self._unmanagedComponentDict[k]
+                UnmanagedComponentInfo.write(self._unmanagedComponentDict)
+                return
+
         assert False
 
     def check(self, auto_fix=False, error_callback=None):
@@ -574,3 +585,18 @@ class MachineInfoUtil:
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
 
 
+class UnmanagedComponentInfo:
+
+    @staticmethod
+    def read():
+        fullfn = "/etc/udev/unmanaged-component.json"
+        if not os.path.exists(fullfn):
+            return {}
+        with open(fullfn) as f:
+            return json.load(f)
+
+    @staticmethod
+    def write(data):
+        fullfn = "/etc/udev/unmanaged-component.json"
+        with open(fullfn, "w") as f:
+            return json.dump(data, f)

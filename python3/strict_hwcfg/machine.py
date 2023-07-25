@@ -66,7 +66,10 @@ self.hwDict example:
 
 class Component:
 
-    def __init__(self, parent, name, vendor, model, block, serialNumber, bPeripheral, bRemovable):
+    def __init__(self, parent, name, vendor, model, block, serialNumber, bPeripheral, bManagable, bRemovable):
+        if not bManagable:
+            assert bPeripheral is True and bRemovable is False
+
         self._parent = parent
 
         self._name = None
@@ -74,8 +77,10 @@ class Component:
         self._model = None
         self._block = None
         self._serialNumber = None
-        self._bPeripheral = None
-        self._bRemovable = None
+
+        self._bPeripheral = bPeripheral
+        self._bManagable = bManagable
+        self._bRemovable = bRemovable
 
         self._bOnLine = None
 
@@ -119,7 +124,10 @@ class Component:
         pass
 
     def refresh(self):
-        self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
+        if not self._bManagable:
+            self._bOnLine = True
+        else:
+            self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
 
 
 class BlacklistedDevice:
@@ -265,11 +273,26 @@ class Machine:
         self._type = machine_type
         MachineUtil.saveChassisTypeToConfig(machine_type)
 
-    def add_peripheral(self, name, match_pattern, removable=True, always_on=False):
-        for obj in self._componentDict.values():
-            assert obj.name != name
+    def add_peripheral(self, name, match_pattern, removable=True):
+        assert all([name != x.name for x in self._componentDict.values()])
 
-        self._componentDict[match_pattern] = Component(name, None, None, None, None, True, removable)
+        self._componentDict[match_pattern] = Component(name, None, None, None, None,
+                                                       bPeripheral=True,
+                                                       bManagable=True,
+                                                       bRemovable=removable)
+        self._writeRuleFile()
+
+    def add_unmanagable_peripheral(self, name, vendor=None, model=None, block=None, serialNumber=None):
+        assert all([name != x.name for x in self._componentDict.values()])
+        if vendor is None:
+            assert model is None and block is None and serialNumber is None
+        elif model is None:
+            assert block is None and serialNumber is None
+
+        self._componentDict[match_pattern] = Component(name, vendor, model, block, serialNumber,
+                                                       bPeripheral=True,
+                                                       bManagable=False,
+                                                       bRemovable=False)
         self._writeRuleFile()
 
     def remove_peripheral(self, name):

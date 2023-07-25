@@ -110,7 +110,7 @@ class Component:
         return self._block
 
     @property
-    def serial_number(self):
+    def serial(self):
         return self._serialNumber
 
     @property

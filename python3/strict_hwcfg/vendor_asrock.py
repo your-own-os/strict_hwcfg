@@ -21,7 +21,8 @@
 # THE SOFTWARE.
 
 
-from .handy import VendorPlugin
+from .const import ComponentType
+from .vendor import VendorPlugin
 
 
 class VendorPluginImpl(VendorPlugin):

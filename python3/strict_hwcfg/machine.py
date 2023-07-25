@@ -67,8 +67,8 @@ self.hwDict example:
 
 class Component:
 
-    def __init__(self, parent, name, vendor, model, block, serialNumber, bPeripheral, bManagable, bRemovable):
-        if not bManagable:
+    def __init__(self, parent, name, vendor, model, block, serialNumber, bPeripheral, bRemovable, bDumb):
+        if not bDumb:
             assert bPeripheral is True and bRemovable is False
 
         self._parent = parent
@@ -80,7 +80,7 @@ class Component:
         self._serialNumber = None
 
         self._bPeripheral = bPeripheral
-        self._bManagable = bManagable
+        self._bDumb = bDumb
         self._bRemovable = bRemovable
 
         self._bOnLine = None
@@ -125,7 +125,7 @@ class Component:
         pass
 
     def refresh(self):
-        if not self._bManagable:
+        if not self._bDumb:
             self._bOnLine = True
         else:
             self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
@@ -148,7 +148,7 @@ class Machine:
     @staticmethod
     def get():
         # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
-        machineInfoDict = MachineInfoUtil.readFromMachineInfo()
+        machineInfoDict = MachineInfo.readFromMachineInfo()
         vendor = None
         model = None
         if True:
@@ -185,24 +185,24 @@ class Machine:
 
         return Machine(VendorUtil.getNullVendorModule(), None, None, None, udevContext, machineInfoDict)
 
-    def __init__(self, vendorPluginObj, model, block, serialNumber, udevContext, machineInfoDict):
+    def __init__(self, vendorPluginObj, model, block, serial, udevContext, machineInfoDict):
         self._vendorPluginObj = vendorPluginObj
         self._context = pyudev.Context()
 
-        self._machineId = MachineIdUtil.readMachineId()
+        self._machineId = MachineId.readMachineId()
 
         self._machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
 
-        self._model = model                     # can be None
-        self._block = block                     # can be None
-        self._serialNumber = serialNumber       # can be None
+        self._model = model               # can be None
+        self._block = block               # can be None
+        self._serialNumber = serial       # can be None
 
-        self._type = MachineInfoUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
+        self._type = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if self._type is None:
             self._type = vendorPluginObj.machine_get_type(self._model, self._block)
 
         self._componentDict = self._readRuleFile()
-        self._unmanagedComponentDict = UnmanagedComponentInfo.read()
+        self._dumbComponentDict = DumbComponentInfo.read()
 
     @property
     def name(self):
@@ -222,7 +222,7 @@ class Machine:
         return self._block
 
     @property
-    def serial_number(self):
+    def serial(self):
         return self._serialNumber
 
     @property
@@ -249,22 +249,22 @@ class Machine:
             v.refresh()
 
     def set_machine_id(self, machine_id):
-        assert MachineIdUtil.checkMachineId(machine_id)
+        assert MachineId.checkMachineId(machine_id)
 
         if machine_id == self._machineId:
             return
 
         self._machineId = machine_id
-        MachineIdUtil.saveMachineId(machine_id)
+        MachineId.saveMachineId(machine_id)
 
     def set_machine_name(self, machine_name):
-        assert MachineInfoUtil.checkMachineName(machine_name)
+        assert MachineInfo.checkMachineName(machine_name)
 
         if machine_name == self._machineName:
             return
 
         self._machineName = machine_name
-        MachineInfoUtil.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
+        MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
 
     def set_machine_type(self, machine_type):
         assert isinstance(machine_type, MachineType)
@@ -273,31 +273,35 @@ class Machine:
             return
 
         self._type = machine_type
-        MachineInfoUtil.saveChassisTypeToConfig(machine_type)
+        MachineInfo.saveChassisTypeToConfig(machine_type)
 
-    def add_peripheral(self, name, match_pattern, removable=True):
+    def add_component(self, name, match_pattern, is_peripheral=False, is_removable=True):
         assert all([name != v.name for v in self._componentDict.values()])
-        assert all([name != k for k in self._unmanagedComponentDict.keys()])
+        assert all([name != k for k in self._dumbComponentDict.keys()])
 
-        self._componentDict[match_pattern] = Component(name, None, None, None, None,
-                                                       bPeripheral=True,
-                                                       bManagable=True,
-                                                       bRemovable=removable)
-        self._writeRuleFile()
-
-    def add_unmanagable_peripheral(self, name, vendor=None, model=None, block=None, serial=None):
+    def add_component(self, name, vendor=None, model=None, block=None, serial=None, is_peripheral=False, is_removable=False, is_dumb=False, match_pattern=None):
         assert all([name != v.name for v in self._componentDict.values()])
-        assert all([name != k for k in self._unmanagedComponentDict.keys()])
+        assert all([name != k for k in self._dumbComponentDict.keys()])
+
         if vendor is None:
             assert model is None and block is None and serial is None
         elif model is None:
             assert block is None and serial is None
 
-        self._unmanagedComponentDict[name] = Component(name, vendor, model, block, serial,
-                                                       bPeripheral=True,
-                                                       bManagable=False,
-                                                       bRemovable=False)
-        self._writeRuleFile()
+        if not is_dumb:
+            assert match_pattern is not None
+            self._componentDict[match_pattern] = Component(name, vendor, model, block, serial,
+                                                           bPeripheral=is_peripheral,
+                                                           bRemovable=is_removable,
+                                                           bDumb=is_dumb)
+            self._writeRuleFile()
+        else:
+            assert match_pattern is None
+            self._dumbComponentDict[name] = Component(name, vendor, model, block, serial,
+                                                      bPeripheral=is_peripheral,
+                                                      bRemovable=is_removable,
+                                                      bDumb=is_dumb)
+            DumbComponentInfo.write(self._dumbComponentDict)
 
     def remove_peripheral(self, name):
         for m, obj in self._componentDict.items():
@@ -307,21 +311,21 @@ class Machine:
                 self._writeRuleFile()
                 return
 
-        for k in self._unmanagedComponentDict.keys():
+        for k in self._dumbComponentDict.keys():
             if k == name:
-                del self._unmanagedComponentDict[k]
-                UnmanagedComponentInfo.write(self._unmanagedComponentDict)
+                del self._dumbComponentDict[k]
+                DumbComponentInfo.write(self._dumbComponentDict)
                 return
 
         assert False
 
     def check(self, auto_fix=False, error_callback=None):
-        errCb = error_callback if error_callback is not None else MachineUtil.doNothing
-        machineInfoDict = MachineInfoUtil.readFromMachineInfo()
+        errCb = error_callback if error_callback is not None else MyUtil.doNothing
+        machineInfoDict = MachineInfo.readFromMachineInfo()
 
         if self._machineId is None:
             if auto_fix:
-                self.set_machine_id(MachineIdUtil.generateMachineId())
+                self.set_machine_id(MachineId.generateMachineId())
             else:
                 errCb("No machine id configured.")
 
@@ -457,14 +461,7 @@ class Machine:
             f.write(buf)
 
 
-class MachineUtil:
-
-    @staticmethod
-    def doNothing(msg):
-        pass
-
-
-class MachineIdUtil:
+class MachineId:
 
     @staticmethod
     def readMachineId():
@@ -495,7 +492,7 @@ class MachineIdUtil:
         os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
 
-class MachineInfoUtil:
+class MachineInfo:
 
     @staticmethod
     def readFromMachineInfo():
@@ -585,7 +582,7 @@ class MachineInfoUtil:
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
 
 
-class UnmanagedComponentInfo:
+class DumbComponentInfo:
 
     @staticmethod
     def read():
@@ -600,3 +597,10 @@ class UnmanagedComponentInfo:
         fullfn = "/etc/udev/unmanaged-component.json"
         with open(fullfn, "w") as f:
             return json.dump(data, f)
+
+
+class MyUtil:
+
+    @staticmethod
+    def doNothing(msg):
+        pass

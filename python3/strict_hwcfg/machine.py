@@ -285,15 +285,15 @@ class Machine:
                                                        bRemovable=removable)
         self._writeRuleFile()
 
-    def add_unmanagable_peripheral(self, name, vendor=None, model=None, block=None, serialNumber=None):
+    def add_unmanagable_peripheral(self, name, vendor=None, model=None, block=None, serial=None):
         assert all([name != v.name for v in self._componentDict.values()])
         assert all([name != k for k in self._unmanagedComponentDict.keys()])
         if vendor is None:
-            assert model is None and block is None and serialNumber is None
+            assert model is None and block is None and serial is None
         elif model is None:
-            assert block is None and serialNumber is None
+            assert block is None and serial is None
 
-        self._unmanagedComponentDict[name] = Component(name, vendor, model, block, serialNumber,
+        self._unmanagedComponentDict[name] = Component(name, vendor, model, block, serial,
                                                        bPeripheral=True,
                                                        bManagable=False,
                                                        bRemovable=False)

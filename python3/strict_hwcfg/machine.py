@@ -147,7 +147,7 @@ class Machine:
     @staticmethod
     def get():
         # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
-        machineInfoDict = MachineUtil.readFromMachineInfo()
+        machineInfoDict = MachineInfoUtil.readFromMachineInfo()
         vendor = None
         model = None
         if True:
@@ -188,7 +188,7 @@ class Machine:
         self._vendorPluginObj = vendorPluginObj
         self._context = pyudev.Context()
 
-        self._machineId = MachineUtil.readMachineId()
+        self._machineId = MachineIdUtil.readMachineId()
 
         self._machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
 
@@ -196,7 +196,7 @@ class Machine:
         self._block = block                     # can be None
         self._serialNumber = serialNumber       # can be None
 
-        self._type = MachineUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
+        self._type = MachineInfoUtil.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if self._type is None:
             self._type = vendorPluginObj.machine_get_type(self._model, self._block)
 
@@ -247,22 +247,22 @@ class Machine:
             v.refresh()
 
     def set_machine_id(self, machine_id):
-        assert MachineUtil.checkMachineId(machine_id)
+        assert MachineIdUtil.checkMachineId(machine_id)
 
         if machine_id == self._machineId:
             return
 
         self._machineId = machine_id
-        MachineUtil.saveMachineId(machine_id)
+        MachineIdUtil.saveMachineId(machine_id)
 
     def set_machine_name(self, machine_name):
-        assert MachineUtil.checkMachineName(machine_name)
+        assert MachineInfoUtil.checkMachineName(machine_name)
 
         if machine_name == self._machineName:
             return
 
         self._machineName = machine_name
-        MachineUtil.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
+        MachineInfoUtil.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
 
     def set_machine_type(self, machine_type):
         assert isinstance(machine_type, MachineType)
@@ -271,7 +271,7 @@ class Machine:
             return
 
         self._type = machine_type
-        MachineUtil.saveChassisTypeToConfig(machine_type)
+        MachineInfoUtil.saveChassisTypeToConfig(machine_type)
 
     def add_peripheral(self, name, match_pattern, removable=True):
         assert all([name != x.name for x in self._componentDict.values()])
@@ -306,11 +306,11 @@ class Machine:
 
     def check(self, auto_fix=False, error_callback=None):
         errCb = error_callback if error_callback is not None else MachineUtil.doNothing
-        machineInfoDict = MachineUtil.readFromMachineInfo()
+        machineInfoDict = MachineInfoUtil.readFromMachineInfo()
 
         if self._machineId is None:
             if auto_fix:
-                self.set_machine_id(MachineUtil.generateMachineId())
+                self.set_machine_id(MachineIdUtil.generateMachineId())
             else:
                 errCb("No machine id configured.")
 
@@ -447,6 +447,9 @@ class MachineUtil:
     def doNothing(msg):
         pass
 
+
+class MachineIdUtil:
+
     @staticmethod
     def readMachineId():
         if os.path.exists("/etc/machine-id"):
@@ -474,6 +477,9 @@ class MachineUtil:
         with open("/etc/machine-id.tmp", "w") as f:
             f.write(machine_id + "\n")
         os.rename('/etc/machine-id.tmp', '/etc/machine-id')
+
+
+class MachineInfoUtil:
 
     @staticmethod
     def readFromMachineInfo():

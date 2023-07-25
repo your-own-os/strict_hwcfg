@@ -36,7 +36,7 @@ class VendorPluginImpl(VendorPlugin):
         return []
 
     def machine_detect(self):
-        return (None, None, None)
+        return None
 
     def machine_get_type(self, model, block):
         return None

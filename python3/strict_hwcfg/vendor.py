@@ -62,11 +62,11 @@ class VendorPlugin:
 
     @abc.abstractmethod
     def machine_get_type(self, model, block):
-        assert False
+        pass
 
     @abc.abstractmethod
     def machine_get_spec(self, model, block):
-        assert False
+        pass
 
     @abc.abstractmethod
     def component_detect(self, dev_path):

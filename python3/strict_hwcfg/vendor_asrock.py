@@ -30,7 +30,7 @@ class VendorPluginImpl(VendorPlugin):
         return "asrock"
 
     def get_name(self):
-        return "Asrock"
+        return "ASRock"
 
     def get_all_products(self):
         return []
@@ -48,7 +48,17 @@ class VendorPluginImpl(VendorPlugin):
         assert False
 
     def component_get_type(self, model, block):
+        if model == "x399-professional-gaming":
+            assert block is None
+            return ComponentType.MOTHER_BOARD
+
         assert False
 
     def component_get_spec(self, model, block):
+        if model == "x399-professional-gaming":
+            assert block is None
+            return {
+
+            }
+
         assert False

@@ -177,7 +177,7 @@ class Component:
 
 class Device:
 
-    def __init__(self, parent, name, device_type, vendor, model, block):
+    def __init__(self, parent, name, device_type, vendor, model, block, udev_match):
         assert isinstance(parent, Component)
         assert device_type is not None
         if vendor is None:
@@ -194,6 +194,7 @@ class Device:
         self._model = model
         self._block = block
 
+        self._udevMatch = udev_match
         self._bBlacklisted = None
 
     @property
@@ -219,6 +220,15 @@ class Device:
 
     def is_blacklisted(self):
         return self._bBlacklisted
+
+    def get_udev_match(self):
+        return self._udevMatch
+
+    def get_kernel_cmdline_paramter(self, operation):
+        if operation == KernelCmdlineParameterType.BLACKLIST:
+            return None
+        else:
+            assert False
 
 
 class Machine:

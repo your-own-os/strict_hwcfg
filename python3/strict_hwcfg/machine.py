@@ -67,7 +67,7 @@ self.hwDict example:
 
 class Component:
 
-    def __init__(self, parent, name, component_type, vendor, model, block, serial, bPeripheral, bRemovable, bDumb):
+    def __init__(self, parent, name, component_type, vendor, model, block, serial, bPeripheral, bRemovable, udev_match):
         assert isinstance(parent, Component)
         assert component_type is not None
         if vendor is None:
@@ -86,8 +86,8 @@ class Component:
         self._serialNumber = serial
 
         self._bPeripheral = bPeripheral
-        self._bDumb = bDumb
         self._bRemovable = bRemovable
+        self._udevMatch = udev_match
 
         self._bBlacklisted = None
         self._bOnLine = None
@@ -135,11 +135,14 @@ class Component:
     def get_devices(self):
         assert False
 
+    def get_udev_match(self):
+        return self._udevMatch
+
     def refresh(self):
         if self._bBlacklisted:
             return
 
-        if not self._bDumb:
+        if self._udevMatch is None:
             self._bOnLine = True
         else:
             self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
@@ -263,6 +266,10 @@ class Machine:
         return self._machineName
 
     @property
+    def machine_type(self):
+        return self._type
+
+    @property
     def vendor(self):
         if self._vendorPluginObj is not None:
             return self._vendorPluginObj.get_id()
@@ -281,10 +288,6 @@ class Machine:
     @property
     def serial(self):
         return self._serialNumber
-
-    @property
-    def machine_type(self):
-        return self._type
 
     def get_blacklisted_devices(self):
         assert False
@@ -332,7 +335,7 @@ class Machine:
         self._type = machine_type
         MachineInfo.saveChassisTypeToConfig(machine_type)
 
-    def add_component(self, name, vendor=None, model=None, block=None, serial=None, is_peripheral=False, is_removable=False, is_dumb=False, match_pattern=None):
+    def add_component(self, name, vendor=None, model=None, block=None, serial=None, is_peripheral=False, is_removable=False, udev_match=None):
         assert all([name != v.name for v in self._componentDict.values()])
         assert all([name != k for k in self._dumbComponentDict.keys()])
 
@@ -341,19 +344,12 @@ class Machine:
         elif model is None:
             assert block is None and serial is None
 
-        if not is_dumb:
-            assert match_pattern is not None
-            self._componentDict[match_pattern] = Component(name, vendor, model, block, serial,
-                                                           bPeripheral=is_peripheral,
-                                                           bRemovable=is_removable,
-                                                           bDumb=is_dumb)
+        if udev_match is None:
+            self._componentDict[name] = Component(name, vendor, model, block, serial, is_peripheral, is_removable, udev_match)
             self._writeRuleFile()
         else:
-            assert match_pattern is None
-            self._dumbComponentDict[name] = Component(name, vendor, model, block, serial,
-                                                      bPeripheral=is_peripheral,
-                                                      bRemovable=is_removable,
-                                                      bDumb=is_dumb)
+            assert udev_match is None
+            self._dumbComponentDict[name] = Component(name, vendor, model, block, serial, is_peripheral, is_removable, udev_match)
             DumbComponentInfo.write(self._dumbComponentDict)
 
     def add_component_by_udev_device(self, name, device, is_peripheral=False, is_removable=False):

@@ -67,43 +67,54 @@ self.hwDict example:
 
 class Component:
 
-    def __init__(self, parent, name, component_type, vendor, model, block, serial, bPeripheral, bRemovable, udev_match):
+    def __init__(self, parent, component_type, **kwargs):
         assert isinstance(parent, Machine)
-        assert name is not None
         assert component_type is not None
-        if vendor is None:
-            assert model is None and block is None and serial is None
-        elif model is None:
-            assert block is None and serial is None
-        if not bPeripheral:
-            assert not bRemovable
 
         self._parent = parent
-
-        self._name = name
         self._type = component_type
 
-        self._vendor = vendor
-        self._model = model
-        self._block = block
-        self._serialNumber = serial
+        kwargs = kwargs.copy()
 
-        self._bPeripheral = bPeripheral
-        self._bRemovable = bRemovable
-        self._udevMatch = udev_match
+        self._vendor = kwargs.pop("vendor", None)
+        self._model = kwargs.pop("model", None)
+        self._block = kwargs.pop("block", None)
+        self._serialNumber = kwargs.pop("serial", None)
+        if self._vendor is None:
+            assert self._model is None and self._block is None and self._serialNumber is None
+        elif self._model is None:
+            assert self._block is None and self._serialNumber is None
 
-        self._bBlacklisted = False
-        self._bOnLine = None
+        self._name = kwargs.pop("name", None)
 
-        self.refresh()
+        self._udevMatch = kwargs.pop("udev_match", None)
 
-    @property
-    def name(self):
-        return self._name
+        self._bPeripheral = kwargs.pop("is_peripheral", False)
+        if self._bPeripheral:
+            self._bRemovable = kwargs.pop("is_removable", False)
+            self._connectedOn = kwargs.pop("connected_on", None)
+        else:
+            assert "is_removable" not in kwargs
+            assert "connected_on" not in kwargs
+
+        assert self._name is not None or self._udevMatch is not None or self._connectedOn is not None       # there must be some information to identify a component
+        assert len(kwargs) == 0
+
+        self._bBlacklisted = kwargs.pop("is_blacklisted", False)
+
+        if not self._bBlacklisted:
+            if self._udevMatch is None:
+                self._bOnLine = True        # FIXME: also check self._connectedOn
+            else:
+                self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
 
     @property
     def component_type(self):
         return self._type
+
+    @property
+    def name(self):
+        return self._name
 
     @property
     def vendor(self):
@@ -125,11 +136,12 @@ class Component:
     def is_peripheral(self):
         return self._bPeripheral
 
-    def is_removable(self):
-        return self._bRemovable
-
     def is_dumb(self):
         return self._udevMatch is None
+
+    def is_removable(self):
+        assert self._bPeripheral
+        return self._bRemovable
 
     def is_blacklisted(self):
         return self._bBlacklisted
@@ -164,15 +176,6 @@ class Component:
 
     def get_devices(self):
         assert False
-
-    def refresh(self):
-        if self._bBlacklisted:
-            return
-
-        if self._udevMatch is None:
-            self._bOnLine = True
-        else:
-            self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
 
 
 class Device:
@@ -689,6 +692,24 @@ class DumbComponentInfo:
     @staticmethod
     def write(data):
         fullfn = "/etc/udev/dumb-component.json"
+        os.makedirs(os.path.dirname(fullfn))
+        with open(fullfn, "w") as f:
+            return json.dump(data, f, indent=4)
+
+
+class BlacklistedComponentAndDeviceInfo:
+
+    @staticmethod
+    def read():
+        fullfn = "/etc/udev/blacklisted-component-device.json"
+        if not os.path.exists(fullfn):
+            return {}
+        with open(fullfn) as f:
+            return json.load(f)
+
+    @staticmethod
+    def write(data):
+        fullfn = "/etc/udev/blacklisted-component-device.json"
         os.makedirs(os.path.dirname(fullfn))
         with open(fullfn, "w") as f:
             return json.dump(data, f, indent=4)

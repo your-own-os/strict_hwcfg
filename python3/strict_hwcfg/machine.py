@@ -92,7 +92,7 @@ class Component:
         self._bRemovable = bRemovable
         self._udevMatch = udev_match
 
-        self._bBlacklisted = None
+        self._bBlacklisted = False
         self._bOnLine = None
 
         self.refresh()
@@ -138,15 +138,12 @@ class Component:
         assert not self._bBlacklisted
         return self._bOnLine
 
-    def get_devices(self):
-        assert False
-
     def get_udev_match(self):
+        assert self._udevMatch is not None
         return self._udevMatch
 
     def get_udev_rule(self):
         assert self._udevMatch is not None
-
         buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (self._udevMatch, self._name)
         if self._vendor is not None:
             buf += ', ENV{ID_COMPONENT_VENDOR}="%s"' % (self._vendor)
@@ -164,6 +161,9 @@ class Component:
             return None
         else:
             assert False
+
+    def get_devices(self):
+        assert False
 
     def refresh(self):
         if self._bBlacklisted:

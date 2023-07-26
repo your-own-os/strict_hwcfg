@@ -215,12 +215,12 @@ class Device:
         assert len(kwargs) == 0
 
     @property
-    def name(self):
-        return self._name
-
-    @property
     def device_type(self):
         return self._type
+
+    @property
+    def name(self):
+        return self._name
 
     @property
     def vendor(self):

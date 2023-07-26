@@ -69,7 +69,7 @@ class Component:
 
     def __init__(self, parent, component_type, **kwargs):
         assert isinstance(parent, Machine)
-        assert component_type is not None
+        assert isinstance(component_type, ComponentType)
 
         self._parent = parent
         self._type = component_type
@@ -191,7 +191,7 @@ class Device:
 
     def __init__(self, parent, device_type, **kwargs):
         assert isinstance(parent, Component)
-        assert device_type is not None
+        assert isinstance(device_type, DeviceType)
 
         self._parent = parent
         self._type = device_type

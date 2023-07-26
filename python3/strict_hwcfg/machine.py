@@ -98,15 +98,20 @@ class Component:
             assert "connected_on" not in kwargs
 
         assert self._name is not None or self._udevMatch is not None or self._connectedOn is not None       # there must be some information to identify a component
-        assert len(kwargs) == 0
 
-        self._bBlacklisted = kwargs.pop("is_blacklisted", False)
+        self._bBlacklisted = self._parent._matchBlackListComponentOrDevice(self._udevMatch)
 
         if not self._bBlacklisted:
             if self._udevMatch is None:
                 self._bOnLine = True        # FIXME: also check self._connectedOn
             else:
                 self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
+
+        if self._udevMatch is not None and not self._bBlacklisted:
+            # dumb component or blacklisted component should have no devices
+            self._devices = kwargs.pop("devices", [])
+
+        assert len(kwargs) == 0
 
     @property
     def component_type(self):
@@ -175,7 +180,9 @@ class Component:
             assert False
 
     def get_devices(self):
-        assert False
+        assert self._udevMatch is not None      # dumb component has no devices
+        assert not self._bBlacklisted           # blacklisted component has no devices
+        return self._devices
 
 
 class Device:
@@ -300,6 +307,8 @@ class Machine:
 
         self._componentDict = self._readRuleFile()
         self._dumbComponentDict = DumbComponentInfo.read()
+
+        self._blacklistDict = dict()
 
     @property
     def name(self):
@@ -449,6 +458,13 @@ class Machine:
                         f.write(buf)
                 else:
                     errCb("Invalid content for %s." % (fullfn))
+
+    def _matchBlackListComponentOrDevice(self, udevMatch):
+        if udevMatch is None:
+            # there's no need nor no way to blacklist dumb component or device
+            return False
+        else:
+            return udevMatch in self._blacklistDict.values()
 
     def _readRuleFile(self):
         fullfn = "/etc/udev/rules.d/72-seat-main.rules"

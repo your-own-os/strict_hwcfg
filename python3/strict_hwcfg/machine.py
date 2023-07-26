@@ -110,6 +110,7 @@ class Component:
         if self._udevMatch is not None and not self._bBlacklisted:
             # dumb component or blacklisted component should have no devices
             self._devices = kwargs.pop("devices", [])
+            # FIXME: don't allow multiple no-name-same-type devices
 
         assert len(kwargs) == 0
 
@@ -174,6 +175,7 @@ class Component:
         return buf
 
     def get_kernel_cmdline_paramter(self, operation):
+        assert self._udevMatch is not None
         if operation == KernelCmdlineParameterType.BLACKLIST:
             return None
         else:
@@ -187,25 +189,30 @@ class Component:
 
 class Device:
 
-    def __init__(self, parent, name, device_type, vendor, model, block, udev_match):
+    def __init__(self, parent, device_type, **kwargs):
         assert isinstance(parent, Component)
         assert device_type is not None
-        if vendor is None:
-            assert model is None and block is None
-        elif model is None:
-            assert block is None
 
         self._parent = parent
-
-        self._name = name
         self._type = device_type
 
-        self._vendor = vendor
-        self._model = model
-        self._block = block
+        kwargs = kwargs.copy()
 
-        self._udevMatch = udev_match
-        self._bBlacklisted = None
+        self._vendor = kwargs.pop("vendor", None)
+        self._model = kwargs.pop("model", None)
+        self._block = kwargs.pop("block", None)
+        if self._vendor is None:
+            assert self._model is None and self._block is None
+        elif self._model is None:
+            assert self._block is None
+
+        self._name = kwargs.pop("name", None)
+
+        self._udevMatch = kwargs.pop("udev_match", None)
+
+        self._bBlacklisted = self._parent._parent._matchBlackListComponentOrDevice(self._udevMatch)
+
+        assert len(kwargs) == 0
 
     @property
     def name(self):

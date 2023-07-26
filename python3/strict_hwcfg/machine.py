@@ -67,27 +67,29 @@ self.hwDict example:
 
 class Component:
 
-    def __init__(self, parent, name, vendor, model, block, serial, bPeripheral, bRemovable, bDumb):
+    def __init__(self, parent, name, component_type, vendor, model, block, serial, bPeripheral, bRemovable, bDumb):
+        assert isinstance(parent, Component)
+        assert component_type is not None
         if vendor is None:
             assert model is None and block is None and serial is None
         elif model is None:
             assert block is None and serial is None
 
-        if not bDumb:
-            assert bPeripheral is True and bRemovable is False
-
         self._parent = parent
 
-        self._name = None
-        self._vendor = None
-        self._model = None
-        self._block = None
-        self._serialNumber = None
+        self._name = name
+        self._type = component_type
+
+        self._vendor = vendor
+        self._model = model
+        self._block = block
+        self._serialNumber = serial
 
         self._bPeripheral = bPeripheral
         self._bDumb = bDumb
         self._bRemovable = bRemovable
 
+        self._bBlacklisted = None
         self._bOnLine = None
 
         self.refresh()
@@ -95,6 +97,10 @@ class Component:
     @property
     def name(self):
         return self._name
+
+    @property
+    def component_type(self):
+        return self._type
 
     @property
     def vendor(self):
@@ -113,23 +119,26 @@ class Component:
     def serial(self):
         return self._serialNumber
 
-    @property
-    def component_type(self):
-        assert False
-
     def is_peripheral(self):
         return self._bPeripheral
 
     def is_removable(self):
         return self._bRemovable
 
+    def is_blacklisted(self):
+        return self._bBlacklisted
+
     def is_online(self):
+        assert not self._bBlacklisted
         return self._bOnLine
 
-    def get_devices(self, **kwargs):
-        pass
+    def get_devices(self):
+        assert False
 
     def refresh(self):
+        if self._bBlacklisted:
+            return
+
         if not self._bDumb:
             self._bOnLine = True
         else:
@@ -147,15 +156,23 @@ class Device:
             assert block is None
 
         self._parent = parent
-        self._name = None
-        self._type = None
-        self._vendor = None
-        self._model = None
-        self._block = None
+
+        self._name = name
+        self._type = device_type
+
+        self._vendor = vendor
+        self._model = model
+        self._block = block
+
+        self._bBlacklisted = None
 
     @property
     def name(self):
         return self._name
+
+    @property
+    def device_type(self):
+        return self._type
 
     @property
     def vendor(self):
@@ -170,21 +187,8 @@ class Device:
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
-    @property
-    def device_type(self):
-        return self._type
-
-
-class BlacklistedDevice:
-
-    def __init__(self, name, component_matcher, device_matcher):
-        self._name = name
-        self._cMatcher = component_matcher
-        self._dMatcher = device_matcher
-
-    @property
-    def name(self):
-        return self._name
+    def is_blacklisted(self):
+        return self._bBlacklisted
 
 
 class Machine:

@@ -65,6 +65,11 @@ class DeviceType(enum.Enum):
     LOUDSPEAKER = enum.auto()
     BATTERY = enum.auto()
 
+    MALE_CONNECTOR_PCI_2 = enum.auto()
+    MALE_CONNECTOR_PCI_3 = enum.auto()
+    FEMALE_CONNECTOR_PCI_2 = enum.auto()
+    FEMALE_CONNECTOR_PCI_3 = enum.auto()
+
     MALE_CONNECTOR_USB_2_0 = enum.auto()
     MALE_CONNECTOR_USB_3_0 = enum.auto()
     MALE_CONNECTOR_HDMI_1_4 = enum.auto()

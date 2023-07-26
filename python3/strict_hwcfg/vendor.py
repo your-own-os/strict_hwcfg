@@ -80,6 +80,14 @@ class VendorPlugin:
     def component_get_spec(self, model, block):
         pass
 
+    @abc.abstractmethod
+    def component_get_picture_data(self, model, block):
+        pass
+
+    @abc.abstractmethod
+    def component_get_3d_model_data(self, model, block):
+        pass
+
 
 def get_all_vendors():
     ret = []

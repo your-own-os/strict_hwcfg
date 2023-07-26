@@ -136,6 +136,45 @@ class Component:
             self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
 
 
+class Device:
+
+    def __init__(self, parent, name, device_type, vendor, model, block):
+        assert isinstance(parent, Component)
+        assert device_type is not None
+        if vendor is None:
+            assert model is None and block is None
+        elif model is None:
+            assert block is None
+
+        self._parent = parent
+        self._name = None
+        self._type = None
+        self._vendor = None
+        self._model = None
+        self._block = None
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def vendor(self):
+        return self._vendor
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
+
+    @property
+    def device_type(self):
+        return self._type
+
+
 class BlacklistedDevice:
 
     def __init__(self, name, component_matcher, device_matcher):

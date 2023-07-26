@@ -35,14 +35,13 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from .machine import get_machine
-
 from .const import MachineType
 from .const import ComponentType
 from .const import DeviceType
 
 from .machine import Machine
 from .machine import Component
+from .machine import Device
 
 from .vendor import get_all_vendors
 from .vendor import get_vendor

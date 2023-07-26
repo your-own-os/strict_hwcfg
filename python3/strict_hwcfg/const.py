@@ -95,5 +95,12 @@ class DeviceType(enum.Enum):
         assert False
 
 
+class KernelConfigType(enum.Enum):
+    ENABLE = enum.auto()
+    DISABLE = enum.auto()
+
+
 class KernelCmdlineParameterType(enum.Enum):
-    BLACKLIST = enum.auto()
+    ENABLE = enum.auto()
+    DISABLE = enum.auto()
+

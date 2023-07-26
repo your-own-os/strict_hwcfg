@@ -174,9 +174,13 @@ class Component:
                 buf += ', TAG+="removable-peripheral"'
         return buf
 
+    def get_kernel_config(self, operation):
+        if operation == KernelConfigType.DISABLE:
+            return None
+
     def get_kernel_cmdline_paramter(self, operation):
         assert self._udevMatch is not None
-        if operation == KernelCmdlineParameterType.BLACKLIST:
+        if operation == KernelCmdlineParameterType.DISABLE:
             return None
         else:
             assert False
@@ -250,8 +254,7 @@ class Device:
 
 class Machine:
 
-    @staticmethod
-    def get():
+    def __init__(self, udevContext):
         # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
         machineInfoDict = MachineInfo.readFromMachineInfo()
         vendor = None
@@ -265,7 +268,6 @@ class Machine:
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
 
         # use udev to recognize vendor and model
-        udevContext = pyudev.Context()
         if vendor is None:
             ret = udevContext.list_devices(path="/devices/virtual/dmi/id")
             if len(ret) > 0:
@@ -290,7 +292,8 @@ class Machine:
 
         return Machine(None, None, None, None, udevContext, machineInfoDict)
 
-    def __init__(self, vendorPluginObj, model, block, serial, udevContext, machineInfoDict):
+
+
         if vendorPluginObj is None:
             assert model is None and block is None and serial is None
         elif model is None:

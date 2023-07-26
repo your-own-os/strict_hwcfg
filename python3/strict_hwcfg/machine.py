@@ -68,12 +68,15 @@ self.hwDict example:
 class Component:
 
     def __init__(self, parent, name, component_type, vendor, model, block, serial, bPeripheral, bRemovable, udev_match):
-        assert isinstance(parent, Component)
+        assert isinstance(parent, Machine)
+        assert name is not None
         assert component_type is not None
         if vendor is None:
             assert model is None and block is None and serial is None
         elif model is None:
             assert block is None and serial is None
+        if not bPeripheral:
+            assert not bRemovable
 
         self._parent = parent
 
@@ -125,6 +128,9 @@ class Component:
     def is_removable(self):
         return self._bRemovable
 
+    def is_dumb(self):
+        return self._udevMatch is None
+
     def is_blacklisted(self):
         return self._bBlacklisted
 
@@ -137,6 +143,27 @@ class Component:
 
     def get_udev_match(self):
         return self._udevMatch
+
+    def get_udev_rule(self):
+        assert self._udevMatch is not None
+
+        buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (self._udevMatch, self._name)
+        if self._vendor is not None:
+            buf += ', ENV{ID_COMPONENT_VENDOR}="%s"' % (self._vendor)
+        if self._model is not None:
+            buf += ', ENV{ID_COMPONENT_MODEL}="%s"' % (self._model)
+        if self._bPeripheral:
+            if not self._bRemovable:
+                buf += ', TAG+="peripheral"'
+            else:
+                buf += ', TAG+="removable-peripheral"'
+        return buf
+
+    def get_kernel_cmdline_paramter(self, operation):
+        if operation == KernelCmdlineParameterType.BLACKLIST:
+            return None
+        else:
+            assert False
 
     def refresh(self):
         if self._bBlacklisted:

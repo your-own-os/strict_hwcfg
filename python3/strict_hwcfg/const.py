@@ -93,3 +93,7 @@ class DeviceType(enum.Enum):
     @staticmethod
     def are_connectors_compatible(connector1, connector2, strict=False):
         assert False
+
+
+class KernelCmdlineParameterType(enum.Enum):
+    BLACKLIST = enum.auto()

@@ -99,15 +99,9 @@ class Component:
 
         assert self._name is not None or self._udevMatch is not None or self._connectedOn is not None       # there must be some information to identify a component
 
-        self._bBlacklisted = self._parent._matchBlackListComponentOrDevice(self._udevMatch)
+        self._bDisabled = self._parent._matchBlackListComponentOrDevice(self._udevMatch)
 
-        if not self._bBlacklisted:
-            if self._udevMatch is None:
-                self._bOnLine = True        # FIXME: also check self._connectedOn
-            else:
-                self._bOnLine = (len(self._parent._context.list_devices(tag="seat", ID_PERIPHERAL_NAME=self._name)) > 0)
-
-        if self._udevMatch is not None and not self._bBlacklisted:
+        if self._udevMatch is not None and not self._bDisabled:
             # dumb component or blacklisted component should have no devices
             self._devices = kwargs.pop("devices", [])
             # FIXME: don't allow multiple no-name-same-type devices
@@ -149,12 +143,8 @@ class Component:
         assert self._bPeripheral
         return self._bRemovable
 
-    def is_blacklisted(self):
-        return self._bBlacklisted
-
-    def is_online(self):
-        assert not self._bBlacklisted
-        return self._bOnLine
+    def is_disabled(self):
+        return self._bDisabled
 
     def get_udev_match(self):
         assert self._udevMatch is not None
@@ -187,7 +177,7 @@ class Component:
 
     def get_devices(self):
         assert self._udevMatch is not None      # dumb component has no devices
-        assert not self._bBlacklisted           # blacklisted component has no devices
+        assert not self._bDisabled           # blacklisted component has no devices
         return self._devices
 
 
@@ -214,7 +204,7 @@ class Device:
 
         self._udevMatch = kwargs.pop("udev_match", None)
 
-        self._bBlacklisted = self._parent._parent._matchBlackListComponentOrDevice(self._udevMatch)
+        self._bDisabled = self._parent._parent._matchBlackListComponentOrDevice(self._udevMatch)
 
         assert len(kwargs) == 0
 
@@ -239,8 +229,8 @@ class Device:
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
-    def is_blacklisted(self):
-        return self._bBlacklisted
+    def is_disabled(self):
+        return self._bDisabled
 
     def get_udev_match(self):
         return self._udevMatch
@@ -706,6 +696,18 @@ class MachineInfo:
 
 
 class ExtraComponentDeviceRecord:
+
+    """Example:
+    [
+        {
+            "type": 
+            "udev_match":
+        },
+        {
+            "type": 
+        },
+    ]
+    """
 
     @staticmethod
     def read():

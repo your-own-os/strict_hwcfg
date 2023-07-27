@@ -244,33 +244,34 @@ class Device:
 
 class Machine:
 
-    def __init__(self, udevContext):
+    @staticmethod
+    def get(self):
         machineInfoDict = MachineInfo.readFromMachineInfo()
 
-        self._machineId = MachineId.readMachineId()
+        machineId = MachineId.readMachineId()
 
-        self._machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
+        machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
 
         # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
-        self._vendor = None
-        self._model = None
-        self._block = None
+        vendor = None
+        model = None
+        block = None
         if True:
-            self._vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
-            self._model = machineInfoDict.get("HARDWARE_MODEL", None)
-            if self._vendor is not None and self._model is None:
+            vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
+            model = machineInfoDict.get("HARDWARE_MODEL", None)
+            if vendor is not None and model is None:
                 raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
-            if self._vendor is None and self._model is not None:
+            if vendor is None and model is not None:
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
 
         # use udev to recognize vendor and model
-        if self._vendor is None:
+        if vendor is None:
             ret = udevContext.list_devices(path="/devices/virtual/dmi/id")
             if len(ret) > 0:
                 assert len(ret) == 1
                 ret = ret[0]
-                self._vendor = ret.properties("ID_VENDOR")
-                self._model = ret.properties("ID_MODEL")
+                vendor = ret.properties("ID_VENDOR")
+                model = ret.properties("ID_MODEL")
 
         # use machine_detect() to get vendor and model
         for vendorModName in VendorUtil.getVendorModuleNames():
@@ -289,7 +290,7 @@ class Machine:
         return Machine(None, None, None, None, udevContext, machineInfoDict)
 
 
-
+    def __init__(self, udevContext):
         if vendorPluginObj is None:
             assert model is None and block is None and serial is None
         elif model is None:

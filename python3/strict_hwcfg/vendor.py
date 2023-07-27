@@ -113,8 +113,7 @@ class VendorUtil:
         ret = []
         for fn in os.listdir(selfDir):
             if fn.startswith("vendor_"):
-                assert fn.endswith(".py")
-                ret.append(fn.replace(".py", ""))
+                ret.append(fn)
         return sorted(ret)
 
     @staticmethod

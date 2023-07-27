@@ -21,6 +21,13 @@ strict_hwcfg：
 *2. 所有外设由管理员管理，管理员负责为外设命名，外设属于seat不属于用户，由管理员配置一个外设固定属于某个seat或多个seat或所有seat。谁登录了seat，谁对该seat的外设有权限。即把电脑变成一台高级网吧电脑。
 *3. 对于可插拔（removable）部件、可disable（disableable）部件（通过硬件或bios）、dumb部件，会单独记录。这样才能和probe到的信息一起生成完整的硬件表，能probe尽量probe。
 
+strict_hwcfg：
+1. 把设备自定义名、接口名放到udev tag里，接口名可以格式化后放到接口的父级设备上
+2. 能运行，并且生成seat-main的udev rule，sysman做适配
+5. 允许指定的sata口和设备加入seat（即在配置文件中标识该接口上连着一个硬盘盒），生成对应udev rule。
+7. 将显卡的不用的接口disable
+8. 检测显卡的接口是否连线，然后设置SCREEN_CONNECTED tag
+9. 检测音箱接口是否连线，然后设置LOUDSPEAKER_CONNECTED tag？
 
 
 

@@ -16,12 +16,10 @@ We don't support multi-seat yet, API would comlicate.
 /etc/machine-info
 
 
-
-
-
-ID_SYSFS_ATTRIBUTE_MODEL
-ID_MODEL
-ID_VENDOR
+strict_hwcfg：
+*1. 顾名思义，仅操作配置；如果配置保存在硬件里，可以操作硬件；写配置只写文件，读配置可以结合udev api，也只能结合udev api，因为需要udev hwdb中的信息
+*2. 所有外设由管理员管理，管理员负责为外设命名，外设属于seat不属于用户，由管理员配置一个外设固定属于某个seat或多个seat或所有seat。谁登录了seat，谁对该seat的外设有权限。即把电脑变成一台高级网吧电脑。
+*3. 对于可插拔（removable）部件、可disable（disableable）部件（通过硬件或bios）、dumb部件，会单独记录。这样才能和probe到的信息一起生成完整的硬件表，能probe尽量probe。
 
 
 

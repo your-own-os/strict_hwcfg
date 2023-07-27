@@ -705,6 +705,24 @@ class MachineInfo:
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
 
 
+class ExtraComponentDeviceRecord:
+
+    @staticmethod
+    def read():
+        fullfn = "/etc/udev/extra-component-device-record.json"
+        if not os.path.exists(fullfn):
+            return {}
+        with open(fullfn) as f:
+            return json.load(f)
+
+    @staticmethod
+    def write(data):
+        fullfn = "/etc/udev/extra-component-device-record.json"
+        os.makedirs(os.path.dirname(fullfn))
+        with open(fullfn, "w") as f:
+            return json.dump(data, f, indent=4)
+
+
 class DumbComponentInfo:
 
     @staticmethod

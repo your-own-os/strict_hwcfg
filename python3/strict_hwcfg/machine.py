@@ -245,16 +245,22 @@ class Device:
 class Machine:
 
     def __init__(self, udevContext):
-        # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
         machineInfoDict = MachineInfo.readFromMachineInfo()
-        vendor = None
-        model = None
+
+        self._machineId = MachineId.readMachineId()
+
+        self._machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
+
+        # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
+        self._vendor = None
+        self._model = None
+        self._block = None
         if True:
-            vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
-            model = machineInfoDict.get("HARDWARE_MODEL", None)
-            if vendor is not None and model is None:
+            self._vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
+            self._model = machineInfoDict.get("HARDWARE_MODEL", None)
+            if self._vendor is not None and self._model is None:
                 raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
-            if vendor is None and model is not None:
+            if self._vendor is None and self._model is not None:
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
 
         # use udev to recognize vendor and model
@@ -291,10 +297,6 @@ class Machine:
 
         self._vendorPluginObj = vendorPluginObj
         self._context = pyudev.Context()
-
-        self._machineId = MachineId.readMachineId()
-
-        self._machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
 
         self._model = model               # can be None
         self._block = block               # can be None

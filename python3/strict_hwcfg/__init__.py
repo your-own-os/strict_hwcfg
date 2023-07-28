@@ -39,9 +39,11 @@ from .const import MachineType
 from .const import ComponentType
 from .const import DeviceType
 
-from .machine import Machine
-from .machine import Component
-from .machine import Device
+from .main import Machine
+from .main import Component
+from .main import Device
+
+from .main import get_machine
 
 from .vendor import get_all_vendors
 from .vendor import get_vendor

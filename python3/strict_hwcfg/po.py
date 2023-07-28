@@ -21,103 +21,29 @@
 # THE SOFTWARE.
 
 
-import os
-import re
-import json
-import pyudev
-import pathlib
-from .const import MachineType
-from .common import ConfigError
-from .vendor import VendorUtil
-
-
-"""
-self.hwDict example:
-{
-    "mobo": {
-        "vendor": "Asrock",
-        "model": "X399 Fatality Professional Gaming",
-    },
-    "cpu": {
-        "vendor": "Intel",
-        "model": "i7-4600U",
-        "cores": 4,
-    },
-    "memory: {
-        "size": 16,             # in GiB
-    },
-    "gpu": {
-
-
-    },
-    "worker-gpu": {
-
-
-    },
-    "fan": {
-        "only-fan": {
-            "model": "Embedded",
-            "power": "weak",
-        },
-    }
-
-}
-"""
-
 
 class Machine:
 
-    @staticmethod
-    def get(self):
-        machineInfoDict = MachineInfo.readFromMachineInfo()
+    def __init__(self, **kwargs):
+        kwargs = kwargs.copy()
 
-        machineId = MachineId.readMachineId()
+        self._machineId = kwargs.pop("machine_id", None)
 
-        machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
+        self._type = kwargs.pop("machine_type")
+        assert isinstance(self._type, MachineType)
 
-        # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
-        vendor = None
-        model = None
-        block = None
-        if True:
-            vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
-            model = machineInfoDict.get("HARDWARE_MODEL", None)
-            if vendor is not None and model is None:
-                raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
-            if vendor is None and model is not None:
-                raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
+        self._vendor = kwargs.pop("vendor", None)
+        self._model = kwargs.pop("model", None)
+        self._block = kwargs.pop("block", None)
+        self._serialNumber = kwargs.pop("serial", None)
+        if self._vendor is None:
+            assert self._model is None and self._block is None and self._serialNumber is None
+        elif self._model is None:
+            assert self._vendor in VendorUtil.getVendorNames()
+            assert self._block is None and self._serialNumber is None
 
-        # use udev to recognize vendor and model
-        if vendor is None:
-            ret = udevContext.list_devices(path="/devices/virtual/dmi/id")
-            if len(ret) > 0:
-                assert len(ret) == 1
-                ret = ret[0]
-                vendor = ret.properties("ID_VENDOR")
-                model = ret.properties("ID_MODEL")
+        self._name = kwargs.pop("name", None)
 
-        # use machine_detect() to get vendor and model
-        for vendorModName in VendorUtil.getVendorModuleNames():
-            vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
-            if vendor is not None:
-                if vendorPluginObj.get_id() != vendor:
-                    continue
-                return Machine(vendorPluginObj, model, None, None, udevContext, machineInfoDict)
-            else:
-                ret = vendorPluginObj.machine_detect()
-                if ret is not None:
-                    return Machine(vendorPluginObj, *ret, udevContext, machineInfoDict)
-        if vendor is not None:
-            raise ConfigError("HARDWARE_VENDOR property value in /etc/machine-info is not supported")
-
-        return Machine(None, None, None, None, udevContext, machineInfoDict)
-
-
-    def __init__(self, udevContext):
-        if vendorPluginObj is None:
-            assert model is None and block is None and serial is None
-        elif model is None:
-            assert block is None and serial is None
 
         self._vendorPluginObj = vendorPluginObj
         self._context = pyudev.Context()
@@ -138,7 +64,7 @@ class Machine:
 
     @property
     def name(self):
-        return self._machineName
+        return self._name
 
     @property
     def machine_type(self):
@@ -195,10 +121,10 @@ class Machine:
     def set_machine_name(self, machine_name):
         assert MachineInfo.checkMachineName(machine_name)
 
-        if machine_name == self._machineName:
+        if machine_name == self._name:
             return
 
-        self._machineName = machine_name
+        self._name = machine_name
         MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
 
     def set_machine_type(self, machine_type):
@@ -261,7 +187,7 @@ class Machine:
             else:
                 errCb("No machine id configured.")
 
-        if self._machineName is None:
+        if self._name is None:
             errCb("No machine name configured.")
 
         if "HARDWARE_VENDOR" in machineInfoDict and (self._vendorPluginObj is None or self._vendorPluginObj.get_id() != machineInfoDict["HARDWARE_VENDOR"]):
@@ -402,14 +328,14 @@ class Machine:
 
 class Component:
 
-    def __init__(self, parent, component_type, **kwargs):
-        assert isinstance(parent, Machine)
-        assert isinstance(component_type, ComponentType)
+    def __init__(self, parent, **kwargs):
+        kwargs = kwargs.copy()
 
         self._parent = parent
-        self._type = component_type
+        assert isinstance(self._parent, Machine)
 
-        kwargs = kwargs.copy()
+        self._type = kwargs.pop("component_type")
+        assert isinstance(self._type, ComponentType)
 
         self._vendor = kwargs.pop("vendor", None)
         self._model = kwargs.pop("model", None)
@@ -575,197 +501,3 @@ class Device:
             return None
         else:
             assert False
-
-
-class MachineId:
-
-    @staticmethod
-    def readMachineId():
-        if os.path.exists("/etc/machine-id"):
-            return pathlib.Path("/etc/machine-id").read_text().strip("\n")
-        else:
-            return None
-
-    @staticmethod
-    def generateMachineId():
-        # FIXME: generate machine id by hardward information and random
-        return "0" * 32
-
-    @staticmethod
-    def checkMachineId(machine_id):
-        if machine_id is None:
-            return False
-        if len(machine_id) != 32:
-            return False
-        if any([c not in '0123456789abcdef' for c in machine_id]):
-            return False
-        return True
-
-    @staticmethod
-    def saveMachineId(machine_id):
-        with open("/etc/machine-id.tmp", "w") as f:
-            f.write(machine_id + "\n")
-        os.rename('/etc/machine-id.tmp', '/etc/machine-id')
-
-
-class MachineInfo:
-
-    @staticmethod
-    def readFromMachineInfo():
-        ret = dict()
-        if os.path.exists("/etc/machine-info"):
-            with open("/etc/machine-info", "r") as f:
-                for line in f.read().split("\n"):
-                    if line.startswith("#"):
-                        continue
-                    m = re.fullmatch("(.*?)=(.*)", line)
-                    if m is None:
-                        continue
-                    ret[m.group(1)] = m.group(2).strip("\"")
-        return ret
-
-    @staticmethod
-    def saveToMachineInfo(key, value):
-        assert key in ["CHASSIS", "PRETTY_HOSTNAME", "HARDWARE_VENDOR", "HARDWARE_MODEL"]
-
-        with open('/etc/machine-info', 'r') as f:
-            lines = f.readlines()
-
-        bFound = False
-        for i, line in enumerate(lines):
-            if line.startswith(key + '='):
-                lines[i] = key + '=' + value + '\n'
-                bFound = True
-                break
-        if not bFound:
-            lines.append(key + '=' + value + '\n')
-
-        with open('/etc/machine-info.tmp', 'w') as f:
-            f.writelines(lines)
-        os.rename('/etc/machine-info.tmp', '/etc/machine-info')
-
-    @staticmethod
-    def checkMachineName(machine_name):
-        if machine_name is None:
-            return False
-        return True
-
-    @staticmethod
-    def getChassisTypeFromMachineInfoDict(machineInfoDict):
-        value = machineInfoDict.get("CHASSIS", None)
-        if value is None:
-            return None
-
-        patternDict = {
-            "computer": MachineType.COMPUTER,       # keys are regex patterns
-            "laptop": MachineType.LAPTOP,
-            "tablet": MachineType.TABLET,
-            "handset": MachineType.HANDSET,
-            "server": MachineType.SERVER,
-            "vm": MachineType.VM,
-            "container": MachineType.CONTAINER,
-        }
-        for pattern, chassisType in patternDict.items():
-            if re.fullmatch(pattern, value):
-                return chassisType
-        return None
-
-    @staticmethod
-    def saveChassisTypeToConfig(chassis_type):
-        _valueDict = {
-            MachineType.COMPUTER: "computer",
-            MachineType.LAPTOP: "laptop",
-            MachineType.TABLET: "tablet",
-            MachineType.HANDSET: "handset",
-            MachineType.SERVER: "server",
-            MachineType.VM: "vm",
-        }
-
-        with open('/etc/machine-info', 'r') as f:
-            lines = f.readlines()
-
-        bFound = False
-        for i, line in enumerate(lines):
-            if line.startswith('CHASSIS='):
-                lines[i] = 'CHASSIS=' + _valueDict[chassis_type] + '\n'
-                bFound = True
-                break
-        if not bFound:
-            lines.append('CHASSIS=' + _valueDict[chassis_type] + '\n')
-
-        with open('/etc/machine-info.tmp', 'w') as f:
-            f.writelines(lines)
-        os.rename('/etc/machine-info.tmp', '/etc/machine-info')
-
-
-class ExtraComponentDeviceRecord:
-
-    """Example:
-    [
-        {
-            "type": 
-            "udev_match":
-        },
-        {
-            "type": 
-        },
-    ]
-    """
-
-    @staticmethod
-    def read():
-        fullfn = "/etc/udev/extra-component-device-record.json"
-        if not os.path.exists(fullfn):
-            return {}
-        with open(fullfn) as f:
-            return json.load(f)
-
-    @staticmethod
-    def write(data):
-        fullfn = "/etc/udev/extra-component-device-record.json"
-        os.makedirs(os.path.dirname(fullfn))
-        with open(fullfn, "w") as f:
-            return json.dump(data, f, indent=4)
-
-
-class DumbComponentInfo:
-
-    @staticmethod
-    def read():
-        fullfn = "/etc/udev/dumb-component.json"
-        if not os.path.exists(fullfn):
-            return {}
-        with open(fullfn) as f:
-            return json.load(f)
-
-    @staticmethod
-    def write(data):
-        fullfn = "/etc/udev/dumb-component.json"
-        os.makedirs(os.path.dirname(fullfn))
-        with open(fullfn, "w") as f:
-            return json.dump(data, f, indent=4)
-
-
-class BlacklistedComponentAndDeviceInfo:
-
-    @staticmethod
-    def read():
-        fullfn = "/etc/udev/blacklisted-component-device.json"
-        if not os.path.exists(fullfn):
-            return {}
-        with open(fullfn) as f:
-            return json.load(f)
-
-    @staticmethod
-    def write(data):
-        fullfn = "/etc/udev/blacklisted-component-device.json"
-        os.makedirs(os.path.dirname(fullfn))
-        with open(fullfn, "w") as f:
-            return json.dump(data, f, indent=4)
-
-
-class MyUtil:
-
-    @staticmethod
-    def doNothing(msg):
-        pass

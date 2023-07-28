@@ -100,6 +100,15 @@ def get_vendor(vendor_id):
 class VendorUtil:
 
     @staticmethod
+    def getVendorNames():
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        ret = []
+        for fn in os.listdir(selfDir):
+            if fn.startswith("vendor_"):
+                ret.append(fn.replace("vendor_"))
+        return sorted(ret)
+
+    @staticmethod
     def getVendorModuleNames():
         selfDir = os.path.dirname(os.path.realpath(__file__))
         ret = []

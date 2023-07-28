@@ -104,3 +104,4 @@ class KernelCmdlineParameterType(enum.Enum):
     ENABLE = enum.auto()
     DISABLE = enum.auto()
 
+

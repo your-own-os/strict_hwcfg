@@ -505,7 +505,7 @@ class Component:
         else:
             assert False
 
-    def get_devices(self):
+    def get_devices(self, include_disabled=False):
         assert self._udevMatch is not None      # dumb component has no devices
         assert not self._bDisabled           # blacklisted component has no devices
         return self._devices

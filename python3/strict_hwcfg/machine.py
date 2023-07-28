@@ -65,183 +65,6 @@ self.hwDict example:
 """
 
 
-class Component:
-
-    def __init__(self, parent, component_type, **kwargs):
-        assert isinstance(parent, Machine)
-        assert isinstance(component_type, ComponentType)
-
-        self._parent = parent
-        self._type = component_type
-
-        kwargs = kwargs.copy()
-
-        self._vendor = kwargs.pop("vendor", None)
-        self._model = kwargs.pop("model", None)
-        self._block = kwargs.pop("block", None)
-        self._serialNumber = kwargs.pop("serial", None)
-        if self._vendor is None:
-            assert self._model is None and self._block is None and self._serialNumber is None
-        elif self._model is None:
-            assert self._block is None and self._serialNumber is None
-
-        self._name = kwargs.pop("name", None)
-
-        self._udevMatch = kwargs.pop("udev_match", None)
-
-        self._bPeripheral = kwargs.pop("is_peripheral", False)
-        if self._bPeripheral:
-            self._bRemovable = kwargs.pop("is_removable", False)
-            self._connectedOn = kwargs.pop("connected_on", None)
-        else:
-            assert "is_removable" not in kwargs
-            assert "connected_on" not in kwargs
-
-        assert self._name is not None or self._udevMatch is not None or self._connectedOn is not None       # there must be some information to identify a component
-
-        self._bDisabled = self._parent._matchBlackListComponentOrDevice(self._udevMatch)
-
-        if self._udevMatch is not None and not self._bDisabled:
-            # dumb component or blacklisted component should have no devices
-            self._devices = kwargs.pop("devices", [])
-            # FIXME: don't allow multiple no-name-same-type devices
-
-        assert len(kwargs) == 0
-
-    @property
-    def component_type(self):
-        return self._type
-
-    @property
-    def name(self):
-        return self._name
-
-    @property
-    def vendor(self):
-        return self._vendor
-
-    @property
-    def model(self):
-        return self._model
-
-    @property
-    def block(self):
-        # block are sub-model that are not known to ordinal customers, it's optional
-        return self._block
-
-    @property
-    def serial(self):
-        return self._serialNumber
-
-    def is_peripheral(self):
-        return self._bPeripheral
-
-    def is_dumb(self):
-        return self._udevMatch is None
-
-    def is_removable(self):
-        assert self._bPeripheral
-        return self._bRemovable
-
-    def is_disabled(self):
-        return self._bDisabled
-
-    def get_udev_match(self):
-        assert self._udevMatch is not None
-        return self._udevMatch
-
-    def get_udev_rule(self):
-        assert self._udevMatch is not None
-        buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (self._udevMatch, self._name)
-        if self._vendor is not None:
-            buf += ', ENV{ID_COMPONENT_VENDOR}="%s"' % (self._vendor)
-        if self._model is not None:
-            buf += ', ENV{ID_COMPONENT_MODEL}="%s"' % (self._model)
-        if self._bPeripheral:
-            if not self._bRemovable:
-                buf += ', TAG+="peripheral"'
-            else:
-                buf += ', TAG+="removable-peripheral"'
-        return buf
-
-    def get_kernel_config(self, operation):
-        if operation == KernelConfigType.DISABLE:
-            return None
-
-    def get_kernel_cmdline_paramter(self, operation):
-        assert self._udevMatch is not None
-        if operation == KernelCmdlineParameterType.DISABLE:
-            return None
-        else:
-            assert False
-
-    def get_devices(self):
-        assert self._udevMatch is not None      # dumb component has no devices
-        assert not self._bDisabled           # blacklisted component has no devices
-        return self._devices
-
-
-class Device:
-
-    def __init__(self, parent, device_type, **kwargs):
-        assert isinstance(parent, Component)
-        assert isinstance(device_type, DeviceType)
-
-        self._parent = parent
-        self._type = device_type
-
-        kwargs = kwargs.copy()
-
-        self._vendor = kwargs.pop("vendor", None)
-        self._model = kwargs.pop("model", None)
-        self._block = kwargs.pop("block", None)
-        if self._vendor is None:
-            assert self._model is None and self._block is None
-        elif self._model is None:
-            assert self._block is None
-
-        self._name = kwargs.pop("name", None)
-
-        self._udevMatch = kwargs.pop("udev_match", None)
-
-        self._bDisabled = self._parent._parent._matchBlackListComponentOrDevice(self._udevMatch)
-
-        assert len(kwargs) == 0
-
-    @property
-    def device_type(self):
-        return self._type
-
-    @property
-    def name(self):
-        return self._name
-
-    @property
-    def vendor(self):
-        return self._vendor
-
-    @property
-    def model(self):
-        return self._model
-
-    @property
-    def block(self):
-        # block are sub-model that are not known to ordinal customers, it's optional
-        return self._block
-
-    def is_disabled(self):
-        return self._bDisabled
-
-    def get_udev_match(self):
-        return self._udevMatch
-
-    def get_kernel_cmdline_paramter(self, operation):
-        if operation == KernelCmdlineParameterType.BLACKLIST:
-            return None
-        else:
-            assert False
-
-
 class Machine:
 
     @staticmethod
@@ -575,6 +398,183 @@ class Machine:
         fullfn, buf = self._generateRuleFile()
         with open(fullfn, "w") as f:
             f.write(buf)
+
+
+class Component:
+
+    def __init__(self, parent, component_type, **kwargs):
+        assert isinstance(parent, Machine)
+        assert isinstance(component_type, ComponentType)
+
+        self._parent = parent
+        self._type = component_type
+
+        kwargs = kwargs.copy()
+
+        self._vendor = kwargs.pop("vendor", None)
+        self._model = kwargs.pop("model", None)
+        self._block = kwargs.pop("block", None)
+        self._serialNumber = kwargs.pop("serial", None)
+        if self._vendor is None:
+            assert self._model is None and self._block is None and self._serialNumber is None
+        elif self._model is None:
+            assert self._block is None and self._serialNumber is None
+
+        self._name = kwargs.pop("name", None)
+
+        self._udevMatch = kwargs.pop("udev_match", None)
+
+        self._bPeripheral = kwargs.pop("is_peripheral", False)
+        if self._bPeripheral:
+            self._bRemovable = kwargs.pop("is_removable", False)
+            self._connectedOn = kwargs.pop("connected_on", None)
+        else:
+            assert "is_removable" not in kwargs
+            assert "connected_on" not in kwargs
+
+        assert self._name is not None or self._udevMatch is not None or self._connectedOn is not None       # there must be some information to identify a component
+
+        self._bDisabled = self._parent._matchBlackListComponentOrDevice(self._udevMatch)
+
+        if self._udevMatch is not None and not self._bDisabled:
+            # dumb component or blacklisted component should have no devices
+            self._devices = kwargs.pop("devices", [])
+            # FIXME: don't allow multiple no-name-same-type devices
+
+        assert len(kwargs) == 0
+
+    @property
+    def component_type(self):
+        return self._type
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def vendor(self):
+        return self._vendor
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
+
+    @property
+    def serial(self):
+        return self._serialNumber
+
+    def is_peripheral(self):
+        return self._bPeripheral
+
+    def is_dumb(self):
+        return self._udevMatch is None
+
+    def is_removable(self):
+        assert self._bPeripheral
+        return self._bRemovable
+
+    def is_disabled(self):
+        return self._bDisabled
+
+    def get_udev_match(self):
+        assert self._udevMatch is not None
+        return self._udevMatch
+
+    def get_udev_rule(self):
+        assert self._udevMatch is not None
+        buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (self._udevMatch, self._name)
+        if self._vendor is not None:
+            buf += ', ENV{ID_COMPONENT_VENDOR}="%s"' % (self._vendor)
+        if self._model is not None:
+            buf += ', ENV{ID_COMPONENT_MODEL}="%s"' % (self._model)
+        if self._bPeripheral:
+            if not self._bRemovable:
+                buf += ', TAG+="peripheral"'
+            else:
+                buf += ', TAG+="removable-peripheral"'
+        return buf
+
+    def get_kernel_config(self, operation):
+        if operation == KernelConfigType.DISABLE:
+            return None
+
+    def get_kernel_cmdline_paramter(self, operation):
+        assert self._udevMatch is not None
+        if operation == KernelCmdlineParameterType.DISABLE:
+            return None
+        else:
+            assert False
+
+    def get_devices(self):
+        assert self._udevMatch is not None      # dumb component has no devices
+        assert not self._bDisabled           # blacklisted component has no devices
+        return self._devices
+
+
+class Device:
+
+    def __init__(self, parent, device_type, **kwargs):
+        assert isinstance(parent, Component)
+        assert isinstance(device_type, DeviceType)
+
+        self._parent = parent
+        self._type = device_type
+
+        kwargs = kwargs.copy()
+
+        self._vendor = kwargs.pop("vendor", None)
+        self._model = kwargs.pop("model", None)
+        self._block = kwargs.pop("block", None)
+        if self._vendor is None:
+            assert self._model is None and self._block is None
+        elif self._model is None:
+            assert self._block is None
+
+        self._name = kwargs.pop("name", None)
+
+        self._udevMatch = kwargs.pop("udev_match", None)
+
+        self._bDisabled = self._parent._parent._matchBlackListComponentOrDevice(self._udevMatch)
+
+        assert len(kwargs) == 0
+
+    @property
+    def device_type(self):
+        return self._type
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def vendor(self):
+        return self._vendor
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def block(self):
+        # block are sub-model that are not known to ordinal customers, it's optional
+        return self._block
+
+    def is_disabled(self):
+        return self._bDisabled
+
+    def get_udev_match(self):
+        return self._udevMatch
+
+    def get_kernel_cmdline_paramter(self, operation):
+        if operation == KernelCmdlineParameterType.BLACKLIST:
+            return None
+        else:
+            assert False
 
 
 class MachineId:

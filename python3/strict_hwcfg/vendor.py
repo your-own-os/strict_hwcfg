@@ -61,31 +61,23 @@ class VendorPlugin:
         pass
 
     @abc.abstractmethod
-    def machine_get_type(self, model, block):
+    def machine_get(self, model, block):
         pass
 
     @abc.abstractmethod
-    def machine_get_spec(self, model, block):
+    def component_detect(self, devices):
         pass
 
     @abc.abstractmethod
-    def component_detect(self, dev_path):
+    def component_get(self, model, block):
         pass
 
     @abc.abstractmethod
-    def component_get_type(self, model, block):
+    def device_detect(self, device):
         pass
 
     @abc.abstractmethod
-    def component_get_spec(self, model, block):
-        pass
-
-    @abc.abstractmethod
-    def component_get_picture_data(self, model, block):
-        pass
-
-    @abc.abstractmethod
-    def component_get_3d_model_data(self, model, block):
+    def device_get(self, model, block):
         pass
 
 

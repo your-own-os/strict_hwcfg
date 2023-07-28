@@ -118,10 +118,10 @@ class VendorUtil:
         return sorted(ret)
 
     @staticmethod
-    def getVendorModule(vendorModuleName):
+    def getVendorModule(vendorName):
         try:
-            exec("from . import %s" % (vendorModuleName))
-            return eval("%s.VendorPluginImpl" % (vendorModuleName))
+            exec("from . import vendor_%s" % vendorName)
+            return eval("vendor_%s.VendorPluginImpl" % vendorName)
         except ModuleNotFoundError:
             assert False
 

@@ -66,17 +66,16 @@ self.hwDict example:
 
 
 def get_machine():
+    udevContext = pyudev.Context()
     machineInfoDict = MachineInfo.readFromMachineInfo()
+    ret = None
 
-    machineId = MachineId.readMachineId()
-
-    machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
-
-    # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
     vendor = None
+    vendorPluginObj = None
     model = None
     block = None
     if True:
+        # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
         vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
         model = machineInfoDict.get("HARDWARE_MODEL", None)
         if vendor is not None and model is None:
@@ -84,30 +83,29 @@ def get_machine():
         if vendor is None and model is not None:
             raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
 
-    # use udev to recognize vendor and model
-    if vendor is None:
-        ret = udevContext.list_devices(path="/devices/virtual/dmi/id")
-        if len(ret) > 0:
-            assert len(ret) == 1
-            ret = ret[0]
-            vendor = ret.properties("ID_VENDOR")
-            model = ret.properties("ID_MODEL")
-
-    # use machine_detect() to get vendor and model
-    for vendorModName in VendorUtil.getVendorModuleNames():
-        vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
-        if vendor is not None:
-            if vendorPluginObj.get_id() != vendor:
-                continue
-            return Machine(vendorPluginObj, model, None, None, udevContext, machineInfoDict)
-        else:
+        # use machine_detect() to get vendor and model
+        for vendorName in VendorUtil.getVendorNames():
+            vendorPluginObj = VendorUtil.getVendorModule(vendorName)
             ret = vendorPluginObj.machine_detect()
             if ret is not None:
-                return Machine(vendorPluginObj, *ret, udevContext, machineInfoDict)
-    if vendor is not None:
-        raise ConfigError("HARDWARE_VENDOR property value in /etc/machine-info is not supported")
+                vendor = vendorPluginObj.get_id()
+                model = ret[0]
+                block = ret[1]
+                break
 
-    return Machine(None, None, None, None, udevContext, machineInfoDict)
+    if vendor is not None:
+        if vendorPluginObj is None:
+            vendorPluginObj = VendorUtil.getVendorModule(vendor)
+        ret = vendorPluginObj.machine_get(model=model, block=block)
+    else:
+        ret = Machine()
+
+    machineName = machineInfoDict.get("PRETTY_HOSTNAME", None)
+
+    machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
+    if machineType is None:
+        if vendorPluginObj is not None:
+            machineType = vendorPluginObj.machine_get_type(model, block)
 
 
 

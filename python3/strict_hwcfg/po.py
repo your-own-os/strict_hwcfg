@@ -21,13 +21,16 @@
 # THE SOFTWARE.
 
 
+from .const import MachineType
+from .const import ComponentType
+from .const import DeviceType
+from .vendor import VendorUtil
+
 
 class Machine:
 
     def __init__(self, **kwargs):
         kwargs = kwargs.copy()
-
-        self._machineId = kwargs.pop("machine_id", None)
 
         self._type = kwargs.pop("machine_type")
         assert isinstance(self._type, MachineType)
@@ -44,23 +47,13 @@ class Machine:
 
         self._name = kwargs.pop("name", None)
 
+        self._components = kwargs.pop("components", [])
+        # FIXME: don't allow multiple no-name-same-type components
 
-        self._vendorPluginObj = vendorPluginObj
-        self._context = pyudev.Context()
+        self._devices = kwargs.pop("devices", [])
+        # FIXME: don't allow multiple no-name-same-type components
 
-        self._model = model               # can be None
-        self._block = block               # can be None
-        self._serialNumber = serial       # can be None
-
-        self._type = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
-        if self._type is None:
-            if self._vendorPluginObj is not None:
-                self._type = self._vendorPluginObj.machine_get_type(self._model, self._block)
-
-        self._componentDict = self._readRuleFile()
-        self._dumbComponentDict = DumbComponentInfo.read()
-
-        self._blacklistDict = dict()
+        assert len(kwargs) == 0
 
     @property
     def name(self):

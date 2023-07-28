@@ -1,6 +1,10 @@
+        # use udev to recognize vendor and model
+        if vendor is None:
+            ret = udevContext.list_devices(path="/devices/virtual/dmi/id")
+            if len(ret) > 0:
+                assert len(ret) == 1
+                ret = ret[0]
+                vendor = ret.properties("ID_VENDOR")
+                model = ret.properties("ID_MODEL")
 
-    def get_device_tree_spec(self):
-        return self._vendorPluginObj.machine_get_spec(self._model, self._blocks)
 
-    def get_change_list(self):
-        assert False

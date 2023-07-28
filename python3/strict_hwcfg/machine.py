@@ -469,6 +469,9 @@ class Component:
     def is_dumb(self):
         return self._udevMatch is None
 
+    def is_disablable(self):
+        assert False
+
     def is_removable(self):
         assert self._bPeripheral
         return self._bRemovable
@@ -564,6 +567,12 @@ class Device:
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
+    def is_dumb(self):
+        return self._udevMatch is None
+
+    def is_disablable(self):
+        assert False
+
     def is_disabled(self):
         return self._bDisabled
 
@@ -575,8 +584,6 @@ class Device:
             return None
         else:
             assert False
-
-
 
 
 class MachineId:

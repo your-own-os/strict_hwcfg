@@ -463,9 +463,6 @@ class Component:
     def serial(self):
         return self._serialNumber
 
-    def is_peripheral(self):
-        return self._bPeripheral
-
     def is_dumb(self):
         return self._udevMatch is None
 
@@ -476,8 +473,37 @@ class Component:
         assert self._bPeripheral
         return self._bRemovable
 
+    def is_peripheral(self):
+        return self._bPeripheral
+
     def is_disabled(self):
         return self._bDisabled
+
+    def get_devices(self, include_disabled=False):
+        assert self._udevMatch is not None      # dumb component has no devices
+        assert not self._bDisabled           # blacklisted component has no devices
+        return self._devices
+
+    def add_disabled_device(self, device):
+        assert not self.is_dumb()
+
+    def add_dumb_device(self, device):
+        assert not self.is_dumb()
+
+    def set_name(self):
+        assert False
+
+    def set_manufacture_info(self, vendor, model, block, serial):
+        assert False
+
+    def set_disablable(self, value):
+        pass
+
+    def set_removable(self, value):
+        pass
+
+    def set_peripheral(self, value):
+        assert False
 
     def get_udev_match(self):
         assert self._udevMatch is not None
@@ -507,17 +533,6 @@ class Component:
             return None
         else:
             assert False
-
-    def get_devices(self, include_disabled=False):
-        assert self._udevMatch is not None      # dumb component has no devices
-        assert not self._bDisabled           # blacklisted component has no devices
-        return self._devices
-
-    def add_disabled_device(self, device):
-        assert not self.is_dumb()
-
-    def add_dumb_device(self, device):
-        assert not self.is_dumb()
 
 
 class Device:
@@ -575,6 +590,15 @@ class Device:
 
     def is_disabled(self):
         return self._bDisabled
+
+    def set_name(self):
+        assert False
+
+    def set_manufacture_info(self, vendor, model, block, serial):
+        assert False
+
+    def set_disablable(self, value):
+        pass
 
     def get_udev_match(self):
         return self._udevMatch

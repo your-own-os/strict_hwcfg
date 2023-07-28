@@ -66,17 +66,17 @@ class Machine:
         else:
             ret = Machine()
 
-        # set name
+        # supplement name
         ret._name = machineInfoDict.get("PRETTY_HOSTNAME", None)
 
-        # set machine_type
+        # supplement machine_type
         machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if machineType is None:
             ret._type = machineType
 
         # supplement extra record
 
-        # supplement 
+        # supplement runtime devices
 
 
 

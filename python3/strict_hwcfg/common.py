@@ -30,15 +30,6 @@ import subprocess
 import multiprocessing
 
 
-class ConfigError(Exception):
-    pass
-
-
-class CheckError(Exception):
-    pass
-
-
-
 class SeatHandy:
 
     MONITOR_LAYOUT_TYPE_HEADLESS = "headless"

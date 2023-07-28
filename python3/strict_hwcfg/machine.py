@@ -510,6 +510,12 @@ class Component:
         assert not self._bDisabled           # blacklisted component has no devices
         return self._devices
 
+    def add_disabled_device(self, device):
+        assert not self.is_dumb()
+
+    def add_dumb_device(self, device):
+        assert not self.is_dumb()
+
 
 class Device:
 

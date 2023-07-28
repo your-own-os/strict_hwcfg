@@ -95,6 +95,12 @@ class DeviceType(enum.Enum):
         assert False
 
 
+class DisableType(enum.Enum):
+    BIOS = enum.auto()
+    KERNEL_CONFIG = enum.auto()
+    KERNEL_CMDLINE_PARAMETER = enum.auto()
+
+
 class KernelConfigType(enum.Enum):
     ENABLE = enum.auto()
     DISABLE = enum.auto()
@@ -103,5 +109,3 @@ class KernelConfigType(enum.Enum):
 class KernelCmdlineParameterType(enum.Enum):
     ENABLE = enum.auto()
     DISABLE = enum.auto()
-
-

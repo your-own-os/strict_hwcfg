@@ -426,7 +426,7 @@ class Component:
         kwargs = kwargs.copy()
 
         self._type = kwargs.pop("component_type")
-        assert isinstance(self._type, ComponentType)                                                        # we must have a component type
+        assert isinstance(self._type, ComponentType)                              # we must have a component type
 
         self._vendor = kwargs.pop("vendor", None)
         self._model = kwargs.pop("model", None)
@@ -442,14 +442,23 @@ class Component:
         self._bDumb = kwargs.pop("is_dumb", False)
         self._bDisableable = kwargs.pop("is_disableable", False)
         self._bRemovable = kwargs.pop("is_removable", False)
-        assert not (self._bDumb and (self._bDisableable or self._bRemovable))                               # we can't disable or remove a dumb component
-        assert not (self._bDisableable and self._bRemovable)                                                # we can't differentiate disabled and removed
+        assert not (self._bDumb and (self._bDisableable or self._bRemovable))     # we can't disable or remove a dumb component
+        assert not (self._bDisableable and self._bRemovable)                      # we can't differentiate disabled and removed
 
         self._bPeripheral = kwargs.pop("is_peripheral", False)
         if self._bPeripheral:
             self._connectedOn = kwargs.pop("connected_on", None)
         else:
             assert "connected_on" not in kwargs
+
+        self._disableType = kwargs.pop("disable_type", None)
+        if self._disableType is not None:
+            assert isinstance(self._disableType, DisableType)
+            assert self._bDisableable
+
+        self._bRemoved = kwargs.pop("removed_status", False)
+        if self._bRemoved:
+            assert self._bRemovable
 
         self._udevMatch = kwargs.pop("udev_match", None)
         if self._udevMatch is not None:
@@ -500,14 +509,18 @@ class Component:
         return self._bPeripheral
 
     def is_disabled(self):
-        return self._bDisabled
+        return self._disableType is not None
 
     def is_removed(self):
-        return self._bDisabled
+        return self._bRemoved
 
     def get_devices(self, include_disabled=False):
         assert self._udevMatch is not None
         return [d for d in self._devices if including_disabled or not d.is_disabled()]
+
+    def get_disable_type(self):
+        assert self._disableType is not None
+        return self._disableType
 
     def set_name(self):
         assert self._parent is not None
@@ -582,6 +595,7 @@ class Device:
         kwargs = kwargs.copy()
 
         self._type = kwargs.pop("device_type")
+        assert isinstance(self._type, DeviceType)                              # we must have a device type
 
         self._vendor = kwargs.pop("vendor", None)
         self._model = kwargs.pop("model", None)
@@ -593,9 +607,16 @@ class Device:
 
         self._name = kwargs.pop("name", None)
 
-        self._udevMatch = kwargs.pop("udev_match", None)
+        self._bDumb = kwargs.pop("is_dumb", False)
+        self._bDisableable = kwargs.pop("is_disableable", False)
+        assert not (self._bDumb and self._bDisableable)                        # we can't disable a dumb component
 
-        self._bDisabled = self._parent._parent._matchBlackListComponentOrDevice(self._udevMatch)
+        self._disableType = kwargs.pop("disable_type", None)
+        if self._disableType is not None:
+            assert isinstance(self._disableType, DisableType)
+            assert self._bDisableable
+
+        self._udevMatch = kwargs.pop("udev_match", None)
 
         assert len(kwargs) == 0
 
@@ -624,27 +645,50 @@ class Device:
         return self._name
 
     def is_dumb(self):
-        return self._udevMatch is None
+        return self._bDumb
 
     def is_disableable(self):
-        assert False
+        return self._bDisableable
 
     def is_disabled(self):
-        return self._bDisabled
+        return self._disableType is not None
+
+    def get_disable_type(self):
+        assert self._disableType is not None
+        return self._disableType
 
     def set_name(self):
+        assert self._parent is not None
+        # FIXME
         assert False
 
     def set_manufacture_info(self, vendor, model, block, serial):
+        assert self._parent is not None
+        # FIXME
         assert False
 
     def set_disableable(self, value):
-        pass
+        assert self._parent is not None
+        # FIXME
+        assert False
 
     def get_udev_match(self):
+        assert self._parent is not None
+        assert self._udevMatch is not None
         return self._udevMatch
 
+    def get_udev_rule(self):
+        assert self._parent is not None
+        assert self._udevMatch is not None
+        # FIXME
+
+    def get_kernel_config(self, operation):
+        assert self._parent is not None
+        if operation == KernelConfigType.DISABLE:
+            return None
+
     def get_kernel_cmdline_paramter(self, operation):
+        assert self._parent is not None
         if operation == KernelCmdlineParameterType.BLACKLIST:
             return None
         else:

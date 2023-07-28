@@ -115,10 +115,6 @@ class Machine:
         assert len(kwargs) == 0
 
     @property
-    def name(self):
-        return self._name
-
-    @property
     def machine_type(self):
         return self._type
 
@@ -139,6 +135,10 @@ class Machine:
     def serial(self):
         return self._serialNumber
 
+    @property
+    def name(self):
+        return self._name
+
     def get_components(self, including_disabled=False):
         ret = []
         for c in self._components:
@@ -158,21 +158,6 @@ class Machine:
     def get_connectors(self):
         pass
 
-    # def get_monitor_layout(self):
-    #     pass
-
-    # def get_loudspeaker_layout(self):
-    #     pass
-
-    def set_machine_name(self, machine_name):
-        assert MachineInfo.checkMachineName(machine_name)
-
-        if machine_name == self._name:
-            return
-
-        self._name = machine_name
-        MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", machine_name)
-
     def set_machine_type(self, machine_type):
         assert isinstance(machine_type, MachineType)
 
@@ -181,6 +166,15 @@ class Machine:
 
         self._type = machine_type
         MachineInfo.saveChassisTypeToConfig(machine_type)
+
+    def set_name(self, name):
+        assert MachineInfo.checkMachineName(name)
+
+        if name == self._name:
+            return
+
+        self._name = name
+        MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
 
     def add_removed_peripheral(self, component):
         pass

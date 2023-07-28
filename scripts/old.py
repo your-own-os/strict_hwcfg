@@ -17,3 +17,10 @@
 
         self._machineId = machine_id
         MachineId.saveMachineId(machine_id)
+
+
+    # def get_monitor_layout(self):
+    #     pass
+
+    # def get_loudspeaker_layout(self):
+    #     pass

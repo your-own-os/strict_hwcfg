@@ -98,10 +98,6 @@ class Machine:
     def get_loudspeaker_layout(self):
         pass
 
-    def refresh(self):
-        for v in self._componentDict.values():
-            v.refresh()
-
     def set_machine_id(self, machine_id):
         assert MachineId.checkMachineId(machine_id)
 

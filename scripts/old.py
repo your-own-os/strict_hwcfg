@@ -8,3 +8,12 @@
                 model = ret.properties("ID_MODEL")
 
 
+
+    def set_machine_id(self, machine_id):
+        assert MachineId.checkMachineId(machine_id)
+
+        if machine_id == self._machineId:
+            return
+
+        self._machineId = machine_id
+        MachineId.saveMachineId(machine_id)

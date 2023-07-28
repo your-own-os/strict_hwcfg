@@ -139,15 +139,20 @@ class Machine:
     def name(self):
         return self._name
 
-    def get_components(self, including_disabled=False):
+    def get_seats(self):
+        pass
+
+    def get_system_components(self, including_disabled=False):
         ret = []
         for c in self._components:
             if not including_disabled and c.is_disabled():
                 continue
+            if c.is_peripheral():
+                continue
             ret.append(c)
         return ret
 
-    def get_devices(self, including_disabled=False):
+    def get_system_devices(self, including_disabled=False):
         ret = []
         for d in self._devices:
             if not including_disabled and d.is_disabled():
@@ -155,8 +160,28 @@ class Machine:
             ret.append(d)
         return ret
 
-    def get_connectors(self):
-        pass
+    def get_connectors(self, including_disabled=False):
+        ret = []
+        for c in self.get_system_components(including_disabled=including_disabled):
+            for d in c.get_devices():
+                if not d.device_type.is_connector():
+                    continue
+                ret.append(d)
+        for d in self.get_system_devices(including_disabled=including_disabled):
+            if not d.device_type.is_connector():
+                continue
+            ret.append(d)
+        return ret
+
+    def get_peripherals(self, including_disabled=False, including_removed=False):
+        ret = []
+        for c in self._components:
+            if not including_disabled and c.is_disabled():
+                continue
+            if c.is_peripheral():
+                continue
+            ret.append(c)
+        return ret
 
     def set_machine_type(self, machine_type):
         assert isinstance(machine_type, MachineType)
@@ -408,21 +433,20 @@ class Component:
 
         self._name = kwargs.pop("name", None)
 
-        self._udevMatch = kwargs.pop("udev_match", None)
+        self._bDisableable = kwargs.pop("is_disableable", False)
+        self._bRemovable = kwargs.pop("is_removable", False)
+        assert not (self._bDisableable and self._bRemovable)                                                # we can't differentiate disabled and removed
 
         self._bPeripheral = kwargs.pop("is_peripheral", False)
         if self._bPeripheral:
-            self._bRemovable = kwargs.pop("is_removable", False)
             self._connectedOn = kwargs.pop("connected_on", None)
         else:
-            assert "is_removable" not in kwargs
             assert "connected_on" not in kwargs
 
+        self._udevMatch = kwargs.pop("udev_match", None)
         assert self._name is not None or self._udevMatch is not None or self._connectedOn is not None       # there must be some information to identify a component
 
-        self._bDisabled = self._parent._matchBlackListComponentOrDevice(self._udevMatch)
-
-        if self._udevMatch is not None and not self._bDisabled:
+        if self._udevMatch is not None:
             # dumb component or blacklisted component should have no devices
             self._devices = kwargs.pop("devices", [])
             # FIXME: don't allow multiple no-name-same-type devices
@@ -460,17 +484,19 @@ class Component:
     def is_dumb(self):
         return self._udevMatch is None
 
-    def is_disablable(self):
-        assert False
+    def is_disableable(self):
+        return self._bDisableable 
 
     def is_removable(self):
-        assert self._bPeripheral
         return self._bRemovable
 
     def is_peripheral(self):
         return self._bPeripheral
 
     def is_disabled(self):
+        return self._bDisabled
+
+    def is_removed(self):
         return self._bDisabled
 
     def get_devices(self, include_disabled=False):
@@ -490,7 +516,7 @@ class Component:
     def set_manufacture_info(self, vendor, model, block, serial):
         assert False
 
-    def set_disablable(self, value):
+    def set_disableable(self, value):
         pass
 
     def set_removable(self, value):
@@ -560,10 +586,6 @@ class Device:
         return self._type
 
     @property
-    def name(self):
-        return self._name
-
-    @property
     def vendor(self):
         return self._vendor
 
@@ -576,10 +598,14 @@ class Device:
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
+    @property
+    def name(self):
+        return self._name
+
     def is_dumb(self):
         return self._udevMatch is None
 
-    def is_disablable(self):
+    def is_disableable(self):
         assert False
 
     def is_disabled(self):
@@ -591,7 +617,7 @@ class Device:
     def set_manufacture_info(self, vendor, model, block, serial):
         assert False
 
-    def set_disablable(self, value):
+    def set_disableable(self, value):
         pass
 
     def get_udev_match(self):

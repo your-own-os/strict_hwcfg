@@ -439,8 +439,10 @@ class Component:
 
         self._name = kwargs.pop("name", None)
 
+        self._bDumb = kwargs.pop("is_dumb", False)
         self._bDisableable = kwargs.pop("is_disableable", False)
         self._bRemovable = kwargs.pop("is_removable", False)
+        assert not (self._bDumb and (self._bDisableable or self._bRemovable))                               # we can't disable or remove a dumb component
         assert not (self._bDisableable and self._bRemovable)                                                # we can't differentiate disabled and removed
 
         self._bPeripheral = kwargs.pop("is_peripheral", False)
@@ -450,9 +452,6 @@ class Component:
             assert "connected_on" not in kwargs
 
         self._udevMatch = kwargs.pop("udev_match", None)
-        if not self._udevMatch:
-            assert not self._bDisableable and not self._bRemovable                                          # we can't disable or remove a dumb component
-
         if self._udevMatch is not None:
             # dumb component or blacklisted component should have no devices
             self._devices = kwargs.pop("devices", [])
@@ -460,19 +459,12 @@ class Component:
 
         assert len(kwargs) == 0
 
-        # there must be some information to identify a component
-        assert self._name is not None or self._udevMatch is not None or self._connectedOn is not None
-
         # this variable differentiates "standalone Component object" and "attached Component object"
         self._parent = None
 
     @property
     def component_type(self):
         return self._type
-
-    @property
-    def name(self):
-        return self._name
 
     @property
     def vendor(self):
@@ -491,8 +483,12 @@ class Component:
     def serial(self):
         return self._serialNumber
 
+    @property
+    def name(self):
+        return self._name
+
     def is_dumb(self):
-        return self._udevMatch is None
+        return self._bDumb
 
     def is_disableable(self):
         return self._bDisableable 
@@ -510,43 +506,49 @@ class Component:
         return self._bDisabled
 
     def get_devices(self, include_disabled=False):
-        assert self._udevMatch is not None      # dumb component has no devices
-        assert not self._bDisabled           # blacklisted component has no devices
-        return self._devices
+        assert self._udevMatch is not None
+        return [d for d in self._devices if including_disabled or not d.is_disabled()]
 
     def set_name(self):
         assert self._parent is not None
+        # FIXME
         assert False
 
     def set_manufacture_info(self, vendor, model, block, serial):
         assert self._parent is not None
+        # FIXME
         assert False
 
     def set_disableable(self, value):
         assert self._parent is not None
+        # FIXME
         self._bDisableable = value
 
     def set_removable(self, value):
         assert self._parent is not None
-        pass
+        # FIXME
+        self._bRemovable = value
 
     def set_peripheral(self, value):
         assert self._parent is not None
-        assert False
+        # FIXME
+        self._bPeripheral = value
 
     def add_disabled_device(self, device):
         assert self._parent is not None
-        assert not self.is_dumb()
+        # FIXME
 
     def add_dumb_device(self, device):
         assert self._parent is not None
-        assert not self.is_dumb()
+        # FIXME
 
     def get_udev_match(self):
+        assert self._parent is not None
         assert self._udevMatch is not None
         return self._udevMatch
 
     def get_udev_rule(self):
+        assert self._parent is not None
         assert self._udevMatch is not None
         buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (self._udevMatch, self._name)
         if self._vendor is not None:
@@ -561,10 +563,12 @@ class Component:
         return buf
 
     def get_kernel_config(self, operation):
+        assert self._parent is not None
         if operation == KernelConfigType.DISABLE:
             return None
 
     def get_kernel_cmdline_paramter(self, operation):
+        assert self._parent is not None
         assert self._udevMatch is not None
         if operation == KernelCmdlineParameterType.DISABLE:
             return None

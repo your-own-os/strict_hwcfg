@@ -140,14 +140,14 @@ class Machine:
         return self._name
 
     def get_seats(self):
-        pass
+        return []
 
     def get_system_components(self, including_disabled=False):
         ret = []
         for c in self._components:
-            if not including_disabled and c.is_disabled():
-                continue
             if c.is_peripheral():
+                continue
+            if not including_disabled and c.is_disabled():
                 continue
             ret.append(c)
         return ret
@@ -160,7 +160,9 @@ class Machine:
             ret.append(d)
         return ret
 
-    def get_connectors(self, including_disabled=False):
+    def get_connectors(self, seat=None, including_disabled=False):
+        assert seat is None
+
         ret = []
         for c in self.get_system_components(including_disabled=including_disabled):
             for d in c.get_devices():
@@ -173,12 +175,16 @@ class Machine:
             ret.append(d)
         return ret
 
-    def get_peripherals(self, including_disabled=False, including_removed=False):
+    def get_peripherals(self, seat=None, including_disabled=False, including_removed=False):
+        assert seat is None
+
         ret = []
         for c in self._components:
+            if not c.is_peripheral():
+                continue
             if not including_disabled and c.is_disabled():
                 continue
-            if c.is_peripheral():
+            if not including_removed and c.is_removed():
                 continue
             ret.append(c)
         return ret
@@ -420,7 +426,7 @@ class Component:
         kwargs = kwargs.copy()
 
         self._type = kwargs.pop("component_type")
-        assert isinstance(self._type, ComponentType)
+        assert isinstance(self._type, ComponentType)                                                        # we must have a component type
 
         self._vendor = kwargs.pop("vendor", None)
         self._model = kwargs.pop("model", None)
@@ -444,7 +450,8 @@ class Component:
             assert "connected_on" not in kwargs
 
         self._udevMatch = kwargs.pop("udev_match", None)
-        assert self._name is not None or self._udevMatch is not None or self._connectedOn is not None       # there must be some information to identify a component
+        if not self._udevMatch:
+            assert not self._bDisableable and not self._bRemovable                                          # we can't disable or remove a dumb component
 
         if self._udevMatch is not None:
             # dumb component or blacklisted component should have no devices
@@ -453,7 +460,10 @@ class Component:
 
         assert len(kwargs) == 0
 
-        # this variable differentiates "po Component object" and "valid Component object"
+        # there must be some information to identify a component
+        assert self._name is not None or self._udevMatch is not None or self._connectedOn is not None
+
+        # this variable differentiates "standalone Component object" and "attached Component object"
         self._parent = None
 
     @property
@@ -504,26 +514,33 @@ class Component:
         assert not self._bDisabled           # blacklisted component has no devices
         return self._devices
 
-    def add_disabled_device(self, device):
-        assert not self.is_dumb()
-
-    def add_dumb_device(self, device):
-        assert not self.is_dumb()
-
     def set_name(self):
+        assert self._parent is not None
         assert False
 
     def set_manufacture_info(self, vendor, model, block, serial):
+        assert self._parent is not None
         assert False
 
     def set_disableable(self, value):
-        pass
+        assert self._parent is not None
+        self._bDisableable = value
 
     def set_removable(self, value):
+        assert self._parent is not None
         pass
 
     def set_peripheral(self, value):
+        assert self._parent is not None
         assert False
+
+    def add_disabled_device(self, device):
+        assert self._parent is not None
+        assert not self.is_dumb()
+
+    def add_dumb_device(self, device):
+        assert self._parent is not None
+        assert not self.is_dumb()
 
     def get_udev_match(self):
         assert self._udevMatch is not None

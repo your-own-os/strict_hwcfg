@@ -30,35 +30,39 @@ import subprocess
 import multiprocessing
 
 
-class MachineId:
+class Handy:
 
     @staticmethod
-    def readMachineId():
-        if os.path.exists("/etc/machine-id"):
-            return pathlib.Path("/etc/machine-id").read_text().strip("\n")
-        else:
-            return None
-
-    @staticmethod
-    def generateMachineId():
-        # FIXME: generate machine id by hardward information and random
-        return "0" * 32
-
-    @staticmethod
-    def checkMachineId(machine_id):
-        if machine_id is None:
-            return False
-        if len(machine_id) != 32:
-            return False
-        if any([c not in '0123456789abcdef' for c in machine_id]):
-            return False
+    def udevDevMatchComponent(udevDev, component):
+        for k, v in component.get_udev_match():
+            if k not in udevDev:
+                return False
+            if udevDev[k] != v:
+                return False
         return True
 
     @staticmethod
-    def saveMachineId(machine_id):
-        with open("/etc/machine-id.tmp", "w") as f:
-            f.write(machine_id + "\n")
-        os.rename('/etc/machine-id.tmp', '/etc/machine-id')
+    def findComponentFromComponentListByUdevDev(componentList, udevDev):
+        for c in componentList:
+            if Handy.udevDevMatchComponent(udevDev, c):
+                return c
+        return None
+
+    @staticmethod
+    def udevDevMatchDevice(udevDev, device):
+        for k, v in device.get_udev_match():
+            if k not in udevDev:
+                return False
+            if udevDev[k] != v:
+                return False
+        return True
+
+    @staticmethod
+    def findDeviceFromDeviceListByUdevDev(deviceList, udevDev):
+        for c in deviceList:
+            if Handy.udevDevMatchDevice(udevDev, c):
+                return c
+        return None
 
 
 class MachineInfo:

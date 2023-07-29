@@ -37,23 +37,23 @@ class MachineType(enum.Enum):
 
 class ComponentType(enum.Enum):
 
-    MOTHER_BOARD = enum.auto()
-    CPU = enum.auto()
-    MEMORY = enum.auto()
-    GRAPHICS_CARD = enum.auto()
-    COMPUTING_CARD = enum.auto()
-    SOUND_CARD = enum.auto()
-    FIXED_DISK = enum.auto()
-    WEBCAM = enum.auto()
-    LOUDSPEAKER = enum.auto()
-    HEADSET = enum.auto()
-    MICROPHONE = enum.auto()
-    MONITOR = enum.auto()
-    KEYBOARD = enum.auto()
-    MOUSE = enum.auto()
-    TRACKBALL = enum.auto()
-    FAN = enum.auto()
-    PUMP = enum.auto()
+    MOTHER_BOARD = "mother_board"
+    CPU = "cpu"
+    MEMORY = "memory"
+    GRAPHICS_CARD = "graphics_card"
+    COMPUTING_CARD = "computing_card"
+    SOUND_CARD = "sound_card"
+    FIXED_DISK = "fixed_disk"
+    WEBCAM = "webcam"
+    LOUDSPEAKER = "loudspeaker"
+    HEADSET = "headset"
+    MICROPHONE = "microphone"
+    MONITOR = "monitor"
+    KEYBOARD = "keyboard"
+    MOUSE = "mouse"
+    TRACKBALL = "trackball"
+    FAN = "fan"
+    PUMP = "pump"
 
 
 class DeviceType(enum.Enum):
@@ -96,9 +96,9 @@ class DeviceType(enum.Enum):
 
 
 class DisableType(enum.Enum):
-    BIOS = enum.auto()
-    KERNEL_CONFIG = enum.auto()
-    KERNEL_CMDLINE_PARAMETER = enum.auto()
+    BIOS = "bios"
+    KERNEL_CONFIG = "kernel_config"
+    KERNEL_CMDLINE_PARAMETER = "kernel_cmdline_parameter"
 
 
 class KernelConfigType(enum.Enum):

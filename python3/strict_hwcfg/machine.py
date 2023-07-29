@@ -32,6 +32,7 @@ class Machine:
 
     @staticmethod
     def get():
+        udevContext = pyudev.Context()
         machineInfoDict = MachineInfo.readFromMachineInfo()
         ret = None
 
@@ -74,9 +75,58 @@ class Machine:
         if machineType is None:
             ret._type = machineType
 
+        # supplement by udev devices
+        for udevDev in udevContext.list_devices():
+            # supplement component by udev devices
+            if True:
+                obj = Handy.findComponentFromComponentListByUdevDev(ret._components, udevDev)
+                if obj is None:
+                    componentType = udevDev.get("ID_COMPONENT_TYPE", None)
+                    componentVendor = udevDev.get("ID_COMPONENT_VENDOR", None)
+                    componentModel = udevDev.get("ID_COMPONENT_MODEL", None)
+                    if componentType is not None or componentVendor is not None or componentModel is not None:
+                        if componentVendor is not None:
+                            if componentModel is not None:
+                                obj = VendorUtil.getVendorModule(componentVendor).component_get(componentModel, None)
+                                if componentType is not None and componentType != obj.component_type:
+                                    raise ConfigError("invalid ID_COMPONENT_TYPE property for udev device %s" % (udevDev.path))
+                            else:
+                                obj = Component()
+                                if componentType is None:
+                                    raise ConfigError("no ID_COMPONENT_TYPE property for udev device %s" % (udevDev.path))
+                        else:
+                            if componentModel is not None:
+                                raise ConfigError("no ID_COMPONENT_VENDOR property for udev device %s" % (udevDev.path))
+                            else:
+                                obj = Component()
+                                if componentType is None:
+                                    raise ConfigError("no ID_COMPONENT_TYPE property for udev device %s" % (udevDev.path))
+
+                if obj is not None:
+                    obj.__setName(udevDev.get("ID_COMPONENT_NAME", None))
+                    if "ID_COMPONENT_DISABLEABLE" in udevDev:
+                        obj._setDisableable(udevDev["ID_COMPONENT_DISABLEABLE"])
+                    if "ID_COMPONENT_REMOVABLE" in udevDev:
+                        obj._setRemovable(udevDev["ID_COMPONENT_REMOVABLE"])
+                    if "ID_COMPONENT_PERIPHERAL" in udevDev:
+                        obj._setPeripheral(udevDev["ID_COMPONENT_PERIPHERAL"])
+
+                    if obj._parent is None:
+                        ret._components.append(obj)
+                        obj._parent = ret
+
+                    continue
+
+            # supplement device by udev devices
+            if True:
+                obj = Handy.findDeviceFromDeviceListByUdevDev(ret._devices, udevDev)
+                if obj is None:
+                    continue
+
+                assert False
+
         # supplement extra record
 
-        # supplement runtime devices
 
 
 
@@ -522,10 +572,9 @@ class Component:
         assert self._disableType is not None
         return self._disableType
 
-    def set_name(self):
+    def set_name(self, name):
         assert self._parent is not None
-        # FIXME
-        assert False
+        self.__setName(name)
 
     def set_manufacture_info(self, vendor, model, block, serial):
         assert self._parent is not None
@@ -534,18 +583,15 @@ class Component:
 
     def set_disableable(self, value):
         assert self._parent is not None
-        # FIXME
-        self._bDisableable = value
+        self.__setDisableable(value)
 
     def set_removable(self, value):
         assert self._parent is not None
-        # FIXME
-        self._bRemovable = value
+        self.__setRemovable(value)
 
     def set_peripheral(self, value):
         assert self._parent is not None
-        # FIXME
-        self._bPeripheral = value
+        self.__setPerpheral(value)
 
     def add_disabled_device(self, device):
         assert self._parent is not None
@@ -587,6 +633,38 @@ class Component:
             return None
         else:
             assert False
+
+    def _setName(self, name):
+        assert self._parent is None or not self._parent._ready
+        self.__setName(name)
+
+    def _setDisableable(self, value):
+        assert self._parent is None or not self._parent._ready
+        self.__setDisableable(value)
+
+    def _setRemovable(self, value):
+        assert self._parent is None or not self._parent._ready
+        self.__setRemovable(value)
+
+    def _setPerpheral(self, value):
+        assert self._parent is None or not self._parent._ready
+        self._setPerpheral(value)
+
+    def __setName(self, name):
+        # FIXME: add check
+        self._name = name
+
+    def __setDisableable(self, value):
+        # FIXME: add check
+        self._bDisableable = value
+
+    def __setRemovable(self, value):
+        # FIXME: add check
+        self._bRemovable = value
+
+    def __setPerpheral(self, value):
+        # FIXME: add check
+        self._bPeripheral = value
 
 
 class Device:

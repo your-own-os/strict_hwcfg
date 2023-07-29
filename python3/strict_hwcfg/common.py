@@ -33,34 +33,34 @@ import multiprocessing
 class Handy:
 
     @staticmethod
-    def udevDevMatchComponent(udevDev, component):
+    def udevDevMatchComponent(udevDevice, component):
         for k, v in component.get_udev_match():
-            if k not in udevDev:
+            if k not in udevDevice:
                 return False
-            if udevDev[k] != v:
+            if udevDevice[k] != v:
                 return False
         return True
 
     @staticmethod
-    def findComponentFromComponentListByUdevDev(componentList, udevDev):
+    def findComponentFromComponentListByUdevDev(componentList, udevDevice):
         for c in componentList:
-            if Handy.udevDevMatchComponent(udevDev, c):
+            if Handy.udevDevMatchComponent(udevDevice, c):
                 return c
         return None
 
     @staticmethod
-    def udevDevMatchDevice(udevDev, device):
+    def udevDevMatchDevice(udevDevice, device):
         for k, v in device.get_udev_match():
-            if k not in udevDev:
+            if k not in udevDevice:
                 return False
-            if udevDev[k] != v:
+            if udevDevice[k] != v:
                 return False
         return True
 
     @staticmethod
-    def findDeviceFromDeviceListByUdevDev(deviceList, udevDev):
+    def findDeviceFromDeviceListByUdevDev(deviceList, udevDevice):
         for c in deviceList:
-            if Handy.udevDevMatchDevice(udevDev, c):
+            if Handy.udevDevMatchDevice(udevDevice, c):
                 return c
         return None
 

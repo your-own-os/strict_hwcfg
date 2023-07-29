@@ -117,8 +117,8 @@ class Machine:
 
                     continue
 
-            # supplement device by udev devices
-            if True:
+            # FIXME: supplement device by udev devices
+            if False:
                 obj = Handy.findDeviceFromDeviceListByUdevDev(ret._devices, udevDev)
                 if obj is None:
                     continue

@@ -155,42 +155,89 @@ class MachineInfo:
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
 
 
-class SupplimentaryComponentDeviceRecord:
+class DumbComponentDeviceInfo:
 
     """
     Example:
     [
         {
-            "type": "component",
-            "udev_match": {
-                XXXX
-            }
+            "class": "component",
+            "component_type": "fan",
+            "name": "The big fan on desk",
+            "is_peripheral": true,
         },
         {
-            "type": "device",
+            "class": "device",
+            "device_type": "pump",
+            "name": "Main pump",
         },
         {
-            "type": "component.device",
-            "udev_match": {
-                XXXX
-            }
+            "class": "component.device",
+            "device_type": "pump",
         },
     ]
     """
 
-    @staticmethod
-    def read():
-        fullfn = "/etc/udev/supplimentary-component-device-record.json"
-        if not os.path.exists(fullfn):
-            return {}
-        with open(fullfn) as f:
-            return json.load(f)
+    _FULLFN = "/etc/udev/supplimentary-component-device-info.json"
 
-    @staticmethod
+    @classmethod
+    def read(cls):
+        # load data
+        if os.path.exists(cls._FULLFN):
+            with open(cls._FULLFN) as f:
+                ret = json.load(f)
+        else:
+            ret = []
+
+        # check data
+        for item in ret:
+            if "class" not in item:
+                raise ConfigError("invalid item found in %s" % (cls._FULLFN))
+
+            if item["class"] == "component":
+                try:
+                    item["component_type"] = ComponentType(item["component_type"])
+                    if "vendor" not in item:
+                        item["vendor"] = None
+                    if "model" not in item:
+                        item["model"] = None
+                    if "block" not in item:
+                        item["block"] = None
+                    if "serial" not in item:
+                        item["serial"] = None
+                except ValueError:
+                    raise ConfigError("invalid item found in %s" % (cls._FULLFN))
+            elif item["class"] in ["device", "component.device"]:
+                try:
+                    item["device_type"] = ComponentType(item["devie_type"])
+                    if "vendor" not in item:
+                        item["vendor"] = None
+                    if "model" not in item:
+                        item["model"] = None
+                    if "block" not in item:
+                        item["block"] = None
+                except ValueError:
+                    raise ConfigError("invalid item found in %s" % (cls._FULLFN))
+
+            if item["vendor"] is None:
+                if item["model"] is not None or item["block"] is not None
+                    raise ConfigError("invalid item found in %s" % (cls._FULLFN))
+            elif item["model"] is None:
+                if item["block"] is not None:
+                    raise ConfigError("invalid item found in %s" % (cls._FULLFN))
+
+            if "is_peripheral" not in item:
+                item["is_peripheral"] = False
+
+            if "name" not in item:
+                item["name"] = None
+
+        return ret
+
+    @classmethod
     def write(data):
-        fullfn = "/etc/udev/supplimentary-component-device-record.json"
-        os.makedirs(os.path.dirname(fullfn))
-        with open(fullfn, "w") as f:
+        os.makedirs(os.path.dirname(cls._FULLFN))
+        with open(cls._FULLFN, "w") as f:
             return json.dump(data, f, indent=4)
 
 

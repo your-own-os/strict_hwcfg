@@ -96,8 +96,8 @@ class Machine:
                         obj = Component(component_type=componentType)
                     else:
                         raise ConfigError("invalid udev device %s" % (udevDev.path))
-                    ret._components.append(obj)
                     obj._parent = ret
+                    ret._components.append(obj)
 
                 if obj is not None:
                     obj._setName(udevDev.get("ID_COMPONENT_NAME", None))
@@ -112,11 +112,26 @@ class Machine:
             # FIXME: supplement device by udev devices
             pass
 
-        # supplement extra record
-
-
-
-
+        # supplement by config file
+        for item in SupplimentaryComponentDeviceInfo.read():
+            if item["class"] == "component":
+                # FIXME: check duplication
+                del item["class"]
+                obj = Component(**item)
+                obj._parent = ret
+                ret._components.append(obj)
+            elif item["class"] == "device":
+                # FIXME: check duplication
+                del item["class"]
+                obj = Device(**item)
+                obj._parent = ret
+                ret._devices.append(obj)
+            elif item["class"] == "component.device":
+                del item["class"]
+                # FIXME
+                assert False
+            else:
+                assert False
 
         # finish initialization
         ret._ready = True
@@ -548,9 +563,11 @@ class Component:
         return self._bPeripheral
 
     def is_disabled(self):
+        assert self.is_disableable()
         return self._disableType is not None
 
     def is_removed(self):
+        assert self.is_removable()
         return self._bRemoved
 
     def get_devices(self, include_disabled=False):
@@ -558,7 +575,7 @@ class Component:
         return [d for d in self._devices if including_disabled or not d.is_disabled()]
 
     def get_disable_type(self):
-        assert self._disableType is not None
+        assert self.is_disabled()
         return self._disableType
 
     def set_name(self, name):
@@ -726,10 +743,11 @@ class Device:
         return self._bDisableable
 
     def is_disabled(self):
+        assert self.is_disableable()
         return self._disableType is not None
 
     def get_disable_type(self):
-        assert self._disableType is not None
+        assert self.is_disbled()
         return self._disableType
 
     def set_name(self):

@@ -155,23 +155,32 @@ class MachineInfo:
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
 
 
-class ExtraComponentDeviceRecord:
+class SupplimentaryComponentDeviceRecord:
 
-    """Example:
+    """
+    Example:
     [
         {
-            "type": 
-            "udev_match":
+            "type": "component",
+            "udev_match": {
+                XXXX
+            }
         },
         {
-            "type": 
+            "type": "device",
+        },
+        {
+            "type": "component.device",
+            "udev_match": {
+                XXXX
+            }
         },
     ]
     """
 
     @staticmethod
     def read():
-        fullfn = "/etc/udev/extra-component-device-record.json"
+        fullfn = "/etc/udev/supplimentary-component-device-record.json"
         if not os.path.exists(fullfn):
             return {}
         with open(fullfn) as f:
@@ -179,7 +188,7 @@ class ExtraComponentDeviceRecord:
 
     @staticmethod
     def write(data):
-        fullfn = "/etc/udev/extra-component-device-record.json"
+        fullfn = "/etc/udev/supplimentary-component-device-record.json"
         os.makedirs(os.path.dirname(fullfn))
         with open(fullfn, "w") as f:
             return json.dump(data, f, indent=4)

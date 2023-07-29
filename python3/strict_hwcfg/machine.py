@@ -96,28 +96,21 @@ class Machine:
                         obj = Component(component_type=componentType)
                     else:
                         raise ConfigError("invalid udev device %s" % (udevDev.path))
+                    ret._components.append(obj)
+                    obj._parent = ret
 
                 if obj is not None:
                     obj._setName(udevDev.get("ID_COMPONENT_NAME", None))
                     if "ID_COMPONENT_DISABLEABLE" in udevDev:
-                        obj._setDisableable(udevDev["ID_COMPONENT_DISABLEABLE"])
+                        obj._setDisableable(udevDev["ID_COMPONENT_DISABLEABLE"])    # may override vendor-plugin value
                     if "ID_COMPONENT_REMOVABLE" in udevDev:
-                        obj._setRemovable(udevDev["ID_COMPONENT_REMOVABLE"])
+                        obj._setRemovable(udevDev["ID_COMPONENT_REMOVABLE"])        # may override vendor-plugin value
                     if "ID_COMPONENT_PERIPHERAL" in udevDev:
-                        obj._setPeripheral(udevDev["ID_COMPONENT_PERIPHERAL"])
-
-                    if obj._parent is None:
-                        ret._components.append(obj)
-                        obj._parent = ret
-
+                        obj._setPeripheral(udevDev["ID_COMPONENT_PERIPHERAL"])      # may override vendor-plugin value
                     continue
 
             # FIXME: supplement device by udev devices
-            if False:
-                obj = Handy.findDeviceFromDeviceListByUdevDev(ret._devices, udevDev)
-                if obj is None:
-                    continue
-                assert False
+            pass
 
         # supplement extra record
 
@@ -269,6 +262,10 @@ class Machine:
     def add_dumb_system_device(self, component):
         pass
 
+    # change prefix
+    def get_lmsensors_config_file(self):
+        pass
+
 
 
 
@@ -348,6 +345,10 @@ class Machine:
                         f.write(buf)
                 else:
                     errCb("Invalid content for %s." % (fullfn))
+
+        # FIXME
+        # check sensor.conf is good
+        # check the result of sensor-detect is same as sensor.conf
 
     def _matchBlackListComponentOrDevice(self, udevMatch):
         if udevMatch is None:
@@ -589,11 +590,13 @@ class Component:
         assert self._parent is not None
         # FIXME
 
+    # change prefix
     def get_udev_match(self):
         assert self._parent is not None
         assert self._udevMatch is not None
         return self._udevMatch
 
+    # change prefix
     def get_udev_rule(self):
         assert self._parent is not None
         assert self._udevMatch is not None
@@ -609,11 +612,13 @@ class Component:
                 buf += ', TAG+="removable-peripheral"'
         return buf
 
+    # change prefix
     def get_kernel_config(self, operation):
         assert self._parent is not None
         if operation == KernelConfigType.DISABLE:
             return None
 
+    # change prefix
     def get_kernel_cmdline_paramter(self, operation):
         assert self._parent is not None
         assert self._udevMatch is not None
@@ -621,6 +626,10 @@ class Component:
             return None
         else:
             assert False
+
+    # change prefix
+    def get_lmsensors_config_file(self):
+        pass
 
     def _setName(self, name):
         assert self._parent is None or not self._parent._ready

@@ -652,6 +652,10 @@ class Component:
         assert self._parent is None or not self._parent._ready
         self.__setName(name)
 
+    def _setManufactureInfo(self, vendor, model, block, serial):
+        assert self._parent is None or not self._parent._ready
+        self.__setManufactureInfo(vendor, model, block, serial)
+
     def _setDisableable(self, value):
         assert self._parent is None or not self._parent._ready
         self.__setDisableable(value)
@@ -667,6 +671,13 @@ class Component:
     def __setName(self, name):
         # FIXME: add check
         self._name = name
+
+    def __setManufactureInfo(self, vendor, model, block, serial):
+        # FIXME: add check
+        self._vendor = vendor
+        self._model = model
+        self._block = block
+        self._serialNumber = serial
 
     def __setDisableable(self, value):
         # FIXME: add check

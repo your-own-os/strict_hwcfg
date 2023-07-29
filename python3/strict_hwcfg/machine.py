@@ -81,29 +81,24 @@ class Machine:
             if True:
                 obj = Handy.findComponentFromComponentListByUdevDev(ret._components, udevDev)
                 if obj is None:
-                    componentType = udevDev.get("ID_COMPONENT_TYPE", None)
                     componentVendor = udevDev.get("ID_COMPONENT_VENDOR", None)
                     componentModel = udevDev.get("ID_COMPONENT_MODEL", None)
-                    if componentType is not None or componentVendor is not None or componentModel is not None:
-                        if componentVendor is not None:
-                            if componentModel is not None:
-                                obj = VendorUtil.getVendorModule(componentVendor).component_get(componentModel, None)
-                                if componentType is not None and componentType != obj.component_type:
-                                    raise ConfigError("invalid ID_COMPONENT_TYPE property for udev device %s" % (udevDev.path))
-                            else:
-                                obj = Component()
-                                if componentType is None:
-                                    raise ConfigError("no ID_COMPONENT_TYPE property for udev device %s" % (udevDev.path))
-                        else:
-                            if componentModel is not None:
-                                raise ConfigError("no ID_COMPONENT_VENDOR property for udev device %s" % (udevDev.path))
-                            else:
-                                obj = Component()
-                                if componentType is None:
-                                    raise ConfigError("no ID_COMPONENT_TYPE property for udev device %s" % (udevDev.path))
+                    componentType = udevDev.get("ID_COMPONENT_TYPE", None)
+                    if componentVendor is not None:
+                        if componentModel is None:
+                            raise ConfigError("no ID_COMPONENT_MODEL property found for udev device %s" % (udevDev.path))
+                        if componentType is not None:
+                            raise ConfigError("redundant ID_COMPONENT_TYPE property found for udev device %s" % (udevDev.path))
+                        obj = VendorUtil.getVendorModule(componentVendor).component_get(componentModel, None)
+                    elif componentModel is not None:
+                        raise ConfigError("no ID_COMPONENT_VENDOR property found for udev device %s" % (udevDev.path))
+                    elif componentType is not None:
+                        obj = Component(component_type=componentType)
+                    else:
+                        raise ConfigError("invalid udev device %s" % (udevDev.path))
 
                 if obj is not None:
-                    obj.__setName(udevDev.get("ID_COMPONENT_NAME", None))
+                    obj._setName(udevDev.get("ID_COMPONENT_NAME", None))
                     if "ID_COMPONENT_DISABLEABLE" in udevDev:
                         obj._setDisableable(udevDev["ID_COMPONENT_DISABLEABLE"])
                     if "ID_COMPONENT_REMOVABLE" in udevDev:
@@ -122,7 +117,6 @@ class Machine:
                 obj = Handy.findDeviceFromDeviceListByUdevDev(ret._devices, udevDev)
                 if obj is None:
                     continue
-
                 assert False
 
         # supplement extra record
@@ -375,8 +369,6 @@ class Machine:
                     section = "seat"                  # seat section
                 elif line == "# component":
                     section = "component"             # component section
-                elif line == "# peripheral":
-                    section = "peripheral"            # peripheral section
                 else:
                     pass
                 continue
@@ -393,10 +385,6 @@ class Machine:
                 continue
 
             if section == "component":
-                # FIXME
-                continue
-
-            if section == "peripheral":
                 m = re.search(r'(.*), ENV\{ID_COMPONENT_NAME\}="(.*?)"', line)
                 if m is None:
                     continue

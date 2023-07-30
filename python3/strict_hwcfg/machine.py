@@ -285,6 +285,8 @@ class Machine:
     def add_dumb_system_component(self, component):
         assert component.is_dump() and not component.is_peripheral()
         assert all([component.name != x.name for x in self._components])
+        assert all([component.name != x.name for x in self._devices])
+
         self._components.append(component)
         DumbComponentDevice.write(self._components, self._devices)
 
@@ -293,7 +295,9 @@ class Machine:
 
     def add_dumb_system_device(self, device):
         assert device.is_dump()
+        assert all([device.name != x.name for x in self._components])
         assert all([device.name != x.name for x in self._devices])
+
         self._devices.append(device)
         DumbComponentDevice.write(self._components, self._devices)
 
@@ -306,6 +310,8 @@ class Machine:
     def add_dumb_peripheral(self, component):
         assert component.is_dump() and component.is_peripheral()
         assert all([component.name != x.name for x in self._components])
+        assert all([component.name != x.name for x in self._devices])
+
         self._components.append(component)
         DumbComponentDevice.write(self._components, self._devices)
 

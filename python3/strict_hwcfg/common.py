@@ -33,6 +33,10 @@ import multiprocessing
 class Handy:
 
     @staticmethod
+    def doNothing(msg):
+        pass
+
+    @staticmethod
     def udevDevMatchComponent(udevDevice, component):
         for k, v in component.get_udev_match():
             if k not in udevDevice:
@@ -155,7 +159,7 @@ class MachineInfo:
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
 
 
-class DumbComponentDeviceInfo:
+class DumbComponentDevice:
 
     """
     Example:
@@ -165,6 +169,7 @@ class DumbComponentDeviceInfo:
             "component_type": "fan",
             "name": "The big fan on desk",
             "is_peripheral": true,
+            "seat": "seat1",
         },
         {
             "class": "device",
@@ -178,7 +183,7 @@ class DumbComponentDeviceInfo:
     ]
     """
 
-    _FULLFN = "/etc/udev/supplimentary-component-device-info.json"
+    _FULLFN = "/etc/udev/dumb-component-device.json"
 
     @classmethod
     def read(cls):
@@ -201,7 +206,7 @@ class DumbComponentDeviceInfo:
                     raise ConfigError("invalid item found in %s" % (cls._FULLFN))
             elif item["class"] in ["device", "component.device"]:
                 try:
-                    item["device_type"] = ComponentType(item["devie_type"])
+                    item["device_type"] = DeviceType(item["devie_type"])
                 except ValueError:
                     raise ConfigError("invalid item found in %s" % (cls._FULLFN))
 
@@ -214,48 +219,127 @@ class DumbComponentDeviceInfo:
             return json.dump(data, f, indent=4)
 
 
-class DumbComponentInfo:
+class SeatUdevRule:
 
-    @staticmethod
-    def read():
-        fullfn = "/etc/udev/dumb-component.json"
-        if not os.path.exists(fullfn):
-            return {}
-        with open(fullfn) as f:
-            return json.load(f)
+    @classmethod
+    def readRuleFile(cls, seatName):
+        assert seatName == "seat-main"
 
-    @staticmethod
-    def write(data):
-        fullfn = "/etc/udev/dumb-component.json"
-        os.makedirs(os.path.dirname(fullfn))
+        fullfn = cls._fullfn(seatName)
+
+        retPeripheralDict = dict()
+
+        section = None
+        preEnd = False
+        for line in pathlib.Path(fullfn).read_text().split("\n"):
+            if section is None:
+                if line == "# seat":
+                    section = "seat"                  # seat section
+                elif line == "# component":
+                    section = "component"             # component section
+                elif line == "# device":
+                    section = "device"                # device section
+                else:
+                    pass
+                continue
+            else:
+                if line == "":
+                    if not preEnd:
+                        preEnd = True
+                    else:
+                        section = None          # exit section after two consecutive \n
+                        preEnd = False
+                    continue
+                
+            if section == "seat":
+                continue
+
+            if section == "component":
+                m = re.search(r'(.*), ENV\{ID_COMPONENT_NAME\}="(.*?)"', line)
+                if m is None:
+                    continue
+                pMatch = m.group(1)
+                pName = m.group(2)
+
+                m = re.search(r'ENV\{ID_COMPONENT_VENDOR\}="(.*?)"', line)
+                if m is None:
+                    pVendor = None
+                else:
+                    pVendor = m.group(1)
+
+                m = re.search(r'ENV\{ID_COMPONENT_MODEL\}="(.*?)"', line)
+                if m is None:
+                    pModel = None
+                else:
+                    pModel = m.group(1)
+
+                m = re.search(r'TAG+="peripheral"', line)
+                if m is not None:
+                    pRemovable = False
+                else:
+                    m = re.search(r'TAG+="removable-peripheral"', line)
+                    if m is not None:
+                        pRemovable = True
+                    else:
+                        raise ConfigError("invalid content in %s" % (fullfn))
+
+                retPeripheralDict[pMatch] = Component(self, pName, pVendor, pModel, None, None, pRemovable)
+                continue
+
+            # ignore other section type
+            pass
+
+        return {
+            "disabled-or-removed": [
+
+            ],
+        }
+
+    @classmethod
+    def generateRuleFile(cls, seatName, components, devices):
+        assert seatName == "seat-main"
+
+        fullfn = cls._fullfn(seatName)
+
+        buf = ""
+        if True:
+            buf += "# seat\n"
+            buf += 'TAG=="seat", ENV{ID_SEAT}="%s"\n' % (seatName)
+            buf += "\n"
+            buf += "\n"
+
+        if True:
+            buf += "# component\n"
+            for obj in components:
+                buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (m, obj.name)
+                if obj.vendor is not None:
+                    buf += ', ENV{ID_COMPONENT_VENDOR}="%s"' % (obj.vendor)
+                if obj.model is not None:
+                    buf += ', ENV{ID_COMPONENT_MODEL}="%s"' % (obj.model)
+            buf += "\n"
+            buf += "\n"
+
+        if True:
+            buf += "# device\n"
+            for m, obj in self._componentDict.items():
+                if not obj.is_removable():
+                    buf += '%s, TAG+="peripheral"\n' % (m)
+                else:
+                    buf += '%s, TAG+="removable-peripheral"\n' % (m)
+            buf += "\n"
+            buf += "\n"
+
+        return (fullfn, buf)
+
+    @classmethod
+    def writeRuleFile(cls, seatName, components, devices):
+        fullfn, buf = cls.generateRuleFile(seatName, components, devices)
         with open(fullfn, "w") as f:
-            return json.dump(data, f, indent=4)
-
-
-class BlacklistedComponentAndDeviceInfo:
+            f.write(buf)
 
     @staticmethod
-    def read():
-        fullfn = "/etc/udev/blacklisted-component-device.json"
-        if not os.path.exists(fullfn):
-            return {}
-        with open(fullfn) as f:
-            return json.load(f)
-
-    @staticmethod
-    def write(data):
-        fullfn = "/etc/udev/blacklisted-component-device.json"
-        os.makedirs(os.path.dirname(fullfn))
-        with open(fullfn, "w") as f:
-            return json.dump(data, f, indent=4)
-
-
-class MyUtil:
-
-    @staticmethod
-    def doNothing(msg):
-        pass
-
+    def _fullfn(seatName):
+        return "/etc/udev/rules.d/72-%s.rules" % (seatName)
 
 
 class SeatHandy:

@@ -65,7 +65,7 @@ class VendorPlugin:
         pass
 
     @abc.abstractmethod
-    def component_probe(self, devices):
+    def component_probe(self, detected_components):
         pass
 
     @abc.abstractmethod

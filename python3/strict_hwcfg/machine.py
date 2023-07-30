@@ -67,13 +67,13 @@ class Machine:
         else:
             ret = Machine()
 
-        # supplement name
-        ret._name = machineInfoDict.get("PRETTY_HOSTNAME", None)
-
         # supplement machine_type
         machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if machineType is None:
             ret._type = machineType
+
+        # supplement name
+        ret._name = machineInfoDict.get("PRETTY_HOSTNAME", None)
 
         # supplement by udev devices
         for udevDev in udevContext.list_devices():
@@ -112,8 +112,8 @@ class Machine:
             # FIXME: supplement device by udev devices
             pass
 
-        # supplement by config file
-        for item in DumbComponentDeviceInfo.read():
+        # supplement by config file dumb-component-device
+        for item in DumbComponentDevice.read():
             if item["class"] == "component":
                 # FIXME: check duplication
                 del item["class"]
@@ -192,51 +192,53 @@ class Machine:
         return self._name
 
     def get_seats(self):
+        # FIXME
         return []
 
-    def get_system_components(self, including_disabled=False):
+    def get_system_components(self, include_disabled=False):
         ret = []
         for c in self._components:
             if c.is_peripheral():
                 continue
-            if not including_disabled and c.is_disabled():
+            if not include_disabled and c.is_disabled():
                 continue
             ret.append(c)
         return ret
 
-    def get_system_devices(self, including_disabled=False):
+    def get_system_devices(self, include_disabled=False):
         ret = []
         for d in self._devices:
-            if not including_disabled and d.is_disabled():
+            if not include_disabled and d.is_disabled():
                 continue
             ret.append(d)
         return ret
 
-    def get_connectors(self, seat=None, including_disabled=False):
+    def get_connectors(self, seat=None, include_disabled=False):
+        # FIXME: should be only peripheral connectors
         assert seat is None
 
         ret = []
-        for c in self.get_system_components(including_disabled=including_disabled):
+        for c in self.get_system_components(include_disabled=include_disabled):
             for d in c.get_devices():
                 if not d.device_type.is_connector():
                     continue
                 ret.append(d)
-        for d in self.get_system_devices(including_disabled=including_disabled):
+        for d in self.get_system_devices(include_disabled=include_disabled):
             if not d.device_type.is_connector():
                 continue
             ret.append(d)
         return ret
 
-    def get_peripherals(self, seat=None, including_disabled=False, including_removed=False):
+    def get_peripherals(self, seat=None, include_disabled=False, include_removed=False):
         assert seat is None
 
         ret = []
         for c in self._components:
             if not c.is_peripheral():
                 continue
-            if not including_disabled and c.is_disabled():
+            if not include_disabled and c.is_disabled():
                 continue
-            if not including_removed and c.is_removed():
+            if not include_removed and c.is_removed():
                 continue
             ret.append(c)
         return ret
@@ -572,7 +574,7 @@ class Component:
 
     def get_devices(self, include_disabled=False):
         assert self._udevMatch is not None
-        return [d for d in self._devices if including_disabled or not d.is_disabled()]
+        return [d for d in self._devices if include_disabled or not d.is_disabled()]
 
     def get_disable_type(self):
         assert self.is_disabled()

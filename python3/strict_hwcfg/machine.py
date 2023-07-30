@@ -102,11 +102,26 @@ class Machine:
                 if obj is not None:
                     obj._setName(udevDev.get("ID_COMPONENT_NAME", None))
                     if "ID_COMPONENT_DISABLEABLE" in udevDev:
-                        obj._setDisableable(udevDev["ID_COMPONENT_DISABLEABLE"])    # may override vendor-plugin value
+                        if udevDev["ID_COMPONENT_DISABLEABLE"] == 1:
+                            obj._setDisableable(True)         # may override vendor-plugin value
+                        elif udevDev["ID_COMPONENT_DISABLEABLE"] == 0:
+                            obj._setDisableable(False)        # may override vendor-plugin value
+                        else:
+                            raise ConfigError("invalid ID_COMPONENT_DISABLEABLE property found for udev device %s" % (udevDev.path))
                     if "ID_COMPONENT_REMOVABLE" in udevDev:
-                        obj._setRemovable(udevDev["ID_COMPONENT_REMOVABLE"])        # may override vendor-plugin value
+                        if udevDev["ID_COMPONENT_REMOVABLE"] == 1:
+                            obj._setRemovable(True)           # may override vendor-plugin value
+                        elif udevDev["ID_COMPONENT_REMOVABLE"] == 0:
+                            obj._setRemovable(False)          # may override vendor-plugin value
+                        else:
+                            raise ConfigError("invalid ID_COMPONENT_REMOVABLE property found for udev device %s" % (udevDev.path))
                     if "ID_COMPONENT_PERIPHERAL" in udevDev:
-                        obj._setPeripheral(udevDev["ID_COMPONENT_PERIPHERAL"])      # may override vendor-plugin value
+                        if udevDev["ID_COMPONENT_PERIPHERAL"] == 1:
+                            obj._setPeripheral(True)          # may override vendor-plugin value
+                        elif udevDev["ID_COMPONENT_PERIPHERAL"] == 0:
+                            obj._setPeripheral(False)         # may override vendor-plugin value
+                        else:
+                            raise ConfigError("invalid ID_COMPONENT_PERIPHERAL property found for udev device %s" % (udevDev.path))
                     continue
 
             # FIXME: supplement device by udev devices
@@ -619,16 +634,30 @@ class Component:
     def get_udev_rule(self):
         assert self._parent is not None
         assert self._udevMatch is not None
-        buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (self._udevMatch, self._name)
+
+        buf += '%s' % (self._udevMatch)
+
         if self._vendor is not None:
-            buf += ', ENV{ID_COMPONENT_VENDOR}="%s"' % (self._vendor)
-        if self._model is not None:
-            buf += ', ENV{ID_COMPONENT_MODEL}="%s"' % (self._model)
+            assert self._model is not None
+            buf += ', ENV{ID_COMPONENT_VENDOR}="%s", ENV{ID_COMPONENT_MODEL}="%s"' % (self._vendor, self._model)
+        else:
+            buf += ', ENV{ID_COMPONENT_TYPE}="%s"' % (self._type.value)
+
+        if self._name is not None:
+            buf += ', ENV{ID_COMPONENT_NAME}="%s"' % (self._name)
+
+        # FIXME: should consider override
+        if self._bDisableable:
+            buf += ', ENV{ID_COMPONENT_DISABLEABLE}=1'
+
+        # FIXME: should consider override
+        if self._bRemovable:
+            buf += ', ENV{ID_COMPONENT_REMOVABLE}=1'
+
+        # FIXME: should consider override
         if self._bPeripheral:
-            if not self._bRemovable:
-                buf += ', TAG+="peripheral"'
-            else:
-                buf += ', TAG+="removable-peripheral"'
+            buf += ', ENV{ID_COMPONENT_PERIPHERAL}=1'
+
         return buf
 
     # change prefix

@@ -283,6 +283,19 @@ class SeatUdevRule:
                     else:
                         raise ConfigError("invalid content in %s" % (fullfn))
 
+
+
+
+
+
+
+
+
+
+
+
+
+
                 retPeripheralDict[pMatch] = Component(self, pName, pVendor, pModel, None, None, pRemovable)
                 continue
 
@@ -311,11 +324,7 @@ class SeatUdevRule:
         if True:
             buf += "# component\n"
             for obj in components:
-                buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (m, obj.name)
-                if obj.vendor is not None:
-                    buf += ', ENV{ID_COMPONENT_VENDOR}="%s"' % (obj.vendor)
-                if obj.model is not None:
-                    buf += ', ENV{ID_COMPONENT_MODEL}="%s"' % (obj.model)
+                buf += obj.get_udev_rule() + "\n"
             buf += "\n"
             buf += "\n"
 

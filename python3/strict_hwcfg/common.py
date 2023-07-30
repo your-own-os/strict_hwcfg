@@ -335,7 +335,26 @@ class DumbComponentDevice:
         return ret
 
     @classmethod
-    def write(data):
+    def write(components, devices):
+        data = []
+
+        # components
+        for c in components:
+            if c.is_dumb():
+                item = {
+                    "class": "component",
+                    "component_type": c.component_type.value,
+                }
+                if c.name is not None:
+                    item["name"] = c.name
+                if c.is_peripheral():
+                    item["is_peripheral"] = True
+                data.append(item)
+
+        # devices
+        pass                # FIXME
+
+        # save to file
         os.makedirs(os.path.dirname(cls._FULLFN))
         with open(cls._FULLFN, "w") as f:
             return json.dump(data, f, indent=4)

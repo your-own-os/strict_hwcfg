@@ -283,19 +283,28 @@ class Machine:
         pass
 
     def add_dumb_peripheral(self, component):
-        pass
+        assert component.is_dump() and component.is_peripheral()
+        assert all([component.name != x.name for x in self._components])
+        self._components.append(component)
+        DumbComponentDevice.write(self._components, self._devices)
 
     def add_disabled_system_component(self, component):
         pass
 
     def add_dumb_system_component(self, component):
-        pass
+        assert component.is_dump() and not component.is_peripheral()
+        assert all([component.name != x.name for x in self._components])
+        self._components.append(component)
+        DumbComponentDevice.write(self._components, self._devices)
 
     def add_disabled_system_device(self, device):
         pass
 
-    def add_dumb_system_device(self, component):
-        pass
+    def add_dumb_system_device(self, device):
+        assert device.is_dump()
+        assert all([device.name != x.name for x in self._devices])
+        self._devices.append(device)
+        DumbComponentDevice.write(self._components, self._devices)
 
     # change prefix
     def get_lmsensors_config_file(self):

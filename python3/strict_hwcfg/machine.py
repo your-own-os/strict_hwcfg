@@ -279,6 +279,9 @@ class Machine:
         self._name = name
         MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
 
+    def add_disabled_peripheral(self, component):
+        pass
+
     def add_removed_peripheral(self, component):
         pass
 

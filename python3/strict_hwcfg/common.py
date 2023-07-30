@@ -189,7 +189,7 @@ class DumbComponentDeviceInfo:
         else:
             ret = []
 
-        # check data
+        # convert data
         for item in ret:
             if "class" not in item:
                 raise ConfigError("invalid item found in %s" % (cls._FULLFN))
@@ -197,40 +197,13 @@ class DumbComponentDeviceInfo:
             if item["class"] == "component":
                 try:
                     item["component_type"] = ComponentType(item["component_type"])
-                    if "vendor" not in item:
-                        item["vendor"] = None
-                    if "model" not in item:
-                        item["model"] = None
-                    if "block" not in item:
-                        item["block"] = None
-                    if "serial" not in item:
-                        item["serial"] = None
                 except ValueError:
                     raise ConfigError("invalid item found in %s" % (cls._FULLFN))
             elif item["class"] in ["device", "component.device"]:
                 try:
                     item["device_type"] = ComponentType(item["devie_type"])
-                    if "vendor" not in item:
-                        item["vendor"] = None
-                    if "model" not in item:
-                        item["model"] = None
-                    if "block" not in item:
-                        item["block"] = None
                 except ValueError:
                     raise ConfigError("invalid item found in %s" % (cls._FULLFN))
-
-            if item["vendor"] is None:
-                if item["model"] is not None or item["block"] is not None
-                    raise ConfigError("invalid item found in %s" % (cls._FULLFN))
-            elif item["model"] is None:
-                if item["block"] is not None:
-                    raise ConfigError("invalid item found in %s" % (cls._FULLFN))
-
-            if "is_peripheral" not in item:
-                item["is_peripheral"] = False
-
-            if "name" not in item:
-                item["name"] = None
 
         return ret
 

@@ -113,7 +113,7 @@ class Machine:
             pass
 
         # supplement by config file
-        for item in SupplimentaryComponentDeviceInfo.read():
+        for item in DumbComponentDeviceInfo.read():
             if item["class"] == "component":
                 # FIXME: check duplication
                 del item["class"]

@@ -159,66 +159,6 @@ class MachineInfo:
         os.rename('/etc/machine-info.tmp', '/etc/machine-info')
 
 
-class DumbComponentDevice:
-
-    """
-    Example:
-    [
-        {
-            "class": "component",
-            "component_type": "fan",
-            "name": "The big fan on desk",
-            "is_peripheral": true,
-            "seat": "seat1",
-        },
-        {
-            "class": "device",
-            "device_type": "pump",
-            "name": "Main pump",
-        },
-        {
-            "class": "component.device",
-            "device_type": "pump",
-        },
-    ]
-    """
-
-    _FULLFN = "/etc/udev/dumb-component-device.json"
-
-    @classmethod
-    def read(cls):
-        # load data
-        if os.path.exists(cls._FULLFN):
-            with open(cls._FULLFN) as f:
-                ret = json.load(f)
-        else:
-            ret = []
-
-        # convert data
-        for item in ret:
-            if "class" not in item:
-                raise ConfigError("invalid item found in %s" % (cls._FULLFN))
-
-            if item["class"] == "component":
-                try:
-                    item["component_type"] = ComponentType(item["component_type"])
-                except ValueError:
-                    raise ConfigError("invalid item found in %s" % (cls._FULLFN))
-            elif item["class"] in ["device", "component.device"]:
-                try:
-                    item["device_type"] = DeviceType(item["devie_type"])
-                except ValueError:
-                    raise ConfigError("invalid item found in %s" % (cls._FULLFN))
-
-        return ret
-
-    @classmethod
-    def write(data):
-        os.makedirs(os.path.dirname(cls._FULLFN))
-        with open(cls._FULLFN, "w") as f:
-            return json.dump(data, f, indent=4)
-
-
 class SeatUdevRule:
 
     @classmethod
@@ -340,6 +280,65 @@ class SeatUdevRule:
     def _fullfn(seatName):
         return "/etc/udev/rules.d/72-%s.rules" % (seatName)
 
+
+class DumbComponentDevice:
+
+    """
+    Example:
+    [
+        {
+            "class": "component",
+            "component_type": "fan",
+            "name": "The big fan on desk",
+            "is_peripheral": true,
+            "seat": "seat1",
+        },
+        {
+            "class": "device",
+            "device_type": "pump",
+            "name": "Main pump",
+        },
+        {
+            "class": "component.device",
+            "device_type": "pump",
+        },
+    ]
+    """
+
+    _FULLFN = "/etc/udev/dumb-component-device.json"
+
+    @classmethod
+    def read(cls):
+        # load data
+        if os.path.exists(cls._FULLFN):
+            with open(cls._FULLFN) as f:
+                ret = json.load(f)
+        else:
+            ret = []
+
+        # convert data
+        for item in ret:
+            if "class" not in item:
+                raise ConfigError("invalid item found in %s" % (cls._FULLFN))
+
+            if item["class"] == "component":
+                try:
+                    item["component_type"] = ComponentType(item["component_type"])
+                except ValueError:
+                    raise ConfigError("invalid item found in %s" % (cls._FULLFN))
+            elif item["class"] in ["device", "component.device"]:
+                try:
+                    item["device_type"] = DeviceType(item["devie_type"])
+                except ValueError:
+                    raise ConfigError("invalid item found in %s" % (cls._FULLFN))
+
+        return ret
+
+    @classmethod
+    def write(data):
+        os.makedirs(os.path.dirname(cls._FULLFN))
+        with open(cls._FULLFN, "w") as f:
+            return json.dump(data, f, indent=4)
 
 class SeatHandy:
 

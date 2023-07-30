@@ -279,18 +279,6 @@ class Machine:
         self._name = name
         MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
 
-    def add_disabled_peripheral(self, component):
-        pass
-
-    def add_removed_peripheral(self, component):
-        pass
-
-    def add_dumb_peripheral(self, component):
-        assert component.is_dump() and component.is_peripheral()
-        assert all([component.name != x.name for x in self._components])
-        self._components.append(component)
-        DumbComponentDevice.write(self._components, self._devices)
-
     def add_disabled_system_component(self, component):
         pass
 
@@ -307,6 +295,18 @@ class Machine:
         assert device.is_dump()
         assert all([device.name != x.name for x in self._devices])
         self._devices.append(device)
+        DumbComponentDevice.write(self._components, self._devices)
+
+    def add_disabled_peripheral(self, component):
+        pass
+
+    def add_removed_peripheral(self, component):
+        pass
+
+    def add_dumb_peripheral(self, component):
+        assert component.is_dump() and component.is_peripheral()
+        assert all([component.name != x.name for x in self._components])
+        self._components.append(component)
         DumbComponentDevice.write(self._components, self._devices)
 
     # change prefix

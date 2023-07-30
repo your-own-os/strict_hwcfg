@@ -127,6 +127,9 @@ class Machine:
             # FIXME: supplement device by udev devices
             pass
 
+        # supplement by seat udev rule file
+        SeatUdevRule.readRuleFileAndModifyComponentsAndDevices("seat-main", self._components, self._devices)
+
         # supplement by config file dumb-component-device
         for item in DumbComponentDevice.read():
             if item["class"] == "component":

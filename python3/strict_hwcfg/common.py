@@ -222,7 +222,7 @@ class DumbComponentDevice:
 class SeatUdevRule:
 
     @classmethod
-    def readRuleFile(cls, seatName):
+    def readRuleFileAndModifyComponentsAndDevices(cls, seatName, components, devices):
         assert seatName == "seat-main"
 
         fullfn = cls._fullfn(seatName)
@@ -302,12 +302,6 @@ class SeatUdevRule:
             # ignore other section type
             pass
 
-        return {
-            "disabled-or-removed": [
-
-            ],
-        }
-
     @classmethod
     def generateRuleFile(cls, seatName, components, devices):
         assert seatName == "seat-main"
@@ -330,11 +324,7 @@ class SeatUdevRule:
 
         if True:
             buf += "# device\n"
-            for m, obj in self._componentDict.items():
-                if not obj.is_removable():
-                    buf += '%s, TAG+="peripheral"\n' % (m)
-                else:
-                    buf += '%s, TAG+="removable-peripheral"\n' % (m)
+            # FIXME
             buf += "\n"
             buf += "\n"
 

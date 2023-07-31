@@ -509,43 +509,43 @@ class Component:
         return self._disableType
 
     def set_name(self, name):
-        assert self._parent is not None
+        assert self.__ready()
         self.__setName(name)
 
     def set_manufacture_info(self, vendor, model, block, serial):
-        assert self._parent is not None
+        assert self.__ready()
         # FIXME
         assert False
 
     def set_disableable(self, value):
-        assert self._parent is not None
+        assert self.__ready()
         self.__setDisableable(value)
 
     def set_removable(self, value):
-        assert self._parent is not None
+        assert self.__ready()
         self.__setRemovable(value)
 
     def set_peripheral(self, value):
-        assert self._parent is not None
+        assert self.__ready()
         self.__setPerpheral(value)
 
     def add_disabled_device(self, device):
-        assert self._parent is not None
+        assert self.__ready()
         # FIXME
 
     def add_dumb_device(self, device):
-        assert self._parent is not None
+        assert self.__ready()
         # FIXME
 
     # change prefix
     def get_udev_match(self):
-        assert self._parent is not None
+        assert self.__ready()
         assert self._udevMatch is not None
         return self._udevMatch
 
     # change prefix
     def get_udev_rule(self):
-        assert self._parent is not None
+        assert self.__ready()
         assert self._udevMatch is not None
 
         buf += '%s' % (self._udevMatch)
@@ -575,13 +575,13 @@ class Component:
 
     # change prefix
     def get_kernel_config(self, operation):
-        assert self._parent is not None
+        assert self.__ready()
         if operation == KernelConfigType.DISABLE:
             return None
 
     # change prefix
     def get_kernel_cmdline_paramter(self, operation):
-        assert self._parent is not None
+        assert self.__ready()
         assert self._udevMatch is not None
         if operation == KernelCmdlineParameterType.DISABLE:
             return None
@@ -590,26 +590,26 @@ class Component:
 
     # change prefix
     def get_lmsensors_config_file(self):
-        pass
+        assert self._parent is not None and self._parent._ready
 
     def _setName(self, name):
-        assert self._parent is None or not self._parent._ready
+        assert not self.__ready()
         self.__setName(name)
 
     def _setManufactureInfo(self, vendor, model, block, serial):
-        assert self._parent is None or not self._parent._ready
+        assert not self.__ready()
         self.__setManufactureInfo(vendor, model, block, serial)
 
     def _setDisableable(self, value):
-        assert self._parent is None or not self._parent._ready
+        assert not self.__ready()
         self.__setDisableable(value)
 
     def _setRemovable(self, value):
-        assert self._parent is None or not self._parent._ready
+        assert not self.__ready()
         self.__setRemovable(value)
 
     def _setPerpheral(self, value):
-        assert self._parent is None or not self._parent._ready
+        assert not self.__ready()
         self._setPerpheral(value)
 
     def __setName(self, name):
@@ -634,6 +634,9 @@ class Component:
     def __setPerpheral(self, value):
         # FIXME: add check
         self._bPeripheral = value
+
+    def __ready(self):
+        return self._parent is not None and self._parent._ready
 
 
 class Device:

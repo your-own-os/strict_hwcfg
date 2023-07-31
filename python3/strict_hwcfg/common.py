@@ -26,11 +26,40 @@ import re
 import copy
 import json
 import pathlib
+import functools
 import subprocess
 import multiprocessing
 
 
 class Handy:
+
+    @functools.cache
+    @staticmethod
+    def getVendorNames():
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        ret = []
+        for fn in os.listdir(selfDir):
+            if fn.startswith("vendor_"):
+                ret.append(fn.replace("vendor_"))
+        return sorted(ret)
+
+    @functools.cache
+    @staticmethod
+    def getVendorModuleNames():
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        ret = []
+        for fn in os.listdir(selfDir):
+            if fn.startswith("vendor_"):
+                ret.append(fn)
+        return sorted(ret)
+
+    @staticmethod
+    def getVendorModule(vendorName):
+        try:
+            exec("from . import vendor_%s" % vendorName)
+            return eval("vendor_%s.VendorPluginImpl" % vendorName)
+        except ModuleNotFoundError:
+            assert False
 
     @staticmethod
     def doNothing(msg):

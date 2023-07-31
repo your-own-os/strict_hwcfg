@@ -403,13 +403,6 @@ class Machine:
         # check sensor.conf is good
         # check the result of sensor-detect is same as sensor.conf
 
-    def _matchBlackListComponentOrDevice(self, udevMatch):
-        if udevMatch is None:
-            # there's no need nor no way to blacklist dumb component or device
-            return False
-        else:
-            return udevMatch in self._blacklistDict.values()
-
     def _readRuleFile(self):
         fullfn = "/etc/udev/rules.d/72-seat-main.rules"
 

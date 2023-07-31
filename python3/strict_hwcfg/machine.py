@@ -512,23 +512,6 @@ class Component:
         assert self.__ready()
         self.__setName(name)
 
-    def set_manufacture_info(self, vendor, model, block, serial):
-        assert self.__ready()
-        # FIXME
-        assert False
-
-    def set_disableable(self, value):
-        assert self.__ready()
-        self.__setDisableable(value)
-
-    def set_removable(self, value):
-        assert self.__ready()
-        self.__setRemovable(value)
-
-    def set_peripheral(self, value):
-        assert self.__ready()
-        self.__setPerpheral(value)
-
     def add_disabled_device(self, device):
         assert self.__ready()
         # FIXME

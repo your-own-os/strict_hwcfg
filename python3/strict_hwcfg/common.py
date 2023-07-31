@@ -162,7 +162,7 @@ class MachineInfo:
 class SeatUdevRule:
 
     @classmethod
-    def readRuleFileAndModifyComponentsAndDevices(cls, seatName, components, devices):
+    def readRuleFileAndUpdateComponentsAndDevices(cls, seatName, components, devices):
         assert seatName == "seat-main"
 
         fullfn = cls._fullfn(seatName)

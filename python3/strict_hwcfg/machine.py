@@ -128,7 +128,7 @@ class Machine:
             pass
 
         # supplement by seat udev rule file
-        SeatUdevRule.readRuleFileAndModifyComponentsAndDevices("seat-main", self._components, self._devices)
+        SeatUdevRule.readRuleFileAndUpdateComponentsAndDevices("seat-main", self._components, self._devices)
 
         # supplement by config file dumb-component-device
         for item in DumbComponentDevice.read():

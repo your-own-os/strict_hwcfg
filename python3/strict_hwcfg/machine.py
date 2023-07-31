@@ -165,11 +165,13 @@ class Machine:
         self._model = kwargs.pop("model", None)
         self._block = kwargs.pop("block", None)
         self._serialNumber = kwargs.pop("serial", None)
-        if self._vendor is None:
-            assert self._model is None and self._block is None and self._serialNumber is None
-        elif self._model is None:
+        if self._vendor is not None:
             assert self._vendor in VendorUtil.getVendorNames()
-            assert self._block is None and self._serialNumber is None
+            assert self._model is not None
+        else:
+            assert self._model is None
+            assert self._block is None
+            assert self._serialNumber is None
 
         self._name = kwargs.pop("name", None)
 
@@ -416,10 +418,13 @@ class Component:
         self._model = kwargs.pop("model", None)
         self._block = kwargs.pop("block", None)
         self._serialNumber = kwargs.pop("serial", None)
-        if self._vendor is None:
-            assert self._model is None and self._block is None and self._serialNumber is None
-        elif self._model is None:
-            assert self._block is None and self._serialNumber is None
+        if self._vendor is not None:
+            assert self._vendor in VendorUtil.getVendorNames()
+            assert self._model is not None
+        else:
+            assert self._model is None
+            assert self._block is None
+            assert self._serialNumber is None
 
         self._name = kwargs.pop("name", None)
 
@@ -633,9 +638,11 @@ class Device:
         self._vendor = kwargs.pop("vendor", None)
         self._model = kwargs.pop("model", None)
         self._block = kwargs.pop("block", None)
-        if self._vendor is None:
-            assert self._model is None and self._block is None
-        elif self._model is None:
+        if self._vendor is not None:
+            assert self._vendor in VendorUtil.getVendorNames()
+            assert self._model is not None
+        else:
+            assert self._model is None
             assert self._block is None
 
         self._name = kwargs.pop("name", None)

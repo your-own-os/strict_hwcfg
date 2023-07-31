@@ -37,7 +37,7 @@ class Handy:
         pass
 
     @staticmethod
-    def udevDevMatchComponent(udevDevice, component):
+    def matchUdevDevAndComponent(udevDevice, component):
         for k, v in component.get_udev_match():
             if k not in udevDevice:
                 return False
@@ -46,14 +46,7 @@ class Handy:
         return True
 
     @staticmethod
-    def findComponentFromComponentListByUdevDev(componentList, udevDevice):
-        for c in componentList:
-            if Handy.udevDevMatchComponent(udevDevice, c):
-                return c
-        return None
-
-    @staticmethod
-    def udevDevMatchDevice(udevDevice, device):
+    def matchUdevDevAndDevice(udevDevice, device):
         for k, v in device.get_udev_match():
             if k not in udevDevice:
                 return False
@@ -62,11 +55,36 @@ class Handy:
         return True
 
     @staticmethod
-    def findDeviceFromDeviceListByUdevDev(deviceList, udevDevice):
-        for c in deviceList:
-            if Handy.udevDevMatchDevice(udevDevice, c):
+    def findComponentFromComponentListByUdevDev(componentList, udevDev):
+        for c in componentList:
+            if Handy.matchUdevDevAndComponent(udevDev, c):
                 return c
         return None
+
+    @staticmethod
+    def findComponentFromComponentListByUdevMatch(componentList, udevMatch):
+        ret = None
+        for c in componentList:
+            if c.get_udev_match() == udevMatch:
+                assert ret is None
+                ret = c
+        return ret
+
+    @staticmethod
+    def findDeviceFromDeviceListByUdevDev(deviceList, udevDev):
+        for d in deviceList:
+            if Handy.matchUdevDevAndDevice(udevDev, d):
+                return d
+        return None
+
+    @staticmethod
+    def findDeviceFromDeviceListByUdevMatch(deviceList, udevMatch):
+        ret = None
+        for d in deviceList:
+            if d.get_udev_match() == udevMatch:
+                assert ret is None
+                ret = d
+        return ret
 
 
 class MachineInfo:
@@ -190,57 +208,74 @@ class SeatUdevRule:
                         section = None          # exit section after two consecutive \n
                         preEnd = False
                     continue
-                
+
             if section == "seat":
                 continue
 
             if section == "component":
-                m = re.search(r'(.*), ENV\{ID_COMPONENT_NAME\}="(.*?)"', line)
-                if m is None:
-                    continue
-                pMatch = m.group(1)
-                pName = m.group(2)
+                if "ENV{ID_COMPONENT_" in line:
+                    kwargs = dict()
+                    kwargs["udev_match"] = Util.udevRuleGetMatchPart(line)
+                    if Handy.findComponentFromComponentListByUdevMatch(kwargs["udev_match"]) is None:                   # don't update a exist component, should use runtime udev info
+                        m = re.search(r'ENV\{ID_COMPONENT_VENDOR\}="(.*?)", ENV\{ID_COMPONENT_MODEL\}="(.*?)"', line)
+                        if m is not None:
+                            kwargs["vendor"] = m.group(1)
+                            kwargs["model"] = m.group(2)
+                            line = line.replace(m.group(0), "")
+                        else:
+                            m = re.search(r'ENV\{ID_COMPONENT_TYPE\}="(.*?)"', line)
+                            if m is not None:
+                                kwargs["component_type"] = ComponentType(m.group(1))
+                                line = line.replace(m.group(0), "")
+                            else:
+                                raise ConfigError("invalid content in %s" % (fullfn))
 
-                m = re.search(r'ENV\{ID_COMPONENT_VENDOR\}="(.*?)"', line)
-                if m is None:
-                    pVendor = None
-                else:
-                    pVendor = m.group(1)
+                        m = re.search(r'ENV\{ID_COMPONENT_NAME\}="(.*?)"', line)
+                        if m is not None:
+                            kwargs["name"] = m.group(1)
+                            line = line.replace(m.group(0), "")
 
-                m = re.search(r'ENV\{ID_COMPONENT_MODEL\}="(.*?)"', line)
-                if m is None:
-                    pModel = None
-                else:
-                    pModel = m.group(1)
+                        m = re.search(r'ENV\{ID_COMPONENT_DISABLEABLE\}=(1|0)', line)
+                        if m is not None:
+                            if m.group(1) == "1":
+                                kwargs["is_disableable"] = True
+                            elif m.group(1) == "0":
+                                kwargs["is_disableable"] = False
+                            else:
+                                assert False
+                            line = line.replace(m.group(0), "")
 
-                m = re.search(r'TAG+="peripheral"', line)
-                if m is not None:
-                    pRemovable = False
-                else:
-                    m = re.search(r'TAG+="removable-peripheral"', line)
-                    if m is not None:
-                        pRemovable = True
-                    else:
-                        raise ConfigError("invalid content in %s" % (fullfn))
+                        m = re.search(r'ENV\{ID_COMPONENT_REMOVABLE\}=(1|0)', line)
+                        if m is not None:
+                            if m.group(1) == "1":
+                                kwargs["is_removable"] = True
+                            elif m.group(1) == "0":
+                                kwargs["is_removable"] = False
+                            else:
+                                assert False
+                            line = line.replace(m.group(0), "")
 
+                        m = re.search(r'ENV\{ID_COMPONENT_PERIPHERAL\}=(1|0)', line)
+                        if m is not None:
+                            if m.group(1) == "1":
+                                kwargs["is_peripheral"] = True
+                            elif m.group(1) == "0":
+                                kwargs["is_peripheral"] = False
+                            else:
+                                assert False
+                            line = line.replace(m.group(0), "")
 
+                        # no redundant should exist
+                        if "ENV{ID_COMPONENT_" in line:
+                            raise ConfigError("invalid content in %s" % (fullfn))
 
+                        components.append(Component(**kwargs))
 
-
-
-
-
-
-
-
-
-
-
-                retPeripheralDict[pMatch] = Component(self, pName, pVendor, pModel, None, None, pRemovable)
                 continue
 
-            # ignore other section type
-            pass
+            if section == "device":
+                # FIXME
+                continue
 
     @classmethod
     def generateRuleFile(cls, seatName, components, devices):
@@ -418,6 +453,12 @@ class Util:
         ret = subprocess.check_output(["dmidecode", "-s", key], universal_newlines=True)
         cls._dmiDecodeCache[key] = ret
         return ret
+
+    @staticmethod
+    def udevRuleGetMatchPart(udevRule):
+        # FIXME
+        assert False
+        return None
 
 
 class _UtilHwDict:

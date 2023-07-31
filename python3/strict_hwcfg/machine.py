@@ -692,41 +692,66 @@ class Device:
         return self._disableType
 
     def set_name(self):
-        assert self._parent is not None
-        # FIXME
-        assert False
-
-    def set_manufacture_info(self, vendor, model, block, serial):
-        assert self._parent is not None
-        # FIXME
-        assert False
-
-    def set_disableable(self, value):
-        assert self._parent is not None
+        assert self.__ready()
         # FIXME
         assert False
 
     def get_udev_match(self):
-        assert self._parent is not None
+        assert self.__ready()
         assert self._udevMatch is not None
         return self._udevMatch
 
     def get_udev_rule(self):
-        assert self._parent is not None
+        assert self.__ready()
         assert self._udevMatch is not None
         # FIXME
 
     def get_kernel_config(self, operation):
-        assert self._parent is not None
+        assert self.__ready()
         if operation == KernelConfigType.DISABLE:
             return None
 
     def get_kernel_cmdline_paramter(self, operation):
-        assert self._parent is not None
+        assert self.__ready()
         if operation == KernelCmdlineParameterType.BLACKLIST:
             return None
         else:
             assert False
+
+    def _setName(self, name):
+        assert not self.__ready()
+        self.__setName(name)
+
+    def _setManufactureInfo(self, vendor, model, block):
+        assert not self.__ready()
+        self.__setManufactureInfo(vendor, model, block)
+
+    def _setDisableable(self, value):
+        assert not self.__ready()
+        self.__setDisableable(value)
+
+    def __setName(self, name):
+        # FIXME: add check
+        self._name = name
+
+    def __setManufactureInfo(self, vendor, model, block):
+        # FIXME: add check
+        self._vendor = vendor
+        self._model = model
+        self._block = block
+
+    def __setDisableable(self, value):
+        # FIXME: add check
+        self._bDisableable = value
+
+    def __ready(self):
+        if isinstance(self._parent, Machine):
+            return self._parent._ready
+        elif isinstance(self._parent, Component):
+            return self._parent is not None and self._parent._ready
+        else:
+            assert self._parent is None
+            return False
 
 
 

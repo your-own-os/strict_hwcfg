@@ -214,33 +214,33 @@ class SeatUdevRule:
 
             if section == "component":
                 if "ENV{ID_COMPONENT_" in line:
-                    kwargs = dict()
-                    kwargs["udev_match"] = Util.udevRuleGetMatchPart(line)
-                    if Handy.findComponentFromComponentListByUdevMatch(kwargs["udev_match"]) is None:                   # don't update a exist component, should use runtime udev info
+                    udevMatch = Util.udevRuleGetMatchPart(line)
+                    if Handy.findComponentFromComponentListByUdevMatch(udevMatch) is None:                   # don't update a exist component, should use runtime udev info
+                        obj = None
+
                         m = re.search(r'ENV\{ID_COMPONENT_VENDOR\}="(.*?)", ENV\{ID_COMPONENT_MODEL\}="(.*?)"', line)
                         if m is not None:
-                            kwargs["vendor"] = m.group(1)
-                            kwargs["model"] = m.group(2)
+                            obj = VendorUtil.getVendorModule(m.group(1)).component_get(m.group(2), None)
                             line = line.replace(m.group(0), "")
                         else:
                             m = re.search(r'ENV\{ID_COMPONENT_TYPE\}="(.*?)"', line)
                             if m is not None:
-                                kwargs["component_type"] = ComponentType(m.group(1))
+                                obj = Component(component_type=ComponentType(m.group(1)), udev_match=udevMatch)
                                 line = line.replace(m.group(0), "")
                             else:
                                 raise ConfigError("invalid content in %s" % (fullfn))
 
                         m = re.search(r'ENV\{ID_COMPONENT_NAME\}="(.*?)"', line)
                         if m is not None:
-                            kwargs["name"] = m.group(1)
+                            obj._setName(m.group(1))
                             line = line.replace(m.group(0), "")
 
                         m = re.search(r'ENV\{ID_COMPONENT_DISABLEABLE\}=(1|0)', line)
                         if m is not None:
                             if m.group(1) == "1":
-                                kwargs["is_disableable"] = True
+                                obj._setDisableable(True)
                             elif m.group(1) == "0":
-                                kwargs["is_disableable"] = False
+                                obj._setDisableable(False)
                             else:
                                 assert False
                             line = line.replace(m.group(0), "")
@@ -248,9 +248,9 @@ class SeatUdevRule:
                         m = re.search(r'ENV\{ID_COMPONENT_REMOVABLE\}=(1|0)', line)
                         if m is not None:
                             if m.group(1) == "1":
-                                kwargs["is_removable"] = True
+                                obj._setRemovable(True)
                             elif m.group(1) == "0":
-                                kwargs["is_removable"] = False
+                                obj._setRemovable(False)
                             else:
                                 assert False
                             line = line.replace(m.group(0), "")
@@ -258,9 +258,9 @@ class SeatUdevRule:
                         m = re.search(r'ENV\{ID_COMPONENT_PERIPHERAL\}=(1|0)', line)
                         if m is not None:
                             if m.group(1) == "1":
-                                kwargs["is_peripheral"] = True
+                                obj._setPeripheral(True)
                             elif m.group(1) == "0":
-                                kwargs["is_peripheral"] = False
+                                obj._setPeripheral(False)
                             else:
                                 assert False
                             line = line.replace(m.group(0), "")
@@ -269,7 +269,7 @@ class SeatUdevRule:
                         if "ENV{ID_COMPONENT_" in line:
                             raise ConfigError("invalid content in %s" % (fullfn))
 
-                        components.append(Component(**kwargs))
+                        components.append(obj)
 
                 continue
 

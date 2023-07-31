@@ -273,6 +273,72 @@ class Machine:
 
     def add_component(self, component):
         assert self._ready
+
+        self.__addComponent(component)
+
+        if component.is_disabled() or component.is_removed():
+            SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
+        elif component.is_dumb():
+            DumbComponentDevice.write(self._components, self._devices)
+        else:
+            assert False
+
+    def remove_component(self, component):
+        assert self._ready
+
+        self.__removeComponent(component)
+
+        # FIXME: how to identify which file should be write
+        if component.is_disabled() or component.is_removed():
+            SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
+        elif component.is_dumb():
+            DumbComponentDevice.write(self._components, self._devices)
+        else:
+            assert False
+
+    def add_device(self, device):
+        # FIXME
+        assert False
+
+    def remove_device(self, device):
+        # FIXME
+        assert False
+
+    # FIXME: change prefix
+    def get_lmsensors_config_file(self):
+        pass
+
+    def _setMachineType(self, machine_type):
+        assert not self._ready
+        self.__setMachineType(machine_type)
+
+    def _setName(self, name):
+        assert not self._ready
+        self.__setName(name)
+
+    def _addComponent(self, component):
+        assert not self._ready
+        self.__addComponent(component)
+
+    def _removeComponent(self, component):
+        assert not self._ready
+        self.__removeComponent(component)
+
+    def __setMachineType(self, machine_type):
+        assert isinstance(machine_type, MachineType)
+        if machine_type == self._type:
+            return False
+        self._type = machine_type
+        return True
+
+    def __setName(self, name):
+        assert MachineInfo.checkMachineName(name)
+        if name == self._name:
+            return False
+        self._name = name
+        return True
+
+    def __addComponent(self, component):
         assert isinstance(component, Component)
 
         # duplication check
@@ -289,58 +355,9 @@ class Machine:
 
         self._components.append(component)
 
-        # write config files
-        if component.is_disabled() or component.is_removed():
-            SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
-        elif component.is_dumb():
-            DumbComponentDevice.write(self._components, self._devices)
-        else:
-            assert False
-
-    def remove_component(self, component):
-        assert self._ready
-        assert isinstance(component, Component)
-
-        for m, obj in self._componentDict.items():
-            if obj.name == name:
-                assert obj.is_peripheral()
-                del self._componentDict[m]
-                self._writeRuleFile()
-                return
-
-        for k in self._dumbComponentDict.keys():
-            if k == name:
-                del self._dumbComponentDict[k]
-                DumbComponentInfo.write(self._dumbComponentDict)
-                return
-
-        assert False
-
-    # change prefix
-    def get_lmsensors_config_file(self):
-        pass
-
-    def _setMachineType(self, machine_type):
-        assert not self._ready
-        self.__setMachineType(machine_type)
-
-    def _setName(self, name):
-        assert not self._ready
-        self.__setName(name)
-
-    def __setMachineType(self, machine_type):
-        assert isinstance(machine_type, MachineType)
-        if machine_type == self._type:
-            return False
-        self._type = machine_type
-        return True
-
-    def __setName(self, name):
-        assert MachineInfo.checkMachineName(name)
-        if name == self._name:
-            return False
-        self._name = name
-        return True
+    def __removeComponent(self, component):
+        # FIXME: add more checks, when remove is allowed
+        self._components.remove(component)
 
     def check(self, auto_fix=False, error_callback=None):
         errCb = error_callback if error_callback is not None else MyUtil.doNothing

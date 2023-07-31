@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .handy import VendorPlugin
+from .vendor import VendorPlugin
 
 
 class VendorPluginImpl(VendorPlugin):
@@ -30,25 +30,27 @@ class VendorPluginImpl(VendorPlugin):
         return "sony"
 
     def get_name(self):
-        return "sony"              # FIXME
+        return "Sony"
 
     def get_all_products(self):
-        return []
+        return [
+            ("wh-1000xm3", None),
+        ]
 
     def machine_detect(self):
         return None
 
-    def machine_get_type(self, model, block):
-        assert False
-
-    def machine_get_spec(self, model, block):
-        assert False
-
-    def component_detect(self, dev_path):
+    def machine_get(self, model, block):
         return None
 
-    def component_get_type(self, model, block):
+    def component_probe(self, detected_components):
+        return None
+
+    def component_get(self, model, block):
         assert False
 
-    def component_get_spec(self, model, block):
+    def device_detect(self, device):
+        assert False
+
+    def device_get(self, model, block):
         assert False

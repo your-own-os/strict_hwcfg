@@ -21,11 +21,10 @@
 # THE SOFTWARE.
 
 
-from .const import MachineType
-from .const import ComponentType
-from .const import DeviceType
-from .common import ConfigError
-from .vendor import VendorUtil
+import pyudev
+from .const import MachineType, ComponentType, DeviceType, DisableType
+from .errors import ConfigError
+from .handy import Handy, MachineInfo, SeatUdevRule, DumbComponentDevice
 
 
 class Machine:
@@ -51,8 +50,8 @@ class Machine:
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
 
             # use machine_detect() to get vendor and model
-            for vendorName in VendorUtil.getVendorNames():
-                vendorPluginObj = VendorUtil.getVendorModule(vendorName)
+            for vendorName in Handy.getVendorNames():
+                vendorPluginObj = Handy.getVendorModule(vendorName)
                 ret = vendorPluginObj.machine_detect()
                 if ret is not None:
                     vendor = vendorPluginObj.get_id()
@@ -62,7 +61,7 @@ class Machine:
 
         if vendor is not None:
             if vendorPluginObj is None:
-                vendorPluginObj = VendorUtil.getVendorModule(vendor)
+                vendorPluginObj = Handy.getVendorModule(vendor)
             ret = vendorPluginObj.machine_get(model=model, block=block)
         else:
             ret = Machine()
@@ -89,7 +88,7 @@ class Machine:
                             raise ConfigError("no ID_COMPONENT_MODEL property found for udev device %s" % (udevDev.path))
                         if componentType is not None:
                             raise ConfigError("redundant ID_COMPONENT_TYPE property found for udev device %s" % (udevDev.path))
-                        obj = VendorUtil.getVendorModule(componentVendor).component_get(componentModel, None)
+                        obj = Handy.getVendorModule(componentVendor).component_get(componentModel, None)
                     elif componentModel is not None:
                         raise ConfigError("no ID_COMPONENT_VENDOR property found for udev device %s" % (udevDev.path))
                     elif componentType is not None:
@@ -166,7 +165,7 @@ class Machine:
         self._block = kwargs.pop("block", None)
         self._serialNumber = kwargs.pop("serial", None)
         if self._vendor is not None:
-            assert self._vendor in VendorUtil.getVendorNames()
+            assert self._vendor in Handy.getVendorNames()
             assert self._model is not None
         else:
             assert self._model is None

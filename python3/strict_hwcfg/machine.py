@@ -21,8 +21,11 @@
 # THE SOFTWARE.
 
 
+import os
 import pyudev
-from .const import MachineType, ComponentType, DeviceType, DisableType
+import pathlib
+from .util import Util
+from .const import MachineType, ComponentType, DeviceType, DisableType, KernelConfigType, KernelCmdlineParameterType
 from .errors import ConfigError
 from .handy import Handy, MachineInfo, SeatUdevRule, DumbComponentDevice
 
@@ -127,7 +130,7 @@ class Machine:
             pass
 
         # supplement by seat udev rule file
-        SeatUdevRule.readRuleFileAndUpdateComponentsAndDevices("seat-main", self._components, self._devices)
+        SeatUdevRule.readRuleFileAndUpdateComponentsAndDevices("seat-main", obj._components, obj._devices)
 
         # supplement by config file dumb-component-device
         for item in DumbComponentDevice.read():
@@ -174,11 +177,8 @@ class Machine:
 
         self._name = kwargs.pop("name", None)
 
-        self._components = kwargs.pop("components", [])
-        # FIXME: don't allow multiple no-name-same-type components
-
-        self._devices = kwargs.pop("devices", [])
-        # FIXME: don't allow multiple no-name-same-type components
+        self._components = []
+        self._devices = []
 
         # this variable ensures that Machine object can only be created by Machine.get()
         self._ready = False
@@ -367,7 +367,7 @@ class Machine:
         self._components.remove(component)
 
     def check(self, auto_fix=False, error_callback=None):
-        errCb = error_callback if error_callback is not None else MyUtil.doNothing
+        errCb = error_callback if error_callback is not None else Util.doNothing
         machineInfoDict = MachineInfo.readFromMachineInfo()
 
         if self._machineId is None:
@@ -418,7 +418,7 @@ class Component:
         self._block = kwargs.pop("block", None)
         self._serialNumber = kwargs.pop("serial", None)
         if self._vendor is not None:
-            assert self._vendor in VendorUtil.getVendorNames()
+            assert self._vendor in Handy.getVendorNames()
             assert self._model is not None
         else:
             assert self._model is None
@@ -428,6 +428,7 @@ class Component:
         self._name = kwargs.pop("name", None)
 
         self._bDumb = kwargs.pop("is_dumb", False)
+
         self._bDisableable = kwargs.pop("is_disableable", False)
         self._bRemovable = kwargs.pop("is_removable", False)
         assert not (self._bDumb and (self._bDisableable or self._bRemovable))     # we can't disable or remove a dumb component
@@ -451,8 +452,7 @@ class Component:
         self._udevMatch = kwargs.pop("udev_match", None)
         if self._udevMatch is not None:
             # dumb component or blacklisted component should have no devices
-            self._devices = kwargs.pop("devices", [])
-            # FIXME: don't allow multiple no-name-same-type devices
+            self._devices = []
 
         assert len(kwargs) == 0
 

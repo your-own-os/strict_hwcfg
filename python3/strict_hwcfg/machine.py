@@ -262,94 +262,45 @@ class Machine:
         return ret
 
     def set_machine_type(self, machine_type):
-        assert isinstance(machine_type, MachineType)
-
-        if machine_type == self._type:
-            return
-
-        self._type = machine_type
-        MachineInfo.saveChassisTypeToConfig(machine_type)
+        assert self._ready
+        if self.__setMachineType(machine_type):
+            MachineInfo.saveChassisTypeToConfig(machine_type)
 
     def set_name(self, name):
-        assert MachineInfo.checkMachineName(name)
+        assert self._ready
+        if self.__setName(name):
+            MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
 
-        if name == self._name:
-            return
+    def add_component(self, component):
+        assert self._ready
+        assert isinstance(component, Component)
 
-        self._name = name
-        MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
-
-    def add_disabled_system_component(self, component):
-        pass
-
-    def add_dumb_system_component(self, component):
-        assert component.is_dump() and not component.is_peripheral()
+        # duplication check
         assert all([component.name != x.name for x in self._components])
         assert all([component.name != x.name for x in self._devices])
 
-        self._components.append(component)
-        DumbComponentDevice.write(self._components, self._devices)
-
-    def add_disabled_system_device(self, device):
-        pass
-
-    def add_dumb_system_device(self, device):
-        assert device.is_dump()
-        assert all([device.name != x.name for x in self._components])
-        assert all([device.name != x.name for x in self._devices])
-
-        self._devices.append(device)
-        DumbComponentDevice.write(self._components, self._devices)
-
-    def add_disabled_peripheral(self, component):
-        pass
-
-    def add_removed_peripheral(self, component):
-        pass
-
-    def add_dumb_peripheral(self, component):
-        assert component.is_dump() and component.is_peripheral()
-        assert all([component.name != x.name for x in self._components])
-        assert all([component.name != x.name for x in self._devices])
-
-        self._components.append(component)
-        DumbComponentDevice.write(self._components, self._devices)
-
-    # change prefix
-    def get_lmsensors_config_file(self):
-        pass
-
-
-
-
-
-
-    def add_component(self, name, vendor=None, model=None, block=None, serial=None, is_peripheral=False, is_removable=False, udev_match=None):
-        assert all([name != v.name for v in self._componentDict.values()])
-        assert all([name != k for k in self._dumbComponentDict.keys()])
-
-        if vendor is None:
-            assert model is None and block is None and serial is None
-        elif model is None:
-            assert block is None and serial is None
-
-        if udev_match is None:
-            self._componentDict[name] = Component(name, vendor, model, block, serial, is_peripheral, is_removable, udev_match)
-            self._writeRuleFile()
+        # components that are not disabled, removed nor dumb should be auto detected, not added here
+        if component.is_disabled() or component.is_removed():
+            pass
+        elif component.is_dumb():
+            pass
         else:
-            assert udev_match is None
-            self._dumbComponentDict[name] = Component(name, vendor, model, block, serial, is_peripheral, is_removable, udev_match)
-            DumbComponentInfo.write(self._dumbComponentDict)
+            assert False
 
-    def add_component_by_udev_device(self, name, device, is_peripheral=False, is_removable=False):
-        assert all([name != v.name for v in self._componentDict.values()])
-        assert all([name != k for k in self._dumbComponentDict.keys()])
-        assert isinstance(device, pyudev.Device)
+        self._components.append(component)
 
-        # FIXME: should auto detect or calculate vendor, model, block, serial, match_pattern
-        assert False
+        # write config files
+        if component.is_disabled() or component.is_removed():
+            SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
+        elif component.is_dumb():
+            DumbComponentDevice.write(self._components, self._devices)
+        else:
+            assert False
 
-    def remove_component(self, name):
+    def remove_component(self, component):
+        assert self._ready
+        assert isinstance(component, Component)
+
         for m, obj in self._componentDict.items():
             if obj.name == name:
                 assert obj.is_peripheral()
@@ -364,6 +315,32 @@ class Machine:
                 return
 
         assert False
+
+    # change prefix
+    def get_lmsensors_config_file(self):
+        pass
+
+    def _setMachineType(self, machine_type):
+        assert not self._ready
+        self.__setMachineType(machine_type)
+
+    def _setName(self, name):
+        assert not self._ready
+        self.__setName(name)
+
+    def __setMachineType(self, machine_type):
+        assert isinstance(machine_type, MachineType)
+        if machine_type == self._type:
+            return False
+        self._type = machine_type
+        return True
+
+    def __setName(self, name):
+        assert MachineInfo.checkMachineName(name)
+        if name == self._name:
+            return False
+        self._name = name
+        return True
 
     def check(self, auto_fix=False, error_callback=None):
         errCb = error_callback if error_callback is not None else MyUtil.doNothing
@@ -474,42 +451,6 @@ class Machine:
             pass
 
         return retPeripheralDict
-
-    def _generateRuleFile(self):
-        fullfn = "/etc/udev/rules.d/72-seat-main.rules"
-
-        buf = ""
-        if True:
-            buf += "# seat\n"
-            buf += 'TAG=="seat", ENV{ID_SEAT}="seat-main"\n'
-            buf += "\n"
-            buf += "\n"
-        if True:
-            buf += "# component\n"
-            for m, obj in self._componentDict.items():
-                buf += '%s, ENV{ID_COMPONENT_NAME}="%s"' % (m, obj.name)
-                if obj.vendor is not None:
-                    buf += ', ENV{ID_COMPONENT_VENDOR}="%s"' % (obj.vendor)
-                if obj.model is not None:
-                    buf += ', ENV{ID_COMPONENT_MODEL}="%s"' % (obj.model)
-            buf += "\n"
-            buf += "\n"
-        if True:
-            buf += "# peripheral\n"
-            for m, obj in self._componentDict.items():
-                if not obj.is_removable():
-                    buf += '%s, TAG+="peripheral"\n' % (m)
-                else:
-                    buf += '%s, TAG+="removable-peripheral"\n' % (m)
-            buf += "\n"
-            buf += "\n"
-
-        return (fullfn, buf)
-
-    def _writeRuleFile(self):
-        fullfn, buf = self._generateRuleFile()
-        with open(fullfn, "w") as f:
-            f.write(buf)
 
 
 class Component:

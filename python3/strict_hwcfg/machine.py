@@ -297,15 +297,21 @@ class Machine:
             assert False
 
     def add_device(self, device):
+        assert self._ready
+
         # FIXME
         assert False
 
     def remove_device(self, device):
+        assert self._ready
+
         # FIXME
         assert False
 
     # FIXME: change prefix
     def get_lmsensors_config_file(self):
+        assert self._ready
+
         pass
 
     def _setMachineType(self, machine_type):

@@ -49,7 +49,7 @@ class ComponentType(enum.Enum):
     HEADSET = "headset"
     MICROPHONE = "microphone"
     MONITOR = "monitor"
-    KEYBOARD = "keyboard"
+    DESKTOP_KEYBOARD = "desktop_keyboard"
     MOUSE = "mouse"
     TRACKBALL = "trackball"
     FAN = "fan"
@@ -58,12 +58,14 @@ class ComponentType(enum.Enum):
 
 class DeviceType(enum.Enum):
 
-    CAMERA = enum.auto()
-    MICROPHONE = enum.auto()
-    KEYBOARD = enum.auto()
-    POINTER = enum.auto()
-    LOUDSPEAKER = enum.auto()
-    BATTERY = enum.auto()
+    CAMERA = "camera"
+    LOUDSPEAKER = "loudspeaker"
+    MICROPHONE = "microphone"
+
+    KEYBOARD = "keyboard"
+
+    POINTER = "pointer"
+    BATTERY = "battery"
 
     MALE_CONNECTOR_PCI_2 = enum.auto()
     MALE_CONNECTOR_PCI_3 = enum.auto()

@@ -31,9 +31,9 @@ strict_hwcfg：
 9. 检测音箱接口是否连线，然后设置LOUDSPEAKER_CONNECTED tag？
 
 
-is_dumb, devices 客观属性
-name, is_peripheral 主观属性
-is_online, offline_reason 运行时属性
+component_type, vendor, model, block, serial, is_dumb, devices, default_offline_reason 客观属性, only has _setXxx(), no set_xxx()
+name, is_peripheral 主观属性, has _setXxx() and set_xxx()
+is_online, offline_reason 运行时属性, only has get_xxx() and can be only called when object is ready
 
 
 

@@ -135,7 +135,8 @@ class Machine:
         # FIXME: supplement by libinput quirks file (if exists)
         pass
 
-        # supplement by component config file
+        # FIXME: supplement by component config file
+        pass
 
         # supplement by dumb-component-device config file
         for item in DumbComponentDevice.read():

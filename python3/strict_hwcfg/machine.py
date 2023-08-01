@@ -135,7 +135,9 @@ class Machine:
         # FIXME: supplement by libinput quirks file (if exists)
         pass
 
-        # supplement by config file dumb-component-device
+        # supplement by component config file
+
+        # supplement by dumb-component-device config file
         for item in DumbComponentDevice.read():
             if item["class"] == "component":
                 # FIXME: check duplication

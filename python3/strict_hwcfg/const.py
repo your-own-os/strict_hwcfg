@@ -97,10 +97,13 @@ class DeviceType(enum.Enum):
         assert False
 
 
-class DisableType(enum.Enum):
-    BIOS = "bios"
-    KERNEL_CONFIG = "kernel_config"
-    KERNEL_CMDLINE_PARAMETER = "kernel_cmdline_parameter"
+class OfflineReason(enum.Enum):
+    DISABLED_BY_HARDWARE = "disabled_by_hardware"
+    DISABLED_BY_BIOS = "disabled_by_bios"
+    DISABLED_BY_KERNEL_CONFIG = "disabled_by_kernel_config"
+    DISABLED_BY_KERNEL_CMDLINE_PARAMETER = "disabled_by_kernel_cmdline_parameter"
+    POWER_OFF = "power_off"
+    REMOVED = "removed"
 
 
 class KernelConfigType(enum.Enum):

@@ -72,10 +72,10 @@ class Machine:
         # supplement machine_type
         machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if machineType is None:
-            ret._type = machineType
+            ret._setMachineType(machineType)
 
         # supplement name
-        ret._name = machineInfoDict.get("PRETTY_HOSTNAME", None)
+        ret._setName(machineInfoDict.get("PRETTY_HOSTNAME", None))
 
         # supplement by udev devices
         for udevDev in udevContext.list_devices():
@@ -181,7 +181,7 @@ class Machine:
             assert self._block is None
             assert self._serialNumber is None
 
-        self._name = kwargs.pop("name", None)
+        self._name = None
 
         self._components = []
         self._devices = []
@@ -431,14 +431,16 @@ class Component:
             assert self._block is None
             assert self._serialNumber is None
 
-        self._name = kwargs.pop("name", None)
+        self._name = None
 
         self._bDumb = kwargs.pop("is_dumb", False)
-
-        self._bDisableable = kwargs.pop("is_disableable", False)
-        self._bRemovable = kwargs.pop("is_removable", False)
-        assert not (self._bDumb and (self._bDisableable or self._bRemovable))     # we can't disable or remove a dumb component
-        assert not (self._bDisableable and self._bRemovable)                      # we can't differentiate disabled and removed
+        if not self._bDumb:
+            self._bOnline = kwargs.pop("is_online")
+            self._defaultOfflineReason = kwargs.pop("default_offline_reason", OfflineReason.REMOVED)
+        else:
+            # dumb component is always online
+            assert "is_online" not in kwargs
+            assert "default_offline_reason" not in kwargs
 
         self._bPeripheral = kwargs.pop("is_peripheral", False)
         if self._bPeripheral:
@@ -446,18 +448,8 @@ class Component:
         else:
             assert "connected_on" not in kwargs
 
-        self._disableType = kwargs.pop("disable_type", None)
-        if self._disableType is not None:
-            assert isinstance(self._disableType, DisableType)
-            assert self._bDisableable
-
-        self._bRemoved = kwargs.pop("removed_status", False)
-        if self._bRemoved:
-            assert self._bRemovable
-
-        self._udevMatch = kwargs.pop("udev_match", None)
-        if self._udevMatch is not None:
-            # dumb component or blacklisted component should have no devices
+        if not self._bDumb:
+            # dumb component should have no devices
             self._devices = []
 
         assert len(kwargs) == 0
@@ -493,42 +485,31 @@ class Component:
     def is_dumb(self):
         return self._bDumb
 
-    def is_disableable(self):
-        return self._bDisableable 
-
-    def is_removable(self):
-        return self._bRemovable
-
     def is_peripheral(self):
         return self._bPeripheral
 
-    def is_disabled(self):
-        assert self.is_disableable()
-        return self._disableType is not None
+    def get_devices(self, include_offline=False):
+        assert not self.is_dumb()
+        return [d for d in self._devices if include_offline or d.is_online()]
 
-    def is_removed(self):
-        assert self.is_removable()
-        return self._bRemoved
+    def is_online(self):
+        assert self.__ready()
+        if self.is_dumb():
+            return True
+        return self.is_online()
 
-    def get_devices(self, include_disabled=False):
-        assert self._udevMatch is not None
-        return [d for d in self._devices if include_disabled or not d.is_disabled()]
+    def get_offline_reason(self):
+        assert self.__ready()
+        assert not self.is_dumb()
+        return self._defaultOfflineReason
 
-    def get_disable_type(self):
-        assert self.is_disabled()
-        return self._disableType
+    def set_peripheral(self, value):
+        assert self.__ready()
+        self.__setPerpheral(value)
 
     def set_name(self, name):
         assert self.__ready()
         self.__setName(name)
-
-    def add_disabled_device(self, device):
-        assert self.__ready()
-        # FIXME
-
-    def add_dumb_device(self, device):
-        assert self.__ready()
-        # FIXME
 
     # change prefix
     def get_udev_match(self):
@@ -593,17 +574,13 @@ class Component:
         assert not self.__ready()
         self.__setManufactureInfo(vendor, model, block, serial)
 
-    def _setDisableable(self, value):
+    def _setDefaultOfflineReason(self, reason):
         assert not self.__ready()
-        self.__setDisableable(value)
-
-    def _setRemovable(self, value):
-        assert not self.__ready()
-        self.__setRemovable(value)
+        self.__setDefaultOfflineReason()
 
     def _setPerpheral(self, value):
         assert not self.__ready()
-        self._setPerpheral(value)
+        self.__setPerpheral(value)
 
     def __setName(self, name):
         # FIXME: add check
@@ -616,13 +593,9 @@ class Component:
         self._block = block
         self._serialNumber = serial
 
-    def __setDisableable(self, value):
-        # FIXME: add check
-        self._bDisableable = value
-
-    def __setRemovable(self, value):
-        # FIXME: add check
-        self._bRemovable = value
+    def __setDefaultOfflineReason(self, reason):
+        assert isinstance(reason, OfflineReason)
+        self._defaultOfflineReason = reason
 
     def __setPerpheral(self, value):
         # FIXME: add check

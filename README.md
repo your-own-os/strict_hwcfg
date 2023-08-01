@@ -15,6 +15,7 @@ We don't support multi-seat yet, API would comlicate.
 /etc/machine-id
 /etc/machine-info
 
+/etc/libinput/local-overrides.quirks
 
 strict_hwcfg：
 *1. 顾名思义，仅操作配置；如果配置保存在硬件里，可以操作硬件；写配置只写文件，读配置可以结合udev api，也只能结合udev api，因为需要udev hwdb中的信息

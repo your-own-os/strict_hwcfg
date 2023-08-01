@@ -132,6 +132,9 @@ class Machine:
         # supplement by seat udev rule file
         SeatUdevRule.readRuleFileAndUpdateComponentsAndDevices("seat-main", obj._components, obj._devices)
 
+        # FIXME: supplement by libinput quirks file (if exists)
+        pass
+
         # supplement by config file dumb-component-device
         for item in DumbComponentDevice.read():
             if item["class"] == "component":

@@ -31,6 +31,13 @@ strict_hwcfg：
 9. 检测音箱接口是否连线，然后设置LOUDSPEAKER_CONNECTED tag？
 
 
+is_dumb, devices 客观属性
+name, is_peripheral 主观属性
+is_online, offline_reason 运行时属性
+
+
+
+
 
     KNOWLEDGE_TYPE_PURCHASE = "purchase"
     KNOWLEDGE_TYPE_PURCHASE_SERVICE = "purchase-service"

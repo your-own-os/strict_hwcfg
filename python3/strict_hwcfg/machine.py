@@ -457,40 +457,34 @@ class Component:
         # this variable differentiates "standalone Component object" and "attached Component object"
         self._parent = None
 
-    @property
-    def component_type(self):
+    def get_component_type(self):
         return self._type
 
-    @property
-    def vendor(self):
+    def get_vendor(self):
         return self._vendor
 
-    @property
-    def model(self):
+    def get_model(self):
         return self._model
 
-    @property
-    def block(self):
+    def get_block(self):
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
-    @property
-    def serial(self):
+    def get_serial(self):
         return self._serialNumber
-
-    @property
-    def name(self):
-        return self._name
 
     def is_dumb(self):
         return self._bDumb
 
-    def is_peripheral(self):
-        return self._bPeripheral
-
     def get_devices(self, include_offline=False):
         assert not self.is_dumb()
         return [d for d in self._devices if include_offline or d.is_online()]
+
+    def is_peripheral(self):
+        return self._bPeripheral
+
+    def get_name(self):
+        return self._name
 
     def is_online(self):
         assert self.__ready()

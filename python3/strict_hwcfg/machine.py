@@ -416,9 +416,13 @@ class Component:
     def __init__(self, **kwargs):
         kwargs = kwargs.copy()
 
+        # read:  self.get_component_type()
+        # write: self.set_component_type()
         self._type = kwargs.pop("component_type")
         assert isinstance(self._type, ComponentType)                              # we must have a component type
 
+        # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
+        # write: self.set_manufacture_info()
         self._vendor = kwargs.pop("vendor", None)
         self._model = kwargs.pop("model", None)
         self._block = kwargs.pop("block", None)
@@ -431,16 +435,18 @@ class Component:
             assert self._block is None
             assert self._serialNumber is None
 
-        self._name = None
-
+        # read:  self.is_dumb(), self.is_online(), self.get_offline_reason(), self.get_devices()
+        # write: self.set_default_offline_reason()
+        #        No way to change "whether this component is dumb"
+        #        No way to change "devices of this component"
         self._bDumb = kwargs.pop("is_dumb", False)
         if not self._bDumb:
-            self._bOnline = kwargs.pop("is_online")
             self._defaultOfflineReason = kwargs.pop("default_offline_reason", OfflineReason.REMOVED)
+            self._bOnline = kwargs.pop("is_online")
+            self._devices = kwargs.pop("devices")
         else:
-            # dumb component is always online
-            assert "is_online" not in kwargs
-            assert "default_offline_reason" not in kwargs
+            assert "is_online" not in kwargs and "default_offline_reason" not in kwargs     # dumb component is always online
+            assert "devices" not in kwargs                                                  # dumb component should have no devices
 
         self._bPeripheral = kwargs.pop("is_peripheral", False)
         if self._bPeripheral:
@@ -448,9 +454,7 @@ class Component:
         else:
             assert "connected_on" not in kwargs
 
-        if not self._bDumb:
-            # dumb component should have no devices
-            self._devices = []
+        self._name = kwargs.pop("name", None)
 
         assert len(kwargs) == 0
 

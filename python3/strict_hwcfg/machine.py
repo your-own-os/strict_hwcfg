@@ -443,7 +443,9 @@ class Component:
         # read:  self.get_name()
         # write: self.set_name()
         #        Only "attached Component object" can do write operation
-        self._name = kwargs.pop("name", None)
+        if True:
+            name = kwargs.pop("name", None)
+            self.__setName(name)
 
         # read:  self.get_component_type()
         # write: self.set_component_type()

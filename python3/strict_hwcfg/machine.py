@@ -383,17 +383,93 @@ class Machine:
     def __addComponent(self, component):
         assert isinstance(component, Component)
 
-        # duplication check
-        assert all([component.name != x.name for x in self._components])
-        assert all([component.name != x.name for x in self._devices])
-
         # components that are not dumb nor offline should be auto detected, not added here
-        assert component.is_dumb() or not component.is_online():
+        if component.is_dumb():
+            pass
+        elif not component.is_online():
+            pass
+        else:
+            assert False
 
+        # name duplication check
+        if True:
+            tlist = [self._name]
+            for c in self._components:
+                tlist += [c.get_name()] + [d.get_name() for d in c._devices]
+            for d in self._devices:
+                tlist += [d.get_name()]
+            tlist += [component.get_name()] + [d.get_name() for d in component._devices]
+            tlist = [x for x in tlist if x is not None]
+            assert len(set(tlist)) == len(tlist)
+
+        # match rules duplication check
+        if not component.is_dumb():
+            if component.name is not None:
+                for c in self._components:
+                    if Handy.compareMatchRules(component.get_match_rules(), c.get_match_rules()):
+                        assert False
+                for c in self._components:
+                    for d in c._devices:
+                        if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
+                            assert False
+                for d in self._devices:
+                    if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
+                        assert False
+            else:
+                for c in self._components:
+                    if c.get_name() is not None:
+                        if Handy.compareMatchRules(component.get_match_rules(), c.get_match_rules()):
+                            assert False
+                for c in self._components:
+                    for d in c._devices:
+                        if d.get_name() is not None:
+                            if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
+                                assert False
+                for d in self._devices:
+                    if d.get_name() is not None:
+                        if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
+                            assert False
+            for device in component._devices:
+                if not device.is_dumb():
+                    if device.get_name() is not None:
+                        for c in self._components:
+                            if Handy.compareMatchRules(device.get_match_rules(), c.get_match_rules()):
+                                assert False
+                        for c in self._components:
+                            for d in c._devices:
+                                if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
+                                    assert False
+                        for d in self._devices:
+                            if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
+                                assert False
+                    else:
+                        for c in self._components:
+                            if c.get_name() is not None:
+                                if Handy.compareMatchRules(device.get_match_rules(), c.get_match_rules()):
+                                    assert False
+                        for c in self._components:
+                            for d in c._devices:
+                                if d.get_name() is not None:
+                                    if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
+                                        assert False
+                        for d in self._devices:
+                            if d.get_name() is not None:
+                                if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
+                                    assert False
+
+        # do add
         self._components.append(component)
 
     def __removeComponent(self, component):
-        # FIXME: add more checks, when remove is allowed
+        # only components dumb or offline components can be removed
+        if component.is_dumb():
+            pass
+        elif not component.is_online():
+            pass
+        else:
+            assert False
+
+        # do remove
         self._components.remove(component)
 
     def check(self, auto_fix=False, error_callback=None):
@@ -443,16 +519,13 @@ class Component:
         # read:  self.get_name()
         # write: self.set_name()
         #        Only "attached Component object" can do write operation
-        if True:
-            name = kwargs.pop("name", None)
-            self.__setName(name)
+        self._name = kwargs.pop("name", None)
 
         # read:  self.get_component_type()
         # write: self.set_component_type()
         #        Only "attached Component object" can do write operation
-        if True:
-            componentType = kwargs.pop("component_type")    # component type is not optional
-            self.__setComponentType(componentType)
+        self._componentType = kwargs.pop("component_type")
+        assert isinstance(self._componentType, ComponentType)                                   # component type is not optional
 
         # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
         # write: self.set_manufacture_info()
@@ -462,16 +535,20 @@ class Component:
             model = kwargs.pop("model", None)
             block = kwargs.pop("block", None)
             serial = kwargs.pop("serial", None)
-            self.__setManufactureInfo(vendor, model, block, serial)
+            self.__setManufactureInfo(vendor, model, block, serial)                             # FIXME: we use it here for convenince
 
         # read:  self.is_dumb()
         # write: No way to change "whether this component is dumb"
         self._bDumb = kwargs.pop("is_dumb", False)
+        assert self._bDumb is not None
 
         # read:  self.get_devices()
         # write: No way to change "devices of this component"
         if not self._bDumb:
             self._devices = kwargs.pop("devices")
+            tlist = [self._name] + [d.get_name() for d in self._devices]
+            tlist = [x for x in tlist if x is not None]
+            assert len(set(tlist)) == len(tlist)                                                # no duplicate names
         else:
             # dumb component should have no devices
             assert "devices" not in kwargs
@@ -480,6 +557,7 @@ class Component:
         # write: self.set_peripheral()
         #        Only "attached Component object" can do write operation
         self._bPeripheral = kwargs.pop("is_peripheral", False)
+        assert self._bPeripheral is not None
 
         # read:  self.get_seat()
         # write: self.set_seat()
@@ -493,7 +571,9 @@ class Component:
         #        Only "attached Component object" can do write operation
         if not self._bDumb:
             self._bOnline = kwargs.pop("is_online")
+            assert self._bOnline is not None
             self._defaultOfflineReason = kwargs.pop("default_offline_reason", OfflineReason.REMOVED)
+            assert isinstance(self._defaultOfflineReason, OfflineReason)
         else:
             # dumb component is always online
             assert "is_online" not in kwargs
@@ -503,6 +583,9 @@ class Component:
         # write: No way to change match rules of this component
         if not self._bDumb:
             self._matchRules = kwargs.pop("match_rules")
+            assert self._matchRules is not None
+            tlist = [self._matchRules] + [d.get_match_rules() for d in self._devices if not d.is_dumb() and d.get_name() is not None]
+            assert len(set(tlist)) == len(tlist)                                                # no duplicate match rules for devices with names
         else:
             # dumb component should have no match rules
             assert "match_rules" not in kwargs
@@ -519,7 +602,7 @@ class Component:
         return self._name
 
     def get_component_type(self):
-        return self._type
+        return self._componentType
 
     def get_vendor(self):
         return self._vendor
@@ -652,12 +735,45 @@ class Component:
         self.__setPerpheral(value)
 
     def __setName(self, name):
-        # FIXME: add check
+        if name == self._name:
+            return False
+
+        for device in component._devices:
+            if device.get_name() is not None:
+                for c in self._components:
+                    if device.get_name() == c.get_name():
+                        assert False
+                for c in self._components:
+                    for d in c._devices:
+                        if device.get_name() == d.get_name():
+                            assert False
+                for d in self._devices:
+                    if device.get_name() == d.get_name():
+                        assert False
+
+
+
+        # name duplication check
+        if name is not None and self._parent is not None:
+            for c in self._components:
+                if component.get_name() == c.get_name():
+                    assert False
+            for c in self._components:
+                for d in c._devices:
+                    if component.get_name() == d.get_name():
+                        assert False
+            for d in self._devices:
+                if component.get_name() == d.get_name():
+                    assert False
+
         self._name = name
 
+
+
+
     def __setComponentType(self, component_type):
-        assert isinstance(self._type, ComponentType)
-        self._type = component_type
+        assert isinstance(self._componentType, ComponentType)
+        self._componentType = component_type
 
     def __setManufactureInfo(self, vendor, model, block, serial):
         self._vendor = vendor

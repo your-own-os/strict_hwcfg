@@ -103,3 +103,38 @@ class MachineId:
         with open("/etc/machine-id.tmp", "w") as f:
             f.write(machine_id + "\n")
         os.rename('/etc/machine-id.tmp', '/etc/machine-id')
+
+
+
+
+
+
+    # change prefix
+    def get_udev_rule(self):
+        assert self.__ready()
+        assert self._udevMatch is not None
+
+        buf += '%s' % (self._udevMatch)
+
+        if self._vendor is not None:
+            assert self._model is not None
+            buf += ', ENV{ID_COMPONENT_VENDOR}="%s", ENV{ID_COMPONENT_MODEL}="%s"' % (self._vendor, self._model)
+        else:
+            buf += ', ENV{ID_COMPONENT_TYPE}="%s"' % (self._type.value)
+
+        if self._name is not None:
+            buf += ', ENV{ID_COMPONENT_NAME}="%s"' % (self._name)
+
+        # FIXME: should consider override
+        if self._bDisableable:
+            buf += ', ENV{ID_COMPONENT_DISABLEABLE}=1'
+
+        # FIXME: should consider override
+        if self._bRemovable:
+            buf += ', ENV{ID_COMPONENT_REMOVABLE}=1'
+
+        # FIXME: should consider override
+        if self._bPeripheral:
+            buf += ', ENV{ID_COMPONENT_PERIPHERAL}=1'
+
+        return buf

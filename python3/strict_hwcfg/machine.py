@@ -533,10 +533,10 @@ class Component:
     def is_dumb(self):
         return self._bDumb
 
-    def get_devices(self, include_offline=False):
+    def get_devices(self, include_disabled=False):
         ret = []
         for d in self._devices:
-            if not include_offline and not d.is_online():
+            if not include_disabled and d.is_disabled():
                 continue
             ret.append(d)
         return ret

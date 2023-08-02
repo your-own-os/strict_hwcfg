@@ -23,7 +23,10 @@ strict_hwcfg：
 *3. 对于可插拔（removable）部件、可disable（disableable）部件（通过硬件或bios）、dumb部件，会单独记录。这样才能和probe到的信息一起生成完整的硬件表，能probe尽量probe。
 
 strict_hwcfg：
-1. 把设备自定义名、接口名放到udev tag里，接口名可以格式化后放到接口的父级设备上
+1. 解决name重复性问题，machine中，带name的component和device，match_rule必须不一样
+2. 
+
+
 2. 能运行，并且生成seat-main的udev rule，sysman做适配
 5. 允许指定的sata口和设备加入seat（即在配置文件中标识该接口上连着一个硬盘盒），生成对应udev rule。
 7. 将显卡的不用的接口disable

@@ -467,6 +467,14 @@ class Component:
             assert "is_online" not in kwargs
             assert "default_offline_reason" not in kwargs
 
+        # read:  self.get_match_rules(), self.get_kernel_config(), self.get_kernel_cmdline_paramter(), self.get_lmsensors_config_file()
+        # write: No way to change match rules of this component
+        if not self._bDumb:
+            self._matchRules = kwargs.pop("match_rules")
+        else:
+            # dumb component should have no match rules
+            assert "match_rules" not in kwargs
+
         # FIXME
         self._connectedOn = kwargs.pop("connected_on", None)
 
@@ -512,59 +520,48 @@ class Component:
         assert self.__ready()
         if self.is_dumb():
             return True
-        return self.is_online()
+        return self._bOnline
 
     def get_offline_reason(self):
         assert self.__ready()
         assert not self.is_dumb()
-        return self._defaultOfflineReason
+        assert not self._bOnline
+
+        if False:
+            return OfflineReason.DISABLED_BY_KERNEL_CONFIG
+        elif False:
+            return OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER
+        else:
+            return self._defaultOfflineReason
 
     def set_name(self, name):
         assert self.__ready()
         self.__setName(name)
+        # FIXME: record to file
 
+    def set_component_type(self, component_type):
+        assert self.__ready()
+        self.__setComponentType(component_type)
+        # FIXME: record to file
 
-
+    def set_manufacture_info(self, vendor, model, block, serial):
+        assert self.__ready()
+        self.__setManufactureInfo(vendor, model, block, serial)
+        # FIXME: record to file
 
     def set_peripheral(self, value):
         assert self.__ready()
         self.__setPerpheral(value)
+        # FIXME: record to file
 
-    # change prefix
-    def get_udev_match(self):
+    def set_default_offline_reason(self, offline_reason):
         assert self.__ready()
-        assert self._udevMatch is not None
-        return self._udevMatch
+        self.__setDefaultOfflineReason(offline_reason)
+        # FIXME: record to file
 
-    # change prefix
-    def get_udev_rule(self):
+    def get_match_rules(self):
         assert self.__ready()
-        assert self._udevMatch is not None
-
-        buf += '%s' % (self._udevMatch)
-
-        if self._vendor is not None:
-            assert self._model is not None
-            buf += ', ENV{ID_COMPONENT_VENDOR}="%s", ENV{ID_COMPONENT_MODEL}="%s"' % (self._vendor, self._model)
-        else:
-            buf += ', ENV{ID_COMPONENT_TYPE}="%s"' % (self._type.value)
-
-        if self._name is not None:
-            buf += ', ENV{ID_COMPONENT_NAME}="%s"' % (self._name)
-
-        # FIXME: should consider override
-        if self._bDisableable:
-            buf += ', ENV{ID_COMPONENT_DISABLEABLE}=1'
-
-        # FIXME: should consider override
-        if self._bRemovable:
-            buf += ', ENV{ID_COMPONENT_REMOVABLE}=1'
-
-        # FIXME: should consider override
-        if self._bPeripheral:
-            buf += ', ENV{ID_COMPONENT_PERIPHERAL}=1'
-
-        return buf
+        assert self._matchRules
 
     # change prefix
     def get_kernel_config(self, operation):
@@ -589,13 +586,17 @@ class Component:
         assert not self.__ready()
         self.__setName(name)
 
+    def _setComponentType(self, component_type):
+        assert not self.__ready()
+        self.__setComponentType(component_type)
+
     def _setManufactureInfo(self, vendor, model, block, serial):
         assert not self.__ready()
         self.__setManufactureInfo(vendor, model, block, serial)
 
-    def _setDefaultOfflineReason(self, reason):
+    def _setDefaultOfflineReason(self, offline_reason):
         assert not self.__ready()
-        self.__setDefaultOfflineReason()
+        self.__setDefaultOfflineReason(offline_reason)
 
     def _setPerpheral(self, value):
         assert not self.__ready()

@@ -439,6 +439,7 @@ class Component:
         # write: self.set_default_offline_reason()
         #        No way to change "whether this component is dumb"
         #        No way to change "devices of this component"
+        #        FIXME: online status is realtime or we can change it?
         self._bDumb = kwargs.pop("is_dumb", False)
         if not self._bDumb:
             self._defaultOfflineReason = kwargs.pop("default_offline_reason", OfflineReason.REMOVED)
@@ -448,12 +449,17 @@ class Component:
             assert "is_online" not in kwargs and "default_offline_reason" not in kwargs     # dumb component is always online
             assert "devices" not in kwargs                                                  # dumb component should have no devices
 
+        # read:  self.is_peripheral()
+        # write: self.set_peripheral()
+        #        FIXME: how to change connect_on?
         self._bPeripheral = kwargs.pop("is_peripheral", False)
         if self._bPeripheral:
             self._connectedOn = kwargs.pop("connected_on", None)
         else:
             assert "connected_on" not in kwargs
 
+        # read:  self.get_name()
+        # write: self.set_name()
         self._name = kwargs.pop("name", None)
 
         assert len(kwargs) == 0

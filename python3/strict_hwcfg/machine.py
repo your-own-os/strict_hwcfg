@@ -416,6 +416,10 @@ class Component:
     def __init__(self, **kwargs):
         kwargs = kwargs.copy()
 
+        # read:  self.get_name()
+        # write: self.set_name()
+        self._name = kwargs.pop("name", None)
+
         # read:  self.get_component_type()
         # write: self.set_component_type()
         self._type = kwargs.pop("component_type")
@@ -435,37 +439,44 @@ class Component:
             assert self._block is None
             assert self._serialNumber is None
 
-        # read:  self.is_dumb(), self.is_online(), self.get_offline_reason(), self.get_devices()
-        # write: self.set_default_offline_reason()
-        #        No way to change "whether this component is dumb"
-        #        No way to change "devices of this component"
-        #        FIXME: online status is realtime or we can change it?
+        # read:  self.is_dumb()
+        # write: No way to change "whether this component is dumb"
         self._bDumb = kwargs.pop("is_dumb", False)
+
+        # read:  self.get_devices()
+        # write: No way to change "devices of this component"
         if not self._bDumb:
-            self._defaultOfflineReason = kwargs.pop("default_offline_reason", OfflineReason.REMOVED)
-            self._bOnline = kwargs.pop("is_online")
             self._devices = kwargs.pop("devices")
         else:
-            assert "is_online" not in kwargs and "default_offline_reason" not in kwargs     # dumb component is always online
-            assert "devices" not in kwargs                                                  # dumb component should have no devices
+            # dumb component should have no devices
+            assert "devices" not in kwargs
 
         # read:  self.is_peripheral()
         # write: self.set_peripheral()
-        #        FIXME: how to change connect_on?
         self._bPeripheral = kwargs.pop("is_peripheral", False)
-        if self._bPeripheral:
-            self._connectedOn = kwargs.pop("connected_on", None)
-        else:
-            assert "connected_on" not in kwargs
 
-        # read:  self.get_name()
-        # write: self.set_name()
-        self._name = kwargs.pop("name", None)
+        # read:  self.is_online(), self.get_offline_reason()
+        #        Only "attached Component object" can do the above operations
+        # write: self.set_default_offline_reason()
+        #        FIXME: online status is realtime or we can change it?
+        if not self._bDumb:
+            self._bOnline = kwargs.pop("is_online")
+            self._defaultOfflineReason = kwargs.pop("default_offline_reason", OfflineReason.REMOVED)
+        else:
+            # dumb component is always online
+            assert "is_online" not in kwargs
+            assert "default_offline_reason" not in kwargs
+
+        # FIXME
+        self._connectedOn = kwargs.pop("connected_on", None)
 
         assert len(kwargs) == 0
 
         # this variable differentiates "standalone Component object" and "attached Component object"
         self._parent = None
+
+    def get_name(self):
+        return self._name
 
     def get_component_type(self):
         return self._type
@@ -487,14 +498,15 @@ class Component:
         return self._bDumb
 
     def get_devices(self, include_offline=False):
-        assert not self.is_dumb()
-        return [d for d in self._devices if include_offline or d.is_online()]
+        ret = []
+        for d in self._devices:
+            if not include_offline and not d.is_online():
+                continue
+            ret.append(d)
+        return ret
 
     def is_peripheral(self):
         return self._bPeripheral
-
-    def get_name(self):
-        return self._name
 
     def is_online(self):
         assert self.__ready()
@@ -507,13 +519,16 @@ class Component:
         assert not self.is_dumb()
         return self._defaultOfflineReason
 
-    def set_peripheral(self, value):
-        assert self.__ready()
-        self.__setPerpheral(value)
-
     def set_name(self, name):
         assert self.__ready()
         self.__setName(name)
+
+
+
+
+    def set_peripheral(self, value):
+        assert self.__ready()
+        self.__setPerpheral(value)
 
     # change prefix
     def get_udev_match(self):

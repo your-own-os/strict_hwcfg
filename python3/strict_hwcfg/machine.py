@@ -442,15 +442,18 @@ class Component:
 
         # read:  self.get_name()
         # write: self.set_name()
+        #        Only "attached Component object" can do write operation
         self._name = kwargs.pop("name", None)
 
         # read:  self.get_component_type()
         # write: self.set_component_type()
+        #        Only "attached Component object" can do write operation
         self._type = kwargs.pop("component_type")
         assert isinstance(self._type, ComponentType)                              # we must have a component type
 
         # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
         # write: self.set_manufacture_info()
+        #        Only "attached Component object" can do write operation
         self._vendor = kwargs.pop("vendor", None)
         self._model = kwargs.pop("model", None)
         self._block = kwargs.pop("block", None)
@@ -477,16 +480,19 @@ class Component:
 
         # read:  self.is_peripheral()
         # write: self.set_peripheral()
+        #        Only "attached Component object" can do write operation
         self._bPeripheral = kwargs.pop("is_peripheral", False)
 
         # read:  self.get_seat()
         # write: self.set_seat()
+        #        Only "attached Component object" can do write operation
         pass
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Only "attached Component object" can do the above operations
+        #        FIXME: online status is realtime?
         # write: self.set_default_offline_reason()
-        #        FIXME: online status is realtime or we can change it?
+        #        Only "attached Component object" can do write operation
         if not self._bDumb:
             self._bOnline = kwargs.pop("is_online")
             self._defaultOfflineReason = kwargs.pop("default_offline_reason", OfflineReason.REMOVED)

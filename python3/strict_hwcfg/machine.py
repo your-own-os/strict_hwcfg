@@ -166,9 +166,17 @@ class Machine:
     def __init__(self, **kwargs):
         kwargs = kwargs.copy()
 
+        # read:  self.get_name()
+        # write: self.set_name()
+        self._name = kwargs.pop("name", None)
+
+        # read:  self.get_machine_type()
+        # write: self.set_machine_type()
         self._type = kwargs.pop("machine_type", None)
         assert self._type is None or isinstance(self._type, MachineType)
 
+        # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
+        # write: self.set_manufacture_info()
         self._vendor = kwargs.pop("vendor", None)
         self._model = kwargs.pop("model", None)
         self._block = kwargs.pop("block", None)
@@ -181,8 +189,8 @@ class Machine:
             assert self._block is None
             assert self._serialNumber is None
 
-        self._name = None
-
+        # read:  self.get_system_components(), self.get_system_devices(), self.get_connectors(), self.get_peripherals()
+        # write: self.add_component(), self.remove_component(), self.add_device(), self.remove_device()
         self._components = []
         self._devices = []
 

@@ -66,7 +66,12 @@ class Handy:
         pass
 
     @staticmethod
-    def matchUdevDevAndComponent(udevDevice, component):
+    def compareMatchRules(matchRule1, matchRule2):
+        # FIXME
+        assert False
+
+    @staticmethod
+    def compareUdevDevAndComponent(udevDevice, component):
         for k, v in component.get_udev_match():
             if k not in udevDevice:
                 return False
@@ -75,7 +80,7 @@ class Handy:
         return True
 
     @staticmethod
-    def matchUdevDevAndDevice(udevDevice, device):
+    def compareUdevDevAndDevice(udevDevice, device):
         for k, v in device.get_udev_match():
             if k not in udevDevice:
                 return False
@@ -86,7 +91,7 @@ class Handy:
     @staticmethod
     def findComponentFromComponentListByUdevDev(componentList, udevDev):
         for c in componentList:
-            if Handy.matchUdevDevAndComponent(udevDev, c):
+            if Handy.compareUdevDevAndComponent(udevDev, c):
                 return c
         return None
 
@@ -102,7 +107,7 @@ class Handy:
     @staticmethod
     def findDeviceFromDeviceListByUdevDev(deviceList, udevDev):
         for d in deviceList:
-            if Handy.matchUdevDevAndDevice(udevDev, d):
+            if Handy.compareUdevDevAndDevice(udevDev, d):
                 return d
         return None
 

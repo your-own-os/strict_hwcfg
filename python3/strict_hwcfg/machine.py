@@ -448,23 +448,19 @@ class Component:
         # read:  self.get_component_type()
         # write: self.set_component_type()
         #        Only "attached Component object" can do write operation
-        self._type = kwargs.pop("component_type")
-        assert isinstance(self._type, ComponentType)                              # we must have a component type
+        if True:
+            componentType = kwargs.pop("component_type")    # component type is not optional
+            self.__setComponentType(componentType)
 
         # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
         # write: self.set_manufacture_info()
         #        Only "attached Component object" can do write operation
-        self._vendor = kwargs.pop("vendor", None)
-        self._model = kwargs.pop("model", None)
-        self._block = kwargs.pop("block", None)
-        self._serialNumber = kwargs.pop("serial", None)
-        if self._vendor is not None:
-            assert self._vendor in Handy.getVendorNames()
-            assert self._model is not None
-        else:
-            assert self._model is None
-            assert self._block is None
-            assert self._serialNumber is None
+        if True:
+            vendor = kwargs.pop("vendor", None)
+            model = kwargs.pop("model", None)
+            block = kwargs.pop("block", None)
+            serial = kwargs.pop("serial", None)
+            self.__setManufactureInfo(vendor, model, block, serial)
 
         # read:  self.is_dumb()
         # write: No way to change "whether this component is dumb"
@@ -617,13 +613,11 @@ class Component:
         assert self.__ready()
         assert self._matchRules
 
-    # change prefix
     def get_kernel_config(self, operation):
         assert self.__ready()
         if operation == KernelConfigType.DISABLE:
             return None
 
-    # change prefix
     def get_kernel_cmdline_paramter(self, operation):
         assert self.__ready()
         assert self._udevMatch is not None
@@ -632,7 +626,6 @@ class Component:
         else:
             assert False
 
-    # change prefix
     def get_lmsensors_config_file(self):
         assert self._parent is not None and self._parent._ready
 
@@ -660,20 +653,31 @@ class Component:
         # FIXME: add check
         self._name = name
 
+    def __setComponentType(self, component_type):
+        assert isinstance(self._type, ComponentType)
+        self._type = component_type
+
     def __setManufactureInfo(self, vendor, model, block, serial):
-        # FIXME: add check
         self._vendor = vendor
         self._model = model
         self._block = block
         self._serialNumber = serial
 
-    def __setDefaultOfflineReason(self, reason):
-        assert isinstance(reason, OfflineReason)
-        self._defaultOfflineReason = reason
+        if self._vendor is not None:
+            assert self._vendor in Handy.getVendorNames()
+            assert self._model is not None
+        else:
+            assert self._model is None
+            assert self._block is None
+            assert self._serialNumber is None
 
     def __setPerpheral(self, value):
         # FIXME: add check
         self._bPeripheral = value
+
+    def __setDefaultOfflineReason(self, reason):
+        assert isinstance(reason, OfflineReason)
+        self._defaultOfflineReason = reason
 
     def __ready(self):
         return self._parent is not None and self._parent._ready

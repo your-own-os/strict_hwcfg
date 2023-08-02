@@ -189,56 +189,63 @@ class Machine:
             assert self._block is None
             assert self._serialNumber is None
 
+        # read:  self.get_seats()
+        # write: self.add_seat(), self.remove_seat()
+        pass
+
         # read:  self.get_system_components(), self.get_system_devices(), self.get_connectors(), self.get_peripherals()
         # write: self.add_component(), self.remove_component(), self.add_device(), self.remove_device()
         self._components = []
         self._devices = []
 
-        # this variable ensures that Machine object can only be created by Machine.get()
-        self._ready = False
+        # read:  self.get_lmsensors_config_file()
+        # write: FIXME
+        pass
 
         assert len(kwargs) == 0
 
-    @property
-    def machine_type(self):
+        # this variable ensures that Machine object can only be created by Machine.get()
+        self._ready = False
+
+    def get_name(self):
+        return self._name
+
+    def get_machine_type(self):
         return self._type
 
-    @property
-    def vendor(self):
+    def get_vendor(self):
         return self._vendor
 
-    @property
-    def model(self):
+    def get_model(self):
         return self._model
 
-    @property
-    def block(self):
+    def get_block(self):
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
-    @property
-    def serial(self):
+    def get_serial(self):
         return self._serialNumber
-
-    @property
-    def name(self):
-        return self._name
 
     def get_seats(self):
         # FIXME
         return []
 
     def get_system_components(self, include_disabled=False):
+        assert self._ready
+
         ret = []
         for c in self._components:
             if c.is_peripheral():
                 continue
             if not include_disabled and c.is_disabled():
                 continue
+            assert not c.is_removed()
             ret.append(c)
         return ret
 
     def get_system_devices(self, include_disabled=False):
+        assert self._ready
+
         ret = []
         for d in self._devices:
             if not include_disabled and d.is_disabled():
@@ -247,9 +254,10 @@ class Machine:
         return ret
 
     def get_connectors(self, seat=None, include_disabled=False):
-        # FIXME: should be only peripheral connectors
+        assert self._ready
         assert seat is None
 
+        # FIXME: should be only peripheral connectors
         ret = []
         for c in self.get_system_components(include_disabled=include_disabled):
             for d in c.get_devices():
@@ -263,6 +271,7 @@ class Machine:
         return ret
 
     def get_peripherals(self, seat=None, include_disabled=False, include_removed=False):
+        assert self._ready
         assert seat is None
 
         ret = []
@@ -276,15 +285,27 @@ class Machine:
             ret.append(c)
         return ret
 
+    def set_name(self, name):
+        assert self._ready
+        if self.__setName(name):
+            MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
+
     def set_machine_type(self, machine_type):
         assert self._ready
         if self.__setMachineType(machine_type):
             MachineInfo.saveChassisTypeToConfig(machine_type)
 
-    def set_name(self, name):
-        assert self._ready
-        if self.__setName(name):
-            MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
+    def set_manufacture_info(self, vendor, model, block, serial):
+        # FIXME
+        assert False
+
+    def add_seat(self, seat_name):
+        # FIXME
+        assert False
+
+    def remove_seat(self, seat_name):
+        # FIXME
+        assert False
 
     def add_component(self, component):
         assert self._ready
@@ -345,18 +366,18 @@ class Machine:
         assert not self._ready
         self.__removeComponent(component)
 
-    def __setMachineType(self, machine_type):
-        assert isinstance(machine_type, MachineType)
-        if machine_type == self._type:
-            return False
-        self._type = machine_type
-        return True
-
     def __setName(self, name):
         assert MachineInfo.checkMachineName(name)
         if name == self._name:
             return False
         self._name = name
+        return True
+
+    def __setMachineType(self, machine_type):
+        assert isinstance(machine_type, MachineType)
+        if machine_type == self._type:
+            return False
+        self._type = machine_type
         return True
 
     def __addComponent(self, component):
@@ -366,13 +387,8 @@ class Machine:
         assert all([component.name != x.name for x in self._components])
         assert all([component.name != x.name for x in self._devices])
 
-        # components that are not disabled, removed nor dumb should be auto detected, not added here
-        if component.is_disabled() or component.is_removed():
-            pass
-        elif component.is_dumb():
-            pass
-        else:
-            assert False
+        # components that are not dumb nor offline should be auto detected, not added here
+        assert component.is_dumb() or not component.is_online():
 
         self._components.append(component)
 
@@ -463,7 +479,11 @@ class Component:
         # write: self.set_peripheral()
         self._bPeripheral = kwargs.pop("is_peripheral", False)
 
-        # read:  self.is_online(), self.get_offline_reason()
+        # read:  self.get_seat()
+        # write: self.set_seat()
+        pass
+
+        # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Only "attached Component object" can do the above operations
         # write: self.set_default_offline_reason()
         #        FIXME: online status is realtime or we can change it?
@@ -524,11 +544,27 @@ class Component:
     def is_peripheral(self):
         return self._bPeripheral
 
+    def get_seat(self):
+        # FIXME
+        return None
+
     def is_online(self):
         assert self.__ready()
         if self.is_dumb():
             return True
         return self._bOnline
+
+    def is_disabled(self):
+        assert self.__ready()
+        if self.is_online():
+            return False
+        return self.get_offline_reason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER]
+
+    def is_removed(self):
+        assert self.__ready()
+        if self.is_online():
+            return False
+        return self.get_offline_reason() in [OfflineReason.REMOVED]
 
     def get_offline_reason(self):
         assert self.__ready()
@@ -561,6 +597,10 @@ class Component:
         assert self.__ready()
         self.__setPerpheral(value)
         # FIXME: record to file
+
+    def set_seat(self, seat_name):
+        # FIXME
+        assert False
 
     def set_default_offline_reason(self, offline_reason):
         assert self.__ready()

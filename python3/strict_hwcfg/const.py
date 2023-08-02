@@ -102,6 +102,8 @@ class OfflineReason(enum.Enum):
     DISABLED_BY_BIOS = "disabled_by_bios"
     DISABLED_BY_KERNEL_CONFIG = "disabled_by_kernel_config"
     DISABLED_BY_KERNEL_CMDLINE_PARAMETER = "disabled_by_kernel_cmdline_parameter"
+    SUSPENDED_BY_HARDWARE = "suspended_by_hardware"
+    SUSPENDED_BY_BIOS = "suspended_by_bios"
     POWER_OFF = "power_off"
     REMOVED = "removed"
 

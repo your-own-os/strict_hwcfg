@@ -516,6 +516,12 @@ class Component:
     def __init__(self, **kwargs):
         kwargs = kwargs.copy()
 
+        # read:  self.get_matcher(), self.is_dumb()
+        # write: self.add_rules_to_matcher(), self.reset_matcher()
+        self._matcher = kwargs.pop("matcher", None)
+        if self._matcher is not None:
+            assert isinstance(self._matcher, Matcher)
+
         # read:  self.get_name()
         # write: self.set_name()
         #        Only "attached Component object" can do write operation
@@ -524,7 +530,7 @@ class Component:
         # read:  self.get_component_type()
         # write: self.set_component_type()
         #        Only "attached Component object" can do write operation
-        self._componentType = kwargs.pop("component_type")
+        self._componentType = kwargs.pop("component_type", None)
         assert isinstance(self._componentType, ComponentType)                                   # component type is not optional
 
         # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
@@ -537,14 +543,9 @@ class Component:
             serial = kwargs.pop("serial", None)
             self.__setManufactureInfo(vendor, model, block, serial)                             # FIXME: we use it here for convenince
 
-        # read:  self.is_dumb()
-        # write: No way to change "whether this component is dumb"
-        self._bDumb = kwargs.pop("is_dumb", False)
-        assert self._bDumb is not None
-
         # read:  self.get_devices()
         # write: No way to change "devices of this component"
-        if not self._bDumb:
+        if self._matcher is not None:
             self._devices = kwargs.pop("devices")
             tlist = [self._name] + [d.get_name() for d in self._devices]
             tlist = [x for x in tlist if x is not None]
@@ -741,38 +742,13 @@ class Component:
         if name == self._name:
             return False
 
-        for device in component._devices:
-            if device.get_name() is not None:
-                for c in self._components:
-                    if device.get_name() == c.get_name():
-                        assert False
-                for c in self._components:
-                    for d in c._devices:
-                        if device.get_name() == d.get_name():
-                            assert False
-                for d in self._devices:
-                    if device.get_name() == d.get_name():
-                        assert False
-
-
-
-        # name duplication check
-        if name is not None and self._parent is not None:
-            for c in self._components:
-                if component.get_name() == c.get_name():
-                    assert False
-            for c in self._components:
-                for d in c._devices:
-                    if component.get_name() == d.get_name():
-                        assert False
-            for d in self._devices:
-                if component.get_name() == d.get_name():
-                    assert False
-
+        oldName = self._name
         self._name = name
+        if _Util.hasDuplicateNames(self):
+            self._name = oldName
+            assert False
 
-
-
+        return True
 
     def __setComponentType(self, component_type):
         assert isinstance(self._componentType, ComponentType)

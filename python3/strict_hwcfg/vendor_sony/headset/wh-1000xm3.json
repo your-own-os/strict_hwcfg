@@ -2,7 +2,7 @@
     "component_type": "headset",
     "is_peripheral": true,
     "is_removable": true,
-    "match": "[bluetooth] NAME=='WH-1000XM3'",
+    "matcher": "[bluetooth] NAME=='WH-1000XM3'",
     "match_by_id": "[bluetooth] NAME=='WH-1000XM3', MAC_ADDRESS=='%id%'",
     "match_by_connector": "[bluetooth] NAME=='WH-1000XM3', CONNECTOR_ID=='%connector-id%'",
     "devices": [

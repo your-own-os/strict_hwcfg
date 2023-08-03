@@ -628,6 +628,9 @@ class Component:
             ret.append(d)
         return ret
 
+    def get_all_devices(self):
+        return self._devices
+
     def is_peripheral(self):
         return self._bPeripheral
 
@@ -934,6 +937,50 @@ class Device:
             assert self._parent is None
             return False
 
+
+class _Util:
+
+    @staticmethod
+    def hasDuplicateNames(obj):
+
+        def _getNameListMachine(obj):
+            tlist = [obj.get_name()]
+            for c in obj.get_all_components():
+                tlist += [c.get_name()] + [d.get_name() for d in c.get_all_devices()]
+            for d in obj.get_all_devices:
+                tlist += [d.get_name()]
+            tlist += [component.get_name()] + [d.get_name() for d in component.get_all_devices()]
+            return tlist
+
+        def _getNameListComponent(obj):
+            tlist = [obj.get_name()]
+            for d in obj.get_all_devices:
+                tlist += [d.get_name()]
+            return tlist
+
+        if isinstance(obj, Machine):
+            tlist = _getNameListMachine(obj)
+        elif isinstance(obj, Component):
+            if obj._parent is not None:
+                tlist = _getNameListMachine(obj._parent)
+            else:
+                tlist = _getNameListComponent(obj)
+        elif isinstance(obj, Device):
+            if obj._parent is not None:
+                if obj._parent._parent is not None:
+                    tlist = _getNameListMachine(obj._parent._parent)
+                else:
+                    tlist = _getNameListComponent(obj._parent)
+            else:
+                return False
+        else:
+            assert False
+
+        tlist = [x for x in tlist if x is not None]
+        return len(set(tlist)) == len(tlist)
+
+    @staticmethod
+    def hasDuplicateMatchers(obj):
 
 
 

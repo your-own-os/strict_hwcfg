@@ -654,40 +654,6 @@ class Component:
         else:
             return self._defaultOfflineReason
 
-    def add_rules_to_matcher(self):
-        assert False
-        # FIXME: record to file
-    
-    def reset_matcher(self):
-        self._matcher = self._defaultMatcher.copy()
-        # FIXME: record to file
-
-    def set_default_offline_reason(self, value, pre_ready=True):
-        assert self.__ready()
-        self.__setDefaultOfflineReason(value)
-        # FIXME: record to file
-
-    def set_serial(self, value):
-        self._serial = value
-        # FIXME: record to file
-
-    def set_peripheral(self, value):
-        self._bPeripheral = value
-        # FIXME: record to file
-
-    def set_seat(self, seat_name):
-        # FIXME
-        assert False
-
-    def set_name(self, name):
-        assert self.__ready()
-        self.__setName(name)
-        # FIXME: record to file
-
-    def get_match_rules(self):
-        assert self.__ready()
-        assert self._matchRules
-
     def get_kernel_config(self, operation):
         assert self.__ready()
         if operation == KernelConfigType.DISABLE:
@@ -704,66 +670,74 @@ class Component:
     def get_lmsensors_config_file(self):
         assert self._parent is not None and self._parent._ready
 
-    def _setName(self, name):
-        assert not self.__ready()
-        self.__setName(name)
+    def add_rules_to_matcher(self):
+        assert False
+        # FIXME: record to file
 
-    def _setComponentType(self, component_type):
-        assert not self.__ready()
-        self.__setComponentType(component_type)
+    def reset_matcher(self):
+        assert False
+        self._matcher = self._defaultMatcher.copy()
+        # FIXME: record to file
 
-    def _setManufactureInfo(self, vendor, model, block, serial):
-        assert not self.__ready()
-        self.__setManufactureInfo(vendor, model, block, serial)
+    def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
+        assert isinstance(reason, OfflineReason)
+        assert self.__readyCheck(pre_ready_call)
 
-    def _setDefaultOfflineReason(self, offline_reason):
-        assert not self.__ready()
-        self.__setDefaultOfflineReason(offline_reason)
+        if offline_reason == self._defaultOfflineReason:
+            return
+        self._defaultOfflineReason = offline_reason
 
-    def _setPerpheral(self, value):
-        assert not self.__ready()
-        self.__setPerpheral(value)
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
 
-    def __setName(self, name):
-        if name == self._name:
-            return False
+    def set_serial(self, serial, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
 
-        oldName = self._name
-        self._name = name
-        if _Util.hasDuplicateNames(self):
-            self._name = oldName
-            assert False
+        if serial == self._serial:
+            return
+        self._serial = serial
 
-        return True
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
 
-    def __setComponentType(self, component_type):
-        assert isinstance(self._componentType, ComponentType)
-        self._componentType = component_type
+    def set_peripheral(self, value, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
 
-    def __setManufactureInfo(self, vendor, model, block, serial):
-        self._vendor = vendor
-        self._model = model
-        self._block = block
-        self._serialNumber = serial
-
-        if self._vendor is not None:
-            assert self._vendor in Handy.getVendorNames()
-            assert self._model is not None
-        else:
-            assert self._model is None
-            assert self._block is None
-            assert self._serialNumber is None
-
-    def __setPerpheral(self, value):
-        # FIXME: add check
+        if value == self._bPeripheral:
+            return
         self._bPeripheral = value
 
-    def __setDefaultOfflineReason(self, reason):
-        assert isinstance(reason, OfflineReason)
-        self._defaultOfflineReason = reason
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
+    def set_seat(self, seat_name, pre_ready_call=False):
+        # FIXME
+        assert False
+
+    def set_name(self, name, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        if name == self._name:
+            return
+        self._name = name
+
+        assert not _Util.hasDuplicateNames(self)
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
 
     def __ready(self):
         return self._parent is not None and self._parent._ready
+
+    def __readyCheck(self, pre_ready_call):
+        if pre_ready_call:
+            return self.__ready()
+        else:
+            return not self.__ready()
 
 
 class Device:

@@ -135,17 +135,20 @@ class VendorPluginSimple(VendorPlugin):
 
         devList = []
         for d in data.pop("devices", []):
-            obj = Device(None, None, None, d.pop("device_type"), d.pop("matcher", None))
+            if "vendor" in d:
+                obj = Handy.getVendorModule(d.pop("vendor")).device_get(d.pop("model"), d.pop("block", None))
+            else:
+                obj = Device(None, None, None, d.pop("device_type"), d.pop("matcher", None))
             if "default_offline_reason" in d:
-                obj.set_default_offline_reason(d.pop("default_offline_reason"))
+                obj.set_default_offline_reason(d.pop("default_offline_reason"), pre_ready_call=True)
             assert len(d) == 0
             devList.append(obj)
 
         ret = Component(self._id, model, block, data.pop("component_type"), devList, data.pop("matcher", None))
         if "is_peripheral" in data:
-            ret.set_peripheral(data.pop("is_peripheral"))
+            ret.set_peripheral(data.pop("is_peripheral"), pre_ready_call=True)
         if "default_offline_reason" in data:
-            ret.set_default_offline_reason(data.pop("default_offline_reason"))
+            ret.set_default_offline_reason(data.pop("default_offline_reason"), pre_ready_call=True)
 
         assert len(data) == 0
         return ret

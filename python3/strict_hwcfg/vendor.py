@@ -136,8 +136,8 @@ class VendorPluginSimple(VendorPlugin):
 
         ret = Component()
         ret._setComponentType(data.pop("component_type"))
-        ret._setPeripheral(data.pop("is_peripheral", False))
         ret._setMatcher(data.pop("matcher", None))
+        ret._setPeripheral(data.pop("is_peripheral", False))
         for d in data.pop("devices", []):
             obj = Device()
             obj._setDeviceType(d.pop("device_type"))
@@ -151,9 +151,24 @@ class VendorPluginSimple(VendorPlugin):
         assert False
 
     def device_get(self, model, block):
-        assert False
+        assert block is None
 
+        data = None
+        for fullfn in glob.glob(os.path.join(self._dir, '**/%s.json' % (model)), recursive=True):
+            with open(fullfn) as f:
+                tdata = json.load(f)
+                if "device_type" in tdata:
+                    data = tdata
+                    break
 
+        if data is None:
+            return None
+
+        obj = Device()
+        obj._setDeviceType(d.pop("device_type"))
+        obj._setMatcher(d.pop("matcher", None))
+        assert len(d) == 0
+        return obj
 
 
 def get_all_vendors():

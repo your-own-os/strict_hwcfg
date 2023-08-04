@@ -534,14 +534,14 @@ class Component:
         # write: No way to change "devices in this component"
         self._devices = devices
 
-        # read:  self.get_default_matcher()
+        # read:  self.get_default_matcher(), self.is_dumb()
         # write: No way to change default matcher
         self._defaultMatcher = defaultMatcher
         if self._defaultMatcher is None:
             # dumb component must have no devices
             assert len(self._devices) == 0
 
-        # read:  self.get_matcher(), self.is_dumb()
+        # read:  self.get_matcher()
         # write: self.add_rules_to_matcher(), self.reset_matcher()
         self._matcher = self._defaultMatcher
 
@@ -606,11 +606,11 @@ class Component:
             ret.append(d)
         return ret
 
-    def get_matcher(self):
-        return self._matcher
-
     def is_dumb(self):
         return self._defaultMatcher is None
+
+    def get_matcher(self):
+        return self._matcher
 
     def get_default_offline_reason(self):
         return self._defaultOfflineReason
@@ -660,19 +660,21 @@ class Component:
 
     def get_kernel_config(self, operation):
         assert self.__ready()
+        assert not self.is_dumb()
         if operation == KernelConfigType.DISABLE:
             return None
 
     def get_kernel_cmdline_paramter(self, operation):
         assert self.__ready()
-        assert self._udevMatch is not None
+        assert not self.is_dumb()
         if operation == KernelCmdlineParameterType.DISABLE:
             return None
         else:
             assert False
 
     def get_lmsensors_config_file(self):
-        assert self._parent is not None and self._parent._ready
+        assert self.__ready()
+        # FIXME
 
     def add_rules_to_matcher(self):
         assert False
@@ -746,127 +748,179 @@ class Component:
 
 class Device:
 
-    def __init__(self, **kwargs):
-        kwargs = kwargs.copy()
-
-        self._type = kwargs.pop("device_type")
-        assert isinstance(self._type, DeviceType)                              # we must have a device type
-
-        self._vendor = kwargs.pop("vendor", None)
-        self._model = kwargs.pop("model", None)
-        self._block = kwargs.pop("block", None)
+    def __init__(self, vendor, model, block, deviceType, defaultMatcher):
+        # read:  self.get_vendor(), self.get_model(), self.get_block()
+        # write: No way to change "manufacture of this device"
+        self._vendor = vendor
+        self._model = model
+        self._block = block
         if self._vendor is not None:
-            assert self._vendor in VendorUtil.getVendorNames()
             assert self._model is not None
         else:
             assert self._model is None
             assert self._block is None
 
-        self._name = kwargs.pop("name", None)
+        # read:  self.get_device_type()
+        # write: No way to change "type of this device"
+        self._deviceType = deviceType
+        assert self._deviceType is not None
 
-        self._bDumb = kwargs.pop("is_dumb", False)
-        self._bDisableable = kwargs.pop("is_disableable", False)
-        assert not (self._bDumb and self._bDisableable)                        # we can't disable a dumb component
+        # read:  self.get_default_matcher(), self.is_dumb()
+        # write: No way to change default matcher
+        self._defaultMatcher = defaultMatcher
 
-        self._disableType = kwargs.pop("disable_type", None)
-        if self._disableType is not None:
-            assert isinstance(self._disableType, DisableType)
-            assert self._bDisableable
+        # read:  self.get_matcher()
+        # write: self.add_rules_to_matcher(), self.reset_matcher()
+        self._matcher = self._defaultMatcher
 
-        self._udevMatch = kwargs.pop("udev_match", None)
+        # read:  self.get_default_offline_reason()
+        # write: self.set_default_offline_reason()
+        self._defaultOfflineReason = OfflineReason.REMOVED
 
-        assert len(kwargs) == 0
+        # read:  self.get_serial()
+        # write: self.set_serial()
+        self._serial = None
 
-        # this variable differentiates "po Device object" and "valid Device object"
+        # read:  self.get_name()
+        # write: self.set_name()
+        self._name = None
+
+        # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        #        Runtime properties, only "attached Device object" can do the above operations
+        # write: Runtime properties, not writable
+        pass
+
+        # read:  self.get_kernel_config(), self.get_kernel_cmdline_paramter(), self.get_lmsensors_config_file()
+        #        Runtime properties, only "attached Device object" can do the above operations
+        # write: Runtime properties, not writable
+        pass
+
+        # this variable differentiates "standalone Device object" and "attached Device object"
         self._parent = None
 
-    @property
-    def device_type(self):
-        return self._type
+        # last rite check
+        assert not Handy.hasDuplicateNames(self)
+        assert not Handy.hasDuplicateMatchers(self)
 
-    @property
-    def vendor(self):
+    def get_vendor(self):
         return self._vendor
 
-    @property
-    def model(self):
+    def get_model(self):
         return self._model
 
-    @property
-    def block(self):
+    def get_block(self):
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
-    @property
-    def name(self):
-        return self._name
+    def get_device_type(self):
+        return self._deviceType
 
     def is_dumb(self):
-        return self._bDumb
+        return self._defaultMatcher is None
 
-    def is_disableable(self):
-        return self._bDisableable
+    def get_matcher(self):
+        return self._matcher
+
+    def get_default_offline_reason(self):
+        return self._defaultOfflineReason
+
+    def get_serial(self):
+        return self._serial
+
+    def get_name(self):
+        return self._name
+
+    def is_online(self):
+        assert self.__ready()
+        if self.is_dumb():
+            return True
+        return self._bOnline
 
     def is_disabled(self):
-        assert self.is_disableable()
-        return self._disableType is not None
-
-    def get_disable_type(self):
-        assert self.is_disbled()
-        return self._disableType
-
-    def set_name(self):
         assert self.__ready()
-        # FIXME
-        assert False
+        if self.is_online():
+            return False
+        return self.get_offline_reason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER]
 
-    def get_udev_match(self):
+    def is_removed(self):
         assert self.__ready()
-        assert self._udevMatch is not None
-        return self._udevMatch
+        if self.is_online():
+            return False
+        return self.get_offline_reason() in [OfflineReason.REMOVED]
 
-    def get_udev_rule(self):
+    def get_offline_reason(self):
         assert self.__ready()
-        assert self._udevMatch is not None
-        # FIXME
+        assert not self.is_dumb()
+        assert not self._bOnline
+
+        if False:                                                           # FIXME
+            return OfflineReason.DISABLED_BY_KERNEL_CONFIG
+        elif False:                                                         # FIXME
+            return OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER
+        else:
+            return self._defaultOfflineReason
 
     def get_kernel_config(self, operation):
         assert self.__ready()
+        assert not self.is_dumb()
         if operation == KernelConfigType.DISABLE:
             return None
 
     def get_kernel_cmdline_paramter(self, operation):
         assert self.__ready()
-        if operation == KernelCmdlineParameterType.BLACKLIST:
+        assert not self.is_dumb()
+        if operation == KernelCmdlineParameterType.DISABLE:
             return None
         else:
             assert False
 
-    def _setName(self, name):
-        assert not self.__ready()
-        self.__setName(name)
+    def get_lmsensors_config_file(self):
+        assert self.__ready()
 
-    def _setManufactureInfo(self, vendor, model, block):
-        assert not self.__ready()
-        self.__setManufactureInfo(vendor, model, block)
+    def add_rules_to_matcher(self):
+        assert False
+        # FIXME: record to file
 
-    def _setDisableable(self, value):
-        assert not self.__ready()
-        self.__setDisableable(value)
+    def reset_matcher(self):
+        assert False
+        self._matcher = self._defaultMatcher.copy()
+        # FIXME: record to file
 
-    def __setName(self, name):
-        # FIXME: add check
+    def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
+        assert isinstance(reason, OfflineReason)
+        assert self.__readyCheck(pre_ready_call)
+
+        if offline_reason == self._defaultOfflineReason:
+            return
+        self._defaultOfflineReason = offline_reason
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
+    def set_serial(self, serial, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        if serial == self._serial:
+            return
+        self._serial = serial
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
+    def set_name(self, name, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        if name == self._name:
+            return
         self._name = name
 
-    def __setManufactureInfo(self, vendor, model, block):
-        # FIXME: add check
-        self._vendor = vendor
-        self._model = model
-        self._block = block
+        assert not _Util.hasDuplicateNames(self)
 
-    def __setDisableable(self, value):
-        # FIXME: add check
-        self._bDisableable = value
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
 
     def __ready(self):
         if isinstance(self._parent, Machine):
@@ -876,6 +930,12 @@ class Device:
         else:
             assert self._parent is None
             return False
+
+    def __readyCheck(self, pre_ready_call):
+        if pre_ready_call:
+            return self.__ready()
+        else:
+            return not self.__ready()
 
 
 class _Util:

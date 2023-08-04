@@ -530,12 +530,10 @@ class Component:
         self._componentType = componentType
         assert self._componentType is not None
 
-        # read:  self.get_devices()
-        # write: No way to change "devices in this component"
+        # read:  self.get_all_devices(), self.query_devices(), self.get_default_matcher(), self.is_dumb()
+        # write: self.to_dumb_component()
+        #        "dumb -> normal" is not supported
         self._devices = devices
-
-        # read:  self.get_default_matcher(), self.is_dumb()
-        # write: No way to change default matcher
         self._defaultMatcher = defaultMatcher
         if self._defaultMatcher is None:
             # dumb component must have no devices
@@ -676,6 +674,13 @@ class Component:
         assert self.__ready()
         # FIXME
 
+    def to_dumb_component(self):
+        assert self._defaultMatcher is not None
+
+        self._defaultMatcher = None
+        self._devices = []
+        self._matcher = None
+
     def add_rules_to_matcher(self):
         assert False
         # FIXME: record to file
@@ -766,7 +771,8 @@ class Device:
         assert self._deviceType is not None
 
         # read:  self.get_default_matcher(), self.is_dumb()
-        # write: No way to change default matcher
+        # write: self.to_dumb_device()
+        #        "dumb -> normal" is not supported
         self._defaultMatcher = defaultMatcher
 
         # read:  self.get_matcher()
@@ -876,6 +882,12 @@ class Device:
 
     def get_lmsensors_config_file(self):
         assert self.__ready()
+
+    def to_dumb_device(self):
+        assert self._defaultMatcher is not None
+
+        self._defaultMatcher = None
+        self._matcher = None
 
     def add_rules_to_matcher(self):
         assert False

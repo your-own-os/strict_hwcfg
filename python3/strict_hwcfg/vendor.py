@@ -118,7 +118,14 @@ class VendorPluginSimple(VendorPlugin):
         return None
 
     def component_probe(self, detected_components):
-        return None
+        matcherDict = {}                                # {matcher: (model, block)}
+        with open(os.path.join(self._dir, "component-matcher-cache.json")) as f:
+            matcherDict = json.load(f)
+
+        for 
+
+
+
 
     def component_get(self, model, block):
         assert block is None
@@ -138,13 +145,13 @@ class VendorPluginSimple(VendorPlugin):
             if "vendor" in d:
                 obj = Handy.getVendorModule(d.pop("vendor")).device_get(d.pop("model"), d.pop("block", None))
             else:
-                obj = Device(None, None, None, d.pop("device_type"), d.pop("matcher", None))
+                obj = Device(None, None, None, d.pop("device_type"), Matcher(d.pop("match_expr")) if "match_expr" in d else None)
             if "default_offline_reason" in d:
                 obj.set_default_offline_reason(d.pop("default_offline_reason"), pre_ready_call=True)
             assert len(d) == 0
             devList.append(obj)
 
-        ret = Component(self._id, model, block, data.pop("component_type"), devList, data.pop("matcher", None))
+        ret = Component(self._id, model, block, data.pop("component_type"), devList, Matcher(data.pop("match_expr")) if "match_expr" in data else None)
         if "is_peripheral" in data:
             ret.set_peripheral(data.pop("is_peripheral"), pre_ready_call=True)
         if "default_offline_reason" in data:
@@ -169,10 +176,7 @@ class VendorPluginSimple(VendorPlugin):
         if data is None:
             return None
 
-        obj = Device(self._id, model, block, d.pop("device_type"))
-
-        if "matcher" in d:
-            obj._setMatcher(d.pop("matcher"))
+        obj = Device(self._id, model, block, d.pop("device_type"), Matcher(d.pop("match_expr")) if "match_expr" in d else None)
 
         if "default_offline_reason" in d:
             obj._setDefaultOfflineReason(d.pop("default_offline_reason"))

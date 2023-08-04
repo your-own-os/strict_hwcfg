@@ -534,13 +534,15 @@ class Component:
         # write: No way to change "devices in this component"
         self._devices = devices
 
-        # read:  self.get_matcher(), self.is_dumb()
-        # write: self.add_rules_to_matcher(), self.reset_matcher()
-        #        No way to change default matcher which is initialized by vendor plugin
+        # read:  self.get_default_matcher()
+        # write: No way to change default matcher
         self._defaultMatcher = defaultMatcher
         if self._defaultMatcher is None:
             # dumb component must have no devices
             assert len(self._devices) == 0
+
+        # read:  self.get_matcher(), self.is_dumb()
+        # write: self.add_rules_to_matcher(), self.reset_matcher()
         self._matcher = self._defaultMatcher
 
         # read:  self.get_default_offline_reason()
@@ -645,40 +647,41 @@ class Component:
         assert not self.is_dumb()
         assert not self._bOnline
 
-        if False:
+        if False:                                                           # FIXME
             return OfflineReason.DISABLED_BY_KERNEL_CONFIG
-        elif False:
+        elif False:                                                         # FIXME
             return OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER
         else:
             return self._defaultOfflineReason
 
-    def set_name(self, name):
-        assert self.__ready()
-        self.__setName(name)
+    def add_rules_to_matcher(self):
+        assert False
+        # FIXME: record to file
+    
+    def reset_matcher(self):
+        self._matcher = self._defaultMatcher.copy()
         # FIXME: record to file
 
-    def set_component_type(self, component_type):
+    def set_default_offline_reason(self, value, pre_ready=True):
         assert self.__ready()
-        self.__setComponentType(component_type)
+        self.__setDefaultOfflineReason(value)
         # FIXME: record to file
 
-    def set_manufacture_info(self, vendor, model, block, serial):
-        assert self.__ready()
-        self.__setManufactureInfo(vendor, model, block, serial)
+    def set_serial(self, value):
+        self._serial = value
         # FIXME: record to file
 
     def set_peripheral(self, value):
-        assert self.__ready()
-        self.__setPerpheral(value)
+        self._bPeripheral = value
         # FIXME: record to file
 
     def set_seat(self, seat_name):
         # FIXME
         assert False
 
-    def set_default_offline_reason(self, offline_reason):
+    def set_name(self, name):
         assert self.__ready()
-        self.__setDefaultOfflineReason(offline_reason)
+        self.__setName(name)
         # FIXME: record to file
 
     def get_match_rules(self):

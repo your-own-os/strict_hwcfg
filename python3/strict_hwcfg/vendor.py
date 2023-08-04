@@ -134,16 +134,26 @@ class VendorPluginSimple(VendorPlugin):
         if data is None:
             return None
 
-        ret = Component()
-        ret._setComponentType(data.pop("component_type"))
-        ret._setMatcher(data.pop("matcher", None))
-        ret._setPeripheral(data.pop("is_peripheral", False))
+        ret = Component(self._id, model, block, data.pop("component_type"))
+
+        if "matcher" in data:
+            ret._setMatcher(data.pop("matcher"))
+
+        if "is_peripheral" in data:
+            ret._setPeripheral(data.pop("is_peripheral"))
+
+        if "default_offline_reason" in data:
+            ret._setDefaultOfflineReason(data.pop("default_offline_reason"))
+
         for d in data.pop("devices", []):
-            obj = Device()
-            obj._setDeviceType(d.pop("device_type"))
-            obj._setMatcher(d.pop("matcher", None))
+            obj = Device(None, None, None, d.pop("device_type"))
+            if "matcher" in d:
+                obj._setMatcher(d.pop("matcher"))
+            if "default_offline_reason" in d:
+                obj._setDefaultOfflineReason(d.pop("default_offline_reason"))
             assert len(d) == 0
             ret._addDevice(obj)
+
         assert len(data) == 0
         return ret
 
@@ -164,9 +174,14 @@ class VendorPluginSimple(VendorPlugin):
         if data is None:
             return None
 
-        obj = Device()
-        obj._setDeviceType(d.pop("device_type"))
-        obj._setMatcher(d.pop("matcher", None))
+        obj = Device(self._id, model, block, d.pop("device_type"))
+
+        if "matcher" in d:
+            obj._setMatcher(d.pop("matcher"))
+
+        if "default_offline_reason" in d:
+            obj._setDefaultOfflineReason(d.pop("default_offline_reason"))
+
         assert len(d) == 0
         return obj
 

@@ -516,6 +516,19 @@ class Component:
     def __init__(self, **kwargs):
         kwargs = kwargs.copy()
 
+        # read:  self.get_vendor(), self.get_model(), self.get_block()
+        # write: self.set_manufacture_info()
+        #        Only "attached Component object" can do write operation
+        if True:
+            vendor = kwargs.pop("vendor", None)
+            model = kwargs.pop("model", None)
+            block = kwargs.pop("block", None)
+            self.__setManufactureInfo(vendor, model, block)                             # FIXME: we use it here for convenince
+
+        # read:  self.get_serial()
+        # write: self.set_serial()
+        self._serial = None
+
         # read:  self.get_matcher(), self.is_dumb()
         # write: self.add_rules_to_matcher(), self.reset_matcher()
         self._matcher = kwargs.pop("matcher", None)
@@ -532,16 +545,6 @@ class Component:
         #        Only "attached Component object" can do write operation
         self._componentType = kwargs.pop("component_type", None)
         assert isinstance(self._componentType, ComponentType)                                   # component type is not optional
-
-        # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
-        # write: self.set_manufacture_info()
-        #        Only "attached Component object" can do write operation
-        if True:
-            vendor = kwargs.pop("vendor", None)
-            model = kwargs.pop("model", None)
-            block = kwargs.pop("block", None)
-            serial = kwargs.pop("serial", None)
-            self.__setManufactureInfo(vendor, model, block, serial)                             # FIXME: we use it here for convenince
 
         # read:  self.get_devices()
         # write: No way to change "devices of this component"

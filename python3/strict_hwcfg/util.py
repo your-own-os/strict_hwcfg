@@ -26,6 +26,11 @@ import subprocess
 
 class Util:
 
+    @staticmethod
+    def filenameRemoveExt(filename):
+        # FIXME
+        return filename.replace(".json", "")
+
     _dmiDecodeCache = dict()
 
     @classmethod

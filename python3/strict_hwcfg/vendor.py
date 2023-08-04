@@ -81,6 +81,81 @@ class VendorPlugin:
         pass
 
 
+class VendorPluginSimple(VendorPlugin):
+
+    def __init__(self, vendor_dir):
+        self._dir = vendor_dir
+
+        self._id = None
+        self._name = None
+        with open(os.path.join(self._dir, "vendor.json")) as f:
+            data = json.load(f)
+            self._id = data["id"]
+            self._name = data["name"]
+
+    def get_id(self):
+        return self._id
+
+    def get_name(self):
+        return self._name
+
+    def get_all_products(self):
+        ret = []
+        for fullfn in glob.glob(os.path.join(self._dir, '**/*.json'), recursive=True):
+            tlist = Util.filenameRemoveExt(os.path.basename(fullfn)).split(".")
+            if len(tlist) == 2:
+                ret.append((tlist[0], tlist[1]))
+            elif len(tlist) == 1:
+                ret.append((tlist[0], None))
+            else:
+                assert False
+        return ret
+
+    def machine_detect(self):
+        return None
+
+    def machine_get(self, model, block):
+        return None
+
+    def component_probe(self, detected_components):
+        return None
+
+    def component_get(self, model, block):
+        assert block is None
+
+        data = None
+        for fullfn in glob.glob(os.path.join(self._dir, '**/%s.json' % (model)), recursive=True):
+            with open(fullfn) as f:
+                tdata = json.load(f)
+                if "component_type" in tdata:
+                    data = tdata
+                    break
+
+        if data is None:
+            return None
+
+        ret = Component()
+        ret._setComponentType(data.pop("component_type"))
+        ret._setPeripheral(data.pop("is_peripheral", False))
+        ret._setMatcher(data.pop("matcher", None))
+        for d in data.pop("devices", []):
+            obj = Device()
+            obj._setDeviceType(d.pop("device_type"))
+            obj._setMatcher(d.pop("matcher", None))
+            assert len(d) == 0
+            ret._addDevice(obj)
+        assert len(data) == 0
+        return ret
+
+    def device_detect(self, device):
+        assert False
+
+    def device_get(self, model, block):
+        assert False
+
+
+
+
 def get_all_vendors():
     ret = []
     for vendorModName in VendorUtil.getVendorModuleNames():

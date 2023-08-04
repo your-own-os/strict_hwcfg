@@ -1,10 +1,6 @@
 {
     "component_type": "headset",
     "is_peripheral": true,
-    "match_expr": [
-        "bluetooth{NAME}=='WH-1000XM3'"
-    ],
-    "id_expr": "bluetooth{MAC_ADDRESS}",
     "devices": [
         {
             "device_type": "loudspeaker"
@@ -14,10 +10,15 @@
         },
         {
             "device_type": "input",
-            "match_expr": [
+            "instance_match_expression": [
                 "udev_env{NAME}=='WH-1000XM3 (AVRCP)'",
-                "udev_env{PHYS}==component.bluetooth{MAC_ADDRESS}"
+                "udev_env{PHYS}==component.id"
             ]
         }
-    ]
+    ],
+    "product_match_expression": [
+        "bluetooth{NAME}=='WH-1000XM3'"
+    ],
+    "instance_id_expression": "bluetooth{MAC_ADDRESS}",
+    "model_name": "WH-1000XM3"
 }

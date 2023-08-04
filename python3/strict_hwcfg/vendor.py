@@ -90,8 +90,8 @@ class VendorPluginSimple(VendorPlugin):
         self._name = None
         with open(os.path.join(self._dir, "vendor.json")) as f:
             data = json.load(f)
-            self._id = data["id"]
-            self._name = data["name"]
+            self._id = data["vendor_id"]
+            self._name = data["vendor_name"]
 
     def get_id(self):
         return self._id

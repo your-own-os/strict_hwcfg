@@ -578,6 +578,10 @@ class Component:
         # this variable differentiates "standalone Component object" and "attached Component object"
         self._parent = None
 
+        # last rite check
+        assert not Handy.hasDuplicateNames(self)
+        assert not Handy.hasDuplicateMatchers(self)
+
     def get_vendor(self):
         return self._vendor
 
@@ -918,7 +922,41 @@ class _Util:
     @staticmethod
     def hasDuplicateMatchers(obj):
 
+        def _getMatcherListMachine(obj):
+            tlist = [obj.get_matcher()]
+            for c in obj.get_all_components():
+                tlist += [c.get_matcher()] + [d.get_matcher() for d in c.get_all_devices()]
+            for d in obj.get_all_devices:
+                tlist += [d.get_matcher()]
+            tlist += [component.get_matcher()] + [d.get_matcher() for d in component.get_all_devices()]
+            return tlist
 
+        def _getMatcherListComponent(obj):
+            tlist = [obj.get_matcher()]
+            for d in obj.get_all_devices:
+                tlist += [d.get_matcher()]
+            return tlist
+
+        if isinstance(obj, Machine):
+            tlist = _getMatcherListMachine(obj)
+        elif isinstance(obj, Component):
+            if obj._parent is not None:
+                tlist = _getMatcherListMachine(obj._parent)
+            else:
+                tlist = _getMatcherListComponent(obj)
+        elif isinstance(obj, Device):
+            if obj._parent is not None:
+                if obj._parent._parent is not None:
+                    tlist = _getMatcherListMachine(obj._parent._parent)
+                else:
+                    tlist = _getMatcherListComponent(obj._parent)
+            else:
+                return False
+        else:
+            assert False
+
+        tlist = [x for x in tlist if x is not None]
+        return len(set(tlist)) == len(tlist)
 
 
 """

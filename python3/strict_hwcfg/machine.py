@@ -514,9 +514,8 @@ class Machine:
 class Component:
 
     def __init__(self, vendor, model, block, componentType, devices, matcher):
-
-        # read:        self.get_vendor(), self.get_model(), self.get_block()
-        # write:       No way to change "manufacture of this component"
+        # read:  self.get_vendor(), self.get_model(), self.get_block()
+        # write: No way to change "manufacture of this component"
         self._vendor = vendor
         self._model = model
         self._block = block
@@ -526,17 +525,18 @@ class Component:
             assert self._model is None
             assert self._block is None
 
-        # read:        self.get_component_type()
-        # write:       No way to change "type of this component"
+        # read:  self.get_component_type()
+        # write: No way to change "type of this component"
         self._componentType = componentType
         assert self._componentType is not None
 
-        # read:        self.get_devices()
-        # write:       No way to change "devices in this component"
+        # read:  self.get_devices()
+        # write: No way to change "devices in this component"
         self._devices = devices
 
         # read:  self.get_matcher(), self.is_dumb()
         # write: self.add_rules_to_matcher(), self.reset_matcher()
+        #        No way to change default matcher which is initialized by vendor plugin
         self._defaultMatcher = matcher
         self._matcher = self._defaultMatcher
         if self._defaultMatcher is not None:
@@ -545,61 +545,33 @@ class Component:
             # dumb component should have no devices
             assert self._devices is None
 
-
-
-
-
-
         # read:  self.get_serial()
         # write: self.set_serial()
         self._serial = None
 
         # read:  self.get_name()
         # write: self.set_name()
-        #        Only "attached Component object" can do write operation
-        self._name = kwargs.pop("name", None)
+        self._name = None
 
         # read:  self.is_peripheral()
         # write: self.set_peripheral()
-        #        Only "attached Component object" can do write operation
-        self._bPeripheral = kwargs.pop("is_peripheral", False)
-        assert self._bPeripheral is not None
+        self._bPeripheral = False
 
         # read:  self.get_seat()
         # write: self.set_seat()
-        #        Only "attached Component object" can do write operation
         pass
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Only "attached Component object" can do the above operations
-        #        FIXME: online status is realtime?
+        #        Only "attached Component object" can do the above operations, they are runtime properties
         # write: self.set_default_offline_reason()
-        #        Only "attached Component object" can do write operation
-        if not self._bDumb:
-            self._bOnline = kwargs.pop("is_online")
-            assert self._bOnline is not None
-            self._defaultOfflineReason = kwargs.pop("default_offline_reason", OfflineReason.REMOVED)
-            assert isinstance(self._defaultOfflineReason, OfflineReason)
-        else:
-            # dumb component is always online
-            assert "is_online" not in kwargs
-            assert "default_offline_reason" not in kwargs
+        #        Runtime properties are of course not writable
+        if self._defaultMatcher is not None:
+            self._defaultOfflineReason = OfflineReason.REMOVED
 
-        # read:  self.get_match_rules(), self.get_kernel_config(), self.get_kernel_cmdline_paramter(), self.get_lmsensors_config_file()
-        # write: No way to change match rules of this component
-        if not self._bDumb:
-            self._matchRules = kwargs.pop("match_rules")
-            assert self._matchRules is not None
-            tlist = [self._matchRules] + [d.get_match_rules() for d in self._devices if not d.is_dumb() and d.get_name() is not None]
-            assert len(set(tlist)) == len(tlist)                                                # no duplicate match rules for devices with names
-        else:
-            # dumb component should have no match rules
-            assert "match_rules" not in kwargs
-
-        # FIXME
-        self._connectedOn = kwargs.pop("connected_on", None)
-
-        assert len(kwargs) == 0
+        # read:  self.get_kernel_config(), self.get_kernel_cmdline_paramter(), self.get_lmsensors_config_file()
+        #        Only "attached Component object" can do the above operations, they are runtime properties
+        # write: Runtime properties are of course not writable
+        pass
 
         # this variable differentiates "standalone Component object" and "attached Component object"
         self._parent = None

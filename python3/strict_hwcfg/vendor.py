@@ -138,7 +138,7 @@ class VendorPluginSimple(VendorPlugin):
             for d in data.pop("devices", []):
                 obj = Device(None, None, None, d.pop("device_type"), d.pop("matcher", None))
                 if "default_offline_reason" in d:
-                    obj._setDefaultOfflineReason(d.pop("default_offline_reason"))
+                    obj.set_default_offline_reason(d.pop("default_offline_reason"))
                 assert len(d) == 0
                 devList.append(obj)
         else:
@@ -146,9 +146,9 @@ class VendorPluginSimple(VendorPlugin):
 
         ret = Component(self._id, model, block, data.pop("component_type"), devList, data.pop("matcher", None))
         if "is_peripheral" in data:
-            ret._setPeripheral(data.pop("is_peripheral"))
+            ret.set_peripheral(data.pop("is_peripheral"))
         if "default_offline_reason" in data:
-            ret._setDefaultOfflineReason(data.pop("default_offline_reason"))
+            ret.set_default_offline_reason(data.pop("default_offline_reason"))
 
         assert len(data) == 0
         return ret

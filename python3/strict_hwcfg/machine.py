@@ -513,7 +513,7 @@ class Machine:
 
 class Component:
 
-    def __init__(self, vendor, model, block, componentType, devices, matcher):
+    def __init__(self, vendor, model, block, componentType, devices, defaultMatcher):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this component"
         self._vendor = vendor
@@ -537,21 +537,19 @@ class Component:
         # read:  self.get_matcher(), self.is_dumb()
         # write: self.add_rules_to_matcher(), self.reset_matcher()
         #        No way to change default matcher which is initialized by vendor plugin
-        self._defaultMatcher = matcher
+        self._defaultMatcher = defaultMatcher
+        if self._defaultMatcher is None:
+            # dumb component must have no devices
+            assert len(self._devices) == 0
         self._matcher = self._defaultMatcher
-        if self._defaultMatcher is not None:
-            assert isinstance(self._devices, list)
-        else:
-            # dumb component should have no devices
-            assert self._devices is None
+
+        # read:  self.get_default_offline_reason()
+        # write: self.set_default_offline_reason()
+        self._defaultOfflineReason = OfflineReason.REMOVED
 
         # read:  self.get_serial()
         # write: self.set_serial()
         self._serial = None
-
-        # read:  self.get_name()
-        # write: self.set_name()
-        self._name = None
 
         # read:  self.is_peripheral()
         # write: self.set_peripheral()
@@ -561,26 +559,22 @@ class Component:
         # write: self.set_seat()
         pass
 
+        # read:  self.get_name()
+        # write: self.set_name()
+        self._name = None
+
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Only "attached Component object" can do the above operations, they are runtime properties
-        # write: self.set_default_offline_reason()
-        #        Runtime properties are of course not writable
-        if self._defaultMatcher is not None:
-            self._defaultOfflineReason = OfflineReason.REMOVED
+        #        Runtime properties, only "attached Component object" can do the above operations
+        # write: Runtime properties, not writable
+        pass
 
         # read:  self.get_kernel_config(), self.get_kernel_cmdline_paramter(), self.get_lmsensors_config_file()
-        #        Only "attached Component object" can do the above operations, they are runtime properties
-        # write: Runtime properties are of course not writable
+        #        Runtime properties, only "attached Component object" can do the above operations
+        # write: Runtime properties, not writable
         pass
 
         # this variable differentiates "standalone Component object" and "attached Component object"
         self._parent = None
-
-    def get_name(self):
-        return self._name
-
-    def get_component_type(self):
-        return self._componentType
 
     def get_vendor(self):
         return self._vendor
@@ -592,13 +586,13 @@ class Component:
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
-    def get_serial(self):
-        return self._serialNumber
+    def get_component_type(self):
+        return self._componentType
 
-    def is_dumb(self):
-        return self._bDumb
+    def get_all_devices(self):
+        return self._devices
 
-    def get_devices(self, include_disabled=False):
+    def query_devices(self, include_disabled=False):
         ret = []
         for d in self._devices:
             if not include_disabled and d.is_disabled():
@@ -606,8 +600,17 @@ class Component:
             ret.append(d)
         return ret
 
-    def get_all_devices(self):
-        return self._devices
+    def get_matcher(self):
+        return self._matcher
+
+    def is_dumb(self):
+        return self._defaultMatcher is None
+
+    def get_default_offline_reason(self):
+        return self._defaultOfflineReason
+
+    def get_serial(self):
+        return self._serialNumber
 
     def is_peripheral(self):
         return self._bPeripheral
@@ -615,6 +618,9 @@ class Component:
     def get_seat(self):
         # FIXME
         return None
+
+    def get_name(self):
+        return self._name
 
     def is_online(self):
         assert self.__ready()

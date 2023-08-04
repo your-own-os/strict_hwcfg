@@ -133,16 +133,13 @@ class VendorPluginSimple(VendorPlugin):
         if data is None:
             return None
 
-        if "devices" in data:
-            devList = []
-            for d in data.pop("devices", []):
-                obj = Device(None, None, None, d.pop("device_type"), d.pop("matcher", None))
-                if "default_offline_reason" in d:
-                    obj.set_default_offline_reason(d.pop("default_offline_reason"))
-                assert len(d) == 0
-                devList.append(obj)
-        else:
-            devList = None
+        devList = []
+        for d in data.pop("devices", []):
+            obj = Device(None, None, None, d.pop("device_type"), d.pop("matcher", None))
+            if "default_offline_reason" in d:
+                obj.set_default_offline_reason(d.pop("default_offline_reason"))
+            assert len(d) == 0
+            devList.append(obj)
 
         ret = Component(self._id, model, block, data.pop("component_type"), devList, data.pop("matcher", None))
         if "is_peripheral" in data:

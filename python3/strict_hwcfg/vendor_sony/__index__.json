@@ -1,0 +1,14 @@
+{
+    "vendor_id": "sony",
+    "vendor_name": "Sony",
+    "products": {
+        "wh-1000xm3": {
+            "": {
+                "model_name": "WH-1000XM3",
+                "component_type": "headset",
+                "module": "vendor_sony.headset.wh_1000xm3"
+            }
+        }
+    }
+
+}

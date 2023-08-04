@@ -513,7 +513,7 @@ class Machine:
 
 class Component:
 
-    def __init__(self, vendor, model, block, componentType, devices, defaultMatcher):
+    def __init__(self, vendor, model, block, componentType, straits=[], devices=[]):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this component"
         self._vendor = vendor
@@ -530,18 +530,15 @@ class Component:
         self._componentType = componentType
         assert self._componentType is not None
 
-        # read:  self.get_all_devices(), self.query_devices(), self.get_default_matcher(), self.is_dumb()
-        # write: self.to_dumb_component()
-        #        "dumb -> normal" is not supported
-        self._devices = devices
-        self._defaultMatcher = defaultMatcher
-        if self._defaultMatcher is None:
-            # dumb component must have no devices
-            assert len(self._devices) == 0
+        # read:  self.get_straits(), self.is_dumb()
+        # write: No way to change "straits of this component"
+        self._straits = straits
 
-        # read:  self.get_matcher()
-        # write: self.add_rules_to_matcher(), self.reset_matcher()
-        self._matcher = self._defaultMatcher
+        # read:  self.get_all_devices(), self.get_devices()
+        # write: No way to change "devices of this component"
+        self._devices = devices
+        if len(self._straits) == 0:
+            assert len(self._devices) == 0
 
         # read:  self.get_default_offline_reason()
         # write: self.set_default_offline_reason()
@@ -564,16 +561,16 @@ class Component:
         self._name = None
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Runtime properties, only "attached Component object" can do the above operations
+        #        Runtime properties, only "ready" state can do the above operations
         # write: Runtime properties, not writable
         pass
 
         # read:  self.get_kernel_config(), self.get_kernel_cmdline_paramter(), self.get_lmsensors_config_file()
-        #        Runtime properties, only "attached Component object" can do the above operations
+        #        Runtime properties, only "ready" state can do the above operations
         # write: Runtime properties, not writable
         pass
 
-        # this variable differentiates "standalone Component object" and "attached Component object"
+        # this variable differentiates "pre-ready" state and "ready" state
         self._parent = None
 
         # last rite check
@@ -593,22 +590,22 @@ class Component:
     def get_component_type(self):
         return self._componentType
 
+    def get_straits(self):
+        return self._straits
+
+    def is_dumb(self):
+        return len(self._straits) == 0
+
     def get_all_devices(self):
         return self._devices
 
-    def query_devices(self, include_disabled=False):
+    def get_devices(self, include_disabled=False):
         ret = []
         for d in self._devices:
             if not include_disabled and d.is_disabled():
                 continue
             ret.append(d)
         return ret
-
-    def is_dumb(self):
-        return self._defaultMatcher is None
-
-    def get_matcher(self):
-        return self._matcher
 
     def get_default_offline_reason(self):
         return self._defaultOfflineReason
@@ -636,7 +633,7 @@ class Component:
         assert self.__ready()
         if self.is_online():
             return False
-        return self.get_offline_reason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER]
+        return self.get_offline_reason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def is_removed(self):
         assert self.__ready()
@@ -653,6 +650,8 @@ class Component:
             return OfflineReason.DISABLED_BY_KERNEL_CONFIG
         elif False:                                                         # FIXME
             return OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER
+        elif False:                                                         # FIXME
+            return OfflineReason.DISABLED_BY_USERSPACE_CONFIG
         else:
             return self._defaultOfflineReason
 
@@ -673,22 +672,6 @@ class Component:
     def get_lmsensors_config_file(self):
         assert self.__ready()
         # FIXME
-
-    def to_dumb_component(self):
-        assert self._defaultMatcher is not None
-
-        self._defaultMatcher = None
-        self._devices = []
-        self._matcher = None
-
-    def add_rules_to_matcher(self):
-        assert False
-        # FIXME: record to file
-
-    def reset_matcher(self):
-        assert False
-        self._matcher = self._defaultMatcher.copy()
-        # FIXME: record to file
 
     def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
         assert isinstance(reason, OfflineReason)
@@ -753,7 +736,7 @@ class Component:
 
 class Device:
 
-    def __init__(self, vendor, model, block, deviceType, defaultMatcher):
+    def __init__(self, vendor, model, block, deviceType, straits=[]):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this device"
         self._vendor = vendor
@@ -770,14 +753,9 @@ class Device:
         self._deviceType = deviceType
         assert self._deviceType is not None
 
-        # read:  self.get_default_matcher(), self.is_dumb()
-        # write: self.to_dumb_device()
-        #        "dumb -> normal" is not supported
-        self._defaultMatcher = defaultMatcher
-
-        # read:  self.get_matcher()
-        # write: self.add_rules_to_matcher(), self.reset_matcher()
-        self._matcher = self._defaultMatcher
+        # read:  self.get_straits(), self.is_dumb()
+        # write: No way to change "straits of this component"
+        self._straits = straits
 
         # read:  self.get_default_offline_reason()
         # write: self.set_default_offline_reason()
@@ -821,11 +799,11 @@ class Device:
     def get_device_type(self):
         return self._deviceType
 
-    def is_dumb(self):
-        return self._defaultMatcher is None
+    def get_straits(self):
+        return self._straits
 
-    def get_matcher(self):
-        return self._matcher
+    def is_dumb(self):
+        return len(self._straits) == 0
 
     def get_default_offline_reason(self):
         return self._defaultOfflineReason
@@ -882,21 +860,6 @@ class Device:
 
     def get_lmsensors_config_file(self):
         assert self.__ready()
-
-    def to_dumb_device(self):
-        assert self._defaultMatcher is not None
-
-        self._defaultMatcher = None
-        self._matcher = None
-
-    def add_rules_to_matcher(self):
-        assert False
-        # FIXME: record to file
-
-    def reset_matcher(self):
-        assert False
-        self._matcher = self._defaultMatcher.copy()
-        # FIXME: record to file
 
     def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
         assert isinstance(reason, OfflineReason)

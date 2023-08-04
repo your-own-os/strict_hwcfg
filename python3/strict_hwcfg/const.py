@@ -74,11 +74,16 @@ class DeviceType(enum.Enum):
 
     MALE_CONNECTOR_USB_2_0 = enum.auto()
     MALE_CONNECTOR_USB_3_0 = enum.auto()
-    MALE_CONNECTOR_HDMI_1_4 = enum.auto()
-
     FEMALE_CONNECTOR_USB_2_0 = enum.auto()          # we can have male_connector, female_connector and combo_connector
     FEMALE_CONNECTOR_USB_3_0 = enum.auto()          # we think there's no standalone cable, cable must be part of a component, so that we can only focus on connector
+
+    MALE_CONNECTOR_HDMI_1_4 = enum.auto()
     FEMALE_CONNECTOR_HDMI_2_0 = enum.auto()
+
+    MALE_CONNECTOR_BLUETOOTH_4_2 = enum.auto()
+    MALE_CONNECTOR_BLUETOOTH_5 = enum.auto()
+    FEMALE_CONNECTOR_BLUETOOTH_4_2 = enum.auto()
+    FEMALE_CONNECTOR_BLUETOOTH_5 = enum.auto()
 
     def is_connector(self):
         assert False
@@ -102,8 +107,10 @@ class OfflineReason(enum.Enum):
     DISABLED_BY_BIOS = "disabled_by_bios"
     DISABLED_BY_KERNEL_CONFIG = "disabled_by_kernel_config"
     DISABLED_BY_KERNEL_CMDLINE_PARAMETER = "disabled_by_kernel_cmdline_parameter"
+    DISABLED_BY_USERSPACE_CONFIG = "disabled_by_userspace_config"
     SUSPENDED_BY_HARDWARE = "suspended_by_hardware"
     SUSPENDED_BY_BIOS = "suspended_by_bios"
+    SUSPENDED_BY_USERSPACE_CONFIG = "suspended_by_userspace_config"
     POWER_OFF = "power_off"
     REMOVED = "removed"
 

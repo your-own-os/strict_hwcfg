@@ -513,49 +513,51 @@ class Machine:
 
 class Component:
 
-    def __init__(self, **kwargs):
-        kwargs = kwargs.copy()
+    def __init__(self, vendor, model, block, componentType, devices, matcher):
 
-        # read:  self.get_vendor(), self.get_model(), self.get_block()
-        # write: self.set_manufacture_info()
-        #        Only "attached Component object" can do write operation
-        if True:
-            vendor = kwargs.pop("vendor", None)
-            model = kwargs.pop("model", None)
-            block = kwargs.pop("block", None)
-            self.__setManufactureInfo(vendor, model, block)                             # FIXME: we use it here for convenince
+        # read:        self.get_vendor(), self.get_model(), self.get_block()
+        # write:       No way to change "manufacture of this component"
+        self._vendor = vendor
+        self._model = model
+        self._block = block
+        if self._vendor is not None:
+            assert self._model is not None
+        else:
+            assert self._model is None
+            assert self._block is None
+
+        # read:        self.get_component_type()
+        # write:       No way to change "type of this component"
+        self._componentType = componentType
+        assert self._componentType is not None
+
+        # read:        self.get_devices()
+        # write:       No way to change "devices in this component"
+        self._devices = devices
+
+        # read:  self.get_matcher(), self.is_dumb()
+        # write: self.add_rules_to_matcher(), self.reset_matcher()
+        self._defaultMatcher = matcher
+        self._matcher = self._defaultMatcher
+        if self._defaultMatcher is not None:
+            assert isinstance(self._devices, list)
+        else:
+            # dumb component should have no devices
+            assert self._devices is None
+
+
+
+
+
 
         # read:  self.get_serial()
         # write: self.set_serial()
         self._serial = None
 
-        # read:  self.get_matcher(), self.is_dumb()
-        # write: self.add_rules_to_matcher(), self.reset_matcher()
-        self._matcher = kwargs.pop("matcher", None)
-        if self._matcher is not None:
-            assert isinstance(self._matcher, Matcher)
-
         # read:  self.get_name()
         # write: self.set_name()
         #        Only "attached Component object" can do write operation
         self._name = kwargs.pop("name", None)
-
-        # read:  self.get_component_type()
-        # write: self.set_component_type()
-        #        Only "attached Component object" can do write operation
-        self._componentType = kwargs.pop("component_type", None)
-        assert isinstance(self._componentType, ComponentType)                                   # component type is not optional
-
-        # read:  self.get_devices()
-        # write: No way to change "devices of this component"
-        if self._matcher is not None:
-            self._devices = kwargs.pop("devices")
-            tlist = [self._name] + [d.get_name() for d in self._devices]
-            tlist = [x for x in tlist if x is not None]
-            assert len(set(tlist)) == len(tlist)                                                # no duplicate names
-        else:
-            # dumb component should have no devices
-            assert "devices" not in kwargs
 
         # read:  self.is_peripheral()
         # write: self.set_peripheral()

@@ -21,17 +21,49 @@
 # THE SOFTWARE.
 
 
-class ComponentImpl(Component):
+class TheComponent(Component):
+
+    class InputDevice(Device):
+
+        def __init__(self, owner):
+            super().__init__(None, None, None, DeviceType.INPUT)
+            self._owner = owner
+
+        def _isDumb(self):
+            return False
+
+        def _isOnline(self):
+            return self._owner._isOnline()
+
+        def _getOfflineReason(self):
+            return None
 
     def __init__(self, context):
-        super().__init__(context.vendor, context.model, context.block, context.component_type, [
-            Device(None, None, None, DeviceType.LOUDSPEAKER),
-            Device(None, None, None, DeviceType.MICROPHONE),
+        super().__init__(context.vendor, context.model, context.block, context.component_type)
+
+    def _isDumb(self):
+        return False
+
+    def _getDevices(self):
+        return [
+            DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
+            DumbDevice(None, None, None, DeviceType.MICROPHONE),
             Device(None, None, None, DeviceType.INPUT, straits=[
                 
             ]),
-            Device(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
         ])
+
+    def _isOnline(self):
+        pass
+
+    def _getOfflineReason(self):
+        return None
+
+
+        
+        
+        , 
         self.set_peripheral(True)
 
 

@@ -807,24 +807,28 @@ class Device(abc.ABC):
 
     def is_online(self):
         assert self.__ready()
+        assert self._parent.is_online()
         if self._bDumb:
             return True
         return self._isOnline()
 
     def is_disabled(self):
         assert self.__ready()
+        assert self._parent.is_online()
         if self.is_online():
             return False
         return self._getOfflineReason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def is_removed(self):
         assert self.__ready()
+        assert self._parent.is_online()
         if self.is_online():
             return False
         return self._getOfflineReason() in [OfflineReason.REMOVED]
 
     def get_offline_reason(self):
         assert self.__ready()
+        assert self._parent.is_online()
         assert not self.is_online()
 
         ret = self._getOfflineReason()
@@ -906,6 +910,18 @@ class Device(abc.ABC):
             return self.__ready()
         else:
             return not self.__ready()
+
+
+class DumbDevice(Device):
+
+    def _isDumb(self):
+        return True
+
+    def _isOnline(self):
+        assert False
+
+    def _getOfflineReason(self):
+        assert False
 
 
 class _Util:

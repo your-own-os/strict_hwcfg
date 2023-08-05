@@ -29,6 +29,14 @@ class TheComponent(Component):
             super().__init__(None, None, None, DeviceType.INPUT)
             self._owner = owner
 
+        def get_udev_device(self):
+
+
+            
+                "udev_env{NAME}=='WH-1000XM3 (AVRCP)'",
+                "udev_env{PHYS}==component.id"
+
+
         def _isDumb(self):
             return False
 
@@ -48,9 +56,7 @@ class TheComponent(Component):
         return [
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
             DumbDevice(None, None, None, DeviceType.MICROPHONE),
-            Device(None, None, None, DeviceType.INPUT, straits=[
-                
-            ]),
+            self.InputDevice(self),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
         ])
 
@@ -62,11 +68,6 @@ class TheComponent(Component):
 
 
         
-        
-        , 
-        self.set_peripheral(True)
-
-
 
 , straits=[DeviceStraitUdevDev("env{NAME}=='WH-1000XM3 (AVRCP)', udev_env{PHYS}==%s")]
 

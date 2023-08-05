@@ -583,8 +583,7 @@ class Component(abc.ABC):
     def is_dumb(self):
         if self._bDumb:
             return True
-        else:
-            return self._isDumb()
+        return self._isDumb()
 
     def get_default_offline_reason(self):
         return self._defaultOfflineReason
@@ -735,9 +734,9 @@ class Component(abc.ABC):
             return not self.__ready()
 
 
-class Device:
+class Device(abc.ABC):
 
-    def __init__(self, vendor, model, block, deviceType, straits=[]):
+    def __init__(self, vendor, model, block, deviceType):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this device"
         self._vendor = vendor
@@ -754,9 +753,10 @@ class Device:
         self._deviceType = deviceType
         assert self._deviceType is not None
 
-        # read:  self.get_straits(), self.is_dumb()
-        # write: No way to change "straits of this component"
-        self._straits = straits
+        # read:  self.is_dumb()
+        # write: self.set_dumb()
+        #        Either self.set_dumb(True) and self._isDumb() => True makes this component dumb
+        self._bDumb = False
 
         # read:  self.get_default_offline_reason()
         # write: self.set_default_offline_reason()
@@ -775,17 +775,8 @@ class Device:
         # write: Runtime properties, not writable
         pass
 
-        # read:  self.get_kernel_config(), self.get_kernel_cmdline_paramter(), self.get_lmsensors_config_file()
-        #        Runtime properties, only "attached Device object" can do the above operations
-        # write: Runtime properties, not writable
-        pass
-
         # this variable differentiates "standalone Device object" and "attached Device object"
         self._parent = None
-
-        # last rite check
-        assert not Handy.hasDuplicateNames(self)
-        assert not Handy.hasDuplicateMatchers(self)
 
     def get_vendor(self):
         return self._vendor
@@ -800,11 +791,10 @@ class Device:
     def get_device_type(self):
         return self._deviceType
 
-    def get_straits(self):
-        return self._straits
-
     def is_dumb(self):
-        return len(self._straits) == 0
+        if self._bDumb:
+            return True
+        return self._isDumb()
 
     def get_default_offline_reason(self):
         return self._defaultOfflineReason
@@ -817,50 +807,42 @@ class Device:
 
     def is_online(self):
         assert self.__ready()
-        if self.is_dumb():
+        if self._bDumb:
             return True
-        return self._bOnline
+        return self._isOnline()
 
     def is_disabled(self):
         assert self.__ready()
         if self.is_online():
             return False
-        return self.get_offline_reason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER]
+        return self._getOfflineReason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def is_removed(self):
         assert self.__ready()
         if self.is_online():
             return False
-        return self.get_offline_reason() in [OfflineReason.REMOVED]
+        return self._getOfflineReason() in [OfflineReason.REMOVED]
 
     def get_offline_reason(self):
         assert self.__ready()
-        assert not self.is_dumb()
-        assert not self._bOnline
+        assert not self.is_online()
 
-        if False:                                                           # FIXME
-            return OfflineReason.DISABLED_BY_KERNEL_CONFIG
-        elif False:                                                         # FIXME
-            return OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER
+        ret = self._getOfflineReason()
+        if ret is not None:
+            return ret
         else:
             return self._defaultOfflineReason
 
-    def get_kernel_config(self, operation):
-        assert self.__ready()
-        assert not self.is_dumb()
-        if operation == KernelConfigType.DISABLE:
-            return None
+    def set_dumb(self, value, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
 
-    def get_kernel_cmdline_paramter(self, operation):
-        assert self.__ready()
-        assert not self.is_dumb()
-        if operation == KernelCmdlineParameterType.DISABLE:
-            return None
-        else:
-            assert False
+        if value == self._bDumb:
+            return
+        self._bDumb = value
 
-    def get_lmsensors_config_file(self):
-        assert self.__ready()
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
 
     def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
         assert isinstance(reason, OfflineReason)
@@ -897,6 +879,18 @@ class Device:
         if not pre_ready_call:
             # FIXME: record to file
             pass
+
+    @abc.abstractmethod
+    def _isDumb(self):
+        pass
+
+    @abc.abstractmethod
+    def _isOnline(self):
+        pass
+
+    @abc.abstractmethod
+    def _getOfflineReason(self):
+        pass
 
     def __ready(self):
         if isinstance(self._parent, Machine):

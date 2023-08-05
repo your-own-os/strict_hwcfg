@@ -159,3 +159,10 @@ class MachineId:
     def get_lmsensors_config_file(self):
         assert self.__ready()
         # FIXME
+
+
+
+        # read:  self.get_kernel_config(), self.get_kernel_cmdline_paramter(), self.get_lmsensors_config_file()
+        #        Runtime properties, only "attached Device object" can do the above operations
+        # write: Runtime properties, not writable
+        pass

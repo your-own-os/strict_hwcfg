@@ -532,6 +532,7 @@ class Component(abc.ABC):
 
         # read:  self.is_dumb()
         # write: self.set_dumb()
+        #        Either self.set_dumb(True) and self._isDumb() => True makes this component dumb
         self._bDumb = False
 
         # read:  self.get_default_offline_reason()
@@ -559,11 +560,6 @@ class Component(abc.ABC):
         pass
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Runtime properties, only "ready" state can do the above operations
-        # write: Runtime properties, not writable
-        pass
-
-        # read:  self.get_kernel_config(), self.get_kernel_cmdline_paramter(), self.get_lmsensors_config_file()
         #        Runtime properties, only "ready" state can do the above operations
         # write: Runtime properties, not writable
         pass
@@ -712,6 +708,22 @@ class Component(abc.ABC):
         if not pre_ready_call:
             # FIXME: record to file
             pass
+
+    @abc.abstractmethod
+    def _isDumb(self):
+        pass
+
+    @abc.abstractmethod
+    def _getDevices(self):
+        pass
+
+    @abc.abstractmethod
+    def _isOnline(self):
+        pass
+
+    @abc.abstractmethod
+    def _getOfflineReason(self):
+        pass
 
     def __ready(self):
         return self._parent is not None and self._parent._ready

@@ -138,3 +138,24 @@ class MachineId:
             buf += ', ENV{ID_COMPONENT_PERIPHERAL}=1'
 
         return buf
+
+
+
+
+    def get_kernel_config(self, operation):
+        assert self.__ready()
+        assert not self.is_dumb()
+        if operation == KernelConfigType.DISABLE:
+            return None
+
+    def get_kernel_cmdline_paramter(self, operation):
+        assert self.__ready()
+        assert not self.is_dumb()
+        if operation == KernelCmdlineParameterType.DISABLE:
+            return None
+        else:
+            assert False
+
+    def get_lmsensors_config_file(self):
+        assert self.__ready()
+        # FIXME

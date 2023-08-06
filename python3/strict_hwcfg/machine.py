@@ -192,15 +192,11 @@ class Machine:
         self._components = []
         self._devices = []
 
-        # read:  self.get_lmsensors_config_file()
-        # write: FIXME
-        pass
-
         # this variable ensures that Machine object can only be created by Machine.get()
         self._ready = False
 
     def get_vendor(self):
-        return self._vendorObj
+        return self._vendorObj.get_id()
 
     def get_model(self):
         return self._model
@@ -472,7 +468,7 @@ class Component(abc.ABC):
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_all_devices(), self.get_devices()
+        # read:  self.get_devices()
         # write: Runtime properties, only "ready" state can do the above operation
         pass
 
@@ -485,7 +481,7 @@ class Component(abc.ABC):
         self._parent = None
 
     def get_vendor(self):
-        return self._vendorObj
+        return self._vendorObj.get_id()
 
     def get_model(self):
         return self._model
@@ -517,12 +513,6 @@ class Component(abc.ABC):
 
     def get_name(self):
         return self._name
-
-    def get_all_devices(self):
-        assert self.__ready()
-        if self._bDumb:
-            return []
-        return self._getDevices()
 
     def get_devices(self, include_disabled=False):
         assert self.__ready()
@@ -677,7 +667,7 @@ class Device(abc.ABC):
 
         # read:  self.get_default_offline_reason()
         # write: self.set_default_offline_reason()
-        self._defaultOfflineReason = OfflineReason.REMOVED
+        self._defaultOfflineReason = None
 
         # read:  self.get_serial()
         # write: self.set_serial()
@@ -696,7 +686,7 @@ class Device(abc.ABC):
         self._parent = None
 
     def get_vendor(self):
-        return self._vendorObj
+        return self._vendorObj.get_id()
 
     def get_model(self):
         return self._model
@@ -734,14 +724,18 @@ class Device(abc.ABC):
         assert self._parent.is_online()
         if self.is_online():
             return False
-        return self._getOfflineReason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
-    def is_removed(self):
-        assert self.__ready()
-        assert self._parent.is_online()
-        if self.is_online():
-            return False
-        return self._getOfflineReason() in [OfflineReason.REMOVED]
+        ret = self._getOfflineReason()
+        if ret is not None:
+            assert ret not in [OfflineReason.REMOVED]
+        else:
+            ret = self._defaultOfflineReason
+            if ret is not None:
+                assert ret not in [OfflineReason.REMOVED]
+            else:
+                assert False
+
+        return ret in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def get_offline_reason(self):
         assert self.__ready()
@@ -750,9 +744,15 @@ class Device(abc.ABC):
 
         ret = self._getOfflineReason()
         if ret is not None:
-            return ret
+            assert ret not in [OfflineReason.REMOVED]
         else:
-            return self._defaultOfflineReason
+            ret = self._defaultOfflineReason
+            if ret is not None:
+                assert ret not in [OfflineReason.REMOVED]
+            else:
+                assert False
+
+        return ret
 
     def set_dumb(self, value, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -766,8 +766,11 @@ class Device(abc.ABC):
             pass
 
     def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
-        assert isinstance(reason, OfflineReason)
         assert self.__readyCheck(pre_ready_call)
+
+        if offline_reason is not None:
+            assert isinstance(offline_reason, OfflineReason)
+            assert offline_reason not in [offlineReason.REMOVED]
 
         if offline_reason == self._defaultOfflineReason:
             return

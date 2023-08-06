@@ -25,29 +25,29 @@ class TheComponent(Component):
 
     class InputDevice(Device):
 
-        def __init__(self, owner):
+        def __init__(self):
             super().__init__(None, None, None, DeviceType.INPUT)
-            self._owner = owner
+            self._udevDev = None
 
         def get_udev_device(self):
-
-
-            
-                "udev_env{NAME}=='WH-1000XM3 (AVRCP)'",
-                "udev_env{PHYS}==component.id"
-
+            return self._udevDev
 
         def _isDumb(self):
             return False
 
-        def _isOnline(self):
-            return self._owner._isOnline()
+        def _calcOnline(self):
+            for item in self.__getMachine()._hwSnapshot.get_devices():
+                if isinstance(item, HwSnapshot.UdevDevice) and not item.used:
+                    if item.udevDev["NAME"] == 'WH-1000XM3 (AVRCP)':
+                        if self._parent._id is None or self._parent._id == item.udevDev["PHYS"]:
+                            item.used = True
+                            self._udevDev = item.udevDev
+                            self._bOnline = True
+                            break
+            assert self._bOnline == self._parent._bOnline
 
-        def _getOfflineReason(self):
-            return None
-
-    def __init__(self, context):
-        super().__init__(context.vendor, context.model, context.block, context.component_type)
+    def __init__(self, context, id):
+        super().__init__(context.vendor, context.model, context.block, context.component_type, id)
 
     def _isDumb(self):
         return False
@@ -56,12 +56,16 @@ class TheComponent(Component):
         return [
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
             DumbDevice(None, None, None, DeviceType.MICROPHONE),
-            self.InputDevice(self),
+            self.InputDevice(),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
         ]
 
-    def _isOnline(self):
-        pass
-
-    def _getOfflineReason(self):
-        return None
+    def _calcOnline(self):
+        self._bOnline = False
+        for item in self.__getMachine()._hwSnapshot.get_devices():
+            if isinstance(item, HwSnapshot.BluetoothDevice) and not item.used:
+                if item.name == 'WH-1000XM3':
+                    if self._id is None or self._id == item.mac_address:
+                        item.used = True
+                        self._bOnline = True
+                        break

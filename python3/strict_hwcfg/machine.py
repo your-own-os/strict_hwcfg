@@ -25,7 +25,7 @@ import os
 import pyudev
 import pathlib
 from .util import Util
-from .const import MachineType, ComponentType, DeviceType, DisableType, KernelConfigType, KernelCmdlineParameterType
+from .const import MachineType, ComponentType, DeviceType, OfflineReason, KernelConfigType, KernelCmdlineParameterType
 from .errors import ConfigError
 from .handy import Handy, MachineInfo, SeatUdevRule, DumbComponentDevice
 
@@ -408,8 +408,9 @@ class Component(abc.ABC):
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine 
-        # write: Not writable
-        pass
+        # write: Modified by self._calcOnline()
+        self._bOnline = None
+        self._offlineReason = None
 
         # parent machine
         self._parent = None
@@ -467,7 +468,8 @@ class Component(abc.ABC):
         if self._bDumb:
             return True
 
-        return self._isOnline()
+        assert self._bOnline is not None
+        return self._bOnline
 
     def is_disabled(self):
         assert self.__getMachine() is not None
@@ -475,7 +477,7 @@ class Component(abc.ABC):
         if self.is_online():
             return False
 
-        return self._getOfflineReason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
+        return self.__getOfflineReason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def is_removed(self):
         assert self.__getMachine() is not None
@@ -483,18 +485,12 @@ class Component(abc.ABC):
         if self.is_online():
             return False
 
-        return self._getOfflineReason() in [OfflineReason.REMOVED]
+        return self.__getOfflineReason() in [OfflineReason.REMOVED]
 
     def get_offline_reason(self):
         assert self.__getMachine() is not None
-
         assert not self.is_online()
-
-        ret = self._getOfflineReason()
-        if ret is not None:
-            return ret
-        else:
-            return self._defaultOfflineReason
+        return self.__getOfflineReason()
 
     def set_dumb(self, value, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -569,11 +565,7 @@ class Component(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def _isOnline(self):
-        pass
-
-    @abc.abstractmethod
-    def _getOfflineReason(self):
+    def _calcOnline(self):
         pass
 
     def __getMachine(self):
@@ -587,6 +579,12 @@ class Component(abc.ABC):
     def __readyCheck(self, pre_ready_call):
         m = self.__getMachine()
         return bool(pre_ready_call) == (m is not None and m.__ready)
+
+    def __getOfflineReason(self):
+        if self._offlineReason is not None:
+            return self._offlineReason
+        else:
+            return self._defaultOfflineReason
 
 
 class Device(abc.ABC):

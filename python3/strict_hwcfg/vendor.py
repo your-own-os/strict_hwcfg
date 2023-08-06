@@ -61,23 +61,19 @@ class VendorPlugin:
         pass
 
     @abc.abstractmethod
-    def machine_get(self, model, block):
-        pass
-
-    @abc.abstractmethod
-    def component_probe(self, detected_components):
-        pass
-
-    @abc.abstractmethod
     def component_get(self, model, block):
         pass
 
     @abc.abstractmethod
-    def device_detect(self, device):
+    def device_get(self, model, block):
         pass
 
     @abc.abstractmethod
-    def device_get(self, model, block):
+    def fill_machine(self, machine, model, block):
+        pass
+
+    @abc.abstractmethod
+    def supplement_components_and_devices(self, machine):
         pass
 
 
@@ -114,8 +110,8 @@ class VendorPluginSimple(VendorPlugin):
     def machine_detect(self):
         return None
 
-    def machine_get(self, model, block):
-        return None
+    def machine_fill(self, machine, model, block):
+        assert False
 
     def component_probe(self, detected_components):
         matcherDict = {}                                # {matcher: (model, block)}
@@ -188,15 +184,15 @@ class VendorPluginSimple(VendorPlugin):
 def get_all_vendors():
     ret = []
     for vendorModName in VendorUtil.getVendorModuleNames():
-        vendorObj = VendorUtil.getVendorModule(vendorModName)
-        ret.append(Vendor(vendorObj))
+        vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
+        ret.append(Vendor(vendorPluginObj))
     return ret
 
 
 def get_vendor(vendor_id):
     for vendorModName in VendorUtil.getVendorModuleNames():
-        vendorObj = VendorUtil.getVendorModule(vendorModName)
-        if vendor_id == vendorObj.get_id():
-            return Vendor(vendorObj)
+        vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
+        if vendor_id == vendorPluginObj.get_id():
+            return Vendor(vendorPluginObj)
     return None
 

@@ -226,3 +226,91 @@ class MachineId:
                             if d.get_name() is not None:
                                 if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
                                     assert False
+
+
+    @abc.abstractmethod
+    def device_detect(self, device):
+        pass
+
+
+
+        # supplement by udev devices
+        for udevDev in udevContext.list_devices():
+            # supplement component by udev devices
+            if True:
+                obj = Handy.findComponentFromComponentListByUdevDev(ret._components, udevDev)
+                if obj is None:
+                    componentVendor = udevDev.get("ID_COMPONENT_VENDOR", None)
+                    componentModel = udevDev.get("ID_COMPONENT_MODEL", None)
+                    componentType = udevDev.get("ID_COMPONENT_TYPE", None)
+                    if componentVendor is not None:
+                        if componentModel is None:
+                            raise ConfigError("no ID_COMPONENT_MODEL property found for udev device %s" % (udevDev.path))
+                        if componentType is not None:
+                            raise ConfigError("redundant ID_COMPONENT_TYPE property found for udev device %s" % (udevDev.path))
+                        obj = Handy.getVendorModule(componentVendor).component_get(componentModel, None)
+                    elif componentModel is not None:
+                        raise ConfigError("no ID_COMPONENT_VENDOR property found for udev device %s" % (udevDev.path))
+                    elif componentType is not None:
+                        obj = Component(component_type=componentType)
+                    else:
+                        raise ConfigError("invalid udev device %s" % (udevDev.path))
+                    obj._parent = ret
+                    ret._components.append(obj)
+
+                if obj is not None:
+                    obj._setName(udevDev.get("ID_COMPONENT_NAME", None))
+                    if "ID_COMPONENT_DISABLEABLE" in udevDev:
+                        if udevDev["ID_COMPONENT_DISABLEABLE"] == 1:
+                            obj._setDisableable(True)         # may override vendor-plugin value
+                        elif udevDev["ID_COMPONENT_DISABLEABLE"] == 0:
+                            obj._setDisableable(False)        # may override vendor-plugin value
+                        else:
+                            raise ConfigError("invalid ID_COMPONENT_DISABLEABLE property found for udev device %s" % (udevDev.path))
+                    if "ID_COMPONENT_REMOVABLE" in udevDev:
+                        if udevDev["ID_COMPONENT_REMOVABLE"] == 1:
+                            obj._setRemovable(True)           # may override vendor-plugin value
+                        elif udevDev["ID_COMPONENT_REMOVABLE"] == 0:
+                            obj._setRemovable(False)          # may override vendor-plugin value
+                        else:
+                            raise ConfigError("invalid ID_COMPONENT_REMOVABLE property found for udev device %s" % (udevDev.path))
+                    if "ID_COMPONENT_PERIPHERAL" in udevDev:
+                        if udevDev["ID_COMPONENT_PERIPHERAL"] == 1:
+                            obj._setPeripheral(True)          # may override vendor-plugin value
+                        elif udevDev["ID_COMPONENT_PERIPHERAL"] == 0:
+                            obj._setPeripheral(False)         # may override vendor-plugin value
+                        else:
+                            raise ConfigError("invalid ID_COMPONENT_PERIPHERAL property found for udev device %s" % (udevDev.path))
+                    continue
+
+            # FIXME: supplement device by udev devices
+            pass
+
+        # supplement by seat udev rule file
+        SeatUdevRule.readRuleFileAndUpdateComponentsAndDevices("seat-main", obj._components, obj._devices)
+
+
+        # FIXME: supplement by libinput quirks file (if exists)
+        pass
+
+
+        # supplement by dumb-component-device config file
+        for item in DumbComponentDevice.read():
+            if item["class"] == "component":
+                # FIXME: check duplication
+                del item["class"]
+                obj = Component(**item)
+                obj._parent = ret
+                ret._components.append(obj)
+            elif item["class"] == "device":
+                # FIXME: check duplication
+                del item["class"]
+                obj = Device(**item)
+                obj._parent = ret
+                ret._devices.append(obj)
+            elif item["class"] == "component.device":
+                del item["class"]
+                # FIXME
+                assert False
+            else:
+                assert False

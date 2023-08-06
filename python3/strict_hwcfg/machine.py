@@ -34,13 +34,10 @@ class Machine:
 
     @staticmethod
     def get():
-        ret = Machine()
-
-        udevContext = pyudev.Context()
-        machineInfoDict = MachineInfo.readFromMachineInfo()
+        mObj = Machine(HwSnapshot())
 
         # get machine object
-        vendor = None
+        machineInfoDict = MachineInfo.readFromMachineInfo()
         vendorPluginObj = None
         model = None
         block = None
@@ -48,121 +45,46 @@ class Machine:
             # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
             vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
             model = machineInfoDict.get("HARDWARE_MODEL", None)
-            if vendor is not None and model is None:
-                raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
-            if vendor is None and model is not None:
-                raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
+            if vendor is not None:
+                if model is not None:
+                    vendorPluginObj = Handy.getVendorModule(vendor)
+                else:
+                    raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
+            else:
+                if model is not None:
+                    raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
+                else:
+                    # use machine_detect() to get vendor and model
+                    for vendorName in Handy.getVendorNames():
+                        vendorPluginObj = Handy.getVendorModule(vendorName)
+                        ret = vendorPluginObj.machine_detect()
+                        if ret is not None:
+                            model = ret[0]
+                            block = ret[1]
+                            break
 
-            # use machine_detect() to get vendor and model
-            for vendorName in Handy.getVendorNames():
-                vendorPluginObj = Handy.getVendorModule(vendorName)
-                ret = vendorPluginObj.machine_detect()
-                if ret is not None:
-                    vendor = vendorPluginObj.get_id()
-                    model = ret[0]
-                    block = ret[1]
-                    break
+            if vendorPluginObj is not None:
+                vendorPluginObj.fill_machine(mObj)
 
-        if vendor is not None:
-            if vendorPluginObj is None:
-                vendorPluginObj = Handy.getVendorModule(vendor)
-            ret = vendorPluginObj.machine_get(model=model, block=block)
-        else:
-            ret = Machine()
+        # supplement components and devices
+        for vendorName in Handy.getVendorNames():
+            vendorPluginObj = Handy.getVendorModule(vendorName)
+            vendorPluginObj.supplement_components_and_devices(mObj)
 
         # supplement machine_type
         machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if machineType is None:
-            ret._setMachineType(machineType)
+            mObj.set_machine_type(machineType, pre_ready_call=True)
 
         # supplement name
-        ret._setName(machineInfoDict.get("PRETTY_HOSTNAME", None))
+        mObj.set_name(machineInfoDict.get("PRETTY_HOSTNAME", None), pre_ready_call=True)
 
-        # supplement by udev devices
-        for udevDev in udevContext.list_devices():
-            # supplement component by udev devices
-            if True:
-                obj = Handy.findComponentFromComponentListByUdevDev(ret._components, udevDev)
-                if obj is None:
-                    componentVendor = udevDev.get("ID_COMPONENT_VENDOR", None)
-                    componentModel = udevDev.get("ID_COMPONENT_MODEL", None)
-                    componentType = udevDev.get("ID_COMPONENT_TYPE", None)
-                    if componentVendor is not None:
-                        if componentModel is None:
-                            raise ConfigError("no ID_COMPONENT_MODEL property found for udev device %s" % (udevDev.path))
-                        if componentType is not None:
-                            raise ConfigError("redundant ID_COMPONENT_TYPE property found for udev device %s" % (udevDev.path))
-                        obj = Handy.getVendorModule(componentVendor).component_get(componentModel, None)
-                    elif componentModel is not None:
-                        raise ConfigError("no ID_COMPONENT_VENDOR property found for udev device %s" % (udevDev.path))
-                    elif componentType is not None:
-                        obj = Component(component_type=componentType)
-                    else:
-                        raise ConfigError("invalid udev device %s" % (udevDev.path))
-                    obj._parent = ret
-                    ret._components.append(obj)
-
-                if obj is not None:
-                    obj._setName(udevDev.get("ID_COMPONENT_NAME", None))
-                    if "ID_COMPONENT_DISABLEABLE" in udevDev:
-                        if udevDev["ID_COMPONENT_DISABLEABLE"] == 1:
-                            obj._setDisableable(True)         # may override vendor-plugin value
-                        elif udevDev["ID_COMPONENT_DISABLEABLE"] == 0:
-                            obj._setDisableable(False)        # may override vendor-plugin value
-                        else:
-                            raise ConfigError("invalid ID_COMPONENT_DISABLEABLE property found for udev device %s" % (udevDev.path))
-                    if "ID_COMPONENT_REMOVABLE" in udevDev:
-                        if udevDev["ID_COMPONENT_REMOVABLE"] == 1:
-                            obj._setRemovable(True)           # may override vendor-plugin value
-                        elif udevDev["ID_COMPONENT_REMOVABLE"] == 0:
-                            obj._setRemovable(False)          # may override vendor-plugin value
-                        else:
-                            raise ConfigError("invalid ID_COMPONENT_REMOVABLE property found for udev device %s" % (udevDev.path))
-                    if "ID_COMPONENT_PERIPHERAL" in udevDev:
-                        if udevDev["ID_COMPONENT_PERIPHERAL"] == 1:
-                            obj._setPeripheral(True)          # may override vendor-plugin value
-                        elif udevDev["ID_COMPONENT_PERIPHERAL"] == 0:
-                            obj._setPeripheral(False)         # may override vendor-plugin value
-                        else:
-                            raise ConfigError("invalid ID_COMPONENT_PERIPHERAL property found for udev device %s" % (udevDev.path))
-                    continue
-
-            # FIXME: supplement device by udev devices
-            pass
-
-        # supplement by seat udev rule file
-        SeatUdevRule.readRuleFileAndUpdateComponentsAndDevices("seat-main", obj._components, obj._devices)
-
-        # FIXME: supplement by libinput quirks file (if exists)
+        # FIXME: supplement by component and device config file
         pass
-
-        # FIXME: supplement by component config file
-        pass
-
-        # supplement by dumb-component-device config file
-        for item in DumbComponentDevice.read():
-            if item["class"] == "component":
-                # FIXME: check duplication
-                del item["class"]
-                obj = Component(**item)
-                obj._parent = ret
-                ret._components.append(obj)
-            elif item["class"] == "device":
-                # FIXME: check duplication
-                del item["class"]
-                obj = Device(**item)
-                obj._parent = ret
-                ret._devices.append(obj)
-            elif item["class"] == "component.device":
-                del item["class"]
-                # FIXME
-                assert False
-            else:
-                assert False
 
         # finish initialization
-        ret._ready = True
-        return ret
+        mObj._ready = True
+        return mObj
 
     def __init__(self, hwSnapshot):
         assert isinstance(hwSnapshot, HwSnapshot)
@@ -433,10 +355,10 @@ class Machine:
 
 class Component(abc.ABC):
 
-    def __init__(self, vendorObj, model, block, componentType):
+    def __init__(self, vendorPluginObj, model, block, componentType):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this component"
-        self._vendorObj = vendorObj
+        self._vendorObj = vendorPluginObj
         self._model = model
         self._block = block
         if self._vendorObj is not None:
@@ -662,10 +584,10 @@ class Component(abc.ABC):
 
 class Device(abc.ABC):
 
-    def __init__(self, vendorObj, model, block, deviceType):
+    def __init__(self, vendorPluginObj, model, block, deviceType):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this device"
-        self._vendorObj = vendorObj
+        self._vendorObj = vendorPluginObj
         self._model = model
         self._block = block
         if self._vendorObj is not None:

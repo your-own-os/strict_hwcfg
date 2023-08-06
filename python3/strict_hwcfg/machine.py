@@ -351,8 +351,8 @@ class Machine:
         self._components.append(component)
 
         # post add check
-        assert not Handy.hasDuplicateNames()
-        assert not Handy.hasDuplicateMatchers()
+        assert not _Util.hasDuplicateNames()
+        assert not _Util.hasDuplicateMatchers()
 
         # write config file
         if component.is_disabled() or component.is_removed():

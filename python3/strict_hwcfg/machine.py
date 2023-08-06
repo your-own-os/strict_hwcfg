@@ -473,16 +473,16 @@ class Component(abc.ABC):
         self._name = None
 
         # read:  self.get_devices()
-        #        Can do the above operation only when this object is attached to machine 
+        #        Can do the above operation only when this component is attached to machine 
         # write: Not writable
         pass
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Can do the above operation only when this object is attached to machine 
+        #        Can do the above operation only when this component is attached to machine 
         # write: Not writable
         pass
 
-        # this variable differentiates "pre-ready" state and "ready" state
+        # parent machine
         self._parent = None
 
     def get_vendor(self):
@@ -517,6 +517,7 @@ class Component(abc.ABC):
         return self._name
 
     def get_devices(self, include_disabled=False):
+        assert self.__getMachine() is not None
         if self._bDumb:
             return []
         ret = []
@@ -527,21 +528,25 @@ class Component(abc.ABC):
         return ret
 
     def is_online(self):
+        assert self.__getMachine() is not None
         if self._bDumb:
             return True
         return self._isOnline()
 
     def is_disabled(self):
+        assert self.__getMachine() is not None
         if self.is_online():
             return False
         return self._getOfflineReason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def is_removed(self):
+        assert self.__getMachine() is not None
         if self.is_online():
             return False
         return self._getOfflineReason() in [OfflineReason.REMOVED]
 
     def get_offline_reason(self):
+        assert self.__getMachine() is not None
         assert not self.is_online()
 
         ret = self._getOfflineReason()
@@ -678,11 +683,11 @@ class Device(abc.ABC):
         self._name = None
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Can do the above operation only when this object is attached to machine 
+        #        Can do the above operation only when this device is attached to machine 
         # write: Not writable
         pass
 
-        # this variable differentiates "standalone Device object" and "attached Device object"
+        # parent machine or parent component
         self._parent = None
 
     def get_vendor(self):
@@ -710,12 +715,19 @@ class Device(abc.ABC):
         return self._name
 
     def is_online(self):
-        assert self._parent.is_online()
+        assert self.__getMachine() is not None
+
+        if isinstance(self._parent, Component):
+            assert self._parent.is_online()
+
         if self._bDumb:
             return True
+
         return self._isOnline()
 
     def is_disabled(self):
+        assert self.__getMachine() is not None
+
         if self.is_online():
             return False
 
@@ -732,6 +744,8 @@ class Device(abc.ABC):
         return ret in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def get_offline_reason(self):
+        assert self.__getMachine() is not None
+
         assert not self.is_online()
 
         ret = self._getOfflineReason()

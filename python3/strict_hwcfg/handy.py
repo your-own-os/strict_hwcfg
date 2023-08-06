@@ -121,6 +121,45 @@ class Handy:
         return ret
 
 
+class HwSnapshot:
+
+    class UdevDevice:
+
+        def __init__(self, udevDev):
+            self.udevDev = udevDev
+            self.used = False
+
+    class BluetoothDevice:
+
+        def __init__(self, name, mac_address):
+            self.name = name
+            self.mac_address = mac_address
+            self.used = False
+
+    def __init__(self):
+        self._data = {}
+
+        for udevDev in pyudev.Context().list_devices():
+            self._data[self.UdevDevice(udevDev)] = None
+
+        if os.path.exists("/usr/bin/bluetoothctl"):
+            for line in subprocess.check_output(["bluetoothctl", "devices"]).split("\n"):
+                if re.fullmatch("Device (.*) (\\S+)", line):
+                    self._data[self.BluetoothDevice(m.group(2), m.group(1))] = None
+
+    def get_devices(self, include_used=False):
+        ret = []
+        for dev in self._data.keys():
+            if not include_used and dev.used:
+                continue
+            ret.append(dev)
+        return ret
+    
+    def use_device(self, device):
+        assert not self._data[device].used
+        self._data[device].used = True
+
+
 class MachineInfo:
 
     @staticmethod
@@ -427,47 +466,6 @@ class DumbComponentDevice:
         os.makedirs(os.path.dirname(cls._FULLFN))
         with open(cls._FULLFN, "w") as f:
             return json.dump(data, f, indent=4)
-
-
-class HwSnapshot:
-
-    def __init__(self):
-        self._data = {}
-
-        for udevDev in pyudev.Context().list_devices():
-            self._data[udevDev] = None
-
-        if os.path.exists("/usr/bin/bluetoothctl"):
-            for line in subprocess.check_output(["bluetoothctl", "devices"]).split("\n"):
-                if re.fullmatch("Device (.*) (\\S+)", line):
-                    self._data[HwSnapshotBluetoothDevice(m.group(2), m.group(1))] = None
-
-    def get_devices(self, include_used=False):
-        ret = []
-        for dev in self._data.keys():
-            if not include_used and dev.used:
-                continue
-            ret.append(dev)
-        return ret
-    
-    def use_device(self, device):
-        assert not self._data[device].used
-        self._data[device].used = True
-
-
-class HwSnapshotUdevDevice:
-
-    def __init__(self, udevDev):
-        self.udevDev = udevDev
-        self.used = False
-
-
-class HwSnapshotBluetoothDevice:
-
-    def __init__(self, name, mac_address):
-        self.name = name
-        self.mac_address = mac_address
-        self.used = False
 
 
 class _UtilHwDict:

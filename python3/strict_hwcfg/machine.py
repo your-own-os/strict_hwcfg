@@ -163,31 +163,24 @@ class Machine:
         ret._ready = True
         return ret
 
-    def __init__(self, **kwargs):
-        kwargs = kwargs.copy()
-
-        # read:  self.get_name()
-        # write: self.set_name()
-        self._name = kwargs.pop("name", None)
+    def __init__(self):
+        # read:  self.get_vendor(), self.get_model(), self.get_block()
+        # write: self.set_manufacture_info()
+        self._vendor = None
+        self._model = None
+        self._block = None
 
         # read:  self.get_machine_type()
         # write: self.set_machine_type()
-        self._type = kwargs.pop("machine_type", None)
-        assert self._type is None or isinstance(self._type, MachineType)
+        self._machineType = None
 
-        # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
-        # write: self.set_manufacture_info()
-        self._vendor = kwargs.pop("vendor", None)
-        self._model = kwargs.pop("model", None)
-        self._block = kwargs.pop("block", None)
-        self._serialNumber = kwargs.pop("serial", None)
-        if self._vendor is not None:
-            assert self._vendor in Handy.getVendorNames()
-            assert self._model is not None
-        else:
-            assert self._model is None
-            assert self._block is None
-            assert self._serialNumber is None
+        # read:  self.get_serial()
+        # write: self.set_serial()
+        self._serial = None
+
+        # read:  self.get_name()
+        # write: self.set_name()
+        self._name = None
 
         # read:  self.get_seats()
         # write: self.add_seat(), self.remove_seat()
@@ -202,16 +195,8 @@ class Machine:
         # write: FIXME
         pass
 
-        assert len(kwargs) == 0
-
         # this variable ensures that Machine object can only be created by Machine.get()
         self._ready = False
-
-    def get_name(self):
-        return self._name
-
-    def get_machine_type(self):
-        return self._type
 
     def get_vendor(self):
         return self._vendor
@@ -223,8 +208,14 @@ class Machine:
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
+    def get_machine_type(self):
+        return self._machineType
+
     def get_serial(self):
-        return self._serialNumber
+        return self._serial
+
+    def get_name(self):
+        return self._name
 
     def get_seats(self):
         # FIXME
@@ -285,19 +276,62 @@ class Machine:
             ret.append(c)
         return ret
 
-    def set_name(self, name):
-        assert self._ready
-        if self.__setName(name):
-            MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
+    def set_manufacture_info(self, vendor, model, block, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
 
-    def set_machine_type(self, machine_type):
-        assert self._ready
-        if self.__setMachineType(machine_type):
+        if vendor == self._vendor and model == self._model and block == self._block:
+            return
+        self._vendor = vendor
+        self._model = model
+        self._block = block
+
+        if self._vendor is not None:
+            assert self._vendor in Handy.getVendorNames()
+            assert self._model is not None
+        else:
+            assert self._model is None
+            assert self._block is None
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
+    def set_machine_type(self, machine_type, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+        assert isinstance(machine_type, MachineType)
+
+        if machine_type == self._machineType:
+            return
+        self._machineType = machine_type
+
+        # write config file
+        if not pre_ready_call:
             MachineInfo.saveChassisTypeToConfig(machine_type)
 
-    def set_manufacture_info(self, vendor, model, block, serial):
-        # FIXME
-        assert False
+    def set_serial(self, serial, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        if serial == self._serial:
+            return
+        self._serial = serial
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
+    def set_name(self, name, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+        assert MachineInfo.checkMachineName(name)
+
+        if name == self._name:
+            return
+        self._name = name
+
+        assert not _Util.hasDuplicateNames(self)
+
+        # write config file
+        if not pre_ready_call:
+            MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
 
     def add_seat(self, seat_name):
         # FIXME
@@ -307,8 +341,8 @@ class Machine:
         # FIXME
         assert False
 
-    def add_component(self, component):
-        assert self._ready
+    def add_component(self, component, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
 
         self.__addComponent(component)
 
@@ -319,8 +353,8 @@ class Machine:
         else:
             assert False
 
-    def remove_component(self, component):
-        assert self._ready
+    def remove_component(self, component, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
 
         self.__removeComponent(component)
 
@@ -332,53 +366,55 @@ class Machine:
         else:
             assert False
 
-    def add_device(self, device):
-        assert self._ready
+    def add_device(self, device, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
 
         # FIXME
         assert False
 
-    def remove_device(self, device):
-        assert self._ready
+    def remove_device(self, device, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
 
         # FIXME
         assert False
 
-    # FIXME: change prefix
-    def get_lmsensors_config_file(self):
-        assert self._ready
+    def check(self, auto_fix=False, error_callback=None):
+        errCb = error_callback if error_callback is not None else Util.doNothing
+        machineInfoDict = MachineInfo.readFromMachineInfo()
 
-        pass
+        if self._machineId is None:
+            if auto_fix:
+                self.set_machine_id(MachineId.generateMachineId())
+            else:
+                errCb("No machine id configured.")
 
-    def _setMachineType(self, machine_type):
-        assert not self._ready
-        self.__setMachineType(machine_type)
+        if self._name is None:
+            errCb("No machine name configured.")
 
-    def _setName(self, name):
-        assert not self._ready
-        self.__setName(name)
+        if "HARDWARE_VENDOR" in machineInfoDict and (self._vendorPluginObj is None or self._vendorPluginObj.get_id() != machineInfoDict["HARDWARE_VENDOR"]):
+            errCb("invalid HARDWARE_VENDOR property in /etc/machine-info.")
 
-    def _addComponent(self, component):
-        assert not self._ready
-        self.__addComponent(component)
+        if "HARDWARE_MODEL" in machineInfoDict and self._model != machineInfoDict["HARDWARE_MODEL"]:
+            errCb("invalid HARDWARE_MODEL property in /etc/machine-info.")
 
-    def _removeComponent(self, component):
-        assert not self._ready
-        self.__removeComponent(component)
+        if self._machineType is None:
+            errCb("No chassis type configured.")
 
-    def __setName(self, name):
-        assert MachineInfo.checkMachineName(name)
-        if name == self._name:
-            return False
-        self._name = name
-        return True
+        # FIXME
+        # fpemud-os: kill CONFIG_VT, use seat-main instead of seat0
+        # should be removed after logind can use seat0
+        if True:
+            fullfn, buf = self._generateRuleFile()
+            if not os.path.exists(fullfn) or pathlib.Path(fullfn).read_text() != buf:
+                if auto_fix:
+                    with open(fullfn, "w") as f:
+                        f.write(buf)
+                else:
+                    errCb("Invalid content for %s." % (fullfn))
 
-    def __setMachineType(self, machine_type):
-        assert isinstance(machine_type, MachineType)
-        if machine_type == self._type:
-            return False
-        self._type = machine_type
-        return True
+        # FIXME
+        # check sensor.conf is good
+        # check the result of sensor-detect is same as sensor.conf
 
     def __addComponent(self, component):
         assert isinstance(component, Component)
@@ -471,44 +507,6 @@ class Machine:
 
         # do remove
         self._components.remove(component)
-
-    def check(self, auto_fix=False, error_callback=None):
-        errCb = error_callback if error_callback is not None else Util.doNothing
-        machineInfoDict = MachineInfo.readFromMachineInfo()
-
-        if self._machineId is None:
-            if auto_fix:
-                self.set_machine_id(MachineId.generateMachineId())
-            else:
-                errCb("No machine id configured.")
-
-        if self._name is None:
-            errCb("No machine name configured.")
-
-        if "HARDWARE_VENDOR" in machineInfoDict and (self._vendorPluginObj is None or self._vendorPluginObj.get_id() != machineInfoDict["HARDWARE_VENDOR"]):
-            errCb("invalid HARDWARE_VENDOR property in /etc/machine-info.")
-
-        if "HARDWARE_MODEL" in machineInfoDict and self._model != machineInfoDict["HARDWARE_MODEL"]:
-            errCb("invalid HARDWARE_MODEL property in /etc/machine-info.")
-
-        if self._type is None:
-            errCb("No chassis type configured.")
-
-        # FIXME
-        # fpemud-os: kill CONFIG_VT, use seat-main instead of seat0
-        # should be removed after logind can use seat0
-        if True:
-            fullfn, buf = self._generateRuleFile()
-            if not os.path.exists(fullfn) or pathlib.Path(fullfn).read_text() != buf:
-                if auto_fix:
-                    with open(fullfn, "w") as f:
-                        f.write(buf)
-                else:
-                    errCb("Invalid content for %s." % (fullfn))
-
-        # FIXME
-        # check sensor.conf is good
-        # check the result of sensor-detect is same as sensor.conf
 
 
 class Component(abc.ABC):

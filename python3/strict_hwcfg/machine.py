@@ -343,9 +343,17 @@ class Machine:
 
     def add_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
+        assert isinstance(component, Component)
+        assert component.is_dumb() or not component.is_online()     # components that are not dumb nor offline should be auto detected, not added
 
-        self.__addComponent(component)
+        # do add
+        self._components.append(component)
 
+        # post add check
+        assert not Handy.hasDuplicateNames()
+        assert not Handy.hasDuplicateMatchers()
+
+        # write config file
         if component.is_disabled() or component.is_removed():
             SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
         elif component.is_dumb():
@@ -355,8 +363,10 @@ class Machine:
 
     def remove_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
+        assert component.is_dumb() or not component.is_online()     # only components dumb or offline components can be removed
 
-        self.__removeComponent(component)
+        # do remove
+        self._components.remove(component)
 
         # FIXME: how to identify which file should be write
         if component.is_disabled() or component.is_removed():
@@ -415,98 +425,6 @@ class Machine:
         # FIXME
         # check sensor.conf is good
         # check the result of sensor-detect is same as sensor.conf
-
-    def __addComponent(self, component):
-        assert isinstance(component, Component)
-
-        # components that are not dumb nor offline should be auto detected, not added here
-        if component.is_dumb():
-            pass
-        elif not component.is_online():
-            pass
-        else:
-            assert False
-
-        # name duplication check
-        if True:
-            tlist = [self._name]
-            for c in self._components:
-                tlist += [c.get_name()] + [d.get_name() for d in c._devices]
-            for d in self._devices:
-                tlist += [d.get_name()]
-            tlist += [component.get_name()] + [d.get_name() for d in component._devices]
-            tlist = [x for x in tlist if x is not None]
-            assert len(set(tlist)) == len(tlist)
-
-        # match rules duplication check
-        if not component.is_dumb():
-            if component.name is not None:
-                for c in self._components:
-                    if Handy.compareMatchRules(component.get_match_rules(), c.get_match_rules()):
-                        assert False
-                for c in self._components:
-                    for d in c._devices:
-                        if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
-                            assert False
-                for d in self._devices:
-                    if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
-                        assert False
-            else:
-                for c in self._components:
-                    if c.get_name() is not None:
-                        if Handy.compareMatchRules(component.get_match_rules(), c.get_match_rules()):
-                            assert False
-                for c in self._components:
-                    for d in c._devices:
-                        if d.get_name() is not None:
-                            if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
-                                assert False
-                for d in self._devices:
-                    if d.get_name() is not None:
-                        if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
-                            assert False
-            for device in component._devices:
-                if not device.is_dumb():
-                    if device.get_name() is not None:
-                        for c in self._components:
-                            if Handy.compareMatchRules(device.get_match_rules(), c.get_match_rules()):
-                                assert False
-                        for c in self._components:
-                            for d in c._devices:
-                                if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
-                                    assert False
-                        for d in self._devices:
-                            if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
-                                assert False
-                    else:
-                        for c in self._components:
-                            if c.get_name() is not None:
-                                if Handy.compareMatchRules(device.get_match_rules(), c.get_match_rules()):
-                                    assert False
-                        for c in self._components:
-                            for d in c._devices:
-                                if d.get_name() is not None:
-                                    if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
-                                        assert False
-                        for d in self._devices:
-                            if d.get_name() is not None:
-                                if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
-                                    assert False
-
-        # do add
-        self._components.append(component)
-
-    def __removeComponent(self, component):
-        # only components dumb or offline components can be removed
-        if component.is_dumb():
-            pass
-        elif not component.is_online():
-            pass
-        else:
-            assert False
-
-        # do remove
-        self._components.remove(component)
 
 
 class Component(abc.ABC):

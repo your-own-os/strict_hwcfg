@@ -166,3 +166,63 @@ class MachineId:
         #        Runtime properties, only "attached Device object" can do the above operations
         # write: Runtime properties, not writable
         pass
+
+
+
+
+
+
+        # match rules duplication check
+        if not component.is_dumb():
+            if component.name is not None:
+                for c in self._components:
+                    if Handy.compareMatchRules(component.get_match_rules(), c.get_match_rules()):
+                        assert False
+                for c in self._components:
+                    for d in c._devices:
+                        if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
+                            assert False
+                for d in self._devices:
+                    if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
+                        assert False
+            else:
+                for c in self._components:
+                    if c.get_name() is not None:
+                        if Handy.compareMatchRules(component.get_match_rules(), c.get_match_rules()):
+                            assert False
+                for c in self._components:
+                    for d in c._devices:
+                        if d.get_name() is not None:
+                            if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
+                                assert False
+                for d in self._devices:
+                    if d.get_name() is not None:
+                        if Handy.compareMatchRules(component.get_match_rules(), d.get_match_rules()):
+                            assert False
+            for device in component._devices:
+                if not device.is_dumb():
+                    if device.get_name() is not None:
+                        for c in self._components:
+                            if Handy.compareMatchRules(device.get_match_rules(), c.get_match_rules()):
+                                assert False
+                        for c in self._components:
+                            for d in c._devices:
+                                if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
+                                    assert False
+                        for d in self._devices:
+                            if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
+                                assert False
+                    else:
+                        for c in self._components:
+                            if c.get_name() is not None:
+                                if Handy.compareMatchRules(device.get_match_rules(), c.get_match_rules()):
+                                    assert False
+                        for c in self._components:
+                            for d in c._devices:
+                                if d.get_name() is not None:
+                                    if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
+                                        assert False
+                        for d in self._devices:
+                            if d.get_name() is not None:
+                                if Handy.compareMatchRules(device.get_match_rules(), d.get_match_rules()):
+                                    assert False

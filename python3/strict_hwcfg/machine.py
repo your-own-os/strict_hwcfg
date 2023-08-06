@@ -529,24 +529,31 @@ class Component(abc.ABC):
 
     def is_online(self):
         assert self.__getMachine() is not None
+
         if self._bDumb:
             return True
+
         return self._isOnline()
 
     def is_disabled(self):
         assert self.__getMachine() is not None
+
         if self.is_online():
             return False
+
         return self._getOfflineReason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def is_removed(self):
         assert self.__getMachine() is not None
+
         if self.is_online():
             return False
+
         return self._getOfflineReason() in [OfflineReason.REMOVED]
 
     def get_offline_reason(self):
         assert self.__getMachine() is not None
+
         assert not self.is_online()
 
         ret = self._getOfflineReason()
@@ -601,6 +608,8 @@ class Component(abc.ABC):
             pass
 
     def set_seat(self, seat_name, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
         # FIXME
         assert False
 

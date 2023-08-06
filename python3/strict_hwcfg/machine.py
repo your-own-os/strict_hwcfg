@@ -164,7 +164,9 @@ class Machine:
         ret._ready = True
         return ret
 
-    def __init__(self):
+    def __init__(self, hwSnapshot):
+        self._hwSnapshot = hwSnapshot
+
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: self.set_manufacture_info()
         self._vendorObj = None
@@ -340,13 +342,13 @@ class Machine:
     def add_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
         assert isinstance(component, Component)
-        assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
-        assert componnet.get_seat() is None or component.get_seat() in self._seats
 
         # do add
         self._components.append(component)
 
-        # post add check
+        # post-add check
+        assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
+        assert componnet.get_seat() is None or component.get_seat() in self._seats
         assert not _Util.hasDuplicateNames()
         assert not _Util.hasDuplicateMatchers()
 
@@ -360,6 +362,8 @@ class Machine:
 
     def remove_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
+
+        # pre-remove check
         assert component.is_dumb() or not component.is_online()                         # only components dumb or offline components can be removed
 
         # do remove

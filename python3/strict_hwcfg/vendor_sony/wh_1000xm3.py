@@ -65,38 +65,3 @@ class TheComponent(Component):
 
     def _getOfflineReason(self):
         return None
-
-
-        
-
-, straits=[DeviceStraitUdevDev("env{NAME}=='WH-1000XM3 (AVRCP)', udev_env{PHYS}==%s")]
-
-
-
-
-
-
-{
-    "component_type": "headset",
-    "is_peripheral": true,
-    "devices": [
-        {
-            "device_type": "loudspeaker"
-        },
-        {
-            "device_type": "microphone"
-        },
-        {
-            "device_type": "input",
-            "instance_match_expression": [
-                "udev_env{NAME}=='WH-1000XM3 (AVRCP)'",
-                "udev_env{PHYS}==component.id"
-            ]
-        }
-    ],
-    "product_match_expression": [
-        "bluetooth{NAME}=='WH-1000XM3'"
-    ],
-    "instance_id_expression": "bluetooth{MAC_ADDRESS}",
-    "model_name": "WH-1000XM3"
-}

@@ -77,17 +77,33 @@ class VendorPlugin:
         pass
 
 
-class VendorPluginSimple(VendorPlugin):
+class VendorPluginType1(VendorPlugin):
 
     def __init__(self, vendor_dir):
         self._dir = vendor_dir
 
-        self._id = None
-        self._name = None
-        with open(os.path.join(self._dir, "vendor.json")) as f:
+        data = None
+        with open(os.path.join(self._dir, "__index__.json")) as f:
             data = json.load(f)
-            self._id = data["vendor_id"]
-            self._name = data["vendor_name"]
+
+        self._id = data["vendor_id"]
+
+        self._name = data["vendor_name"]
+
+        self._products = {
+            "machines": dict(),
+            "components": dict(),
+            "devices": dict(),
+        }
+        for category, dataDict in self._products.items():
+            if category not in data:
+                continue
+            for model, blockDict in data[category].items():
+                for block, value in blockDict.items():
+                    if block == "":
+                        assert len(blockDict) == 1
+                        block = None
+                    dataDict[(model, block)] = value
 
     def get_id(self):
         return self._id
@@ -97,88 +113,78 @@ class VendorPluginSimple(VendorPlugin):
 
     def get_all_products(self):
         ret = []
-        for fullfn in glob.glob(os.path.join(self._dir, '**/*.json'), recursive=True):
-            tlist = Util.filenameRemoveExt(os.path.basename(fullfn)).split(".")
-            if len(tlist) == 2:
-                ret.append((tlist[0], tlist[1]))
-            elif len(tlist) == 1:
-                ret.append((tlist[0], None))
-            else:
-                assert False
+        for category, dataDict in self._products:
+            for model, block in dataDict.keys():
+                ret.append((category, model, block))
         return ret
 
     def machine_detect(self):
-        return None
-
-    def machine_fill(self, machine, model, block):
+        # FIXME
         assert False
 
-    def component_probe(self, detected_components):
+    def component_get(self, model, block):
+        dataDict = self._products["components"]
+
+        k = (model, block)
+        if k not in dataDict:
+            return None
+
+        componentType = ComponentType(dataDict[k]["component_type"])
+
+        componentClass = None
+        if "module" in dataDict[k]:
+            try:
+                pythonModule = dataDict[k]["module"]
+                exec("from . import vendor_%s.%s" % (self._id, pythonModule))
+                componentClass = eval("vendor_%s.%s.TheComponent" % (self._id, pythonModule))
+            except ModuleNotFoundError:
+                assert False
+        else:
+            componentClass = DumbComponent
+
+        ret = componentClass(self, model, block, componentType)
+        return ret
+
+    def device_get(self, model, block):
+        dataDict = self._products["devices"]
+
+        k = (model, block)
+        if k not in dataDict:
+            return None
+
+        deviceType = DeviceType(dataDict[k]["device_type"])
+
+        deviceClass = None
+        if "module" in dataDict[k]:
+            try:
+                pythonModule = dataDict[k]["module"]
+                exec("from . import vendor_%s.%s" % (self._id, pythonModule))
+                componentClass = eval("vendor_%s.%s.TheDevice" % (self._id, pythonModule))
+            except ModuleNotFoundError:
+                assert False
+        else:
+            deviceClass = DumbDevice
+
+        ret = deviceClass(self, model, block, deviceType)
+        return ret
+
+    def fill_machine(self, machine, model, block):
+        # FIXME
+        assert False
+
+    def supplement_components_and_devices(self, machine):
+
+
+
+
+
+
+
         matcherDict = {}                                # {matcher: (model, block)}
         with open(os.path.join(self._dir, "component-matcher-cache.json")) as f:
             matcherDict = json.load(f)
 
         for 
-
-
-
-
-    def component_get(self, model, block):
-        assert block is None
-
-        data = None
-        for fullfn in glob.glob(os.path.join(self._dir, '**/%s.json' % (model)), recursive=True):
-            with open(fullfn) as f:
-                tdata = json.load(f)
-                if "component_type" in tdata:
-                    data = tdata
-                    break
-        if data is None:
-            return None
-
-        devList = []
-        for d in data.pop("devices", []):
-            if "vendor" in d:
-                obj = Handy.getVendorModule(d.pop("vendor")).device_get(d.pop("model"), d.pop("block", None))
-            else:
-                obj = Device(None, None, None, d.pop("device_type"), Matcher(d.pop("match_expr")) if "match_expr" in d else None)
-            if "default_offline_reason" in d:
-                obj.set_default_offline_reason(d.pop("default_offline_reason"), pre_ready_call=True)
-            assert len(d) == 0
-            devList.append(obj)
-
-        ret = Component(self._id, model, block, data.pop("component_type"), devList, Matcher(data.pop("match_expr")) if "match_expr" in data else None)
-        if "is_peripheral" in data:
-            ret.set_peripheral(data.pop("is_peripheral"), pre_ready_call=True)
-        if "default_offline_reason" in data:
-            ret.set_default_offline_reason(data.pop("default_offline_reason"), pre_ready_call=True)
-
-        assert len(data) == 0
-        return ret
-
-    def device_detect(self, device):
-        assert False
-
-    def device_get(self, model, block):
-        assert block is None
-
-        data = None
-        for fullfn in glob.glob(os.path.join(self._dir, '**/%s.json' % (model)), recursive=True):
-            with open(fullfn) as f:
-                tdata = json.load(f)
-                if "device_type" in tdata:
-                    data = tdata
-                    break
-        if data is None:
-            return None
-
-        obj = Device(self._id, model, block, d.pop("device_type"), Matcher(d.pop("match_expr")) if "match_expr" in d else None)
-
-        if "default_offline_reason" in d:
-            obj._setDefaultOfflineReason(d.pop("default_offline_reason"))
-
-        assert len(d) == 0
-        return obj
 
 
 def get_all_vendors():

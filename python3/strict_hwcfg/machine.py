@@ -776,6 +776,21 @@ class Device(abc.ABC):
         return bool(pre_ready_call) == (m is not None and m.__ready)
 
 
+class DumbComponent(Component):
+
+    def _isDumb(self):
+        return True
+
+    def _getDevices(self):
+        assert False
+
+    def _isOnline(self):
+        assert False
+
+    def _getOfflineReason(self):
+        assert False
+
+
 class DumbDevice(Device):
 
     def _isDumb(self):

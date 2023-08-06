@@ -473,12 +473,13 @@ class Component(abc.ABC):
         self._name = None
 
         # read:  self.get_devices()
-        # write: Runtime properties, only "ready" state can do the above operation
+        #        Can do the above operation only when this object is attached to machine 
+        # write: Not writable
         pass
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Runtime properties, Mahcine._hwSnapshot is needed
-        # write: Runtime properties, not writable
+        #        Can do the above operation only when this object is attached to machine 
+        # write: Not writable
         pass
 
         # this variable differentiates "pre-ready" state and "ready" state
@@ -678,8 +679,8 @@ class Device(abc.ABC):
         self._name = None
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Runtime properties, Mahcine._hwSnapshot is needed
-        # write: Runtime properties, not writable
+        #        Can do the above operation only when this object is attached to machine 
+        # write: Not writable
         pass
 
         # this variable differentiates "standalone Device object" and "attached Device object"

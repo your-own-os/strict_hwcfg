@@ -518,8 +518,10 @@ class Component(abc.ABC):
 
     def get_devices(self, include_disabled=False):
         assert self.__getMachine() is not None
+
         if self._bDumb:
             return []
+
         ret = []
         for d in self._getDevices():
             if not include_disabled and d.is_disabled():

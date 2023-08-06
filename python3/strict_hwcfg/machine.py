@@ -71,6 +71,9 @@ class Machine:
             vendorPluginObj = Handy.getVendorModule(vendorName)
             vendorPluginObj.supplement_components_and_devices(mObj)
 
+        # FIXME: supplement by component and device config file
+        pass
+
         # supplement machine_type
         machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
         if machineType is None:
@@ -78,9 +81,6 @@ class Machine:
 
         # supplement name
         mObj.set_name(machineInfoDict.get("PRETTY_HOSTNAME", None), pre_ready_call=True)
-
-        # FIXME: supplement by component and device config file
-        pass
 
         # finish initialization
         mObj._ready = True
@@ -355,7 +355,7 @@ class Machine:
 
 class Component(abc.ABC):
 
-    def __init__(self, vendorPluginObj, model, block, componentType):
+    def __init__(self, vendorPluginObj, model, block, componentType, id):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this component"
         self._vendorObj = vendorPluginObj
@@ -371,6 +371,10 @@ class Component(abc.ABC):
         # write: No way to change "type of this component"
         self._componentType = componentType
         assert self._componentType is not None
+
+        # read:  self.get_id()
+        # write: No way to change "id of this component"
+        self._id = id
 
         # read:  self.is_dumb()
         # write: self.set_dumb()
@@ -422,6 +426,9 @@ class Component(abc.ABC):
 
     def get_component_type(self):
         return self._componentType
+
+    def get_id(self):
+        return self._id
 
     def is_dumb(self):
         if self._bDumb:
@@ -584,7 +591,7 @@ class Component(abc.ABC):
 
 class Device(abc.ABC):
 
-    def __init__(self, vendorPluginObj, model, block, deviceType):
+    def __init__(self, vendorPluginObj, model, block, deviceType, id):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this device"
         self._vendorObj = vendorPluginObj
@@ -600,6 +607,10 @@ class Device(abc.ABC):
         # write: No way to change "type of this device"
         self._deviceType = deviceType
         assert self._deviceType is not None
+
+        # read:  self.get_id()
+        # write: No way to change "id of this component"
+        self._id = id
 
         # read:  self.is_dumb()
         # write: self.set_dumb()
@@ -638,6 +649,9 @@ class Device(abc.ABC):
 
     def get_device_type(self):
         return self._deviceType
+
+    def get_id(self):
+        return self._id
 
     def is_dumb(self):
         if self._bDumb:

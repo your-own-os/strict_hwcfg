@@ -432,24 +432,34 @@ class DumbComponentDevice:
 class HwSnapshot:
 
     def __init__(self):
-        self._data = {
-            "udev": dict(),
-            "bluetooth": dict(),
-        }
+        self._data = {}
 
-        self._data["udev"] = pyudev.Context().list_devices()
+        for udevDev in pyudev.Context().list_devices():
+            self._data[udevDev] = None
 
-        self._data["bluetooth"] = []
         if os.path.exists("/usr/bin/bluetoothctl"):
             for line in subprocess.check_output(["bluetoothctl", "devices"]).split("\n"):
                 if re.fullmatch("Device (.*) (\\S+)", line):
-                    self._data["bluetooth"].append(HwSnapshotBluetoothDevice(m.group(2), m.group(1)))
+                    self._data[HwSnapshotBluetoothDevice(m.group(2), m.group(1))] = None
 
-    def get_device_types(self):
-        return self._data.keys()
+    def get_devices(self, include_used=False):
+        ret = []
+        for dev in self._data.keys():
+            if not include_used and dev.used:
+                continue
+            ret.append(dev)
+        return ret
+    
+    def use_device(self, device):
+        assert not self._data[device].used
+        self._data[device].used = True
 
-    def get_devices_by_type(self, device_type):
-        return self._data[device_type]
+
+class HwSnapshotUdevDevice:
+
+    def __init__(self, udevDev):
+        self.udevDev = udevDev
+        self.used = False
 
 
 class HwSnapshotBluetoothDevice:
@@ -457,6 +467,7 @@ class HwSnapshotBluetoothDevice:
     def __init__(self, name, mac_address):
         self.name = name
         self.mac_address = mac_address
+        self.used = False
 
 
 class _UtilHwDict:

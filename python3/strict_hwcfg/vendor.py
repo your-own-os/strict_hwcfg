@@ -128,13 +128,14 @@ class VendorPluginType1(VendorPlugin):
         k = (model, block)
         if k not in dataDict:
             return None
+        data = dataDict[k]
 
-        componentType = ComponentType(dataDict[k]["component_type"])
+        componentType = ComponentType(data["component_type"])
 
         componentClass = None
-        if "module" in dataDict[k]:
+        if "module" in data:
             try:
-                pythonModule = dataDict[k]["module"]
+                pythonModule = data["module"]
                 exec("from . import vendor_%s.%s" % (self._id, pythonModule))
                 componentClass = eval("vendor_%s.%s.TheComponent" % (self._id, pythonModule))
             except ModuleNotFoundError:
@@ -151,13 +152,14 @@ class VendorPluginType1(VendorPlugin):
         k = (model, block)
         if k not in dataDict:
             return None
+        data = dataDict[k]
 
-        deviceType = DeviceType(dataDict[k]["device_type"])
+        deviceType = DeviceType(data["device_type"])
 
         deviceClass = None
-        if "module" in dataDict[k]:
+        if "module" in data:
             try:
-                pythonModule = dataDict[k]["module"]
+                pythonModule = data["module"]
                 exec("from . import vendor_%s.%s" % (self._id, pythonModule))
                 componentClass = eval("vendor_%s.%s.TheDevice" % (self._id, pythonModule))
             except ModuleNotFoundError:
@@ -173,18 +175,23 @@ class VendorPluginType1(VendorPlugin):
         assert False
 
     def supplement_components_and_devices(self, machine):
+        for k, data in self._products["components"].items():
+            model, block = k
+            if "match_expression" not in data:
+                continue
+            for dev in machine._hwSnapshot.get_devices(include_used=True):
+                if not dev.used and Matcher.eval(data["match_expression"], dev):
+                    c = Component(self, model, block, data["component_type"], Matcher.eval(data["id_expression"], dev) if "id_expression" in data else None)
+                    machine.add_component(c)
 
-
-
-
-
-
-
-        matcherDict = {}                                # {matcher: (model, block)}
-        with open(os.path.join(self._dir, "component-matcher-cache.json")) as f:
-            matcherDict = json.load(f)
-
-        for 
+        for k, data in self._products["devices"].items():
+            model, block = k
+            if "match_expression" not in data:
+                continue
+            for dev in machine._hwSnapshot.get_devices(include_used=True):
+                if not dev.used and Matcher.eval(data["match_expression"], dev):
+                    d = Device(self, model, block, data["device_type"], Matcher.eval(data["id_expression"], dev) if "id_expression" in data else None)
+                    machine.add_device(d)
 
 
 def get_all_vendors():

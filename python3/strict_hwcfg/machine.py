@@ -164,7 +164,7 @@ class Machine:
         ret._ready = True
         return ret
 
-    def __init__(self, hardwareSnapshot, vendorObj, model, block):
+    def __init__(self, hardwareSnapshot, vendorObj, model, block, machineType):
         self._hwSnapshot = hardwareSnapshot
 
         # read:  self.get_vendor(), self.get_model(), self.get_block()
@@ -180,7 +180,8 @@ class Machine:
 
         # read:  self.get_machine_type()
         # write: self.set_machine_type()
-        self._machineType = None
+        self._machineType = machineType
+        assert self._machineType is None or isinstance(self._machineType, MachineType)
 
         # read:  self.get_serial()
         # write: self.set_serial()

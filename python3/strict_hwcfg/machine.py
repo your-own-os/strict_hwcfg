@@ -912,25 +912,6 @@ class Device(abc.ABC):
             return not self.__ready()
 
 
-class HwSnapshot:
-
-    def __init__(self):
-        self._udevDevices = pyudev.Context().list_devices()
-
-        self._bluetoothDevices = []
-        if os.path.exists("/usr/bin/bluetoothctl"):
-            for line in subprocess.check_output(["bluetoothctl", "devices"]).split("\n"):
-                
-
-    @property
-    def udev_devices(self):
-        assert False
-
-    @property
-    def bluetooth_devices(self):
-        assert False
-
-
 class DumbDevice(Device):
 
     def _isDumb(self):

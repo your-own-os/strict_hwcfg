@@ -429,6 +429,32 @@ class DumbComponentDevice:
             return json.dump(data, f, indent=4)
 
 
+class HwSnapshot:
+
+    def __init__(self):
+        self._udevDevices = pyudev.Context().list_devices()
+
+        self._bluetoothDevices = []
+        if os.path.exists("/usr/bin/bluetoothctl"):
+            for line in subprocess.check_output(["bluetoothctl", "devices"]).split("\n"):
+                if re.fullmatch("Device (.*) (\\S+)", line):
+                    self._bluetoothDevices.append(HwSnapshotBluetoothDevice(m.group(2), m.group(1)))
+
+    @property
+    def udev_devices(self):
+        return self._udevDevices
+
+    @property
+    def bluetooth_devices(self):
+        return self._bluetoothDevices
+
+
+class HwSnapshotBluetoothDevice:
+
+    def __init__(self, name, mac_address):
+        self.name = name
+        self.mac_address = mac_address
+
 
 class _UtilHwDict:
 

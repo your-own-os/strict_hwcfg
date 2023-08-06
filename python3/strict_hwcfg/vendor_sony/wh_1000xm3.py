@@ -58,7 +58,7 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.MICROPHONE),
             self.InputDevice(self),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
-        ])
+        ]
 
     def _isOnline(self):
         pass

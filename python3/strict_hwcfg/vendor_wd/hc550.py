@@ -21,33 +21,22 @@
 # THE SOFTWARE.
 
 
-class BluetoothComponent:
+class TheComponent(Component):
 
-    def __init__(self, owner, bluetoothName):
+    def __init__(self, context):
+        super().__init__(context.vendor, context.model, context.block, context.component_type)
+
+    def _isDumb(self):
+        return False
+
+    def _getDevices(self):
+        return [
+            DumbDevice(None, None, None, DeviceType.HARDDISK),
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_SATA),
+        ]
+
+    def _isOnline(self):
         pass
 
-    def is_online(self):
-        pass
-
-
-        # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Runtime properties, only "ready" state can do the above operations
-        # write: Runtime properties, not writable
-        pass
-
-        # read:  self.get_kernel_config(), self.get_kernel_cmdline_paramter(), self.get_lmsensors_config_file()
-        #        Runtime properties, only "ready" state can do the above operations
-        # write: Runtime properties, not writable
-        pass
-
-
-class DeviceStraitUdevDevParentIsBluetoothComponent:
-
-    def __init__(self, owner, udev_match_rule):
-        self._owner = owner
-        self._rule = udev_match_rule
-
-    def get_udev_device(self):
-        reutrn None
-
-
+    def _getOfflineReason(self):
+        return None

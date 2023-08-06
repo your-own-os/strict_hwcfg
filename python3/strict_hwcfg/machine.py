@@ -34,9 +34,10 @@ class Machine:
 
     @staticmethod
     def get():
+        ret = Machine()
+
         udevContext = pyudev.Context()
         machineInfoDict = MachineInfo.readFromMachineInfo()
-        ret = None
 
         # get machine object
         vendor = None
@@ -178,13 +179,13 @@ class Machine:
         # write: self.set_serial()
         self._serial = None
 
+        # read:  self.get_seats()
+        # write: self.add_seat(), self.remove_seat()
+        self._seats = []
+
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
-
-        # read:  self.get_seats()
-        # write: self.add_seat(), self.remove_seat()
-        pass
 
         # read:  self.get_system_components(), self.get_system_devices(), self.get_connectors(), self.get_peripherals()
         # write: self.add_component(), self.remove_component(), self.add_device(), self.remove_device()
@@ -214,12 +215,11 @@ class Machine:
     def get_serial(self):
         return self._serial
 
+    def get_seats(self):
+        return self._seats
+
     def get_name(self):
         return self._name
-
-    def get_seats(self):
-        # FIXME
-        return []
 
     def get_system_components(self, include_disabled=False):
         assert self._ready
@@ -319,6 +319,14 @@ class Machine:
             # FIXME: record to file
             pass
 
+    def add_seat(self, seat_name):
+        # FIXME
+        assert False
+
+    def remove_seat(self, seat_name):
+        # FIXME
+        assert False
+
     def set_name(self, name, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
         assert MachineInfo.checkMachineName(name)
@@ -333,18 +341,11 @@ class Machine:
         if not pre_ready_call:
             MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
 
-    def add_seat(self, seat_name):
-        # FIXME
-        assert False
-
-    def remove_seat(self, seat_name):
-        # FIXME
-        assert False
-
     def add_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
         assert isinstance(component, Component)
-        assert component.is_dumb() or not component.is_online()     # components that are not dumb nor offline should be auto detected, not added
+        assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
+        assert componnet.get_seat() is None or component.get_seat() in self._seats
 
         # do add
         self._components.append(component)
@@ -363,7 +364,7 @@ class Machine:
 
     def remove_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
-        assert component.is_dumb() or not component.is_online()     # only components dumb or offline components can be removed
+        assert component.is_dumb() or not component.is_online()                         # only components dumb or offline components can be removed
 
         # do remove
         self._components.remove(component)

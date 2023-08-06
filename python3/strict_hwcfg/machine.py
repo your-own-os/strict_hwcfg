@@ -167,7 +167,7 @@ class Machine:
     def __init__(self):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: self.set_manufacture_info()
-        self._vendor = None
+        self._vendorObj = None
         self._model = None
         self._block = None
 
@@ -200,7 +200,7 @@ class Machine:
         self._ready = False
 
     def get_vendor(self):
-        return self._vendor
+        return self._vendorObj
 
     def get_model(self):
         return self._model
@@ -430,13 +430,13 @@ class Machine:
 
 class Component(abc.ABC):
 
-    def __init__(self, vendor, model, block, componentType):
+    def __init__(self, vendorObj, model, block, componentType):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this component"
-        self._vendor = vendor
+        self._vendorObj = vendorObj
         self._model = model
         self._block = block
-        if self._vendor is not None:
+        if self._vendorObj is not None:
             assert self._model is not None
         else:
             assert self._model is None
@@ -485,7 +485,7 @@ class Component(abc.ABC):
         self._parent = None
 
     def get_vendor(self):
-        return self._vendor
+        return self._vendorObj
 
     def get_model(self):
         return self._model
@@ -653,13 +653,13 @@ class Component(abc.ABC):
 
 class Device(abc.ABC):
 
-    def __init__(self, vendor, model, block, deviceType):
+    def __init__(self, vendorObj, model, block, deviceType):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this device"
-        self._vendor = vendor
+        self._vendorObj = vendorObj
         self._model = model
         self._block = block
-        if self._vendor is not None:
+        if self._vendorObj is not None:
             assert self._model is not None
         else:
             assert self._model is None
@@ -696,7 +696,7 @@ class Device(abc.ABC):
         self._parent = None
 
     def get_vendor(self):
-        return self._vendor
+        return self._vendorObj
 
     def get_model(self):
         return self._model

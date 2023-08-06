@@ -452,7 +452,7 @@ class Component(abc.ABC):
         #        Either self.set_dumb(True) and self._isDumb() => True makes this component dumb
         self._bDumb = False
 
-        # read:  self.get_default_offline_reason()
+        # read:  No one needs to know default offline reason
         # write: self.set_default_offline_reason()
         self._defaultOfflineReason = OfflineReason.REMOVED
 
@@ -477,7 +477,7 @@ class Component(abc.ABC):
         pass
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Runtime properties, only "ready" state can do the above operations
+        #        Runtime properties, Mahcine._hwSnapshot is needed
         # write: Runtime properties, not writable
         pass
 
@@ -501,9 +501,6 @@ class Component(abc.ABC):
         if self._bDumb:
             return True
         return self._isDumb()
-
-    def get_default_offline_reason(self):
-        return self._defaultOfflineReason
 
     def get_serial(self):
         return self._serial
@@ -530,25 +527,21 @@ class Component(abc.ABC):
         return ret
 
     def is_online(self):
-        assert self.__ready()
         if self._bDumb:
             return True
         return self._isOnline()
 
     def is_disabled(self):
-        assert self.__ready()
         if self.is_online():
             return False
         return self._getOfflineReason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def is_removed(self):
-        assert self.__ready()
         if self.is_online():
             return False
         return self._getOfflineReason() in [OfflineReason.REMOVED]
 
     def get_offline_reason(self):
-        assert self.__ready()
         assert not self.is_online()
 
         ret = self._getOfflineReason()
@@ -569,8 +562,8 @@ class Component(abc.ABC):
             pass
 
     def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
-        assert isinstance(reason, OfflineReason)
         assert self.__readyCheck(pre_ready_call)
+        assert isinstance(reason, OfflineReason)
 
         if offline_reason == self._defaultOfflineReason:
             return
@@ -638,6 +631,9 @@ class Component(abc.ABC):
     def __ready(self):
         return self._parent is not None and self._parent._ready
 
+    def __getHwSnapshot(self):
+        return self._parent._hwSnapshot
+
     def __readyCheck(self, pre_ready_call):
         if pre_ready_call:
             return self.__ready()
@@ -669,7 +665,7 @@ class Device(abc.ABC):
         #        Either self.set_dumb(True) and self._isDumb() => True makes this component dumb
         self._bDumb = False
 
-        # read:  self.get_default_offline_reason()
+        # read:  No one needs to know default offline reason
         # write: self.set_default_offline_reason()
         self._defaultOfflineReason = None
 
@@ -682,7 +678,7 @@ class Device(abc.ABC):
         self._name = None
 
         # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Runtime properties, only "attached Device object" can do the above operations
+        #        Runtime properties, Mahcine._hwSnapshot is needed
         # write: Runtime properties, not writable
         pass
 
@@ -707,9 +703,6 @@ class Device(abc.ABC):
             return True
         return self._isDumb()
 
-    def get_default_offline_reason(self):
-        return self._defaultOfflineReason
-
     def get_serial(self):
         return self._serial
 
@@ -717,14 +710,12 @@ class Device(abc.ABC):
         return self._name
 
     def is_online(self):
-        assert self.__ready()
         assert self._parent.is_online()
         if self._bDumb:
             return True
         return self._isOnline()
 
     def is_disabled(self):
-        assert self.__ready()
         assert self._parent.is_online()
         if self.is_online():
             return False
@@ -742,7 +733,6 @@ class Device(abc.ABC):
         return ret in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def get_offline_reason(self):
-        assert self.__ready()
         assert self._parent.is_online()
         assert not self.is_online()
 
@@ -828,6 +818,14 @@ class Device(abc.ABC):
         else:
             assert self._parent is None
             return False
+
+    def __getHwSnapshot(self):
+        if isinstance(self._parent, Machine):
+            return self._parent._hwSnapshot
+        elif isinstance(self._parent, Component):
+            return self._parent._parent._hwSnapshot
+        else:
+            assert False
 
     def __readyCheck(self, pre_ready_call):
         if pre_ready_call:

@@ -517,7 +517,6 @@ class Component(abc.ABC):
         return self._name
 
     def get_devices(self, include_disabled=False):
-        assert self.__ready()
         if self._bDumb:
             return []
         ret = []
@@ -629,17 +628,17 @@ class Component(abc.ABC):
     def _getOfflineReason(self):
         pass
 
-    def __ready(self):
-        return self._parent is not None and self._parent._ready
-
-    def __getHwSnapshot(self):
-        return self._parent._hwSnapshot
+    def __getMachine(self):
+        if self._parent is None:
+            return None
+        elif isinstance(self._parent, Machine):
+            return self._parent
+        else:
+            assert False
 
     def __readyCheck(self, pre_ready_call):
-        if pre_ready_call:
-            return self.__ready()
-        else:
-            return not self.__ready()
+        m = self.__getMachine()
+        return bool(pre_ready_call) == (m is not None and m.__ready)
 
 
 class Device(abc.ABC):
@@ -717,7 +716,6 @@ class Device(abc.ABC):
         return self._isOnline()
 
     def is_disabled(self):
-        assert self._parent.is_online()
         if self.is_online():
             return False
 
@@ -734,7 +732,6 @@ class Device(abc.ABC):
         return ret in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def get_offline_reason(self):
-        assert self._parent.is_online()
         assert not self.is_online()
 
         ret = self._getOfflineReason()
@@ -811,28 +808,22 @@ class Device(abc.ABC):
     def _getOfflineReason(self):
         pass
 
-    def __ready(self):
+    def __getMachine(self):
+        if self._parent is None:
+            return None
         if isinstance(self._parent, Machine):
-            return self._parent._ready
+            return self._parent
         elif isinstance(self._parent, Component):
-            return self._parent is not None and self._parent._ready
-        else:
-            assert self._parent is None
-            return False
-
-    def __getHwSnapshot(self):
-        if isinstance(self._parent, Machine):
-            return self._parent._hwSnapshot
-        elif isinstance(self._parent, Component):
-            return self._parent._parent._hwSnapshot
+            if self._parent._parent is None:
+                return None
+            else:
+                return self._parent._parent
         else:
             assert False
 
     def __readyCheck(self, pre_ready_call):
-        if pre_ready_call:
-            return self.__ready()
-        else:
-            return not self.__ready()
+        m = self.__getMachine()
+        return bool(pre_ready_call) == (m is not None and m.__ready)
 
 
 class DumbDevice(Device):

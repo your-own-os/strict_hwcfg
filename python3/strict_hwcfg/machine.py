@@ -164,14 +164,19 @@ class Machine:
         ret._ready = True
         return ret
 
-    def __init__(self, hwSnapshot):
+    def __init__(self, hwSnapshot, vendorObj, model, block):
         self._hwSnapshot = hwSnapshot
 
         # read:  self.get_vendor(), self.get_model(), self.get_block()
-        # write: self.set_manufacture_info()
-        self._vendorObj = None
-        self._model = None
-        self._block = None
+        # write: No way to change "manufacture of this machine"
+        self._vendorObj = vendorObj
+        self._model = model
+        self._block = block
+        if self._vendorObj is not None:
+            assert self._model is not None
+        else:
+            assert self._model is None
+            assert self._block is None
 
         # read:  self.get_machine_type()
         # write: self.set_machine_type()

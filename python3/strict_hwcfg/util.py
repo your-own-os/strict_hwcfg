@@ -21,6 +21,8 @@
 # THE SOFTWARE.
 
 
+import os
+import pathlib
 import subprocess
 
 
@@ -47,6 +49,37 @@ class Util:
         # FIXME
         assert False
         return None
+
+
+class MachineId:
+
+    @staticmethod
+    def readMachineId():
+        if os.path.exists("/etc/machine-id"):
+            return pathlib.Path("/etc/machine-id").read_text().strip("\n")
+        else:
+            return None
+
+    @staticmethod
+    def generateMachineId():
+        # FIXME: generate machine id by hardward information and random
+        return "0" * 32
+
+    @staticmethod
+    def checkMachineId(machine_id):
+        if machine_id is None:
+            return False
+        if len(machine_id) != 32:
+            return False
+        if any([c not in '0123456789abcdef' for c in machine_id]):
+            return False
+        return True
+
+    @staticmethod
+    def saveMachineId(machine_id):
+        with open("/etc/machine-id.tmp", "w") as f:
+            f.write(machine_id + "\n")
+        os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
 
 class Expression:

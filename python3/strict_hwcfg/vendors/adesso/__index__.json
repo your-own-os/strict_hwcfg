@@ -2,11 +2,11 @@
     "vendor_id": "adesso",
     "vendor_name": "Adesso",
     "products": {
-        "hc550": {
+        "wkb-3150ub": {
             "": {
-                "model_name": "HC550",
-                "component_type": "harddisk",
-                "module": "vendor_sony.wh_1000xm3"
+                "model_name": "WKB-3150UB",
+                "component_type": "keyboard",
+                "module": "wkb_3150ub"
             }
         }
     }

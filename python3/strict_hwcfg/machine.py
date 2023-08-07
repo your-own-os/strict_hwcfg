@@ -657,7 +657,7 @@ class Device(abc.ABC):
         assert self._deviceType is not None
 
         # read:  self.get_id()
-        # write: No way to change "id of this component"
+        # write: No way to change "id of this device"
         self._id = id
 
         # read:  self.get_serial()
@@ -812,11 +812,7 @@ class Device(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def _isOnline(self):
-        pass
-
-    @abc.abstractmethod
-    def _getOfflineReason(self):
+    def _getOnline(self):
         pass
 
     def __getMachine(self):
@@ -845,10 +841,7 @@ class DumbComponent(Component):
     def _getDevices(self):
         assert False
 
-    def _isOnline(self):
-        assert False
-
-    def _getOfflineReason(self):
+    def _getOnline(self):
         assert False
 
 
@@ -857,10 +850,7 @@ class DumbDevice(Device):
     def _getDumb(self):
         return True
 
-    def _isOnline(self):
-        assert False
-
-    def _getOfflineReason(self):
+    def _getOnline(self):
         assert False
 
 

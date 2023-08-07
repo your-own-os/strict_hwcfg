@@ -1,12 +1,12 @@
 {
-    "vendor_id": "amd",
-    "vendor_name": "AMD",
+    "vendor_id": "acer",
+    "vendor_name": "Acer",
     "products": {
-        "radeon7": {
+        "hc550": {
             "": {
-                "model_name": "Radeon 7",
-                "component_type": "graphics_card",
-                "module": "radeon7"
+                "model_name": "HC550",
+                "component_type": "harddisk",
+                "module": "vendor_sony.wh_1000xm3"
             }
         }
     }

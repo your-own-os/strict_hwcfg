@@ -1,0 +1,14 @@
+{
+    "vendor_id": "adesso",
+    "vendor_name": "Adesso",
+    "products": {
+        "hc550": {
+            "": {
+                "model_name": "HC550",
+                "component_type": "harddisk",
+                "module": "vendor_sony.wh_1000xm3"
+            }
+        }
+    }
+
+}

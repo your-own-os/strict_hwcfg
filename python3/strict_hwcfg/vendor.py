@@ -23,6 +23,9 @@
 
 import os
 import abc
+import json
+from .const import ComponentType, DeviceType
+from .machine import DumbComponent, DumbDevice
 
 
 class Vendor:
@@ -136,8 +139,8 @@ class VendorPluginType1(VendorPlugin):
         if "module" in data:
             try:
                 pythonModule = data["module"]
-                exec("from . import vendor_%s.%s" % (self._id, pythonModule))
-                componentClass = eval("vendor_%s.%s.TheComponent" % (self._id, pythonModule))
+                exec("from . import vendors.%s.%s" % (self._id, pythonModule))
+                componentClass = eval("vendors.%s.%s.TheComponent" % (self._id, pythonModule))
             except ModuleNotFoundError:
                 assert False
         else:
@@ -160,8 +163,8 @@ class VendorPluginType1(VendorPlugin):
         if "module" in data:
             try:
                 pythonModule = data["module"]
-                exec("from . import vendor_%s.%s" % (self._id, pythonModule))
-                componentClass = eval("vendor_%s.%s.TheDevice" % (self._id, pythonModule))
+                exec("from . import vendors.%s.%s" % (self._id, pythonModule))
+                deviceClass = eval("vendors.%s.%s.TheDevice" % (self._id, pythonModule))
             except ModuleNotFoundError:
                 assert False
         else:

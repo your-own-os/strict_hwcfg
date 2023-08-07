@@ -54,6 +54,7 @@ class ComponentType(enum.Enum):
     TRACKBALL = "trackball"
     FAN = "fan"
     PUMP = "pump"
+    PRINTER = "printer"
 
 
 class DeviceType(enum.Enum):

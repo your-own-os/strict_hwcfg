@@ -25,9 +25,9 @@ import os
 import abc
 import pathlib
 from .util import Util
-from .const import MachineType, ComponentType, DeviceType, OfflineReason, KernelConfigType, KernelCmdlineParameterType
+from .const import MachineType, OfflineReason, KernelConfigType, KernelCmdlineParameterType
 from .errors import ConfigError
-from .handy import Handy, MachineId, MachineInfo, SeatUdevRule, DumbComponentDevice, HwSnapshot
+from .handy import Handy, HwSnapshot, MachineId, MachineInfo, SeatUdevRule, ComponentDevice
 
 
 class Machine:
@@ -319,12 +319,7 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            if component.is_disabled() or component.is_removed():
-                SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
-            elif component.is_dumb():
-                DumbComponentDevice.write(self._components, self._devices)
-            else:
-                assert False
+            ComponentDevice.write(self._components, self._devices)
 
     def remove_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -337,12 +332,7 @@ class Machine:
 
         # FIXME: how to identify which file should be write
         if not pre_ready_call:
-            if component.is_disabled() or component.is_removed():
-                SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
-            elif component.is_dumb():
-                DumbComponentDevice.write(self._components, self._devices)
-            else:
-                assert False
+            ComponentDevice.write(self._components, self._devices)
 
     def add_device(self, device, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -361,12 +351,7 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            if device.is_disabled():
-                SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
-            elif device.is_dumb():
-                DumbComponentDevice.write(self._components, self._devices)
-            else:
-                assert False
+            ComponentDevice.write(self._components, self._devices)
 
     def remove_device(self, device, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -379,12 +364,7 @@ class Machine:
 
         # FIXME: how to identify which file should be write
         if not pre_ready_call:
-            if device.is_disabled():
-                SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
-            elif device.is_dumb():
-                DumbComponentDevice.write(self._components, self._devices)
-            else:
-                assert False
+            ComponentDevice.write(self._components, self._devices)
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready
@@ -583,7 +563,9 @@ class Component(abc.ABC):
 
     def set_serial(self, serial, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
+        assert self._vendorObj is not None
 
+        # do set
         if serial == self._serial:
             return
         self._serial = serial
@@ -595,6 +577,7 @@ class Component(abc.ABC):
     def set_seat(self, seat_name, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
+        # do set
         if seat_name == self._seat:
             return
         self._seat = seat_name
@@ -606,6 +589,7 @@ class Component(abc.ABC):
     def set_peripheral(self, value, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
+        # do set
         if value == self._bPeripheral:
             return
         self._bPeripheral = value
@@ -632,6 +616,7 @@ class Component(abc.ABC):
     def set_dumb(self, value, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
+        # do set
         if value == self._bDumb:
             return
         self._bDumb = value
@@ -644,6 +629,7 @@ class Component(abc.ABC):
         assert self.__readyCheck(pre_ready_call)
         assert isinstance(offline_reason, OfflineReason)
 
+        # do set
         if offline_reason == self._defaultOfflineReason:
             return
         self._defaultOfflineReason = offline_reason
@@ -704,10 +690,6 @@ class Device(abc.ABC):
         # write: No way to change "id of this device"
         self._id = id
 
-        # read:  self.get_serial()
-        # write: self.set_serial()
-        self._serial = None
-
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
@@ -738,9 +720,6 @@ class Device(abc.ABC):
 
     def get_id(self):
         return self._id
-
-    def get_serial(self):
-        return self._serial
 
     def get_name(self):
         return self._name
@@ -800,17 +779,6 @@ class Device(abc.ABC):
                     offlineReason = self._defaultOfflineReason
                     assert offlineReason is not None
                 return offlineReason
-
-    def set_serial(self, serial, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        if serial == self._serial:
-            return
-        self._serial = serial
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
 
     def set_name(self, name, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)

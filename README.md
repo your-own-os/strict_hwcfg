@@ -30,10 +30,6 @@ strict_hwcfg：
 *2. 所有外设由管理员管理，管理员负责为外设命名，外设属于seat不属于用户，由管理员配置一个外设固定属于某个seat或多个seat或所有seat。谁登录了seat，谁对该seat的外设有权限。即把电脑变成一台高级网吧电脑。
 *3. 对于可插拔（removable）部件、可disable（disableable）部件（通过硬件或bios）、dumb部件，会单独记录。这样才能和probe到的信息一起生成完整的硬件表，能probe尽量probe。
 
-strict_hwcfg：
-1. 解决name重复性问题，machine中，带name的component和device，match_rule必须不一样
-2. 
-
 
 2. 能运行，并且生成seat-main的udev rule，sysman做适配
 5. 允许指定的sata口和设备加入seat（即在配置文件中标识该接口上连着一个硬盘盒），生成对应udev rule。
@@ -42,10 +38,9 @@ strict_hwcfg：
 9. 检测音箱接口是否连线，然后设置LOUDSPEAKER_CONNECTED tag？
 
 
-component_type, vendor, model, block, serial, is_dumb, devices, default_offline_reason 客观属性, only has _setXxx(), no set_xxx()
-name, is_peripheral 主观属性, has _setXxx() and set_xxx()
-is_online, offline_reason 运行时属性, only has get_xxx() and can be only called when object is ready
-
+两套match
+一套用于match udev, bluetooth等系统设备，vendor内都是这一套match，用于自动发现component和device
+另一套用于match component/device，配置文件中都是这一套match
 
 
 

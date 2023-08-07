@@ -23,7 +23,6 @@
 
 import os
 import abc
-import pyudev
 import pathlib
 from .util import Util
 from .const import MachineType, ComponentType, DeviceType, OfflineReason, KernelConfigType, KernelCmdlineParameterType
@@ -453,7 +452,7 @@ class Component(abc.ABC):
 
         # read:  self.get_seat()
         # write: self.set_seat()
-        pass
+        self._seat = None
 
         # read:  self.is_peripheral()
         # write: self.set_peripheral()
@@ -494,8 +493,7 @@ class Component(abc.ABC):
         return self._serial
 
     def get_seat(self):
-        # FIXME
-        return None
+        return self._seat
 
     def is_peripheral(self):
         return self._bPeripheral
@@ -589,8 +587,13 @@ class Component(abc.ABC):
     def set_seat(self, seat_name, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
-        # FIXME
-        assert False
+        if seat_name == self._seat:
+            return
+        self._seat = seat_name
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
 
     def set_peripheral(self, value, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)

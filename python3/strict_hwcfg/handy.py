@@ -398,6 +398,7 @@ class ComponentDeviceConfigFile:
             "is_peripheral": true,
             "seat": "seat1",
             "name": "The big fan on desk",
+            "key_fields": ["vendor", "model"]
             "is_dumb": true,
         }
         {
@@ -512,11 +513,12 @@ class ComponentDeviceConfigFile:
         components = components2
 
         # 比较内容：
-        #   比较vendor, model
-        #   如果双方都有id，则比较id
+        #   比较vendor, model或componentType
+        #   如果配置文件中id是key，则比较id
+        #   如果配置文件中serial是key，则比较serial
+        #   如果配置文件中seat是key，则比较seat
+        #   如果配置文件中name是key，则比较name
         #   
-
-
 
 
         machine.add_components(components2)

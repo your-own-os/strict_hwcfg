@@ -25,6 +25,7 @@ import os
 import re
 import copy
 import json
+import pyudev
 import pathlib
 import functools
 import subprocess
@@ -142,9 +143,9 @@ class SysSnapshot:
 
     class BluetoothDevice:
 
-        def __init__(self, name, mac_address):
+        def __init__(self, name, macAddress):
             self.name = name
-            self.mac_address = mac_address
+            self.macAddress = macAddress
             self.used = False
 
     def __init__(self):
@@ -158,10 +159,18 @@ class SysSnapshot:
                 if re.fullmatch("Device (.*) (\\S+)", line):
                     self._data[self.BluetoothDevice(m.group(2), m.group(1))] = None
 
-    def get_devices(self, include_used=False):
+    def getKernelConfig(self):
+        # FIXME
+        pass
+
+    def getKernelCmdline(self, bParsed=False):
+        # FIXME
+        pass
+
+    def getDevices(self, bIncludeUsed=False):
         ret = []
         for dev in self._data.keys():
-            if not include_used and dev.used:
+            if not bIncludeUsed and dev.used:
                 continue
             ret.append(dev)
         return ret

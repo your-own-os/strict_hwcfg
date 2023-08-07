@@ -35,8 +35,8 @@ class TheComponent(Component):
         self._bOnline = False
         for item in self.__getMachine()._sysSnapshot.get_devices():
             if isinstance(item, SysSnapshot.BluetoothDevice) and not item.used:
-                if item.name == 'WH-1000XM3':
-                    if self._id is None or self._id == item.mac_address:
+                if item.name == 'MOSART Semi. 2.4G Keyboard Mouse':
+                    if self._id is None or self._id == item.macAddress:
                         item.used = True
                         self._bOnline = True
                         break

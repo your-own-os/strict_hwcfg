@@ -1,0 +1,37 @@
+[component]
+{
+    "key_fields": ["vendor", "model"],
+    "vendor": "antec",
+    "model": "p101s",
+}
+{
+    "key_fields": ["vendor", "model"],
+    "vendor": "acer",
+    "model": "???",
+    "name": "My Monitor"
+}
+{
+    "key_fields": ["vendor", "model"],
+    "vendor": "adesso",
+    "model": "wkb-3150ub",
+    "name": "My Keyboard"
+}
+{
+    "key_fields": ["vendor", "model"],
+    "vendor": "logitec",
+    "model": "m705",
+    "name": "My Mouse"
+}
+{
+    "key_fields": ["vendor", "model"],
+    "vendor": "sony",
+    "model": "wh-1000xm3",
+    "name": "My Headset"
+}
+{
+    "key_fields": ["vendor", "model"],
+    "vendor": "cannon",
+    "model": "g5080",
+    "name": "My Printer",
+    "default_offline_reason": "power_off"
+}

@@ -2,11 +2,11 @@
     "vendor_id": "antec",
     "vendor_name": "Antec",
     "products": {
-        "sr300": {
+        "p101s": {
             "": {
-                "model_name": "SR300",
-                "component_type": "3d_camera",
-                "module": "sr300"
+                "model_name": "P101-S",
+                "component_type": "chassis",
+                "is_dumb": true,
             }
         }
     }

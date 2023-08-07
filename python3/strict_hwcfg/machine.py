@@ -461,12 +461,12 @@ class Component(abc.ABC):
     def get_serial(self):
         return self._serial
 
-    def is_peripheral(self):
-        return self._bPeripheral
-
     def get_seat(self):
         # FIXME
         return None
+
+    def is_peripheral(self):
+        return self._bPeripheral
 
     def get_name(self):
         return self._name
@@ -554,6 +554,12 @@ class Component(abc.ABC):
             # FIXME: record to file
             pass
 
+    def set_seat(self, seat_name, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        # FIXME
+        assert False
+
     def set_peripheral(self, value, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
@@ -564,12 +570,6 @@ class Component(abc.ABC):
         if not pre_ready_call:
             # FIXME: record to file
             pass
-
-    def set_seat(self, seat_name, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # FIXME
-        assert False
 
     def set_name(self, name, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)

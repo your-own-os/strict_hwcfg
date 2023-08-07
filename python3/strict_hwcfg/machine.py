@@ -305,6 +305,8 @@ class Machine:
         # do add
         self._components.append(component)
         component._evaluate()
+        for d in component.get_devices(include_disabled=True):
+            d._evaluate()
 
         # post-add check
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
@@ -312,41 +314,70 @@ class Machine:
         assert not _Util.hasDuplicateNames()
 
         # write config file
-        if component.is_disabled() or component.is_removed():
-            SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
-        elif component.is_dumb():
-            DumbComponentDevice.write(self._components, self._devices)
-        else:
-            assert False
+        if not pre_ready_call:
+            if component.is_disabled() or component.is_removed():
+                SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
+            elif component.is_dumb():
+                DumbComponentDevice.write(self._components, self._devices)
+            else:
+                assert False
 
     def remove_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
         # pre-remove check
-        assert component.is_dumb() or not component.is_online()                         # only components dumb or offline components can be removed
+        assert component.is_dumb() or not component.is_online()               # only dumb or offline component can be removed
 
         # do remove
         self._components.remove(component)
 
         # FIXME: how to identify which file should be write
-        if component.is_disabled() or component.is_removed():
-            SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
-        elif component.is_dumb():
-            DumbComponentDevice.write(self._components, self._devices)
-        else:
-            assert False
+        if not pre_ready_call:
+            if component.is_disabled() or component.is_removed():
+                SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
+            elif component.is_dumb():
+                DumbComponentDevice.write(self._components, self._devices)
+            else:
+                assert False
 
     def add_device(self, device, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
+        assert isinstance(device, Device)
 
-        # FIXME
-        assert False
+        # do add
+        self._device.append(device)
+        device._evaluate()
+
+        # post-add check
+        assert device.is_dumb() or not device.is_online()                     # devices that are not dumb nor offline should be auto detected, not added
+        assert not _Util.hasDuplicateNames()
+
+        # write config file
+        if not pre_ready_call:
+            if device.is_disabled():
+                SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
+            elif device.is_dumb():
+                DumbComponentDevice.write(self._components, self._devices)
+            else:
+                assert False
 
     def remove_device(self, device, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
-        # FIXME
-        assert False
+        # pre-remove check
+        assert device.is_dumb() or not device.is_online()                     # only dumb or offline device can be removed
+
+        # do remove
+        self._devices.remove(device)
+
+        # FIXME: how to identify which file should be write
+        if not pre_ready_call:
+            if device.is_disabled():
+                SeatUdevRule.writeRuleFile("seat-main", self._components, self._devices)
+            elif device.is_dumb():
+                DumbComponentDevice.write(self._components, self._devices)
+            else:
+                assert False
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready
@@ -835,6 +866,9 @@ class Device(abc.ABC):
 
 class DumbComponent(Component):
 
+    def _evaluate(self):
+        pass
+
     def _getDumb(self):
         return True
 
@@ -846,6 +880,9 @@ class DumbComponent(Component):
 
 
 class DumbDevice(Device):
+
+    def _evaluate(self):
+        pass
 
     def _getDumb(self):
         return True

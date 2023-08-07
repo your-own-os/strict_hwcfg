@@ -386,37 +386,26 @@ class SeatUdevRule:
         return "/etc/udev/rules.d/72-%s.rules" % (seatName)
 
 
-class ComponentDevice:
+class ComponentDeviceConfigFile:
 
     """
     Example:
         [component]
-        component_type=="headset" : name="My HeadSet"
-        vendor=="sony", model=="wh-1000xm3" : name="My Sony HeadSet"
-        vendor=="canon", model=="g5080" : name="My Printer", default_offline_reason="power_off", is_peripheral=true
-
-        [device]
-        vendor=="sony", model=="wh-1000xm3" : name="My Sony HeadSet"
-
-        [component.device]
-        vendor=="sony", model=="wh-1000xm3" : device_type="input" : is_dumb=true
-        vendor=="amd", model=="radeon7" : device_type="male_connector_hdmi_1_4" : name="Main Display Port"
-
-        [dumb-component]
         {
             "vendor": "xxx",
             "model": "yyy",
             "block": "zzz",
-            "name": "The big fan on desk",
             "is_peripheral": true,
             "seat": "seat1",
+            "name": "The big fan on desk",
+            "is_dumb": true,
         }
         {
             "component_type": "printer",
             "name": "Old printer",
         }
         
-        [dumb-device]
+        [device]
         {
             "device_type": "pump",
             "name": "Main pump",
@@ -426,27 +415,29 @@ class ComponentDevice:
             "name": "Secondary pump",
         }
 
+        [component.device]
+        vendor=="sony", model=="wh-1000xm3" : device_type="input" : is_dumb=true
+        vendor=="amd", model=="radeon7" : device_type="male_connector_hdmi_1_4" : name="Main Display Port"
+
     """
 
     _FULLFN = "/etc/udev/component-device.json"
 
     @classmethod
-    def read(cls):
-        componentExprList = []
-        deviceExprList = []
-        componentDeviceExprList = []
-        dumbComponents = []
-        dumbDevices = []
-
+    def supplement_components_and_devices(cls, machine):
         if not os.path.exists(cls._FULLFN):
-            return (componentExprList, deviceExprList, componentDeviceExprList, dumbComponents, dumbDevices)
+            return
+
+        components = []
+        devices = []
+        componentDeviceExprList = []
 
         lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
         section = None
         objStr = None
         for i in range(0, len(lines)):
             line = lines[i]
-            if line in ["[component]", "[device]", "[component.device]", "[dumb-component]", "[dumb-device]"]:
+            if line in ["[component]", "[device]", "[component.device]"]:
                 section = line
                 continue
             if line == "":
@@ -454,51 +445,43 @@ class ComponentDevice:
                 continue
 
             if section == "[component]":
-                componentExprList.append(line)
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr += line + "\n"
+                    components.append(json.loads(objStr))
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
                 continue
 
             if section == "[device]":
-                deviceExprList.append(line)
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr += line + "\n"
+                    devices.append(json.loads(objStr))
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
                 continue
 
             if section == "[component.device]":
                 componentDeviceExprList.append(line)
                 continue
 
-            if section == "[dumb-component]":
-                if line == "{":
-                    if objStr is not None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                    objStr = line + "\n"
-                    continue
-                if line == "}":
-                    if objStr is None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                    objStr += line + "\n"
-                    dumbComponents.append(json.loads(objStr))
-                    continue
-                if objStr is not None:
-                    objStr += line + "\n"
-                continue
-
-            if section == "[dumb-device]":
-                if line == "{":
-                    if objStr is not None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                    objStr = line + "\n"
-                    continue
-                if line == "}":
-                    if objStr is None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                    objStr += line + "\n"
-                    dumbDevices.append(json.loads(objStr))
-                    continue
-                if objStr is not None:
-                    objStr += line + "\n"
-                continue
-
-        dumbComponents2 = []
-        for item in dumbComponents:
+        components2 = []
+        for item in components:
             vendor = item.pop("vendor", None)
             model = item.pop("model", None)
             componentType = item.pop("component-type", None)
@@ -517,7 +500,6 @@ class ComponentDevice:
                     if componentType is None:
                         raise ConfigError("invalid dumb component found in file %s" % (cls._FULLFN))
                     c = Component(None, None, None, componentType, None)
-            c.set_dumb(True)                                                                                # FIXME: we should not set it if vendor-model is dummb
             if "serial" in item:
                 c.set_serial(item.pop("serial"))
             if "seat" in item:
@@ -526,11 +508,21 @@ class ComponentDevice:
                 c.set_peripheral(item.pop("is_peripheral"))
             if "name" in item:
                 c.set_name(item.pop("name"))
-            dumbComponents2.append(c)
-        dumbComponents = dumbComponents2
+            components2.append(c)
+        components = components2
+
+        # 比较内容：
+        #   比较vendor, model
+        #   如果双方都有id，则比较id
+        #   
+
+
+
+
+        machine.add_components(components2)
 
         dumbDevices2 = []
-        for d in dumbDevices:
+        for d in devices:
             vendor = item.pop("vendor", None)
             model = item.pop("model", None)
             deviceType = item.pop("device-type", None)
@@ -553,49 +545,48 @@ class ComponentDevice:
             if "name" in item:
                 d.set_name(item.pop("name"))
             dumbDevices2.append(d)
-        dumbDevices = dumbDevices2
-
-        return (componentExprList, deviceExprList, componentDeviceExprList, dumbComponents, dumbDevices)
+        machine.add_devices(dumbDevices2)
 
     @classmethod
-    def write(cls, componentExprList, deviceExprList, componentDeviceExprList, dumbComponents, dumbDevices):
+    def write(cls, machine):
         buf = ""
-
 
         # dumb-componnets
         buf += "[dumb-components]"
-        for c in dumbComponents:
-            data = dict()
-            if c.get_vendor() is not None:
-                data["vendor"] = c.get_vendor()
-                data["model"] = c.get_model()
-                data["block"] = c.get_block()
-            else:
-                data["component_type"] = c.get_component_type()
-            if c.get_serial() is not None:
-                data["serial"] = c.get_serial()
-            if c.get_seat() is not None:
-                data["seat"] = c.get_seat()
-            if c.is_peripheral():
-                data["is_peripheral"] = True
-            if c.get_name() is not None:
-                data["name"] = c.get_name()
-            buf += json.dumps(data, indent=4)
+        for c in machine.get_components(include_disabled=True, include_removed=True):
+            if c.is_dumb():
+                data = dict()
+                if c.get_vendor() is not None:
+                    data["vendor"] = c.get_vendor()
+                    data["model"] = c.get_model()
+                    data["block"] = c.get_block()
+                else:
+                    data["component_type"] = c.get_component_type()
+                if c.get_serial() is not None:
+                    data["serial"] = c.get_serial()
+                if c.get_seat() is not None:
+                    data["seat"] = c.get_seat()
+                if c.is_peripheral():
+                    data["is_peripheral"] = True
+                if c.get_name() is not None:
+                    data["name"] = c.get_name()
+                buf += json.dumps(data, indent=4)
         buf += "\n"
 
         # dumb-devices
         buf += "[dumb-devices]"
-        for c in dumbDevices:
-            data = dict()
-            if c.get_vendor() is not None:
-                data["vendor"] = c.get_vendor()
-                data["model"] = c.get_model()
-                data["block"] = c.get_block()
-            else:
-                data["device_type"] = c.get_device_type()
-            if c.get_name() is not None:
-                data["name"] = c.get_name()
-            buf += json.dumps(data, indent=4)
+        for c in machine.get_devices(include_disabled=True):
+            if c.is_dumb():
+                data = dict()
+                if c.get_vendor() is not None:
+                    data["vendor"] = c.get_vendor()
+                    data["model"] = c.get_model()
+                    data["block"] = c.get_block()
+                else:
+                    data["device_type"] = c.get_device_type()
+                if c.get_name() is not None:
+                    data["name"] = c.get_name()
+                buf += json.dumps(data, indent=4)
         buf += "\n"
 
         # save to file

@@ -27,7 +27,7 @@ import pathlib
 from .util import Util
 from .const import MachineType, OfflineReason, KernelConfigType, KernelCmdlineParameterType
 from .errors import ConfigError
-from .handy import Handy, HwSnapshot, MachineId, MachineInfo, SeatUdevRule, ComponentDevice
+from .handy import Handy, HwSnapshot, MachineId, MachineInfo, SeatUdevRule, ComponentDeviceConfigFile
 
 
 class Machine:
@@ -71,8 +71,8 @@ class Machine:
             vendorPluginObj = Handy.getVendorModule(vendorName)
             vendorPluginObj.supplement_components_and_devices(mObj)
 
-        # FIXME: supplement by component and device config file
-        pass
+        # supplement by component and device config file
+        ComponentDeviceConfigFile.supplement_components_and_devices(mObj)
 
         # supplement machine_type
         machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
@@ -313,13 +313,38 @@ class Machine:
 
         # post-add check
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
-        assert component.get_seat() is None or component.get_seat() in self._seats
         assert not _Util.hasDuplicateIds(self)
         assert not _Util.hasDuplicateNames(self)
 
         # write config file
         if not pre_ready_call:
-            ComponentDevice.write(self._components, self._devices)
+            ComponentDeviceConfigFile.write(self._components, self._devices)
+
+    def add_components(self, components, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+        assert len(components) > 0
+
+        # pre-add check
+        for component in components:
+            assert isinstance(component, Component)
+            assert component.get_seat() is None or component.get_seat() in self._seats
+
+        # do add
+        for component in components:
+            self._components.append(component)
+            component._evaluate()
+            for d in component.get_devices(include_disabled=True):
+                d._evaluate()
+
+        # post-add check
+        for component in components:
+            assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
+        assert not _Util.hasDuplicateIds(self)
+        assert not _Util.hasDuplicateNames(self)
+
+        # write config file
+        if not pre_ready_call:
+            ComponentDeviceConfigFile.write(self._components, self._devices)
 
     def remove_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -332,7 +357,7 @@ class Machine:
 
         # FIXME: how to identify which file should be write
         if not pre_ready_call:
-            ComponentDevice.write(self._components, self._devices)
+            ComponentDeviceConfigFile.write(self._components, self._devices)
 
     def add_device(self, device, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -351,7 +376,30 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            ComponentDevice.write(self._components, self._devices)
+            ComponentDeviceConfigFile.write(self._components, self._devices)
+
+    def add_devices(self, devices, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+        assert len(devices) > 0
+
+        # pre-add check
+        for device in devices:
+            assert isinstance(device, Device)
+
+        # do add
+        for device in devices:
+            self._device.append(device)
+            device._evaluate()
+
+        # post-add check
+        for device in devices:
+            assert device.is_dumb() or not device.is_online()                     # devices that are not dumb nor offline should be auto detected, not added
+        assert not _Util.hasDuplicateIds(self)
+        assert not _Util.hasDuplicateNames(self)
+
+        # write config file
+        if not pre_ready_call:
+            ComponentDeviceConfigFile.write(self._components, self._devices)
 
     def remove_device(self, device, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -364,7 +412,7 @@ class Machine:
 
         # FIXME: how to identify which file should be write
         if not pre_ready_call:
-            ComponentDevice.write(self._components, self._devices)
+            ComponentDeviceConfigFile.write(self._components, self._devices)
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready
@@ -450,13 +498,16 @@ class Component(abc.ABC):
         # write: self.set_name()
         self._name = None
 
+        # read:  self.has_set_dumb(), self.get_default_offline_reason()
+        # write: self.set_dumb(), self.set_default_offline_reason()
+        self._bDumb = False
+        self._defaultOfflineReason = OfflineReason.REMOVED
+
         # read:  self.is_dumb(), self.get_devices(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine 
         #        Caculated by self.bDumb, self._defaultOfflineReason, self._getDumb(), self._getDeivces(), self._getOnline()
-        # write: self.bDumb, self._defaultOfflineReason are set by self.set_dumb(), self.set_default_offline_reason()
-        #        self._getDumb(), self._getDeivces(), self._getOnline() are set by self._evaluate() when attached to machine
-        self._bDumb = False
-        self._defaultOfflineReason = OfflineReason.REMOVED
+        # write: self._getDumb(), self._getDeivces(), self._getOnline() are set by self._evaluate() when attached to machine
+        pass
 
         # parent machine
         self._parent = None
@@ -488,6 +539,12 @@ class Component(abc.ABC):
 
     def get_name(self):
         return self._name
+
+    def has_set_dumb(self):
+        return self._bDumb
+
+    def get_default_offline_reason(self):
+        return self._defaultOfflineReason
 
     def is_dumb(self):
         assert self.__getMachine() is not None
@@ -694,13 +751,16 @@ class Device(abc.ABC):
         # write: self.set_name()
         self._name = None
 
+        # read:  self.has_set_dumb(), self.get_default_offline_reason()
+        # write: self.set_dumb(), self.set_default_offline_reason()
+        self._bDumb = False
+        self._defaultOfflineReason = None
+
         # read:  self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine 
         #        Caculated by self.bDumb, self._defaultOfflineReason, self._getDumb(), self._getOnline()
-        # write: self.bDumb, self._defaultOfflineReason are set by self.set_dumb(), self.set_default_offline_reason()
-        #        self._getDumb(), self._getOnline() are set by self._evaluate() when attached to machine
-        self._bDumb = False
-        self._defaultOfflineReason = None
+        # write: self._getDumb(), self._getOnline() are set by self._evaluate() when attached to machine
+        pass
 
         # parent machine or parent component
         self._parent = None
@@ -723,6 +783,12 @@ class Device(abc.ABC):
 
     def get_name(self):
         return self._name
+
+    def has_set_dumb(self):
+        return self._bDumb
+
+    def get_default_offline_reason(self):
+        return self._defaultOfflineReason
 
     def is_dumb(self):
         assert self.__getMachine() is not None

@@ -307,3 +307,12 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
 
         assert len(d) == 0
         return obj
+
+
+        [component]
+        component_type=="headset" : name="My HeadSet"
+        vendor=="sony", model=="wh-1000xm3" : name="My Sony HeadSet"
+        vendor=="canon", model=="g5080" : name="My Printer", default_offline_reason="power_off", is_peripheral=true
+
+        [device]
+        vendor=="sony", model=="wh-1000xm3" : name="My Sony HeadSet"

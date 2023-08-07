@@ -37,27 +37,21 @@ class Handy:
     @staticmethod
     def getVendorNames():
         selfDir = os.path.dirname(os.path.realpath(__file__))
-        ret = []
-        for fn in os.listdir(selfDir):
-            if fn.startswith("vendor_"):
-                ret.append(fn.replace("vendor_"))
+        vendorsDir = os.path.join(selfDir, "vendors")
+        ret = os.listdir(vendorsDir)
+        assert all([os.path.isdir(os.path.join(vendorsDir, x)) for x in ret])
         return sorted(ret)
 
     @functools.cache
     @staticmethod
     def getVendorModuleNames():
-        selfDir = os.path.dirname(os.path.realpath(__file__))
-        ret = []
-        for fn in os.listdir(selfDir):
-            if fn.startswith("vendor_"):
-                ret.append(fn)
-        return sorted(ret)
+        return ["vendors.%s" % (x) for x in Handy.getVendorNames()]
 
     @staticmethod
     def getVendorModule(vendorName):
         try:
-            exec("from . import vendor_%s" % vendorName)
-            return eval("vendor_%s.VendorPluginImpl" % vendorName)
+            exec("from . import vendors.%s" % (vendorName))
+            return eval("vendors.%s.VendorPluginImpl" % (vendorName))
         except ModuleNotFoundError:
             assert False
 
@@ -158,6 +152,37 @@ class HwSnapshot:
     def use_device(self, device):
         assert not self._data[device].used
         self._data[device].used = True
+
+
+class MachineId:
+
+    @staticmethod
+    def readMachineId():
+        if os.path.exists("/etc/machine-id"):
+            return pathlib.Path("/etc/machine-id").read_text().strip("\n")
+        else:
+            return None
+
+    @staticmethod
+    def generateMachineId():
+        # FIXME: generate machine id by hardward information and random
+        return "0" * 32
+
+    @staticmethod
+    def checkMachineId(machine_id):
+        if machine_id is None:
+            return False
+        if len(machine_id) != 32:
+            return False
+        if any([c not in '0123456789abcdef' for c in machine_id]):
+            return False
+        return True
+
+    @staticmethod
+    def saveMachineId(machine_id):
+        with open("/etc/machine-id.tmp", "w") as f:
+            f.write(machine_id + "\n")
+        os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
 
 class MachineInfo:

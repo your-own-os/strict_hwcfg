@@ -22,12 +22,13 @@
 
 
 import os
+import abc
 import pyudev
 import pathlib
 from .util import Util
 from .const import MachineType, ComponentType, DeviceType, OfflineReason, KernelConfigType, KernelCmdlineParameterType
 from .errors import ConfigError
-from .handy import Handy, MachineInfo, SeatUdevRule, DumbComponentDevice
+from .handy import Handy, MachineId, MachineInfo, SeatUdevRule, DumbComponentDevice, HwSnapshot
 
 
 class Machine:
@@ -102,6 +103,10 @@ class Machine:
         # write: self.set_machine_type()
         self._machineType = None
 
+        # read:  self.get_id()
+        # write: self.set_id(), self.generate_id()
+        self._id = id
+
         # read:  self.get_serial()
         # write: self.set_serial()
         self._serial = None
@@ -134,6 +139,9 @@ class Machine:
 
     def get_machine_type(self):
         return self._machineType
+
+    def get_id(self):
+        return self._id
 
     def get_serial(self):
         return self._serial
@@ -231,6 +239,32 @@ class Machine:
         if not pre_ready_call:
             MachineInfo.saveChassisTypeToConfig(machine_type)
 
+    def set_id(self, machine_id, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+        assert MachineId.checkMachineId(machine_id)
+
+        if machine_id == self._id:
+            return
+        self._id = machine_id
+
+        # write config file
+        if not pre_ready_call:
+            MachineId.saveMachineId(self._id)
+
+    def generate_id(self, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        for i in range(0, 10):
+            machine_id = MachineId.generateMachineId()
+            if machine_id != self._id:
+                break
+        assert machine_id != self._id
+        self._id = machine_id
+
+        # write config file
+        if not pre_ready_call:
+            MachineId.saveMachineId(self._id)
+
     def set_serial(self, serial, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
@@ -273,7 +307,7 @@ class Machine:
 
         # post-add check
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
-        assert componnet.get_seat() is None or component.get_seat() in self._seats
+        assert component.get_seat() is None or component.get_seat() in self._seats
         assert not _Util.hasDuplicateNames()
         assert not _Util.hasDuplicateMatchers()
 

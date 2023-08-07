@@ -32,7 +32,7 @@ class TheComponent(Component):
         def get_udev_device(self):
             return self._udevDev
 
-        def _isDumb(self):
+        def _getDumb(self):
             return False
 
         def _calcOnline(self):
@@ -49,7 +49,7 @@ class TheComponent(Component):
     def __init__(self, context, id):
         super().__init__(context.vendor, context.model, context.block, context.component_type, id)
 
-    def _isDumb(self):
+    def _getDumb(self):
         return False
 
     def _getDevices(self):

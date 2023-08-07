@@ -26,7 +26,7 @@ class TheComponent(Component):
     def __init__(self, context):
         super().__init__(context.vendor, context.model, context.block, context.component_type)
 
-    def _isDumb(self):
+    def _getDumb(self):
         return False
 
     def _getDevices(self):

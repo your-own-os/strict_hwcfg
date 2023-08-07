@@ -304,6 +304,7 @@ class Machine:
 
         # do add
         self._components.append(component)
+        component._calcOnline()
 
         # post-add check
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
@@ -415,41 +416,28 @@ class Component(abc.ABC):
         # write: No way to change "id of this component"
         self._id = id
 
-        # read:  self.is_dumb()
-        # write: self.set_dumb()
-        #        Either self.set_dumb(True) and self._isDumb() => True makes this component dumb
-        self._bDumb = False
-
-        # read:  No one needs to know default offline reason
-        # write: self.set_default_offline_reason()
-        self._defaultOfflineReason = OfflineReason.REMOVED
-
         # read:  self.get_serial()
         # write: self.set_serial()
         self._serial = None
-
-        # read:  self.is_peripheral()
-        # write: self.set_peripheral()
-        self._bPeripheral = False
 
         # read:  self.get_seat()
         # write: self.set_seat()
         pass
 
+        # read:  self.is_peripheral()
+        # write: self.set_peripheral()
+        self._bPeripheral = False
+
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_devices()
+        # read:  self.is_dumb(), self.get_devices(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine 
-        # write: Not writable
-        pass
-
-        # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Can do the above operation only when this component is attached to machine 
-        # write: Modified by self._calcOnline()
-        self._bOnline = None
-        self._offlineReason = None
+        # write: self.set_dumb(), self.set_default_offline_reason()
+        #        Caculated by user settings and self._getDumb(), self._getDeivces(), self._getOnline()
+        self._bDumb = False
+        self._defaultOfflineReason = OfflineReason.REMOVED
 
         # parent machine
         self._parent = None
@@ -470,11 +458,6 @@ class Component(abc.ABC):
     def get_id(self):
         return self._id
 
-    def is_dumb(self):
-        if self._bDumb:
-            return True
-        return self._isDumb()
-
     def get_serial(self):
         return self._serial
 
@@ -488,10 +471,18 @@ class Component(abc.ABC):
     def get_name(self):
         return self._name
 
-    def get_devices(self, include_disabled=False):
+    def is_dumb(self):
         assert self.__getMachine() is not None
 
         if self._bDumb:
+            return True
+        else:
+            return self._getDumb()
+
+    def get_devices(self, include_disabled=False):
+        assert self.__getMachine() is not None
+
+        if self.is_dumb():
             return []
 
         ret = []
@@ -504,55 +495,53 @@ class Component(abc.ABC):
     def is_online(self):
         assert self.__getMachine() is not None
 
-        if self._bDumb:
+        if self.is_dumb():
             return True
-
-        assert self._bOnline is not None
-        return self._bOnline
+        else:
+            bOnline, offlineReason = self._getOnline()
+            return bOnline
 
     def is_disabled(self):
         assert self.__getMachine() is not None
 
-        if self.is_online():
+        if self.is_dumb():
             return False
-
-        return self.__getOfflineReason() in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
+        else:
+            bOnline, offlineReason = self._getOnline()
+            if bOnline:
+                return False
+            else:
+                if offlineReason is None:
+                    offlineReason = self._defaultOfflineReason
+                return offlineReason in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def is_removed(self):
         assert self.__getMachine() is not None
 
-        if self.is_online():
+        if self.is_dumb():
             return False
-
-        return self.__getOfflineReason() in [OfflineReason.REMOVED]
+        else:
+            bOnline, offlineReason = self._getOnline()
+            if bOnline:
+                return False
+            else:
+                if offlineReason is None:
+                    offlineReason = self._defaultOfflineReason
+                return offlineReason in [OfflineReason.REMOVED]
 
     def get_offline_reason(self):
         assert self.__getMachine() is not None
-        assert not self.is_online()
-        return self.__getOfflineReason()
 
-    def set_dumb(self, value, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        if value == self._bDumb:
-            return
-        self._bDumb = value
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
-    def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-        assert isinstance(reason, OfflineReason)
-
-        if offline_reason == self._defaultOfflineReason:
-            return
-        self._defaultOfflineReason = offline_reason
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
+        if self.is_dumb():
+            assert False
+        else:
+            bOnline, offlineReason = self._getOnline()
+            if bOnline:
+                assert False
+            else:
+                if offlineReason is None:
+                    offlineReason = self._defaultOfflineReason
+                return offlineReason
 
     def set_serial(self, serial, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -595,8 +584,35 @@ class Component(abc.ABC):
             # FIXME: record to file
             pass
 
+    def set_dumb(self, value, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        if value == self._bDumb:
+            return
+        self._bDumb = value
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
+    def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+        assert isinstance(offline_reason, OfflineReason)
+
+        if offline_reason == self._defaultOfflineReason:
+            return
+        self._defaultOfflineReason = offline_reason
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
     @abc.abstractmethod
-    def _isDumb(self):
+    def _evaluate(self):
+        pass
+
+    @abc.abstractmethod
+    def _getDumb(self):
         pass
 
     @abc.abstractmethod
@@ -604,7 +620,7 @@ class Component(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def _calcOnline(self):
+    def _getOnline(self):
         pass
 
     def __getMachine(self):
@@ -618,12 +634,6 @@ class Component(abc.ABC):
     def __readyCheck(self, pre_ready_call):
         m = self.__getMachine()
         return bool(pre_ready_call) == (m is not None and m._ready)
-
-    def __getOfflineReason(self):
-        if self._offlineReason is not None:
-            return self._offlineReason
-        else:
-            return self._defaultOfflineReason
 
 
 class Device(abc.ABC):
@@ -651,7 +661,7 @@ class Device(abc.ABC):
 
         # read:  self.is_dumb()
         # write: self.set_dumb()
-        #        Either self.set_dumb(True) and self._isDumb() => True makes this component dumb
+        #        Either self.set_dumb(True) and self._getDumb() => True makes this component dumb
         self._bDumb = False
 
         # read:  No one needs to know default offline reason
@@ -693,7 +703,7 @@ class Device(abc.ABC):
     def is_dumb(self):
         if self._bDumb:
             return True
-        return self._isDumb()
+        return self._getDumb()
 
     def get_serial(self):
         return self._serial
@@ -798,7 +808,7 @@ class Device(abc.ABC):
             pass
 
     @abc.abstractmethod
-    def _isDumb(self):
+    def _getDumb(self):
         pass
 
     @abc.abstractmethod
@@ -829,7 +839,7 @@ class Device(abc.ABC):
 
 class DumbComponent(Component):
 
-    def _isDumb(self):
+    def _getDumb(self):
         return True
 
     def _getDevices(self):
@@ -844,7 +854,7 @@ class DumbComponent(Component):
 
 class DumbDevice(Device):
 
-    def _isDumb(self):
+    def _getDumb(self):
         return True
 
     def _isOnline(self):

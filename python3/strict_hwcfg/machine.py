@@ -660,15 +660,6 @@ class Device(abc.ABC):
         # write: No way to change "id of this component"
         self._id = id
 
-        # read:  self.is_dumb()
-        # write: self.set_dumb()
-        #        Either self.set_dumb(True) and self._getDumb() => True makes this component dumb
-        self._bDumb = False
-
-        # read:  No one needs to know default offline reason
-        # write: self.set_default_offline_reason()
-        self._defaultOfflineReason = None
-
         # read:  self.get_serial()
         # write: self.set_serial()
         self._serial = None
@@ -677,10 +668,13 @@ class Device(abc.ABC):
         # write: self.set_name()
         self._name = None
 
-        # read:  self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        # read:  self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine 
-        # write: Not writable
-        pass
+        #        Caculated by self.bDumb, self._defaultOfflineReason, self._getDumb(), self._getOnline()
+        # write: self.bDumb, self._defaultOfflineReason are set by self.set_dumb(), self.set_default_offline_reason()
+        #        self._getDumb(), self._getOnline() are set by self._evaluate() when attached to machine
+        self._bDumb = False
+        self._defaultOfflineReason = None
 
         # parent machine or parent component
         self._parent = None
@@ -701,62 +695,91 @@ class Device(abc.ABC):
     def get_id(self):
         return self._id
 
-    def is_dumb(self):
-        if self._bDumb:
-            return True
-        return self._getDumb()
-
     def get_serial(self):
         return self._serial
 
     def get_name(self):
         return self._name
 
-    def is_online(self):
+    def is_dumb(self):
         assert self.__getMachine() is not None
-
-        if isinstance(self._parent, Component):
-            assert self._parent.is_online()
 
         if self._bDumb:
             return True
+        else:
+            return self._getDumb()
 
-        return self._isOnline()
+    def is_online(self):
+        assert self.__getMachine() is not None
+        if isinstance(self._parent, Component):
+            assert self._parent.is_online()
+
+        if self.is_dumb():
+            return True
+        else:
+            bOnline, offlineReason = self._getOnline()
+            assert offlineReason not in [OfflineReason.REMOVED]
+            return bOnline
 
     def is_disabled(self):
         assert self.__getMachine() is not None
+        if isinstance(self._parent, Component):
+            assert self._parent.is_online()
 
-        if self.is_online():
+        if self.is_dumb():
             return False
-
-        ret = self._getOfflineReason()
-        if ret is not None:
-            assert ret not in [OfflineReason.REMOVED]
         else:
-            ret = self._defaultOfflineReason
-            if ret is not None:
-                assert ret not in [OfflineReason.REMOVED]
+            bOnline, offlineReason = self._getOnline()
+            assert offlineReason not in [OfflineReason.REMOVED]
+            if bOnline:
+                return False
             else:
-                assert False
-
-        return ret in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
+                if offlineReason is None:
+                    offlineReason = self._defaultOfflineReason
+                    assert offlineReason is not None
+                return offlineReason in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def get_offline_reason(self):
         assert self.__getMachine() is not None
+        if isinstance(self._parent, Component):
+            assert self._parent.is_online()
 
-        assert not self.is_online()
-
-        ret = self._getOfflineReason()
-        if ret is not None:
-            assert ret not in [OfflineReason.REMOVED]
+        if self.is_dumb():
+            assert False
         else:
-            ret = self._defaultOfflineReason
-            if ret is not None:
-                assert ret not in [OfflineReason.REMOVED]
-            else:
+            bOnline, offlineReason = self._getOnline()
+            assert offlineReason not in [OfflineReason.REMOVED]
+            if bOnline:
                 assert False
+            else:
+                if offlineReason is None:
+                    offlineReason = self._defaultOfflineReason
+                    assert offlineReason is not None
+                return offlineReason
 
-        return ret
+    def set_serial(self, serial, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        if serial == self._serial:
+            return
+        self._serial = serial
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
+    def set_name(self, name, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        if name == self._name:
+            return
+        self._name = name
+
+        assert not _Util.hasDuplicateNames(self)
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
 
     def set_dumb(self, value, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -779,30 +802,6 @@ class Device(abc.ABC):
         if offline_reason == self._defaultOfflineReason:
             return
         self._defaultOfflineReason = offline_reason
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
-    def set_serial(self, serial, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        if serial == self._serial:
-            return
-        self._serial = serial
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
-    def set_name(self, name, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        if name == self._name:
-            return
-        self._name = name
-
-        assert not _Util.hasDuplicateNames(self)
 
         if not pre_ready_call:
             # FIXME: record to file

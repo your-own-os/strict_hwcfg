@@ -309,7 +309,6 @@ class Machine:
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
         assert component.get_seat() is None or component.get_seat() in self._seats
         assert not _Util.hasDuplicateNames()
-        assert not _Util.hasDuplicateMatchers()
 
         # write config file
         if component.is_disabled() or component.is_removed():
@@ -857,82 +856,61 @@ class DumbDevice(Device):
 
 class _Util:
 
-    @staticmethod
-    def hasDuplicateNames(obj):
+    @classmethod
+    def hasDuplicateIds(cls, obj):
+        return cls._hasDuplicateX(obj,
+                                  lambda m: (None, None),
+                                  lambda c: (c.get_component_type(), c.get_id()),
+                                  lambda d: (d.get_device_type(), d.get_id()),
+                                  lambda x: x[1] is not None)
 
-        def _getNameListMachine(obj):
-            tlist = [obj.get_name()]
-            for c in obj.get_all_components():
-                tlist += [c.get_name()] + [d.get_name() for d in c.get_all_devices()]
-            for d in obj.get_all_devices:
-                tlist += [d.get_name()]
-            tlist += [component.get_name()] + [d.get_name() for d in component.get_all_devices()]
+    @classmethod
+    def hasDuplicateNames(cls, obj):
+        return cls._hasDuplicateX(obj,
+                                  lambda m: m.get_name(),
+                                  lambda c: c.get_name(),
+                                  lambda d: d.get_name(),
+                                  lambda x: x is not None)
+
+    @staticmethod
+    def _hasDuplicateX(obj, machineFunc, componentFunc, deviceFunc, validTestFunc):
+
+        def _getForMachine(obj):
+            tlist = [machineFunc(obj)]
+            for c in obj.get_components(include_disabled=True, include_removed=True):
+                tlist.append(componentFunc(c))
+                for d in c.get_devices(include_disabled=True):
+                    tlist.append(deviceFunc(d))
+            for d in obj.get_devices(include_disabled=True):
+                tlist.append(deviceFunc(d))
             return tlist
 
-        def _getNameListComponent(obj):
-            tlist = [obj.get_name()]
-            for d in obj.get_all_devices:
-                tlist += [d.get_name()]
+        def _getForComponent(obj):
+            tlist = []
+            tlist.append(componentFunc(obj))
+            for d in obj.get_devices(include_disabled=True):
+                tlist.append(deviceFunc(obj))
             return tlist
 
         if isinstance(obj, Machine):
-            tlist = _getNameListMachine(obj)
+            tlist = _getForMachine(obj)
         elif isinstance(obj, Component):
             if obj._parent is not None:
-                tlist = _getNameListMachine(obj._parent)
+                tlist = _getForMachine(obj._parent)
             else:
-                tlist = _getNameListComponent(obj)
+                tlist = _getForComponent(obj)
         elif isinstance(obj, Device):
             if obj._parent is not None:
                 if obj._parent._parent is not None:
-                    tlist = _getNameListMachine(obj._parent._parent)
+                    tlist = _getForMachine(obj._parent._parent)
                 else:
-                    tlist = _getNameListComponent(obj._parent)
+                    tlist = _getForComponent(obj._parent)
             else:
                 return False
         else:
             assert False
 
-        tlist = [x for x in tlist if x is not None]
-        return len(set(tlist)) == len(tlist)
-
-    @staticmethod
-    def hasDuplicateMatchers(obj):
-
-        def _getMatcherListMachine(obj):
-            tlist = [obj.get_matcher()]
-            for c in obj.get_all_components():
-                tlist += [c.get_matcher()] + [d.get_matcher() for d in c.get_all_devices()]
-            for d in obj.get_all_devices:
-                tlist += [d.get_matcher()]
-            tlist += [component.get_matcher()] + [d.get_matcher() for d in component.get_all_devices()]
-            return tlist
-
-        def _getMatcherListComponent(obj):
-            tlist = [obj.get_matcher()]
-            for d in obj.get_all_devices:
-                tlist += [d.get_matcher()]
-            return tlist
-
-        if isinstance(obj, Machine):
-            tlist = _getMatcherListMachine(obj)
-        elif isinstance(obj, Component):
-            if obj._parent is not None:
-                tlist = _getMatcherListMachine(obj._parent)
-            else:
-                tlist = _getMatcherListComponent(obj)
-        elif isinstance(obj, Device):
-            if obj._parent is not None:
-                if obj._parent._parent is not None:
-                    tlist = _getMatcherListMachine(obj._parent._parent)
-                else:
-                    tlist = _getMatcherListComponent(obj._parent)
-            else:
-                return False
-        else:
-            assert False
-
-        tlist = [x for x in tlist if x is not None]
+        tlist = [x for x in tlist if validTestFunc(x)]
         return len(set(tlist)) == len(tlist)
 
 

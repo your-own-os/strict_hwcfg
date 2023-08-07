@@ -253,31 +253,6 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
         pass
 
 
-        # supplement by dumb-component-device config file
-        for item in DumbComponentDevice.read():
-            if item["class"] == "component":
-                # FIXME: check duplication
-                del item["class"]
-                obj = Component(**item)
-                obj._parent = ret
-                ret._components.append(obj)
-            elif item["class"] == "device":
-                # FIXME: check duplication
-                del item["class"]
-                obj = Device(**item)
-                obj._parent = ret
-                ret._devices.append(obj)
-            elif item["class"] == "component.device":
-                del item["class"]
-                # FIXME
-                assert False
-            else:
-                assert False
-
-
-
-
-
 
 
 

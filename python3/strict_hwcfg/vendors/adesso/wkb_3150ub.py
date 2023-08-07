@@ -22,7 +22,7 @@
 
 
 from ...const import DeviceType
-from ...handy import HwSnapshot
+from ...handy import SysSnapshot
 from ...machine import Component, Device, DumbDevice
 
 
@@ -33,8 +33,8 @@ class TheComponent(Component):
 
     def _evaluate(self):
         self._bOnline = False
-        for item in self.__getMachine()._hwSnapshot.get_devices():
-            if isinstance(item, HwSnapshot.BluetoothDevice) and not item.used:
+        for item in self.__getMachine()._sysSnapshot.get_devices():
+            if isinstance(item, SysSnapshot.BluetoothDevice) and not item.used:
                 if item.name == 'WH-1000XM3':
                     if self._id is None or self._id == item.mac_address:
                         item.used = True

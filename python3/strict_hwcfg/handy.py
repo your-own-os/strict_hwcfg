@@ -131,7 +131,8 @@ class Handy:
                 return False
         return True
 
-class HwSnapshot:
+
+class SysSnapshot:
 
     class UdevDevice:
 

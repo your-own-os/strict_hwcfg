@@ -22,7 +22,7 @@
 
 
 from ...const import DeviceType
-from ...handy import HwSnapshot
+from ...handy import SysSnapshot
 from ...machine import Component, DumbDevice
 
 

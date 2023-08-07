@@ -27,14 +27,14 @@ import pathlib
 from .util import Util
 from .const import MachineType, OfflineReason, KernelConfigType, KernelCmdlineParameterType
 from .errors import ConfigError
-from .handy import Handy, HwSnapshot, MachineId, MachineInfo, SeatUdevRule, ComponentDeviceConfigFile
+from .handy import Handy, SysSnapshot, MachineId, MachineInfo, SeatUdevRule, ComponentDeviceConfigFile
 
 
 class Machine:
 
     @staticmethod
     def get():
-        mObj = Machine(HwSnapshot())
+        mObj = Machine(SysSnapshot())
 
         # get machine object
         machineInfoDict = MachineInfo.readFromMachineInfo()
@@ -86,11 +86,11 @@ class Machine:
         mObj._ready = True
         return mObj
 
-    def __init__(self, hwSnapshot):
-        assert isinstance(hwSnapshot, HwSnapshot)
+    def __init__(self, sysSnapshot):
+        assert isinstance(sysSnapshot, SysSnapshot)
 
         # hardware snapshot
-        self._hwSnapshot = hwSnapshot
+        self._sysSnapshot = sysSnapshot
 
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: self.set_manufacture_info()

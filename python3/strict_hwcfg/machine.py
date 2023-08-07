@@ -254,7 +254,7 @@ class Machine:
     def generate_id(self, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
-        for i in range(0, 10):
+        for i in range(0, 3):
             machine_id = MachineId.generateMachineId()
             if machine_id != self._id:
                 break
@@ -349,26 +349,29 @@ class Machine:
         assert False
 
     def check(self, auto_fix=False, error_callback=None):
-        errCb = error_callback if error_callback is not None else Util.doNothing
-        machineInfoDict = MachineInfo.readFromMachineInfo()
+        assert self._ready
 
-        if self._machineId is None:
+        errCb = error_callback if error_callback is not None else Util.doNothing
+
+        if self._id is None:
             if auto_fix:
-                self.set_machine_id(MachineId.generateMachineId())
+                self.generate_id()
             else:
                 errCb("No machine id configured.")
 
         if self._name is None:
             errCb("No machine name configured.")
 
-        if "HARDWARE_VENDOR" in machineInfoDict and (self._vendorPluginObj is None or self._vendorPluginObj.get_id() != machineInfoDict["HARDWARE_VENDOR"]):
-            errCb("invalid HARDWARE_VENDOR property in /etc/machine-info.")
-
-        if "HARDWARE_MODEL" in machineInfoDict and self._model != machineInfoDict["HARDWARE_MODEL"]:
-            errCb("invalid HARDWARE_MODEL property in /etc/machine-info.")
+        machineInfoDict = MachineInfo.readFromMachineInfo()
+        if "HARDWARE_VENDOR" in machineInfoDict:
+            if self._vendorObj is None or self._vendorObj.get_id() != machineInfoDict["HARDWARE_VENDOR"]:
+                errCb("invalid HARDWARE_VENDOR property in /etc/machine-info.")
+        if "HARDWARE_MODEL" in machineInfoDict:
+            if self._model != machineInfoDict["HARDWARE_MODEL"]:
+                errCb("invalid HARDWARE_MODEL property in /etc/machine-info.")
 
         if self._machineType is None:
-            errCb("No chassis type configured.")
+            errCb("No CHASSIS_TYPE property configured in /etc/machine-info.")
 
         # FIXME
         # fpemud-os: kill CONFIG_VT, use seat-main instead of seat0
@@ -382,9 +385,12 @@ class Machine:
                 else:
                     errCb("Invalid content for %s." % (fullfn))
 
-        # FIXME
+        # FIXME: for lm-sensors plugin
         # check sensor.conf is good
         # check the result of sensor-detect is same as sensor.conf
+
+    def __readyCheck(self, pre_ready_call):
+        return bool(pre_ready_call) == self._ready
 
 
 class Component(abc.ABC):
@@ -612,7 +618,7 @@ class Component(abc.ABC):
 
     def __readyCheck(self, pre_ready_call):
         m = self.__getMachine()
-        return bool(pre_ready_call) == (m is not None and m.__ready)
+        return bool(pre_ready_call) == (m is not None and m._ready)
 
     def __getOfflineReason(self):
         if self._offlineReason is not None:
@@ -819,7 +825,7 @@ class Device(abc.ABC):
 
     def __readyCheck(self, pre_ready_call):
         m = self.__getMachine()
-        return bool(pre_ready_call) == (m is not None and m.__ready)
+        return bool(pre_ready_call) == (m is not None and m._ready)
 
 
 class DumbComponent(Component):

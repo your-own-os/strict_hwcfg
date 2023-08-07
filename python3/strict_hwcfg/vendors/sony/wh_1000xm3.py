@@ -20,13 +20,17 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
+from ...const import DeviceType
+from ...handy import HwSnapshot
+from ...machine import Component, Device, DumbDevice
+
 
 class TheComponent(Component):
 
     class InputDevice(Device):
 
-        def __init__(self):
-            super().__init__(None, None, None, DeviceType.INPUT)
+        def __init__(self, parent):
+            super().__init__(None, None, None, DeviceType.INPUT, parent.get_id())
             self._udevDev = None
 
         def get_udev_device(self):
@@ -49,18 +53,7 @@ class TheComponent(Component):
     def __init__(self, context, id):
         super().__init__(context.vendor, context.model, context.block, context.component_type, id)
 
-    def _getDumb(self):
-        return False
-
-    def _getDevices(self):
-        return [
-            DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
-            DumbDevice(None, None, None, DeviceType.MICROPHONE),
-            self.InputDevice(),
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
-        ]
-
-    def _calcOnline(self):
+    def _evaluate(self):
         self._bOnline = False
         for item in self.__getMachine()._hwSnapshot.get_devices():
             if isinstance(item, HwSnapshot.BluetoothDevice) and not item.used:
@@ -69,3 +62,19 @@ class TheComponent(Component):
                         item.used = True
                         self._bOnline = True
                         break
+
+        self._offlineReason = None
+
+    def _getDumb(self):
+        return False
+
+    def _getDevices(self):
+        return [
+            DumbDevice(None, None, None, DeviceType.LOUDSPEAKER, None),
+            DumbDevice(None, None, None, DeviceType.MICROPHONE, None),
+            self.InputDevice(self),
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
+        ]
+
+    def _getOnline(self):
+        return (self._bOnline, self._offlineReason)

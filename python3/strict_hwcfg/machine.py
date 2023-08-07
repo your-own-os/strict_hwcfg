@@ -304,7 +304,7 @@ class Machine:
 
         # do add
         self._components.append(component)
-        component._calcOnline()
+        component._evaluate()
 
         # post-add check
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
@@ -434,8 +434,9 @@ class Component(abc.ABC):
 
         # read:  self.is_dumb(), self.get_devices(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine 
-        # write: self.set_dumb(), self.set_default_offline_reason()
-        #        Caculated by user settings and self._getDumb(), self._getDeivces(), self._getOnline()
+        #        Caculated by self.bDumb, self._defaultOfflineReason, self._getDumb(), self._getDeivces(), self._getOnline()
+        # write: self.bDumb, self._defaultOfflineReason are set by self.set_dumb(), self.set_default_offline_reason()
+        #        self._getDumb(), self._getDeivces(), self._getOnline() are set by self._evaluate() when attached to machine
         self._bDumb = False
         self._defaultOfflineReason = OfflineReason.REMOVED
 
@@ -773,7 +774,7 @@ class Device(abc.ABC):
 
         if offline_reason is not None:
             assert isinstance(offline_reason, OfflineReason)
-            assert offline_reason not in [offlineReason.REMOVED]
+            assert offline_reason not in [OfflineReason.REMOVED]
 
         if offline_reason == self._defaultOfflineReason:
             return

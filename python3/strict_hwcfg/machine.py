@@ -490,13 +490,13 @@ class Component(abc.ABC):
         # write: self.set_seat()
         self._seat = None
 
-        # read:  self.get_name()
-        # write: self.set_name()
-        self._name = None
-
         # read:  get_key_fields()
         # write: set_key_fields()
         self._keyFields = []
+
+        # read:  self.get_name()
+        # write: self.set_name()
+        self._name = None
 
         # read:  self.is_peripheral()
         # write: self.set_peripheral()
@@ -538,11 +538,11 @@ class Component(abc.ABC):
     def get_seat(self):
         return self._seat
 
-    def get_name(self):
-        return self._name
-
     def get_key_fields(self):
         return self._keyFields
+
+    def get_name(self):
+        return self._name
 
     def is_peripheral(self):
         return self._bPeripheral
@@ -650,21 +650,6 @@ class Component(abc.ABC):
             # FIXME: record to file
             pass
 
-    def set_name(self, name, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # do set
-        if name == self._name:
-            return
-        self._name = name
-
-        # post-set check
-        assert not _Util.hasDuplicateNames(self)
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
     def set_key_fields(self, key_fields, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
@@ -699,6 +684,21 @@ class Component(abc.ABC):
         if self._seat is None:
             assert "seat" not in self._keyFields             # FIXME: maybe seat is None can be a match
         # FIXME: how about connectors?
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
+    def set_name(self, name, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        # do set
+        if name == self._name:
+            return
+        self._name = name
+
+        # post-set check
+        assert not _Util.hasDuplicateNames(self)
 
         if not pre_ready_call:
             # FIXME: record to file
@@ -793,13 +793,13 @@ class Device(abc.ABC):
         # write: No way to change "id of this device"
         self._id = id
 
-        # read:  self.get_name()
-        # write: self.set_name()
-        self._name = None
-
         # read:  get_key_fields()
         # write: set_key_fields()
         self._keyFields = []
+
+        # read:  self.get_name()
+        # write: self.set_name()
+        self._name = None
 
         # read:  self.has_set_dumb(), self.get_default_offline_reason()
         # write: self.set_dumb(), self.set_default_offline_reason()
@@ -831,11 +831,11 @@ class Device(abc.ABC):
     def get_id(self):
         return self._id
 
-    def get_name(self):
-        return self._name
-
     def get_key_fields(self):
         return self._keyFields
+
+    def get_name(self):
+        return self._name
 
     def has_set_dumb(self):
         return self._bDumb
@@ -899,21 +899,6 @@ class Device(abc.ABC):
                     assert offlineReason is not None
                 return offlineReason
 
-    def set_name(self, name, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # do set
-        if name == self._name:
-            return
-        self._name = name
-
-        # post set check
-        assert not _Util.hasDuplicateNames(self)
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
     def set_key_fields(self, key_fields, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
@@ -942,6 +927,21 @@ class Device(abc.ABC):
         if self._id is None:
             assert "id" not in self._keyFields
         # FIXME: how about connectors?
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
+    def set_name(self, name, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        # do set
+        if name == self._name:
+            return
+        self._name = name
+
+        # post set check
+        assert not _Util.hasDuplicateNames(self)
 
         if not pre_ready_call:
             # FIXME: record to file

@@ -422,14 +422,16 @@ class ComponentDeviceConfigFile:
         
         [device]
         {
-            "key_fields": ["device_type"]
+            "key_fields": ["device_type", "id"]
             "device_type": "pump",
+            "id": "1",
             "name": "Main pump",
             "is_dumb": true,
         }
         {
-            "key_fields": ["device_type"]
+            "key_fields": ["device_type", "id"]
             "device_type": "pump",
+            "id": "2",
             "name": "Secondary pump",
             "is_dumb": true,
         }

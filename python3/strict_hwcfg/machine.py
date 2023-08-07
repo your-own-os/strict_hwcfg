@@ -291,6 +291,7 @@ class Machine:
             return
         self._name = name
 
+        # post-set check
         assert not _Util.hasDuplicateNames(self)
 
         # write config file
@@ -299,7 +300,10 @@ class Machine:
 
     def add_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
+
+        # pre-add check
         assert isinstance(component, Component)
+        assert component.get_seat() is None or component.get_seat() in self._seats
 
         # do add
         self._components.append(component)
@@ -310,7 +314,8 @@ class Machine:
         # post-add check
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
         assert component.get_seat() is None or component.get_seat() in self._seats
-        assert not _Util.hasDuplicateNames()
+        assert not _Util.hasDuplicateIds(self)
+        assert not _Util.hasDuplicateNames(self)
 
         # write config file
         if not pre_ready_call:
@@ -341,6 +346,8 @@ class Machine:
 
     def add_device(self, device, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
+
+        # pre-add check
         assert isinstance(device, Device)
 
         # do add
@@ -349,7 +356,8 @@ class Machine:
 
         # post-add check
         assert device.is_dumb() or not device.is_online()                     # devices that are not dumb nor offline should be auto detected, not added
-        assert not _Util.hasDuplicateNames()
+        assert not _Util.hasDuplicateIds(self)
+        assert not _Util.hasDuplicateNames(self)
 
         # write config file
         if not pre_ready_call:
@@ -609,10 +617,12 @@ class Component(abc.ABC):
     def set_name(self, name, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
+        # do set
         if name == self._name:
             return
         self._name = name
 
+        # post-set check
         assert not _Util.hasDuplicateNames(self)
 
         if not pre_ready_call:
@@ -805,10 +815,12 @@ class Device(abc.ABC):
     def set_name(self, name, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
+        # do set
         if name == self._name:
             return
         self._name = name
 
+        # post set check
         assert not _Util.hasDuplicateNames(self)
 
         if not pre_ready_call:

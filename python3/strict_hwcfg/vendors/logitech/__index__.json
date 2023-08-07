@@ -1,0 +1,14 @@
+{
+    "vendor_id": "logitech",
+    "vendor_name": "Logitech",
+    "products": {
+        "sr300": {
+            "": {
+                "model_name": "SR300",
+                "component_type": "3d_camera",
+                "module": "sr300"
+            }
+        }
+    }
+
+}

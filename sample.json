@@ -1,8 +1,15 @@
 [component]
 {
     "key_fields": ["vendor", "model"],
+    "vendor": "vivistand",
+    "model": "table",
+    "name": "My Computer Table"
+}
+{
+    "key_fields": ["vendor", "model"],
     "vendor": "antec",
     "model": "p101s",
+    "name": "My Computer"
 }
 {
     "key_fields": ["vendor", "model"],
@@ -21,6 +28,12 @@
     "vendor": "logitec",
     "model": "m705",
     "name": "My Mouse"
+}
+{
+    "key_fields": ["vendor", "model"],
+    "vendor": "intel",
+    "model": "sr300",
+    "name": "My Camera"
 }
 {
     "key_fields": ["vendor", "model"],

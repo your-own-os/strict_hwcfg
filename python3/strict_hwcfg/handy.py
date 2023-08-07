@@ -117,6 +117,19 @@ class Handy:
                 ret = d
         return ret
 
+    @staticmethod
+    def compareComponentOrDeviceByKeyFields(keyFields, componentOrDevice, dataDict):
+        assert len(keyFields) > 0
+        for key in keyFields:
+            if key not in dataDict:
+                return False
+            if dataDict[key] is None:
+                return False
+            if eval("componentOrDevice.get_%s()" % (key)) is None:
+                return False
+            if dataDict[key] != eval("componentOrDevice.get_%s()" % (key)):
+                return False
+        return True
 
 class HwSnapshot:
 
@@ -392,28 +405,33 @@ class ComponentDeviceConfigFile:
     Example:
         [component]
         {
+            "key_fields": ["vendor", "model"]
             "vendor": "xxx",
             "model": "yyy",
             "block": "zzz",
             "is_peripheral": true,
             "seat": "seat1",
             "name": "The big fan on desk",
-            "key_fields": ["vendor", "model"]
             "is_dumb": true,
         }
         {
+            "key_fields": ["component_type"]
             "component_type": "printer",
             "name": "Old printer",
         }
         
         [device]
         {
+            "key_fields": ["device_type"]
             "device_type": "pump",
             "name": "Main pump",
+            "is_dumb": true,
         }
         {
+            "key_fields": ["device_type"]
             "device_type": "pump",
             "name": "Secondary pump",
+            "is_dumb": true,
         }
 
         [component.device]
@@ -455,7 +473,9 @@ class ComponentDeviceConfigFile:
                     if objStr is None:
                         raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
                     objStr += line + "\n"
-                    components.append(json.loads(objStr))
+                    ret = cls._processComponent(machine, json.loads(objStr))
+                    if ret is not None:
+                        components.append(ret)
                     continue
                 if objStr is not None:
                     objStr += line + "\n"
@@ -471,7 +491,9 @@ class ComponentDeviceConfigFile:
                     if objStr is None:
                         raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
                     objStr += line + "\n"
-                    devices.append(json.loads(objStr))
+                    ret = cls._processDevice(machine, json.loads(objStr))
+                    if ret is not None:
+                        devices.append(ret)
                     continue
                 if objStr is not None:
                     objStr += line + "\n"
@@ -481,73 +503,107 @@ class ComponentDeviceConfigFile:
                 componentDeviceExprList.append(line)
                 continue
 
-        components2 = []
-        for item in components:
-            vendor = item.pop("vendor", None)
-            model = item.pop("model", None)
-            componentType = item.pop("component-type", None)
-            if vendor is not None:
-                if model is not None:
-                    if componentType is not None:
-                        raise ConfigError("invalid dumb component found in file %s" % (cls._FULLFN))
-                    vendorPluginObj = Handy.getVendorModule(vendor)
-                    c = vendorPluginObj.component_get(model, None)
-                else:
-                    raise ConfigError("invalid dumb component found in file %s" % (cls._FULLFN))
-            else:
-                if model is not None:
-                    raise ConfigError("invalid dumb component found in file %s" % (cls._FULLFN))
-                else:
-                    if componentType is None:
-                        raise ConfigError("invalid dumb component found in file %s" % (cls._FULLFN))
-                    c = Component(None, None, None, componentType, None)
-            if "serial" in item:
-                c.set_serial(item.pop("serial"))
-            if "seat" in item:
-                c.set_seat(item.pop("seat"))
-            if "is_peripheral" in item:
-                c.set_peripheral(item.pop("is_peripheral"))
-            if "name" in item:
-                c.set_name(item.pop("name"))
-            components2.append(c)
-        components = components2
+        machine.add_components(components)
+        machine.add_devices(devices)
 
-        # 比较内容：
-        #   比较vendor, model或componentType
-        #   如果配置文件中id是key，则比较id
-        #   如果配置文件中serial是key，则比较serial
-        #   如果配置文件中seat是key，则比较seat
-        #   如果配置文件中name是key，则比较name
-        #   
-
-
-        machine.add_components(components2)
-
-        dumbDevices2 = []
-        for d in devices:
-            vendor = item.pop("vendor", None)
-            model = item.pop("model", None)
-            deviceType = item.pop("device-type", None)
-            if vendor is not None:
-                if model is not None:
-                    if deviceType is not None:
-                        raise ConfigError("invalid dumb device found in file %s" % (cls._FULLFN))
-                    vendorPluginObj = Handy.getVendorModule(vendor)
-                    d = vendorPluginObj.device_get(model, None)
+    @classmethod
+    def _processComponent(cls, machine, item):
+        c2 = None
+        isNew = True
+        if True:
+            keyFields = item.pop("key_fields")
+            for c in machine.get_components(include_disabled=True, include_removed=True):
+                if Handy.compareComponentOrDeviceByKeyFields(keyFields, c, item):
+                    c2 = c
+                    isNew = False
+                    break
+            if c2 is None:
+                vendor = item.pop("vendor", None)
+                model = item.pop("model", None)
+                componentType = item.pop("component_type", None)
+                if vendor is not None:
+                    if model is not None:
+                        if componentType is not None:
+                            raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                        vendorPluginObj = Handy.getVendorModule(vendor)
+                        c2 = vendorPluginObj.component_get(model, None)
+                    else:
+                        raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
                 else:
-                    raise ConfigError("invalid dumb device found in file %s" % (cls._FULLFN))
-            else:
-                if model is not None:
-                    raise ConfigError("invalid dumb device found in file %s" % (cls._FULLFN))
+                    if model is not None:
+                        raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                    else:
+                        if componentType is None:
+                            raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                        c2 = Component(None, None, None, componentType, None)
+
+        if "serial" in item:
+            c2.set_serial(item.pop("serial"))
+
+        if "seat" in item:
+            c2.set_seat(item.pop("seat"))
+
+        if "is_peripheral" in item:
+            c2.set_peripheral(item.pop("is_peripheral"))
+
+        if "name" in item:
+            c2.set_name(item.pop("name"))
+
+        if "has_set_dumb" in item:
+            c2.set_dumb(item.pop("has_set_dumb"))
+
+        if "default_offline_reason" in item:
+            c2.set_default_offline_reason(item.pop("default_offline_reason"))
+
+        if isNew:
+            return c2
+        else:
+            return None
+
+    @classmethod
+    def _processDevice(cls, machine, item):
+        d2 = None
+        isNew = True
+        if True:
+            keyFields = item.pop("key_fields")
+            for d in machine.get_devices(include_disabled=True, include_removed=True):
+                if Handy.compareComponentOrDeviceByKeyFields(keyFields, d, item):
+                    d2 = d
+                    isNew = False
+                    break
+            if d2 is None:
+                vendor = item.pop("vendor", None)
+                model = item.pop("model", None)
+                deviceType = item.pop("device_type", None)
+                if vendor is not None:
+                    if model is not None:
+                        if deviceType is not None:
+                            raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                        vendorPluginObj = Handy.getVendorModule(vendor)
+                        d2 = vendorPluginObj.device_get(model, None)
+                    else:
+                        raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
                 else:
-                    if deviceType is None:
-                        raise ConfigError("invalid dumb device found in file %s" % (cls._FULLFN))
-                    d = Device(None, None, None, deviceType, None)
-            d.set_dumb(True)                                                                                # FIXME: we should not set it if vendor-model is dummb
-            if "name" in item:
-                d.set_name(item.pop("name"))
-            dumbDevices2.append(d)
-        machine.add_devices(dumbDevices2)
+                    if model is not None:
+                        raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                    else:
+                        if deviceType is None:
+                            raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                        d2 = Device(None, None, None, deviceType, None)
+
+        if "name" in item:
+            d2.set_name(item.pop("name"))
+
+        if "has_set_dumb" in item:
+            d2.set_dumb(item.pop("has_set_dumb"))
+
+        if "default_offline_reason" in item:
+            d2.set_default_offline_reason(item.pop("default_offline_reason"))
+
+        if isNew:
+            return d2
+        else:
+            return None
 
     @classmethod
     def write(cls, machine):

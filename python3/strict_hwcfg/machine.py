@@ -668,6 +668,9 @@ class Component(abc.ABC):
     def set_key_fields(self, key_fields, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
+        # pre-set check
+        assert Util.isSublistWithOrder(key_fields, ["vendor", "model", "block", "comonent_type", "id", "serial", "seat"])
+
         # do set
         if key_fields == self._keyFields:
             return
@@ -677,26 +680,25 @@ class Component(abc.ABC):
         if self._vendorObj is not None:
             if "vendor" in self._keyFields:
                 assert "model" in self._keyFields
-                assert "component-type" not in self._keyFields
+                assert "component_type" not in self._keyFields
             else:
                 assert "model" not in self._keyFields
                 assert "block" not in self._keyFields
                 assert "serial" not in self._keyFields
-                assert "component-type" in self._keyFields
+                assert "component_type" in self._keyFields
         else:
             assert "vendor" not in self._keyFields
             assert "model" not in self._keyFields
             assert "block" not in self._keyFields
             assert "serial" not in self._keyFields
-            assert "component-type" in self._keyFields
+            assert "component_type" in self._keyFields
         if self._id is None:
             assert "id" not in self._keyFields
         if self._serial is None:
             assert "serial" not in self._keyFields
         if self._seat is None:
             assert "seat" not in self._keyFields             # FIXME: maybe seat is None can be a match
-        if self._name is None:
-            assert "name" not in self._keyFields
+        # FIXME: how about connectors?
 
         if not pre_ready_call:
             # FIXME: record to file
@@ -795,6 +797,10 @@ class Device(abc.ABC):
         # write: self.set_name()
         self._name = None
 
+        # read:  get_key_fields()
+        # write: set_key_fields()
+        self._keyFields = []
+
         # read:  self.has_set_dumb(), self.get_default_offline_reason()
         # write: self.set_dumb(), self.set_default_offline_reason()
         self._bDumb = False
@@ -827,6 +833,9 @@ class Device(abc.ABC):
 
     def get_name(self):
         return self._name
+
+    def get_key_fields(self):
+        return self._keyFields
 
     def has_set_dumb(self):
         return self._bDumb
@@ -900,6 +909,39 @@ class Device(abc.ABC):
 
         # post set check
         assert not _Util.hasDuplicateNames(self)
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
+    def set_key_fields(self, key_fields, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        # pre-set check
+        assert Util.isSublistWithOrder(key_fields, ["vendor", "model", "block", "device_type", "id"])
+
+        # do set
+        if key_fields == self._keyFields:
+            return
+        self._keyFields = key_fields
+
+        # post-set check
+        if self._vendorObj is not None:
+            if "vendor" in self._keyFields:
+                assert "model" in self._keyFields
+                assert "device_type" not in self._keyFields
+            else:
+                assert "model" not in self._keyFields
+                assert "block" not in self._keyFields
+                assert "device_type" in self._keyFields
+        else:
+            assert "vendor" not in self._keyFields
+            assert "model" not in self._keyFields
+            assert "block" not in self._keyFields
+            assert "device_type" in self._keyFields
+        if self._id is None:
+            assert "id" not in self._keyFields
+        # FIXME: how about connectors?
 
         if not pre_ready_call:
             # FIXME: record to file

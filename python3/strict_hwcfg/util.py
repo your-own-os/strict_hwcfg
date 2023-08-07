@@ -29,6 +29,24 @@ import subprocess
 class Util:
 
     @staticmethod
+    def isSublistWithOrder(a, b):
+        # a: [1, 3, 5]
+        # b: [1, 2, 3, 4, 5]
+        # returns True
+
+        if any([x not in b for x in a]):
+            return False
+
+        c = []
+        for x in b:
+            if x in a:
+                c.append(x)
+        if c != a:
+            return False
+
+        return True
+
+    @staticmethod
     def filenameRemoveExt(filename):
         # FIXME
         return filename.replace(".json", "")

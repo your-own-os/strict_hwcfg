@@ -78,30 +78,38 @@ class TouchKey(Device):
 
     def __init__(self, parent):
         super().__init__(None, None, None, DeviceType.INPUT)
+        self._cId = None                # str
+        self._cOnline = None            # bool
+        self._cOfflineReason = None     # enum
 
     def get_udev_device(self):
         return self._udevDev
 
     def _evaluate(self):
+        if self._bDumb:
+            return
 
+        self._cId = self._parent._cId
 
-
-
-        self._bOnline = False
+        self._cOnline = False
+        self._cOfflineReason = self._defaultOfflineReason
         for item in self.__getMachine()._sysSnapshot.get_devices():
             if isinstance(item, SysSnapshot.UdevDevice) and not item.used:
-                if item.udevDev["NAME"] == 'WH-1000XM3 (AVRCP)':
-                    if self._parent._id is None or self._parent._id == item.udevDev["PHYS"]:
-                        item.used = True
-                        self._udevDev = item.udevDev
-                        self._bOnline = True
-                        break
-        assert self._bOnline == self._parent._bOnline
-
-        self._offlineReason = None
+                if item.udevDev["NAME"] == 'WH-1000XM3 (AVRCP)' and self._cId == item.udevDev["PHYS"]:
+                    item.used = True
+                    self._udevDev = item.udevDev
+                    self._cOnline = True
+                    self._cOfflineReason = None
+                    break
+        assert self._cOnline == self._parent._cOnline
 
     def _getDumb(self):
-        return False
+        return self._bDumb
+
+    def _getId(self):
+        assert not self._bDumb
+        return self._cId
 
     def _getOnline(self):
-        return (self._bOnline, self._offlineReason)
+        assert not self._bDumb
+        return (self._cOnline, self._offlineReason)

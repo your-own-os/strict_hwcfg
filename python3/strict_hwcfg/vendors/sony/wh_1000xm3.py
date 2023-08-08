@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from ...const import DeviceType
+from ...const import DeviceType, OfflineReason
 from ...handy import SysSnapshot
 from ...machine import Component, Device, DumbDevice
 
@@ -41,8 +41,8 @@ class TheComponent(Component):
 
         self._cDevices = [
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER, None),
-            DumbDevice(None, None, None, DeviceType.MICROPHONE, None),
-            TouchKey(self),
+            Microphone(),
+            TouchKey(),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
         ]
 
@@ -75,16 +75,39 @@ class TheComponent(Component):
         return (self._bOnline, self._offlineReason)
 
 
+class Microphone(Device):
+
+    def __init__(self):
+        super().__init__(None, None, None, DeviceType.MICROPHONE)
+        self._cOnline = False
+        self._cOfflineReason = OfflineReason.DISABLED_BY_USERSPACE_CONFIG
+
+    def _evaluate(self):
+        pass
+
+    def _getDumb(self):
+        return self._bDumb
+
+    def _getId(self):
+        assert not self._bDumb
+        return None
+
+    def _getOnline(self):
+        assert not self._bDumb
+        return (self._cOnline, self._cOfflineReason)
+
+
 class TouchKey(Device):
 
-    def __init__(self, parent):
+    def __init__(self):
         super().__init__(None, None, None, DeviceType.INPUT)
         self._cId = None                # str
         self._cOnline = None            # bool
         self._cOfflineReason = None     # enum
+        self._cUdevDev = None           # udev device object
 
     def get_udev_device(self):
-        return self._udevDev
+        return self._cUdevDev
 
     def _evaluate(self):
         if self._bDumb:
@@ -94,13 +117,14 @@ class TouchKey(Device):
 
         self._cOnline = False
         self._cOfflineReason = self._defaultOfflineReason
+        self._cUdevDev = None
         for item in self.__getMachine()._sysSnapshot.get_devices():
             if isinstance(item, SysSnapshot.UdevDevice) and not item.used:
                 if item.udevDev["NAME"] == 'WH-1000XM3 (AVRCP)' and item.udevDev["PHYS"] == self._cId:
                     item.used = True
-                    self._udevDev = item.udevDev
                     self._cOnline = True
                     self._cOfflineReason = None
+                    self._cUdevDev = item.udevDev
                     break
         assert self._cOnline == self._parent._cOnline
 
@@ -113,4 +137,4 @@ class TouchKey(Device):
 
     def _getOnline(self):
         assert not self._bDumb
-        return (self._cOnline, self._offlineReason)
+        return (self._cOnline, self._cOfflineReason)

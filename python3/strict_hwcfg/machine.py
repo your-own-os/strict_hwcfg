@@ -721,7 +721,7 @@ class Component(abc.ABC):
         assert not self._bDumb
         self._bDumb = True
 
-    def set_id(self, component_id, pre_ready_call=False)
+    def set_id(self, component_id, pre_ready_call=False):
         assert pre_ready_call
         assert self.__getMachine() is None
 
@@ -953,7 +953,7 @@ class Device(abc.ABC):
         assert not self._bDumb
         self._bDumb = True
 
-    def set_id(self, device_id, pre_ready_call=False)
+    def set_id(self, device_id, pre_ready_call=False):
         assert pre_ready_call
         assert self.__getMachine() is None
 

@@ -461,7 +461,7 @@ class Machine:
 
 class Component(abc.ABC):
 
-    def __init__(self, vendorPluginObj, model, block, componentType, id):
+    def __init__(self, vendorPluginObj, model, block, componentType):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this component"
         self._vendorObj = vendorPluginObj

@@ -27,12 +27,12 @@ from ...machine import Component, Device, DumbDevice
 
 class TheComponent(Component):
 
-    def __init__(self, context, id):
-        super().__init__(context.vendor, context.model, context.block, context.component_type, id)
-        self._cId = None                # str
+    def __init__(self, context):
+        super().__init__(context.vendor, context.model, context.block, context.component_type)
         self._cDevices = None           # list
+        self._cId = None                # str
         self._cOnline = None            # bool
-        self._cOfflineReason = None
+        self._cOfflineReason = None     # enum
 
     def _evaluate(self):
         if self._bDumb:
@@ -61,20 +61,23 @@ class TheComponent(Component):
     def _getDumb(self):
         return self._bDumb
 
-    def _getId(self):
-        return self._cId
-
     def _getDevices(self):
+        assert not self._bDumb
         return self._cDevices
 
+    def _getId(self):
+        assert not self._bDumb
+        return self._cId
+
     def _getOnline(self):
+        assert not self._bDumb
         return (self._bOnline, self._offlineReason)
 
 
 class TouchKey(Device):
 
     def __init__(self, parent):
-        super().__init__(None, None, None, DeviceType.INPUT, parent.get_id())
+        super().__init__(None, None, None, DeviceType.INPUT)
 
     def get_udev_device(self):
         return self._udevDev

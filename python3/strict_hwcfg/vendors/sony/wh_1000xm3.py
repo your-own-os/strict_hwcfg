@@ -29,40 +29,46 @@ class TheComponent(Component):
 
     def __init__(self, context, id):
         super().__init__(context.vendor, context.model, context.block, context.component_type, id)
+        self._cId = None                # str
+        self._cDevices = []             # list
+        self._cOnline = None            # bool
+        self._cOfflineReason = None
 
     def _evaluate(self):
         if self._bDumb:
             return
 
-        self._bOnline = False
+        self._cOnline = False
         for item in self.__getMachine()._sysSnapshot.get_devices():
             if isinstance(item, SysSnapshot.BluetoothDevice) and not item.used:
                 if item.name == 'WH-1000XM3':
                     if self._id is None or self._id == item.macAddress:
                         item.used = True
-                        self._bOnline = True
+                        self._cOnline = True
+                        self._cId = item.macAddress
                         break
 
-        self._devices = [
+        self._cDevices = [
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER, None),
             DumbDevice(None, None, None, DeviceType.MICROPHONE, None),
             TouchKey(self),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
         ]
 
-        if self._bOnline:
-            self._offlineReason = None
+        if self._cOnline:
+            self._cOfflineReason = None
         else:
-            self._offlineReason = self._defaultOfflineReason
+            self._cOfflineReason = self._defaultOfflineReason
 
     def _getDumb(self):
-        return False
+        return self._bDumb
 
     def _getId(self):
-        
+        assert not self._bDumb
+        return self._cId
 
     def _getDevices(self):
-        return self._devices
+        return self._cDevices
 
     def _getOnline(self):
         return (self._bOnline, self._offlineReason)

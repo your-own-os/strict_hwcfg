@@ -1004,6 +1004,9 @@ class DumbComponent(Component):
     def _getDumb(self):
         return True
 
+    def _getId(self):
+        assert False
+
     def _getDevices(self):
         assert False
 
@@ -1018,6 +1021,9 @@ class DumbDevice(Device):
 
     def _getDumb(self):
         return True
+
+    def _getId(self):
+        assert False
 
     def _getOnline(self):
         assert False

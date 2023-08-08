@@ -27,34 +27,6 @@ from ...machine import Component, Device, DumbDevice
 
 class TheComponent(Component):
 
-    class InputDevice(Device):
-
-        def __init__(self, parent):
-            super().__init__(None, None, None, DeviceType.INPUT, parent.get_id())
-
-        def get_udev_device(self):
-            return self._udevDev
-
-        def _evaluate(self):
-            self._bOnline = False
-            for item in self.__getMachine()._sysSnapshot.get_devices():
-                if isinstance(item, SysSnapshot.UdevDevice) and not item.used:
-                    if item.udevDev["NAME"] == 'WH-1000XM3 (AVRCP)':
-                        if self._parent._id is None or self._parent._id == item.udevDev["PHYS"]:
-                            item.used = True
-                            self._udevDev = item.udevDev
-                            self._bOnline = True
-                            break
-            assert self._bOnline == self._parent._bOnline
-
-            self._offlineReason = None
-
-        def _getDumb(self):
-            return False
-
-        def _getOnline(self):
-            return (self._bOnline, self._offlineReason)
-
     def __init__(self, context, id):
         super().__init__(context.vendor, context.model, context.block, context.component_type, id)
 
@@ -77,9 +49,38 @@ class TheComponent(Component):
         return [
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER, None),
             DumbDevice(None, None, None, DeviceType.MICROPHONE, None),
-            self.InputDevice(self),
+            TouchKey(self),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
         ]
+
+    def _getOnline(self):
+        return (self._bOnline, self._offlineReason)
+
+
+class TouchKey(Device):
+
+    def __init__(self, parent):
+        super().__init__(None, None, None, DeviceType.INPUT, parent.get_id())
+
+    def get_udev_device(self):
+        return self._udevDev
+
+    def _evaluate(self):
+        self._bOnline = False
+        for item in self.__getMachine()._sysSnapshot.get_devices():
+            if isinstance(item, SysSnapshot.UdevDevice) and not item.used:
+                if item.udevDev["NAME"] == 'WH-1000XM3 (AVRCP)':
+                    if self._parent._id is None or self._parent._id == item.udevDev["PHYS"]:
+                        item.used = True
+                        self._udevDev = item.udevDev
+                        self._bOnline = True
+                        break
+        assert self._bOnline == self._parent._bOnline
+
+        self._offlineReason = None
+
+    def _getDumb(self):
+        return False
 
     def _getOnline(self):
         return (self._bOnline, self._offlineReason)

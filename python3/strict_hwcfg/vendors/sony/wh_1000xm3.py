@@ -95,7 +95,7 @@ class TouchKey(Device):
         self._cOfflineReason = self._defaultOfflineReason
         for item in self.__getMachine()._sysSnapshot.get_devices():
             if isinstance(item, SysSnapshot.UdevDevice) and not item.used:
-                if item.udevDev["NAME"] == 'WH-1000XM3 (AVRCP)' and self._cId == item.udevDev["PHYS"]:
+                if item.udevDev["NAME"] == 'WH-1000XM3 (AVRCP)' and item.udevDev["PHYS"] == self._cId:
                     item.used = True
                     self._udevDev = item.udevDev
                     self._cOnline = True

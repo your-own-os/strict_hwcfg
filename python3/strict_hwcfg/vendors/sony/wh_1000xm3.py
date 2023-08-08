@@ -20,6 +20,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
+
 from ...const import DeviceType
 from ...handy import SysSnapshot
 from ...machine import Component, Device, DumbDevice

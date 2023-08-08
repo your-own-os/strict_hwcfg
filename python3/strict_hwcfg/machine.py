@@ -505,10 +505,10 @@ class Component(abc.ABC):
         self._id = None
         self._defaultOfflineReason = OfflineReason.REMOVED
 
-        # read:  self.is_dumb(), self.get_id(), self.get_devices(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        # read:  self.is_dumb(), self.get_devices(), self.get_id(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine 
-        #        Caculated by self.bDumb, self._defaultOfflineReason, self._getDumb(), self._getDeivces(), self._getOnline()
-        # write: self._getDumb(), self._getDeivces(), self._getOnline() are set by self._evaluate() when attached to machine
+        #        Caculated by self.bDumb, self._id, self._defaultOfflineReason, self._getDumb(), self._getDeivces(), self._getId(), self._getOnline()
+        # write: self._getDumb(), self._getDeivces(), self._getId(), self._getOnline() are set by self._evaluate() when attached to machine
         pass
 
         # parent machine
@@ -556,14 +556,6 @@ class Component(abc.ABC):
 
         return self._getDumb()
 
-    def get_id(self):
-        assert self.__getMachine() is not None
-
-        if self._getDumb():
-            return None
-        else:
-            return self._getId()
-
     def get_devices(self, include_disabled=False):
         assert self.__getMachine() is not None
 
@@ -571,6 +563,14 @@ class Component(abc.ABC):
             return []
         else:
             return [d for d in self._getDevices() if include_disabled or not d.is_disabled()]
+
+    def get_id(self):
+        assert self.__getMachine() is not None
+
+        if self._getDumb():
+            return None
+        else:
+            return self._getId()
 
     def is_online(self):
         assert self.__getMachine() is not None
@@ -746,11 +746,11 @@ class Component(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def _getId(self):
+    def _getDevices(self):
         pass
 
     @abc.abstractmethod
-    def _getDevices(self):
+    def _getId(self):
         pass
 
     @abc.abstractmethod
@@ -1004,10 +1004,10 @@ class DumbComponent(Component):
     def _getDumb(self):
         return True
 
-    def _getId(self):
+    def _getDevices(self):
         assert False
 
-    def _getDevices(self):
+    def _getId(self):
         assert False
 
     def _getOnline(self):

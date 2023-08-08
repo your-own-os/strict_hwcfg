@@ -31,6 +31,9 @@ class TheComponent(Component):
         super().__init__(context.vendor, context.model, context.block, context.component_type, id)
 
     def _evaluate(self):
+        if self._bDumb:
+            return
+
         self._bOnline = False
         for item in self.__getMachine()._sysSnapshot.get_devices():
             if isinstance(item, SysSnapshot.BluetoothDevice) and not item.used:
@@ -40,18 +43,26 @@ class TheComponent(Component):
                         self._bOnline = True
                         break
 
-        self._offlineReason = None
-
-    def _getDumb(self):
-        return False
-
-    def _getDevices(self):
-        return [
+        self._devices = [
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER, None),
             DumbDevice(None, None, None, DeviceType.MICROPHONE, None),
             TouchKey(self),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
         ]
+
+        if self._bOnline:
+            self._offlineReason = None
+        else:
+            self._offlineReason = self._defaultOfflineReason
+
+    def _getDumb(self):
+        return False
+
+    def _getId(self):
+        
+
+    def _getDevices(self):
+        return self._devices
 
     def _getOnline(self):
         return (self._bOnline, self._offlineReason)
@@ -66,6 +77,10 @@ class TouchKey(Device):
         return self._udevDev
 
     def _evaluate(self):
+
+
+
+
         self._bOnline = False
         for item in self.__getMachine()._sysSnapshot.get_devices():
             if isinstance(item, SysSnapshot.UdevDevice) and not item.used:

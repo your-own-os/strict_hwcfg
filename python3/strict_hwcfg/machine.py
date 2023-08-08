@@ -527,9 +527,6 @@ class Component(abc.ABC):
     def get_component_type(self):
         return self._componentType
 
-    def get_id(self):
-        return self._id
-
     def get_serial(self):
         return self._serial
 
@@ -557,36 +554,28 @@ class Component(abc.ABC):
     def is_dumb(self):
         assert self.__getMachine() is not None
 
-        if self._bDumb:
-            return True
-        else:
-            return self._getDumb()
+        return self._getDumb()
 
     def get_id(self):
         assert self.__getMachine() is not None
 
-        if self._id is not None:
-            return self._id
+        if self._getDumb():
+            return None
         else:
             return self._getId()
 
     def get_devices(self, include_disabled=False):
         assert self.__getMachine() is not None
 
-        if self.is_dumb():
+        if self._getDumb():
             return []
-
-        ret = []
-        for d in self._getDevices():
-            if not include_disabled and d.is_disabled():
-                continue
-            ret.append(d)
-        return ret
+        else:
+            return [d for d in self._getDevices() if include_disabled or not d.is_disabled()]
 
     def is_online(self):
         assert self.__getMachine() is not None
 
-        if self.is_dumb():
+        if self._getDumb():
             return True
         else:
             bOnline, offlineReason = self._getOnline()
@@ -595,43 +584,42 @@ class Component(abc.ABC):
     def is_disabled(self):
         assert self.__getMachine() is not None
 
-        if self.is_dumb():
+        if self._getDumb():
             return False
         else:
             bOnline, offlineReason = self._getOnline()
             if bOnline:
+                assert offlineReason is None
                 return False
             else:
-                if offlineReason is None:
-                    offlineReason = self._defaultOfflineReason
+                assert isinstance(offlineReason, OfflineReason)
                 return offlineReason in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def is_removed(self):
         assert self.__getMachine() is not None
 
-        if self.is_dumb():
+        if self._getDumb():
             return False
         else:
             bOnline, offlineReason = self._getOnline()
             if bOnline:
+                assert offlineReason is None
                 return False
             else:
-                if offlineReason is None:
-                    offlineReason = self._defaultOfflineReason
+                assert isinstance(offlineReason, OfflineReason)
                 return offlineReason in [OfflineReason.REMOVED]
 
     def get_offline_reason(self):
         assert self.__getMachine() is not None
 
-        if self.is_dumb():
+        if self._getDumb():
             assert False
         else:
             bOnline, offlineReason = self._getOnline()
             if bOnline:
                 assert False
             else:
-                if offlineReason is None:
-                    offlineReason = self._defaultOfflineReason
+                assert isinstance(offlineReason, OfflineReason)
                 return offlineReason
 
     def set_serial(self, serial, pre_ready_call=False):
@@ -758,6 +746,10 @@ class Component(abc.ABC):
         pass
 
     @abc.abstractmethod
+    def _getId(self):
+        pass
+
+    @abc.abstractmethod
     def _getDevices(self):
         pass
 
@@ -852,16 +844,13 @@ class Device(abc.ABC):
     def is_dumb(self):
         assert self.__getMachine() is not None
 
-        if self._bDumb:
-            return True
-        else:
-            return self._getDumb()
+        return self._getDumb()
 
     def get_id(self):
         assert self.__getMachine() is not None
 
-        if self._id is not None:
-            return self._id
+        if self._getDumb():
+            return None
         else:
             return self._getId()
 
@@ -870,7 +859,7 @@ class Device(abc.ABC):
         if isinstance(self._parent, Component):
             assert self._parent.is_online()
 
-        if self.is_dumb():
+        if self._getDumb():
             return True
         else:
             bOnline, offlineReason = self._getOnline()
@@ -882,17 +871,15 @@ class Device(abc.ABC):
         if isinstance(self._parent, Component):
             assert self._parent.is_online()
 
-        if self.is_dumb():
+        if self._getDumb():
             return False
         else:
             bOnline, offlineReason = self._getOnline()
-            assert offlineReason not in [OfflineReason.REMOVED]
             if bOnline:
+                assert offlineReason is None
                 return False
             else:
-                if offlineReason is None:
-                    offlineReason = self._defaultOfflineReason
-                    assert offlineReason is not None
+                assert isinstance(offline_reason, OfflineReason) and offline_reason != OfflineReason.REMOVED
                 return offlineReason in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def get_offline_reason(self):
@@ -900,17 +887,14 @@ class Device(abc.ABC):
         if isinstance(self._parent, Component):
             assert self._parent.is_online()
 
-        if self.is_dumb():
+        if self._getDumb():
             assert False
         else:
             bOnline, offlineReason = self._getOnline()
-            assert offlineReason not in [OfflineReason.REMOVED]
             if bOnline:
                 assert False
             else:
-                if offlineReason is None:
-                    offlineReason = self._defaultOfflineReason
-                    assert offlineReason is not None
+                assert isinstance(offline_reason, OfflineReason) and offline_reason != OfflineReason.REMOVED
                 return offlineReason
 
     def set_key_fields(self, key_fields, pre_ready_call=False):
@@ -983,8 +967,7 @@ class Device(abc.ABC):
 
         # do set
         if offline_reason is not None:
-            assert isinstance(offline_reason, OfflineReason)
-            assert offline_reason not in [OfflineReason.REMOVED]
+            assert isinstance(offline_reason, OfflineReason) and offline_reason != OfflineReason.REMOVED
         self._defaultOfflineReason = offline_reason
 
     @abc.abstractmethod

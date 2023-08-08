@@ -167,17 +167,26 @@ class SysSnapshot:
         # FIXME
         pass
 
-    def getDevices(self, bIncludeUsed=False):
+    def getAllDevices(self):
         ret = []
         for dev in self._data.keys():
-            if not bIncludeUsed and dev.used:
-                continue
             ret.append(dev)
         return ret
-    
-    def use_device(self, device):
-        assert not self._data[device].used
-        self._data[device].used = True
+
+    def getAndUseFirstDevice(self, deviceType=None, filterFunc=None):
+        for dev in self._data.keys():
+            if dev.used:
+                continue
+            if deviceType is not None:
+                if deviceType == "udev" and not isinstance(dev, self.UdevDevice):
+                    continue
+                if deviceType == "bluetooth" and not isinstance(dev, self.BluetoothDevice):
+                    continue
+            if filterFunc is not None and not filterFunc(dev):
+                continue
+            dev.used = True
+            return dev
+        return None
 
 
 class MachineInfo:

@@ -738,7 +738,7 @@ class Component(abc.ABC):
         self._defaultOfflineReason = offline_reason
 
     @abc.abstractmethod
-    def _evaluate(self):
+    def _evaluate(self, bDumb, id, defaultOfflineReason):
         pass
 
     @abc.abstractmethod
@@ -971,7 +971,15 @@ class Device(abc.ABC):
         self._defaultOfflineReason = offline_reason
 
     @abc.abstractmethod
+    def _evaluate(self, bDumb, id, defaultOfflineReason):
+        pass
+
+    @abc.abstractmethod
     def _getDumb(self):
+        pass
+
+    @abc.abstractmethod
+    def _getId(self):
         pass
 
     @abc.abstractmethod
@@ -998,7 +1006,7 @@ class Device(abc.ABC):
 
 class DumbComponent(Component):
 
-    def _evaluate(self):
+    def _evaluate(self, bDumb, id, defaultOfflineReason):
         pass
 
     def _getDumb(self):
@@ -1016,7 +1024,7 @@ class DumbComponent(Component):
 
 class DumbDevice(Device):
 
-    def _evaluate(self):
+    def _evaluate(self, bDumb, id, defaultOfflineReason):
         pass
 
     def _getDumb(self):

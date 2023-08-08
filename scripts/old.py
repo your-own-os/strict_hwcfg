@@ -316,3 +316,21 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
 
         [device]
         vendor=="sony", model=="wh-1000xm3" : name="My Sony HeadSet"
+
+
+
+    # def getDevices(self, deviceType=None, filterFunc=None):
+    #     ret = []
+    #     for dev in self._data.keys():
+    #         if not bIncludeUsed and dev.used:
+    #             continue
+    #         if deviceType is not None:
+    #             if deviceType == "udev" and not isinstance(dev, self.UdevDevice):
+    #                 continue
+    #             if deviceType == "bluetooth" and not isinstance(dev, self.BluetoothDevice):
+    #                 continue
+    #         if filterFunc is not None and not filterFunc(dev):
+    #             continue
+    #         ret.append(dev)
+    #     return ret
+    

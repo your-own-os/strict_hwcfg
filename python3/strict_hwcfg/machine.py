@@ -499,9 +499,6 @@ class Machine:
                 else:
                     errCb("Invalid content for %s." % (fullfn))
 
-        # FIXME: for lm-sensors plugin
-        # check sensor.conf is good
-        # check the result of sensor-detect is same as sensor.conf
 
     def __readyCheck(self, pre_ready_call):
         return bool(pre_ready_call) == self._ready

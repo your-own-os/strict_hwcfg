@@ -253,43 +253,6 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
         pass
 
 
-
-
-
-        data = None
-        for fullfn in glob.glob(os.path.join(self._dir, '**/%s.json' % (model)), recursive=True):
-            with open(fullfn) as f:
-                tdata = json.load(f)
-                if "component_type" in tdata:
-                    data = tdata
-                    break
-        if data is None:
-            return None
-
-        devList = []
-        for d in data.pop("devices", []):
-            if "vendor" in d:
-                obj = Handy.getVendorModule(d.pop("vendor")).device_get(d.pop("model"), d.pop("block", None))
-            else:
-                obj = Device(None, None, None, d.pop("device_type"), Matcher(d.pop("match_expr")) if "match_expr" in d else None)
-            if "default_offline_reason" in d:
-                obj.set_default_offline_reason(d.pop("default_offline_reason"), pre_ready_call=True)
-            assert len(d) == 0
-            devList.append(obj)
-
-        ret = Component(self._id, model, block, data.pop("component_type"), devList, Matcher(data.pop("match_expr")) if "match_expr" in data else None)
-        if "is_peripheral" in data:
-            ret.set_peripheral(data.pop("is_peripheral"), pre_ready_call=True)
-        if "default_offline_reason" in data:
-            ret.set_default_offline_reason(data.pop("default_offline_reason"), pre_ready_call=True)
-
-        assert len(data) == 0
-        return ret
-
-
-
-        assert block is None
-
         data = None
         for fullfn in glob.glob(os.path.join(self._dir, '**/%s.json' % (model)), recursive=True):
             with open(fullfn) as f:
@@ -334,3 +297,11 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
     #         ret.append(dev)
     #     return ret
     
+
+
+
+
+    
+        # FIXME: for lm-sensors plugin
+        # check sensor.conf is good
+        # check the result of sensor-detect is same as sensor.conf

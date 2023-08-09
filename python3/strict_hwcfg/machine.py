@@ -81,7 +81,7 @@ class Machine:
         mObj.set_name(machineInfoDict.get("PRETTY_HOSTNAME", None), pre_ready_call=True)
 
         # finish initialization
-        mObj._ready = True
+        mObj.set_ready()
         return mObj
 
     def __init__(self, sysSnapshot):
@@ -209,7 +209,6 @@ class Machine:
     def set_ready(self):
         assert not self._ready
 
-        # flush config files
         if self._usingModifiedManufacureInfo:
             MachineInfo.saveToMachineInfo({
                 "HARDWARE_VENDOR": self._vendor,
@@ -218,6 +217,14 @@ class Machine:
 
         if self._usingModifiedMachineType:
             MachineInfo.saveChassisTypeToConfig(machine_type)
+
+        MachineId.saveMachineId(self._id)
+
+        MachineInfo.saveToMachineInfo({
+            "PRETTY_HOSTNAME", name
+        })
+
+        self._ready = True
 
     def set_manufacture_info(self, vendor, model, block, via_config_file=True, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)

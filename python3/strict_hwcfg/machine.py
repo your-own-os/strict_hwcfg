@@ -211,13 +211,13 @@ class Machine:
 
         # flush config files
         if self._usingModifiedManufacureInfo:
-            pass
-            
+            MachineInfo.saveToMachineInfo({
+                "HARDWARE_VENDOR": self._vendor,
+                "HARDWARE_MODEL": self._model,
+            })
+
         if self._usingModifiedMachineType:
             MachineInfo.saveChassisTypeToConfig(machine_type)
-
-
-        pass
 
     def set_manufacture_info(self, vendor, model, block, via_config_file=True, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)

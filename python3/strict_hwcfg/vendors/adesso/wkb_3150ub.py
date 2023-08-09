@@ -22,7 +22,6 @@
 
 
 from ...const import DeviceType
-from ...handy import SysSnapshot
 from ...machine import Component, Device, DumbDevice
 
 
@@ -31,7 +30,7 @@ class TheComponent(Component):
     def __init__(self, context):
         super().__init__(context.vendor, context.model, context.block, context.component_type)
 
-    def _evaluate(self):
+    def _evaluate(self, bDumb, componentId, defaultOfflineReason):
         if bDumb:
             self._cDumb = True
             return
@@ -45,16 +44,22 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
         ]
 
-        self._cId = id
-        self._cOnline = False
-        self._cOfflineReason = defaultOfflineReason
-        item = self.__getMachine()._sysSnapshot.getAndUseFirstDevice(deviceType="udev", filterFunc=lambda x: x.name == 'MOSART Semi. 2.4G Keyboard Mouse' and (x.macAddress == self._cId) if self._cId is not None else True)
+        sysSnapshot = self.__getMachine()._sysSnapshot
+        item = sysSnapshot.getAndUseFirstDevice([
+                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
+                    lambda x: x.udevDev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
+                    lambda x: x.udevDev["HID_PHYS"] == componentId if componentId is not None else True,
+                ])
         if item is not None:
             item.used = True
-            self._cId = item.macAddress
+            self._cUdevDev = item.udevDev
+            self._cId = item.udevDev["HID_PHYS"]
             self._cOnline = True
             self._cOfflineReason = None
-            self._cUdevDev = item.udevDev
+        else:
+            self._cId = componentId
+            self._cOnline = False
+            self._cOfflineReason = defaultOfflineReason
 
     def _getDumb(self):
         return self._cDumb

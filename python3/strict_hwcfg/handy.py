@@ -173,19 +173,22 @@ class SysSnapshot:
             ret.append(dev)
         return ret
 
-    def getAndUseFirstDevice(self, deviceType=None, filterFunc=None):
+    def getAndUseFirstDevice(self, filterFuncList):
         for dev in self._data.keys():
             if dev.used:
                 continue
-            if deviceType is not None:
-                if deviceType == "udev" and not isinstance(dev, self.UdevDevice):
-                    continue
-                if deviceType == "bluetooth" and not isinstance(dev, self.BluetoothDevice):
-                    continue
-            if filterFunc is not None and not filterFunc(dev):
+
+            bFiltered = False
+            for func in filterFuncList:
+                if not func(dev):
+                    bFiltered = True
+                    break
+            if bFiltered:
                 continue
+
             dev.used = True
             return dev
+
         return None
 
 

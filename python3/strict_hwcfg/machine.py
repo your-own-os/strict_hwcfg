@@ -104,7 +104,7 @@ class Machine:
 
         # read:  self.get_id()
         # write: self.set_id(), self.generate_id()
-        self._id = id
+        self._id = None
 
         # read:  self.get_serial()
         # write: self.set_serial()

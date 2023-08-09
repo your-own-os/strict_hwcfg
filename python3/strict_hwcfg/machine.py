@@ -309,6 +309,7 @@ class Machine:
     def set_serial(self, serial, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
+        # do set
         if serial == self._serial:
             return
         self._serial = serial
@@ -327,6 +328,8 @@ class Machine:
 
     def set_name(self, name, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
+
+        # pre-set check
         assert MachineInfo.checkMachineName(name)
 
         # do set

@@ -107,6 +107,7 @@ class MachineId:
             f.write(machine_id + "\n")
         os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
+"""
 
 class Expression:
 
@@ -180,6 +181,7 @@ def evaluate_expression(expression, values):
     except SyntaxError:
         # 表达式解析有错误
         return None
+
 
 # 测试
 values = {'a': 2, 'b': 3}
@@ -1037,3 +1039,4 @@ class Parser:
                 self.pos = len(self.expression)
             return True
         return False
+"""

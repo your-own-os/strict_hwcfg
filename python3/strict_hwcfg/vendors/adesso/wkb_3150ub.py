@@ -32,27 +32,41 @@ class TheComponent(Component):
         super().__init__(context.vendor, context.model, context.block, context.component_type)
 
     def _evaluate(self):
-        self._bOnline = False
-        for item in self.__getMachine()._sysSnapshot.get_devices():
-            if isinstance(item, SysSnapshot.BluetoothDevice) and not item.used:
-                if item.name == 'MOSART Semi. 2.4G Keyboard Mouse':
-                    if self._id is None or self._id == item.macAddress:
-                        item.used = True
-                        self._bOnline = True
-                        break
+        if bDumb:
+            self._cDumb = True
+            return
 
-        self._offlineReason = None
+        self._cDumb = False
 
-    def _getDumb(self):
-        return False
-
-    def _getDevices(self):
-        return [
+        self._cDevices = [
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER, None),
             DumbDevice(None, None, None, DeviceType.MICROPHONE, None),
             self.InputDevice(self),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
         ]
 
+        self._cId = id
+        self._cOnline = False
+        self._cOfflineReason = defaultOfflineReason
+        item = self.__getMachine()._sysSnapshot.getAndUseFirstDevice(deviceType="udev", filterFunc=lambda x: x.name == 'MOSART Semi. 2.4G Keyboard Mouse' and (x.macAddress == self._cId) if self._cId is not None else True)
+        if item is not None:
+            item.used = True
+            self._cId = item.macAddress
+            self._cOnline = True
+            self._cOfflineReason = None
+            self._cUdevDev = item.udevDev
+
+    def _getDumb(self):
+        return self._cDumb
+
+    def _getDevices(self):
+        assert not self._cDumb
+        return self._cDevices
+
+    def _getId(self):
+        assert not self._cDumb
+        return self._cId
+
     def _getOnline(self):
+        assert not self._cDumb
         return (self._bOnline, self._offlineReason)

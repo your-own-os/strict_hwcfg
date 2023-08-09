@@ -135,12 +135,6 @@ class Handy:
 
 class SysSnapshot:
 
-    class Cpu:
-
-        def __init__(self, udevDev):
-            self.udevDev = udevDev
-            self.used = False
-
     class UdevDevice:
 
         def __init__(self, udevDev):
@@ -155,15 +149,34 @@ class SysSnapshot:
             self.used = False
 
     def __init__(self):
-        self._data = {}
+        self._devices = {}
+        if True:
+            # udev devices
+            for udevDev in pyudev.Context().list_devices():
+                self._devices[self.UdevDevice(udevDev)] = None
+        if True:
+            # bluetooth devices
+            if os.path.exists("/usr/bin/bluetoothctl"):
+                for line in subprocess.check_output(["bluetoothctl", "devices"]).split("\n"):
+                    if re.fullmatch("Device (.*) (\\S+)", line):
+                        self._devices[self.BluetoothDevice(m.group(2), m.group(1))] = None
 
-        for udevDev in pyudev.Context().list_devices():
-            self._data[self.UdevDevice(udevDev)] = None
-
-        if os.path.exists("/usr/bin/bluetoothctl"):
-            for line in subprocess.check_output(["bluetoothctl", "devices"]).split("\n"):
-                if re.fullmatch("Device (.*) (\\S+)", line):
-                    self._data[self.BluetoothDevice(m.group(2), m.group(1))] = None
+        self._procCpuInfo = None
+        self._procCpuInfoParsed = None
+        if True:
+            self._procCpuInfo = pathlib.Path("/proc/cpuinfo").read_text()
+        if True:
+            self._procCpuInfoParsed = dict()
+            curProcessor = None
+            for line in buf.split("\n"):
+                m = re.fullmatch(r"(.*?)\s+:\s+(.*)", line)
+                if m is not None:
+                    if m.group(1) == "processor":
+                        curProcessor = m.group(2)
+                        self._procCpuInfoParsed[curProcessor] = dict()
+                        continue
+                    else:
+                        self._procCpuInfoParsed[curProcessor][m.group(1)] = m.group(2)
 
     def getKernelConfig(self):
         # FIXME
@@ -173,14 +186,20 @@ class SysSnapshot:
         # FIXME
         pass
 
+    def getProcCpuInfo(self, bParsed=False):
+        if not bParsed:
+            return self._procCpuInfo
+        else:
+            return self._procCpuInfoParsed
+
     def getAllDevices(self):
         ret = []
-        for dev in self._data.keys():
+        for dev in self._devices.keys():
             ret.append(dev)
         return ret
 
     def getAndUseFirstDevice(self, filterFuncList):
-        for dev in self._data.keys():
+        for dev in self._devices.keys():
             if dev.used:
                 continue
 

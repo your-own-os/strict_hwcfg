@@ -20,36 +20,28 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-from ...const import DeviceType
-from ...handy import SysSnapshot
+
+from ..util import Util
+from ...const import DeviceType, OfflineReason
 from ...machine import Component, Device, DumbDevice
 
 
 class TheComponent(Component):
 
-    def __init__(self, context):
-        super().__init__(context.vendor, context.model, context.block, context.component_type)
-
-    def _evaluate(self):
-        self._bOnline = False
-        for item in self.__getMachine()._sysSnapshot.get_devices():
-            if isinstance(item, SysSnapshot.UdevDevice) and not item.used:
-                if item.udevDev.get("HID_NAME") == 'Logitech M705':
-                    item.used = True
-                    self._bOnline = True
-                    self._udevDev = item.udevDev
-                    break
-
-        self._offlineReason = None
-
-    def _getDumb(self):
-        return False
-
-    def _getDevices(self):
-        return [
+    def _evaluate(self, componentId, defaultOfflineReason):
+        devices = [
             DumbDevice(None, None, None, DeviceType.BATTERY, None),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3_0, None),
         ]
 
-    def _getOnline(self):
-        return (self._bOnline, self._offlineReason)
+        sysSnapshot = self.__getMachine()._sysSnapshot
+        item = sysSnapshot.getAndUseFirstDevice([
+                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
+                    lambda x: x.udevDev["HID_NAME"] == 'Logitech M705',
+                    lambda x: Util.compareWithNone(x.udevDev["HID_PHYS"], componentId),
+                ])
+        if item is not None:
+            item.used = True
+            return (False, devices, item.udevDev["HID_PHYS"], None)             # online
+        else:
+            return (False, devices, componentId, defaultOfflineReason)          # offline

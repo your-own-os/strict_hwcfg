@@ -180,20 +180,20 @@ class VendorPluginType1(VendorPlugin):
     def supplement_components_and_devices(self, machine):
         for k, data in self._products["components"].items():
             model, block = k
-            if "match_expression" not in data:
+            if "prober" not in data:
                 continue
             for dev in machine._sysSnapshot.get_devices(include_used=True):
-                if not dev.used and Matcher.eval(data["match_expression"], dev):
-                    c = Component(self, model, block, data["component_type"], Matcher.eval(data["id_expression"], dev) if "id_expression" in data else None)
+                if not dev.used and Matcher.eval(data["prober"], dev):
+                    c = Component(self, model, block, data["component_type"])
                     machine.add_component(c)
 
         for k, data in self._products["devices"].items():
             model, block = k
-            if "match_expression" not in data:
+            if "prober" not in data:
                 continue
             for dev in machine._sysSnapshot.get_devices(include_used=True):
-                if not dev.used and Matcher.eval(data["match_expression"], dev):
-                    d = Device(self, model, block, data["device_type"], Matcher.eval(data["id_expression"], dev) if "id_expression" in data else None)
+                if not dev.used and Matcher.eval(data["prober"], dev):
+                    d = Device(self, model, block, data["device_type"])
                     machine.add_device(d)
 
 

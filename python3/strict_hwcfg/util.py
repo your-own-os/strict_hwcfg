@@ -47,6 +47,14 @@ class Util:
         return True
 
     @staticmethod
+    def compareWithNone(a, b):
+        assert a is not None
+        if b is None:
+            return True
+        else:
+            return a == b
+
+    @staticmethod
     def filenameRemoveExt(filename):
         # FIXME
         return filename.replace(".json", "")

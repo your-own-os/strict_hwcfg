@@ -2,13 +2,11 @@
     "vendor_id": "vivistand",
     "vendor_name": "vivistand",
     "products": {
-        "m705": {
+        "table": {
             "": {
-                "model_name": "Logitech M705",
-                "component_type": "mouse",
-                "module": "m705",
-                "match_expression": "udev{env{HID_NAME}}=='Logitech M705'",
-                "id_expression": "udev{env{HID_PHYS}}"
+                "model_name": "Vivistand Table",
+                "component_type": "table",
+                "module": "table"
             }
         }
     }

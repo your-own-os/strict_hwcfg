@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+from ...util import Util
 from ...const import DeviceType, OfflineReason
 from ...machine import Component, Device, DumbDevice
 
@@ -39,7 +40,7 @@ class TheComponent(Component):
         item = sysSnapshot.getAndUseFirstDevice([
                     lambda x: isinstance(x, sysSnapshot.BluetoothDevice),
                     lambda x: x.name == 'WH-1000XM3',
-                    lambda x: "bluetooth-" + x.macAddress == componentId if componentId is not None else True,
+                    lambda x: Util.compareWithNone("bluetooth-" + x.macAddress, componentId),
                 ])
         if item is not None:
             item.used = True

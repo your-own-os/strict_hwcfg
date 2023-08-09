@@ -135,6 +135,12 @@ class Handy:
 
 class SysSnapshot:
 
+    class Cpu:
+
+        def __init__(self, udevDev):
+            self.udevDev = udevDev
+            self.used = False
+
     class UdevDevice:
 
         def __init__(self, udevDev):

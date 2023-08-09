@@ -2,14 +2,23 @@
     "vendor_id": "amd",
     "vendor_name": "AMD",
     "products": {
+        "ryzen-2990wx": {
+            "": {
+                "model_name": "Ryzen Threadripper 2990WX",
+                "component_type": "cpu",
+                "module": "cpu_ryzen",
+                "prober": "bluetooth{ID_MODEL_FROM_DATABASE}=='Vega 20 [Radeon VII]'"
+            }
+        },
         "radeon7": {
             "": {
                 "model_name": "Radeon 7",
                 "component_type": "graphics_card",
                 "module": "radeon7",
-                "prober": "bluetooth{ID_MODEL_FROM_DATABASE}=='Vega 20 [Radeon VII]'"
+                "prober": "udev{env{ID_MODEL_FROM_DATABASE}}=='Vega 20 [Radeon VII]'"
             }
         }
+        
     }
 
 }

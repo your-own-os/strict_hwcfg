@@ -206,20 +206,21 @@ class MachineInfo:
         return ret
 
     @staticmethod
-    def saveToMachineInfo(key, value):
-        assert key in ["CHASSIS", "PRETTY_HOSTNAME", "HARDWARE_VENDOR", "HARDWARE_MODEL"]
-
+    def saveToMachineInfo(dataDict):
         with open('/etc/machine-info', 'r') as f:
             lines = f.readlines()
 
-        bFound = False
-        for i, line in enumerate(lines):
-            if line.startswith(key + '='):
-                lines[i] = key + '=' + value + '\n'
-                bFound = True
-                break
-        if not bFound:
-            lines.append(key + '=' + value + '\n')
+        for key, value in dataDict:
+            assert key in ["CHASSIS", "PRETTY_HOSTNAME", "HARDWARE_VENDOR", "HARDWARE_MODEL"]
+
+            bFound = False
+            for i, line in enumerate(lines):
+                if line.startswith(key + '='):
+                    lines[i] = key + '=' + value + '\n'
+                    bFound = True
+                    break
+            if not bFound:
+                lines.append(key + '=' + value + '\n')
 
         with open('/etc/machine-info.tmp', 'w') as f:
             f.writelines(lines)

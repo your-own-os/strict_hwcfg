@@ -39,14 +39,13 @@ class Machine:
         # get machine object
         machineInfoDict = MachineInfo.readFromMachineInfo()
         vendorPluginObj = None
-        model = None
-        block = None
         if True:
             # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
             vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
             model = machineInfoDict.get("HARDWARE_MODEL", None)
             if vendor is not None:
                 if model is not None:
+                    mObj.set_manufacture_info(vendor, model, None, pre_ready_call=True)
                     vendorPluginObj = Handy.getVendorModule(vendor)
                 else:
                     raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
@@ -59,8 +58,7 @@ class Machine:
                         vendorPluginObj = Handy.getVendorModule(vendorName)
                         ret = vendorPluginObj.machine_detect()
                         if ret is not None:
-                            model = ret[0]
-                            block = ret[1]
+                            mObj.set_manufacture_info(ret[0], ret[1], None, via_config_file=False, pre_ready_call=True)
                             break
 
             if vendorPluginObj is not None:
@@ -97,10 +95,12 @@ class Machine:
         self._vendorObj = None
         self._model = None
         self._block = None
+        self._usingModifiedManufacureInfo = False
 
         # read:  self.get_machine_type()
         # write: self.set_machine_type()
         self._machineType = None
+        self._usingModifiedMachineType = False
 
         # read:  self.get_id()
         # write: self.set_id(), self.generate_id()
@@ -206,15 +206,39 @@ class Machine:
             ret.append(c)
         return ret
 
-    def set_manufacture_info(self, vendor, model, block, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
+    def set_ready(self):
+        assert not self._ready
 
-        if vendor == self._vendor and model == self._model and block == self._block:
-            return
+        # flush config files
+        if self._usingModifiedManufacureInfo:
+            pass
+            
+        if self._usingModifiedMachineType:
+            MachineInfo.saveChassisTypeToConfig(machine_type)
+
+
+        pass
+
+    def set_manufacture_info(self, vendor, model, block, via_config_file=True, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+        if not via_config_file:
+            assert pre_ready_call
+
+        # pre-set check
+        assert vendor is not None and model is not None
+        if self._usingModifiedManufacureInfo:               # we only support self._usingModifiedManufacureInfo False -> True
+            assert via_config_file
+
+        # do set
+        if not via_config_file:
+            if vendor == self._vendor and model == self._model and block == self._block:
+                return
         self._vendor = vendor
         self._model = model
         self._block = block
+        self._usingModifiedManufacureInfo = via_config_file
 
+        # post-set check
         if self._vendor is not None:
             assert self._vendor in Handy.getVendorNames()
             assert self._model is not None
@@ -222,20 +246,31 @@ class Machine:
             assert self._model is None
             assert self._block is None
 
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
+        # write config file
+        if via_config_file and not pre_ready_call:
+            MachineInfo.saveToMachineInfo({
+                "HARDWARE_VENDOR": self._vendor,
+                "HARDWARE_MODEL": self._model,
+            })
 
-    def set_machine_type(self, machine_type, pre_ready_call=False):
+    def set_machine_type(self, machine_type, via_config_file=True, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
-        assert isinstance(machine_type, MachineType)
+        if not via_config_file:
+            assert pre_ready_call
 
-        if machine_type == self._machineType:
-            return
+        # pre-set check
+        assert isinstance(machine_type, MachineType)
+        if self._usingModifiedMachineType:                  # we only support self._usingModifiedManufacureInfo False -> True
+            assert via_config_file
+
+        # do set
+        if not via_config_file:
+            if machine_type == self._machineType:
+                return
         self._machineType = machine_type
 
         # write config file
-        if not pre_ready_call:
+        if via_config_file and not pre_ready_call:
             MachineInfo.saveChassisTypeToConfig(machine_type)
 
     def set_id(self, machine_id, pre_ready_call=False):
@@ -287,6 +322,7 @@ class Machine:
         assert self.__readyCheck(pre_ready_call)
         assert MachineInfo.checkMachineName(name)
 
+        # do set
         if name == self._name:
             return
         self._name = name
@@ -296,7 +332,9 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            MachineInfo.saveToMachineInfo("PRETTY_HOSTNAME", name)
+            MachineInfo.saveToMachineInfo({
+                "PRETTY_HOSTNAME", name
+            })
 
     def add_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)

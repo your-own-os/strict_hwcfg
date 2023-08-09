@@ -29,39 +29,15 @@ from ...machine import Component, Device, DumbDevice
 class TheComponent(Component):
 
     def _evaluate(self, componentId, defaultOfflineReason):
-        devices = [
-            DumbDevice(None, None, None, DeviceType.RENDER_CHIP),
-            SoundChip(None, None, None, DeviceType.SOUND_CHIP),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_DP_1_4),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
-        ]
-
-        sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.getAndUseFirstDevice([
-                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                    lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'Vega 20 [Radeon VII]',
-                    lambda x: Util.compareWithNone(x.udevDev["DEVPATH"], componentId),
-                ])
-        if item is not None:
-            item.used = True
-            assert item.udevDev["DEVPATH"].endswith(".0")
-            componentId = item.udevDev["DEVPATH"]
-            offlineReason = None                            # online
+        if self.get_model() == "ryzen-2990wx":
+            coreNumber = 32
         else:
-            offlineReason = defaultOfflineReason            # offline
+            assert False
 
-        devces[1].set_id(componentId + "/drm/card0/card0-DP-1")
-        devces[2].set_id(componentId + "/drm/card0/card0-DP-2")
-        devces[3].set_id(componentId + "/drm/card0/card0-DP-3")
-        devces[4].set_id(componentId + "/drm/card0/card0-HDMI-A-1")
+        devices = []
+        for i in range(0, coreNumber):
+            d = DumbDevice(None, None, None, DeviceType.CPU_CORE)
+            d.set_id(str(i))
+            devices.append(d)
 
-        return (False, devices, componentId, offlineReason)
-
-    def get_render_udev_device(self):
-        return self._renderUdevDev
-
-    def get_audio_udev_device(self):
-        return self._audioUdevDev
-
+        return (False, devices, None, None)

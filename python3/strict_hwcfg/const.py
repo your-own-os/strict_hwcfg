@@ -60,6 +60,7 @@ class ComponentType(enum.Enum):
 
 class DeviceType(enum.Enum):
 
+    CPU_CORE = "cpu_core"
     CAMERA = "camera"
     LOUDSPEAKER = "loudspeaker"
     MICROPHONE = "microphone"

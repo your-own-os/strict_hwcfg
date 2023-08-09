@@ -63,6 +63,8 @@ class DeviceType(enum.Enum):
     CAMERA = "camera"
     LOUDSPEAKER = "loudspeaker"
     MICROPHONE = "microphone"
+    RENDER_CHIP = "render_chip"
+    SOUND_CHIP = "sound_chip"
 
     KEYBOARD = "keyboard"
 
@@ -81,6 +83,11 @@ class DeviceType(enum.Enum):
 
     MALE_CONNECTOR_HDMI_1_4 = enum.auto()
     FEMALE_CONNECTOR_HDMI_2_0 = enum.auto()
+
+    MALE_CONNECTOR_DP_1_4 = enum.auto()
+    MALE_CONNECTOR_DP_2_0 = enum.auto()
+    FEMALE_CONNECTOR_DP_1_4 = enum.auto()
+    FEMALE_CONNECTOR_DP_2_0 = enum.auto()
 
     MALE_CONNECTOR_BLUETOOTH_4_2 = enum.auto()
     MALE_CONNECTOR_BLUETOOTH_5 = enum.auto()

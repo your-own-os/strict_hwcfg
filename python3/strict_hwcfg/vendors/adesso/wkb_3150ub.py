@@ -21,57 +21,27 @@
 # THE SOFTWARE.
 
 
-from ...const import DeviceType
-from ...machine import Component, Device, DumbDevice
+from ...machine import Component
 
 
 class TheComponent(Component):
 
-    def __init__(self, context):
-        super().__init__(context.vendor, context.model, context.block, context.component_type)
-
-    def _evaluate(self, bDumb, componentId, defaultOfflineReason):
-        if bDumb:
-            self._cDumb = True
-            return
-
-        self._cDumb = False
-
-        self._cDevices = [
-            DumbDevice(None, None, None, DeviceType.LOUDSPEAKER, None),
-            DumbDevice(None, None, None, DeviceType.MICROPHONE, None),
-            self.InputDevice(self),
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
+    def _evaluate(self, componentId, defaultOfflineReason):
+        devices = [
         ]
 
         sysSnapshot = self.__getMachine()._sysSnapshot
         item = sysSnapshot.getAndUseFirstDevice([
                     lambda x: isinstance(x, sysSnapshot.UdevDevice),
                     lambda x: x.udevDev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
-                    lambda x: x.udevDev["HID_PHYS"] == componentId if componentId is not None else True,
+                    lambda x: Util.compareWithNone(x.udevDev["HID_PHYS"], componentId),
                 ])
         if item is not None:
             item.used = True
-            self._cUdevDev = item.udevDev
-            self._cId = item.udevDev["HID_PHYS"]
-            self._cOnline = True
-            self._cOfflineReason = None
+            self._udevDev = item.udevDev
+            return (False, devices, item.udevDev["HID_PHYS"], None)             # online
         else:
-            self._cId = componentId
-            self._cOnline = False
-            self._cOfflineReason = defaultOfflineReason
+            return (False, devices, componentId, defaultOfflineReason)          # offline
 
-    def _getDumb(self):
-        return self._cDumb
-
-    def _getDevices(self):
-        assert not self._cDumb
-        return self._cDevices
-
-    def _getId(self):
-        assert not self._cDumb
-        return self._cId
-
-    def _getOnline(self):
-        assert not self._cDumb
-        return (self._bOnline, self._offlineReason)
+    def get_udev_device(self):
+        return self._udevDev

@@ -6,7 +6,8 @@
             "": {
                 "model_name": "Radeon 7",
                 "component_type": "graphics_card",
-                "module": "radeon7"
+                "module": "radeon7",
+                "prober": "bluetooth{ID_MODEL_FROM_DATABASE}=='Vega 20 [Radeon VII]'"
             }
         }
     }

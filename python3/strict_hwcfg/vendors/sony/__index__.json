@@ -9,7 +9,7 @@
                 "component_type": "headset",
                 "model_name": "WH-1000XM3",
                 "module": "wh_1000xm3",
-                "prober": "bluetooth{NAME}=='WH-1000XM3'",
+                "prober": "bluetooth{NAME}=='WH-1000XM3'"
             }
         }
     },

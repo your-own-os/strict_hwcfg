@@ -356,9 +356,9 @@ class Machine:
 
         # do add
         self._components.append(component)
-        component._evaluate(component._bDumb, component._componentId, component._defaultOfflineReason)
+        component._callEvaluate()
         for d in component.get_devices(include_disabled=True):
-            d._evaluate(d._bDumb, d._deviceId, d._defaultOfflineReason)
+            d._callEvaluate()
 
         # post-add check
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
@@ -381,9 +381,9 @@ class Machine:
         # do add
         for component in components:
             self._components.append(component)
-            component._evaluate(component._bDumb, component._componentId, component._defaultOfflineReason)
+            component._callEvaluate()
             for d in component.get_devices(include_disabled=True):
-                d._evaluate(d._bDumb, d._deviceId, d._defaultOfflineReason)
+                d._callEvaluate()
 
         # post-add check
         for component in components:
@@ -416,7 +416,7 @@ class Machine:
 
         # do add
         self._device.append(device)
-        device._evaluate(device._bDumb, device._deviceId, device._defaultOfflineReason)
+        device._callEvaluate()
 
         # post-add check
         assert device.is_dumb() or not device.is_online()                     # devices that are not dumb nor offline should be auto detected, not added
@@ -438,7 +438,7 @@ class Machine:
         # do add
         for device in devices:
             self._device.append(device)
-            device._evaluate(device._bDumb, device._deviceId, device._defaultOfflineReason)
+            device._callEvaluate()
 
         # post-add check
         for device in devices:
@@ -552,10 +552,12 @@ class Component(abc.ABC):
         self._defaultOfflineReason = OfflineReason.REMOVED
 
         # read:  self.is_dumb(), self.get_devices(), self.get_id(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Can do the above operation only when this component is attached to machine 
-        #        Caculated by self.bDumb, self._componentId, self._defaultOfflineReason, self._getDumb(), self._getDeivces(), self._getId(), self._getOnline()
-        # write: self._getDumb(), self._getDeivces(), self._getId(), self._getOnline() are set by self._evaluate() when attached to machine
-        pass
+        #        Can do the above operation only when this component is attached to machine
+        # write: self._realDumb, self._realDevices, self._realId, self._realOfflineReason are set by self._evaluate() when attached to machine
+        self._realDumb = None
+        self._realDevices = None
+        self._realId = None
+        self._realOfflineReason = None
 
         # parent machine
         self._parent = None
@@ -600,73 +602,64 @@ class Component(abc.ABC):
     def is_dumb(self):
         assert self.__getMachine() is not None
 
-        return self._getDumb()
+        return self._realDumb
 
     def get_devices(self, include_disabled=False):
         assert self.__getMachine() is not None
 
-        if self._getDumb():
+        if self._realDumb:
             return []
         else:
-            return [d for d in self._getDevices() if include_disabled or not d.is_disabled()]
+            return [d for d in self._realDevices if include_disabled or not d.is_disabled()]
 
     def get_id(self):
         assert self.__getMachine() is not None
 
-        if self._getDumb():
+        if self._realDumb:
             return None
         else:
-            return self._getId()
+            return self._realId
 
     def is_online(self):
         assert self.__getMachine() is not None
 
-        if self._getDumb():
+        if self._realDumb:
             return True
         else:
-            bOnline, offlineReason = self._getOnline()
-            return bOnline
+            return (self._realOfflineReason is None)
 
     def is_disabled(self):
         assert self.__getMachine() is not None
 
-        if self._getDumb():
+        if self._realDumb:
             return False
         else:
-            bOnline, offlineReason = self._getOnline()
-            if bOnline:
-                assert offlineReason is None
+            if self._realOfflineReason is None:
                 return False
             else:
-                assert isinstance(offlineReason, OfflineReason)
-                return offlineReason in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
+                return self._realOfflineReason in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def is_removed(self):
         assert self.__getMachine() is not None
 
-        if self._getDumb():
+        if self._realDumb:
             return False
         else:
-            bOnline, offlineReason = self._getOnline()
-            if bOnline:
-                assert offlineReason is None
+            if self._realOfflineReason is None:
                 return False
             else:
-                assert isinstance(offlineReason, OfflineReason)
-                return offlineReason in [OfflineReason.REMOVED]
+                return self._realOfflineReason == OfflineReason.REMOVED
 
     def get_offline_reason(self):
         assert self.__getMachine() is not None
 
-        if self._getDumb():
+        if self._realDumb:
             assert False
         else:
-            bOnline, offlineReason = self._getOnline()
-            if bOnline:
+            if self._realOfflineReason is None:
                 assert False
             else:
-                assert isinstance(offlineReason, OfflineReason)
-                return offlineReason
+                return self._realOfflineReason
 
     def set_serial(self, serial, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -784,24 +777,20 @@ class Component(abc.ABC):
         self._defaultOfflineReason = offline_reason
 
     @abc.abstractmethod
-    def _evaluate(self, bDumb, componentId, defaultOfflineReason):
+    def _evaluate(self, isDumb, componentId, defaultOfflineReason):
         pass
 
-    @abc.abstractmethod
-    def _getDumb(self):
-        pass
+    def _callEvaluate(self):
+        assert self.__getMachine() is not None
 
-    @abc.abstractmethod
-    def _getDevices(self):
-        pass
+        self._realDumb, self._realDevices, self._realId, self._realOfflineReason = self._evaluate(self._bDumb, self._id, self._defaultOfflineReason)
 
-    @abc.abstractmethod
-    def _getId(self):
-        pass
-
-    @abc.abstractmethod
-    def _getOnline(self):
-        pass
+        if self._realDumb:
+            assert self._realDevices is None
+            assert self._realId is None
+            assert self._realOfflineReason is None
+        else:
+            assert isinstance(self._realOfflineReason, OfflineReason)
 
     def __getMachine(self):
         if self._parent is None:
@@ -847,14 +836,15 @@ class Device(abc.ABC):
         # write: self.set_dumb(), self.set_id(), self.set_default_offline_reason()
         #        Can do the above operation only when this device is NOT attached to machine 
         self._bDumb = False
-        self._deviceId = None
+        self._id = None
         self._defaultOfflineReason = None
 
         # read:  self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine 
-        #        Caculated by self.bDumb, self._defaultOfflineReason, self._getDumb(), self._getOnline()
-        # write: self._getDumb(), self._getOnline() are set by self._evaluate() when attached to machine
-        pass
+        # write: self._realDumb, self._realId, self._realOfflineReason are set by self._evaluate() when attached to machine
+        self._realDumb = None
+        self._realId = None
+        self._realOfflineReason = None
 
         # parent machine or parent component
         self._parent = None
@@ -882,7 +872,7 @@ class Device(abc.ABC):
         return self._bDumb
 
     def has_set_id(self):
-        return self._deviceId is not None
+        return self._id is not None
 
     def get_default_offline_reason(self):
         return self._defaultOfflineReason
@@ -890,58 +880,51 @@ class Device(abc.ABC):
     def is_dumb(self):
         assert self.__getMachine() is not None
 
-        return self._getDumb()
+        return self._realDumb
 
     def get_id(self):
         assert self.__getMachine() is not None
 
-        if self._getDumb():
+        if self._realDumb:
             return None
         else:
-            return self._getId()
+            return self.__realId
 
     def is_online(self):
         assert self.__getMachine() is not None
         if isinstance(self._parent, Component):
             assert self._parent.is_online()
 
-        if self._getDumb():
+        if self._realDumb:
             return True
         else:
-            bOnline, offlineReason = self._getOnline()
-            assert offlineReason not in [OfflineReason.REMOVED]
-            return bOnline
+            return (self._realOfflineReason is None)
 
     def is_disabled(self):
         assert self.__getMachine() is not None
         if isinstance(self._parent, Component):
             assert self._parent.is_online()
 
-        if self._getDumb():
+        if self._realDumb:
             return False
         else:
-            bOnline, offlineReason = self._getOnline()
-            if bOnline:
-                assert offlineReason is None
+            if self._realOfflineReason is None:
                 return False
             else:
-                assert isinstance(offlineReason, OfflineReason) and offlineReason != OfflineReason.REMOVED
-                return offlineReason in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
+                return self._realOfflineReason in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
 
     def get_offline_reason(self):
         assert self.__getMachine() is not None
         if isinstance(self._parent, Component):
             assert self._parent.is_online()
 
-        if self._getDumb():
+        if self._realDumb:
             assert False
         else:
-            bOnline, offlineReason = self._getOnline()
-            if bOnline:
+            if self._realOfflineReason is None:
                 assert False
             else:
-                assert isinstance(offlineReason, OfflineReason) and offlineReason != OfflineReason.REMOVED
-                return offlineReason
+                return self._realOfflineReason
 
     def set_key_fields(self, key_fields, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -968,7 +951,7 @@ class Device(abc.ABC):
             assert "model" not in self._keyFields
             assert "block" not in self._keyFields
             assert "device_type" in self._keyFields
-        if self._deviceId is None:
+        if self._id is None:
             assert "id" not in self._keyFields
         # FIXME: how about connectors?
 
@@ -1004,8 +987,8 @@ class Device(abc.ABC):
         assert self.__getMachine() is None
 
         # do set
-        assert self._deviceId is None
-        self._deviceId = device_id
+        assert self._id is None
+        self._id = device_id
 
     def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
         assert pre_ready_call
@@ -1017,20 +1000,19 @@ class Device(abc.ABC):
         self._defaultOfflineReason = offline_reason
 
     @abc.abstractmethod
-    def _evaluate(self, bDumb, deviceId, defaultOfflineReason):
+    def _evaluate(self, isDumb, deviceId, defaultOfflineReason):
         pass
 
-    @abc.abstractmethod
-    def _getDumb(self):
-        pass
+    def _callEvaluate(self):
+        assert self.__getMachine() is not None
 
-    @abc.abstractmethod
-    def _getId(self):
-        pass
+        self._realDumb, self._realId, self._realOfflineReason = self._evaluate(self._bDumb, self._id, self._defaultOfflineReason)
 
-    @abc.abstractmethod
-    def _getOnline(self):
-        pass
+        if self._realDumb:
+            assert self._realId is None
+            assert self._realOfflineReason is None
+        else:
+            assert isinstance(self._realOfflineReason, OfflineReason) and self._realOfflineReason not in [OfflineReason.REMOVED]
 
     def __getMachine(self):
         if self._parent is None:
@@ -1052,35 +1034,23 @@ class Device(abc.ABC):
 
 class DumbComponent(Component):
 
-    def _evaluate(self, bDumb, componentId, defaultOfflineReason):
-        pass
-
-    def _getDumb(self):
-        return True
-
-    def _getDevices(self):
-        assert False
-
-    def _getId(self):
-        assert False
-
-    def _getOnline(self):
-        assert False
+    def _evaluate(self, isDumb, componentId, defaultOfflineReason):
+        return (
+            True,   # realDumb
+            None,   # realDevices
+            None,   # realId
+            None    # realOfflineReason
+        )
 
 
 class DumbDevice(Device):
 
-    def _evaluate(self, bDumb, deviceId, defaultOfflineReason):
-        pass
-
-    def _getDumb(self):
-        return True
-
-    def _getId(self):
-        assert False
-
-    def _getOnline(self):
-        assert False
+    def _evaluate(self, isDumb, deviceId, defaultOfflineReason):
+        return (
+            True,   # realDumb
+            None,   # realId
+            None    # realOfflineReason
+        )
 
 
 class _Util:

@@ -305,3 +305,5 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
         # FIXME: for lm-sensors plugin
         # check sensor.conf is good
         # check the result of sensor-detect is same as sensor.conf
+
+

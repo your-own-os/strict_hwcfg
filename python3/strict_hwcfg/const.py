@@ -104,6 +104,7 @@ class DeviceType(enum.Enum):
 
 
 class OfflineReason(enum.Enum):
+    UNKNOW = "unknow"
     DISABLED_BY_HARDWARE = "disabled_by_hardware"
     DISABLED_BY_BIOS = "disabled_by_bios"
     DISABLED_BY_KERNEL_CONFIG = "disabled_by_kernel_config"

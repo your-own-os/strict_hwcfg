@@ -777,14 +777,20 @@ class Component(abc.ABC):
         self._defaultOfflineReason = offline_reason
 
     @abc.abstractmethod
-    def _evaluate(self, isDumb, componentId, defaultOfflineReason):
+    def _evaluate(self, componentId, defaultOfflineReason):
         pass
 
     def _callEvaluate(self):
         assert self.__getMachine() is not None
 
-        self._realDumb, self._realDevices, self._realId, self._realOfflineReason = self._evaluate(self._bDumb, self._id, self._defaultOfflineReason)
+        if self._bDumb:
+            self._realDumb = True
+            self._realDevices = None
+            self._realId = None
+            self._realOfflineReason = None
+            return
 
+        self._realDumb, self._realDevices, self._realId, self._realOfflineReason = self._evaluate(self._id, self._defaultOfflineReason)
         if self._realDumb:
             assert self._realDevices is None
             assert self._realId is None
@@ -837,7 +843,7 @@ class Device(abc.ABC):
         #        Can do the above operation only when this device is NOT attached to machine 
         self._bDumb = False
         self._id = None
-        self._defaultOfflineReason = None
+        self._defaultOfflineReason = OfflineReason.UNKNOWN
 
         # read:  self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine 
@@ -888,7 +894,7 @@ class Device(abc.ABC):
         if self._realDumb:
             return None
         else:
-            return self.__realId
+            return self._realId
 
     def is_online(self):
         assert self.__getMachine() is not None
@@ -1000,14 +1006,19 @@ class Device(abc.ABC):
         self._defaultOfflineReason = offline_reason
 
     @abc.abstractmethod
-    def _evaluate(self, isDumb, deviceId, defaultOfflineReason):
+    def _evaluate(self, deviceId, defaultOfflineReason):
         pass
 
     def _callEvaluate(self):
         assert self.__getMachine() is not None
 
-        self._realDumb, self._realId, self._realOfflineReason = self._evaluate(self._bDumb, self._id, self._defaultOfflineReason)
+        if self._bDumb:
+            self._realDumb = True
+            self._realId = None
+            self._realOfflineReason = None
+            return
 
+        self._realDumb, self._realId, self._realOfflineReason = self._evaluate(self._id, self._defaultOfflineReason)
         if self._realDumb:
             assert self._realId is None
             assert self._realOfflineReason is None
@@ -1034,7 +1045,7 @@ class Device(abc.ABC):
 
 class DumbComponent(Component):
 
-    def _evaluate(self, isDumb, componentId, defaultOfflineReason):
+    def _evaluate(self, componentId, defaultOfflineReason):
         return (
             True,   # realDumb
             None,   # realDevices
@@ -1045,7 +1056,7 @@ class DumbComponent(Component):
 
 class DumbDevice(Device):
 
-    def _evaluate(self, isDumb, deviceId, defaultOfflineReason):
+    def _evaluate(self, deviceId, defaultOfflineReason):
         return (
             True,   # realDumb
             None,   # realId

@@ -22,111 +22,57 @@
 
 
 from ...const import DeviceType, OfflineReason
-from ...handy import SysSnapshot
 from ...machine import Component, Device, DumbDevice
 
 
 class TheComponent(Component):
 
-    def __init__(self, context):
-        super().__init__(context.vendor, context.model, context.block, context.component_type)
-
-    def _evaluate(self, bDumb, id, defaultOfflineReason):
-        if bDumb:
-            self._cDumb = True
-            return
-
-        self._cDumb = False
-
-        self._cDevices = [
-            DumbDevice(None, None, None, DeviceType.LOUDSPEAKER, None),
-            Microphone(),
-            TouchKey(),
+    def _evaluate(self, componentId, defaultOfflineReason):
+        devices = [
+            DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
+            Microphone(None, None, None, DeviceType.MICROPHONE),
+            TouchKey(None, None, None, DeviceType.INPUT),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
         ]
 
-        self._cId = id
-        self._cOnline = False
-        self._cOfflineReason = defaultOfflineReason
-        item = self.__getMachine()._sysSnapshot.getAndUseFirstDevice(deviceType="bluetooth", filterFun=lambda x: x.name == 'WH-1000XM3' and (x.macAddress == self._cId) if self._cId is not None else True)
+        sysSnapshot = self.__getMachine()._sysSnapshot
+        item = sysSnapshot.getAndUseFirstDevice([
+                    lambda x: isinstance(x, sysSnapshot.BluetoothDevice),
+                    lambda x: x.name == 'WH-1000XM3',
+                    lambda x: "bluetooth-" + x.macAddress == componentId if componentId is not None else True,
+                ])
         if item is not None:
             item.used = True
-            self._cId = item.macAddress
-            self._cOnline = True
-            self._cOfflineReason = None
-            self._cUdevDev = item.udevDev
+            return (False, devices, "bluetooth-" + item.macAddress, None)       # online
+        else:
+            return (False, devices, componentId, defaultOfflineReason)          # offline
 
-    def _getDumb(self):
-        return self._cDumb
-
-    def _getDevices(self):
-        assert not self._cDumb
-        return self._cDevices
-
-    def _getId(self):
-        assert not self._cDumb
-        return self._cId
-
-    def _getOnline(self):
-        assert not self._cDumb
-        return (self._bOnline, self._cOfflineReason)
+    def get_touch_key_udev_device(self):
+        return self._touchKeyUdevDev
 
 
 class Microphone(Device):
 
-    def __init__(self):
-        super().__init__(None, None, None, DeviceType.MICROPHONE)
-
-    def _evaluate(self, bDumb, id, defaultOfflineReason):
-        self._cDumb = bDumb
-        self._cOnline = False
-        self._cOfflineReason = defaultOfflineReason if defaultOfflineReason is not None else OfflineReason.DISABLED_BY_USERSPACE_CONFIG
-
-    def _getDumb(self):
-        return self._cDumb
-
-    def _getId(self):
-        assert False
-
-    def _getOnline(self):
-        assert False
+    def _evaluate(self, deviceId, defaultOfflineReason):
+        assert deviceId is None
+        return (False, None, OfflineReason.evaluate(OfflineReason.DISABLED_BY_USERSPACE_CONFIG, defaultOfflineReason))
 
 
 class TouchKey(Device):
 
-    def __init__(self):
-        super().__init__(None, None, None, DeviceType.INPUT)
-
-    def _evaluate(self, bDumb, id, defaultOfflineReason):
-        if bDumb:
-            self._cDumb = True
-            return
-
-        self._cDumb = False
-
-        self._cId = self._parent._cId
-
-        self._cOnline = False
-        self._cOfflineReason = self._defaultOfflineReason
-        self._cUdevDev = None
-        item = self.__getMachine()._sysSnapshot.getAndUseFirstDevice(deviceType="udev", filterFun=lambda x: x.udevDev["NAME"] == 'WH-1000XM3 (AVRCP)' and x.udevDev["PHYS"] == self._cId)
+    def _evaluate(self, deviceId, defaultOfflineReason):
+        assert deviceId is None
+        sysSnapshot = self.__getMachine()._sysSnapshot
+        item = sysSnapshot.getAndUseFirstDevice([
+                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
+                    lambda x: x.udevDev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
+                    lambda x: x.udevDev["HID_PHYS"] == self._parent.get_id(),
+                ])
         if item is not None:
+            assert self._parent.is_online()
             item.used = True
-            self._cOnline = True
-            self._cOfflineReason = None
-            self._cUdevDev = item.udevDev
-
-    def _getDumb(self):
-        return self._cDumb
-
-    def _getId(self):
-        assert not self._cDumb
-        return self._cId
-
-    def _getOnline(self):
-        assert not self._cDumb
-        return (self._cOnline, self._cOfflineReason)
-
-    def get_udev_device(self):
-        assert not self._cDumb
-        return self._cUdevDev
+            self._parent._touchKeyUdevDev = item.udevDev
+            return (False, None, None)                      # online
+        else:
+            assert not self._parent.is_online()
+            return (False, None, defaultOfflineReason)      # offline

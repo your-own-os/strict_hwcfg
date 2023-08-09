@@ -104,7 +104,7 @@ class DeviceType(enum.Enum):
 
 
 class OfflineReason(enum.Enum):
-    UNKNOW = "unknow"
+    UNKNOWN = "unknown"
     DISABLED_BY_HARDWARE = "disabled_by_hardware"
     DISABLED_BY_BIOS = "disabled_by_bios"
     DISABLED_BY_KERNEL_CONFIG = "disabled_by_kernel_config"
@@ -115,6 +115,13 @@ class OfflineReason(enum.Enum):
     SUSPENDED_BY_USERSPACE_CONFIG = "suspended_by_userspace_config"
     POWER_OFF = "power_off"
     REMOVED = "removed"
+
+    @staticmethod
+    def evaluate(value, upstream_value):
+        if upstream_value == OfflineReason.UNKNOWN:
+            return value
+        else:
+            return upstream_value
 
 
 class KernelConfigType(enum.Enum):

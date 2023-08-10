@@ -37,28 +37,28 @@ class TheComponent(Component):
         ]
 
         sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.use_first_bluetooth_device([
+        dev = sysSnapshot.use_first_bluetooth_device([
                    lambda x: x.name == 'WH-1000XM3',
                    lambda x: Util.compareAndNoneForAll("bluetooth-" + x.macAddress, componentId),
                ])
 
-        if item is None:
+        if dev is None:
             # offline
             return (False, self._myDevices, componentId, defaultOfflineReason)
 
-        componentId = "bluetooth-" + item.macAddress
+        componentId = "bluetooth-" + dev.macAddress
 
         self._touchKeyUdevDev = None
         while True:
-            ret = sysSnapshot.use_first_udev_device([
+            dev = sysSnapshot.use_first_udev_device([
                       lambda x: x.udevDev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
                       lambda x: x.udevDev["HID_PHYS"] == componentId
                   ])
-            if ret is None:
+            if dev is None:
                 # touch key device is offline
                 break
 
-            self._myDevices[2]._udevDev = ret.udevDev
+            self._myDevices[2]._udevDev = dev.udevDev
             self._myDevices[2].set_offline_reason(None)
             break
 

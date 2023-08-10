@@ -1068,25 +1068,19 @@ class ParentManagedDevice(Device):
 
     def __init__(self, *kargs, device_id=None, offline_reason=OfflineReason.UNKNOWN):
         super().__init__(*kargs)
-        self._deviceId = device_id
+        self._idFromParent = device_id
         self._offlineReasonFromParent = offline_reason
 
-    def set_id(self, device_id):
-        self._deviceId = device_id
+    def set_id_by_parent(self, device_id):
+        self._idFromParent = device_id
 
-    def set_offline_reason(self, offline_reason):
+    def set_offline_reason_by_parent(self, offline_reason):
         self._offlineReasonFromParent = offline_reason
 
     def _evaluate(self, deviceId, defaultOfflineReason):
         assert deviceId is None
-        if self._offlineReasonFromParent is None:
-            offlineReason = None
-        else:
-            if self._offlineReasonFromParent != OfflineReason.UNKNOWN:
-                offlineReason = self._offlineReasonFromParent
-            else:
-                offlineReason = defaultOfflineReason
-        return (False, self._deviceId, offlineReason)
+        assert defaultOfflineReason == OfflineReason.UNKNOWN
+        return (False, self._idFromParent, self._offlineReasonFromParent)
 
 
 class _Util:

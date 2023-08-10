@@ -21,9 +21,8 @@
 # THE SOFTWARE.
 
 
-from ...util import Util
-from ...const import DeviceType, OfflineReason
-from ...machine import Component, Device, DumbDevice
+from ...const import DeviceType
+from ...machine import Component, ParentManagedDevice
 
 
 class TheComponent(Component):
@@ -39,11 +38,13 @@ class TheComponent(Component):
         self._myDevices = []
         for i in range(0, coreNumber):
             d = CpuCore(None, None, None, DeviceType.CPU_CORE)
-
-
-
-
-            d.set_id(str(i))
+            d.set_id_by_parent(str(i))
+            dev = sysSnapshot.use_first_udev_device([
+                       lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (str(i)),
+                   ])
+            if dev is not None:
+                d.set_offline_reason_by_parent(None)
+                d._udevDev = dev.udevDev
             self._myDevices.append(d)
 
         return (False, self._myDevices, None, None)
@@ -52,22 +53,11 @@ class TheComponent(Component):
         return self._myDevices[i].get_udev_device()
 
 
-class CpuCore(Device):
+class CpuCore(ParentManagedDevice):
 
-    def _evaluate(self, deviceId, defaultOfflineReason):
-        assert deviceId is not None
-        sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.getAndUseFirstDevice([
-                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                    lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (deviceId),
-                ])
-        if item is not None:
-            assert self._parent.is_online()
-            self._udevDev = item.udevDev
-            return (False, deviceId, None)                      # online
-        else:
-            assert not self._parent.is_online()
-            return (False, deviceId, defaultOfflineReason)      # offline
+    def __init__(self, *kargs):
+        super().__init__(*kargs)
+        self._udevDev = None
 
     def get_udev_device(self):
         return self._udevDev

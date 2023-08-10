@@ -149,6 +149,7 @@ class SysSnapshot:
             self.used = False
 
     def __init__(self):
+        # data
         self._devices = {}
         if True:
             # udev devices
@@ -161,6 +162,14 @@ class SysSnapshot:
                     if re.fullmatch("Device (.*) (\\S+)", line):
                         self._devices[self.BluetoothDevice(m.group(2), m.group(1))] = None
 
+        # data
+        self._kernelConfig = None
+
+        # data
+        self._kernelCmdline = pathlib.Path("/proc/cmdline")
+        self._kernelCmdlineParsed = self._kernelCmdline.split(" ")      # FIXME
+
+        # data
         self._procCpuInfo = None
         self._procCpuInfoParsed = None
         if True:
@@ -168,7 +177,7 @@ class SysSnapshot:
         if True:
             self._procCpuInfoParsed = dict()
             curProcessor = None
-            for line in buf.split("\n"):
+            for line in self._procCpuInfo.split("\n"):
                 m = re.fullmatch(r"(.*?)\s+:\s+(.*)", line)
                 if m is not None:
                     if m.group(1) == "processor":
@@ -179,12 +188,13 @@ class SysSnapshot:
                         self._procCpuInfoParsed[curProcessor][m.group(1)] = m.group(2)
 
     def getKernelConfig(self):
-        # FIXME
-        pass
+        return self._kernelConfig
 
     def getKernelCmdline(self, bParsed=False):
-        # FIXME
-        pass
+        if not bParsed:
+            return self._kernelCmdline
+        else:
+            return self._kernelCmdlineParsed
 
     def getProcCpuInfo(self, bParsed=False):
         if not bParsed:

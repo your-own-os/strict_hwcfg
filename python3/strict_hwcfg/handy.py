@@ -234,6 +234,17 @@ class SysSnapshot:
             dev.used = True
         return dev
 
+    def get_bluetooth_device_by_mac_address(self, mac_address):
+        for dev in self._bluetoothDevices:
+            if not dev.used and dev.mac_address == mac_address:
+                return dev
+        assert False
+
+    def use_bluetooth_device_by_mac_address(self, mac_address):
+        ret = self.get_bluetooth_device_by_mac_address(mac_address)
+        ret.used = True
+        return ret
+
     def _filtered(self, dev, filter_functions):
         assert len(filter_functions) > 0
         for func in filter_functions:

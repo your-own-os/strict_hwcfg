@@ -23,7 +23,7 @@
 
 from ...util import Util
 from ...const import DeviceType
-from ...machine import Component, Device, DumbDevice
+from ...machine import Component, ParentManagedDevice, DumbDevice
 
 
 class TheComponent(Component):
@@ -35,8 +35,8 @@ class TheComponent(Component):
 
     def _evaluate(self, componentId, defaultOfflineReason):
         devices = [
-            Device(None, None, None, DeviceType.CAMERA),
-            Device(None, None, None, DeviceType.TREE_DIMENSION_SENSOR),
+            ParentManagedDevice(None, None, None, DeviceType.CAMERA),
+            ParentManagedDevice(None, None, None, DeviceType.TREE_DIMENSION_SENSOR),
             DumbDevice(None, None, None, DeviceType.MICROPHONE),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3),
         ]
@@ -50,7 +50,7 @@ class TheComponent(Component):
                 ])
         if item is not None:
             self.set_serial(item.udevDev["ID_SERIAL"])
-            mainDevPath = Util.sysGetMainDevPath("pci-slot", item.udevDev["DEVPATH"])    # /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0/5:0:0:0/block/sda -> /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0
+            mainDevPath = Util.sysDevPathGetMain("pci-slot", item.udevDev["DEVPATH"])    # /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0/5:0:0:0/block/sda -> /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0
             self._udevDev = sysSnapshot.getAndUseFirstDevice([
                                     lambda x: isinstance(x, sysSnapshot.UdevDevice),
                                     lambda x: x.udevDev["DEVPATH"] == mainDevPath,

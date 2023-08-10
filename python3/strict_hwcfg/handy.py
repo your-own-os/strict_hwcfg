@@ -32,7 +32,7 @@ import subprocess
 import multiprocessing
 from .const import MachineType, ComponentType
 from .errors import ConfigError
-from .machine import Component, Device
+from .machine import Component, ParentManagedDevice
 
 
 class Handy:
@@ -131,22 +131,19 @@ class Handy:
 class SysSnapshot:
 
     class CpuCore:
-
         def __init__(self, index):
             self.index = index
             self.properties = dict()
 
     class UdevDevice:
-
         def __init__(self, udevDev):
             self.udevDev = udevDev
             self.used = False
 
     class BluetoothDevice:
-
-        def __init__(self, name, macAddress):
+        def __init__(self, name, mac_address):
             self.name = name
-            self.macAddress = macAddress
+            self.mac_address = mac_address
             self.used = False
 
     def __init__(self):
@@ -243,6 +240,31 @@ class SysSnapshot:
             d.used = True
         return ret
 
+    def get_udev_device_tree(self, dev):
+        assert not dev.used
+        return [dev] + self.get_all_sub_udev_devices(dev)
+
+    def use_udev_device_tree(self, dev):
+        ret = self.get_udev_device_tree(dev)
+        for d in ret:
+            d.used = True
+        return ret
+
+    def get_udev_device_tree_by_devpath(self, devpath):
+        ret = []
+        for d in self._udevDevices:
+            if not (d.udevDev["DEVPATH"] == devpath or d.udevDev["DEVPATH"].startswith(devpath + "/")):
+                continue
+            assert not d.used
+            ret.append(d)
+        return ret
+
+    def use_udev_device_tree_by_devpath(self, devpath):
+        ret = self.get_udev_device_tree_by_devpath(devpath)
+        for d in ret:
+            d.used = True
+        return ret
+
     def get_first_bluetooth_device(self, filter_functions):
         for dev in self._bluetoothDevices:
             if not dev.used and self._filtered(dev, filter_functions):
@@ -261,6 +283,7 @@ class SysSnapshot:
             if not func(dev):
                 return True
         return False
+
 
 class MachineInfo:
 
@@ -684,7 +707,7 @@ class ComponentDeviceConfigFile:
                     else:
                         if deviceType is None:
                             raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
-                        d2 = Device(None, None, None, deviceType, None)
+                        d2 = ParentManagedDevice(None, None, None, deviceType, None)
 
         if "name" in item:
             d2.set_name(item.pop("name"))

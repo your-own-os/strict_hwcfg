@@ -23,7 +23,7 @@
 
 from ..util import Util
 from ...const import DeviceType, OfflineReason
-from ...machine import Component, Device, DumbDevice
+from ...machine import Component, ParentManagedDevice, DumbDevice
 
 
 class TheComponent(Component):

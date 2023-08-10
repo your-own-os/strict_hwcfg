@@ -21,16 +21,17 @@
 # THE SOFTWARE.
 
 
+import os
 from ...util import Util
-from ...const import DeviceType, OfflineReason
-from ...machine import Component, Device, DumbDevice
+from ...const import DeviceType
+from ...machine import Component, ParentManagedDevice
 
 
 class TheComponent(Component):
 
     def _evaluate(self, componentId, defaultOfflineReason):
-        devices = [
-            DumbDevice(None, None, None, DeviceType.RENDER_CHIP),
+        self._myDevices = [
+            RenderChip(None, None, None, DeviceType.RENDER_CHIP),
             SoundChip(None, None, None, DeviceType.SOUND_CHIP),
             Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_DP_1_4),
             Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
@@ -39,80 +40,126 @@ class TheComponent(Component):
         ]
 
         sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.getAndUseFirstDevice([
-                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
+        dev = sysSnapshot.get_first_udev_device([
+                    lambda x: x.udevDev["ID_PCI_CLASS_FROM_DATABASE"] == 'Display controller',
                     lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'Vega 20 [Radeon VII]',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["DEVPATH"], componentId),
                 ])
-        if item is not None:
-            assert item.udevDev["DEVPATH"].endswith(".0")
-            componentId = item.udevDev["DEVPATH"]
-            offlineReason = None                            # online
-        else:
-            offlineReason = defaultOfflineReason            # offline
+        if dev is None:
+            # offline
+            if componentId is not None:
+                self._myDevices[0].set_real_id(self._getDeviceId(componentId, 0))
+                self._myDevices[1].set_real_id(self._getDeviceId(componentId, 1))
+                self._myDevices[2].set_real_id(self._getDeviceId(componentId, 2))
+                self._myDevices[3].set_real_id(self._getDeviceId(componentId, 3))
+                self._myDevices[4].set_real_id(self._getDeviceId(componentId, 4))
+                self._myDevices[5].set_real_id(self._getDeviceId(componentId, 5))
+            return (False, self._myDevices, componentId, defaultOfflineReason)
 
-        devces[1].set_id(componentId + "/drm/card0/card0-DP-1")
-        devces[2].set_id(componentId + "/drm/card0/card0-DP-2")
-        devces[3].set_id(componentId + "/drm/card0/card0-DP-3")
-        devces[4].set_id(componentId + "/drm/card0/card0-HDMI-A-1")
+        componentId = dev.udevDev["DEVPATH"]
 
-        return (False, devices, componentId, offlineReason)
+        while True:
+            deviceId = self._getDeviceId(componentId, 0)
+            dev = sysSnapshot.get_first_udev_device([
+                        lambda x: x.udevDev["DEVPATH"] == deviceId,
+                    ])
+            if dev is None:
+                # render chip is offline
+                self._myDevices[0].set_real_id(deviceId)
+                break
+
+            self._myDevices[0]._udevDev = dev.udevDev
+            self._myDevices[0].set_real_id(deviceId)
+            self._myDevices[0].set_real_offline_reason(None)
+            break
+
+        while True:
+            deviceId = self._getDeviceId(componentId, 1)
+            dev = sysSnapshot.get_first_udev_device([
+                        lambda x: x.udevDev["DEVPATH"] == componentId[-2:] + ".1/sound/card0",
+                    ])
+            if dev is None:
+                # audio chip is offline
+                self._myDevices[1].set_real_id(deviceId)
+                break
+
+            self._myDevices[1]._udevDev = dev.udevDev
+            self._myDevices[1].set_real_id(deviceId)
+            self._myDevices[1].set_real_offline_reason(None)
+            break
+
+        for i in range(2, 5):
+            deviceId = self._getDeviceId(componentId, i)
+            dev = sysSnapshot.get_first_udev_device([
+                        lambda x: x.udevDev["DEVPATH"] == deviceId,
+                    ])
+            if dev is None:
+                # connector is offline
+                self._myDevices[i].set_real_id(deviceId)
+                break
+
+            self._myDevices[i]._udevDev = dev.udevDev
+            self._myDevices[1].set_real_id(deviceId)
+            self._myDevices[i].set_real_offline_reason(None)
+            break
+
+        self._mainDevPath = os.path.dirname(componentId)
+        sysSnapshot.use_udev_device_tree_by_devpath(self._mainDevPath)
+
+        return (False, self._myDevices, componentId, None)
+
+    def get_main_devpath(self):
+        return self._mainDevPath
 
     def get_render_udev_device(self):
-        return self._renderUdevDev
+        return self._myDevices[0].get_udev_device()
 
     def get_audio_udev_device(self):
-        return self._audioUdevDev
+        return self._myDevices[1].get_udev_device()
 
-
-class RenderChip(Device):
-
-    def _evaluate(self, deviceId, defaultOfflineReason):
-        assert deviceId is None
-        sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.getAndUseFirstDevice([
-                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                    lambda x: x.udevDev["DEVPATH"] == self._parent.get_id()[-2:] + ".0/drm/renderD128",
-                ])
-        if item is not None:
-            assert self._parent.is_online()
-            self._parent._renderUdevDev = item.udevDev
-            return (False, None, None)                      # online
+    def _getDeviceId(self, componentId, i):
+        if i == 0:
+            return componentId + "/drm/renderD128"
+        elif i == 1:
+            assert componentId[-2:] == ".0"
+            return componentId[:-2] + ".1/sound/card0"
+        elif i == 2:
+            return componentId + "/drm/card0/card0-DP-1"
+        elif i == 3:
+            return componentId + "/drm/card0/card0-DP-2"
+        elif i == 4:
+            return componentId + "/drm/card0/card0-DP-3"
+        elif i == 5:
+            return componentId + "/drm/card0/card0-HDMI-A-1"
         else:
-            assert not self._parent.is_online()
-            return (False, None, defaultOfflineReason)      # offline
+            assert False
 
 
-class SoundChip(Device):
+class RenderChip(ParentManagedDevice):
 
-    def _evaluate(self, deviceId, defaultOfflineReason):
-        assert deviceId is None
-        sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.getAndUseFirstDevice([
-                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                    lambda x: x.udevDev["DEVPATH"] == self._parent.get_id()[-2:] + ".1/sound/card0",
-                ])
-        if item is not None:
-            assert self._parent.is_online()
-            self._parent._audioUdevDev = item.udevDev
-            return (False, None, None)                      # online
-        else:
-            assert not self._parent.is_online()
-            return (False, None, defaultOfflineReason)      # offline
+    def __init__(self, *kargs):
+        super().__init__(*kargs)
+        self._udevDev = None
+
+    def get_udev_device(self):
+        return self._udevDev
 
 
-class Connector(Device):
+class SoundChip(ParentManagedDevice):
 
-    def _evaluate(self, deviceId, defaultOfflineReason):
-        assert deviceId is not None
-        sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.getAndUseFirstDevice([
-                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                    lambda x: x.udevDev["DEVPATH"] == deviceId,
-                ])
-        if item is not None:
-            assert self._parent.is_online()
-            return (False, deviceId, None)                      # online
-        else:
-            assert not self._parent.is_online()
-            return (False, deviceId, defaultOfflineReason)      # offline
+    def __init__(self, *kargs):
+        super().__init__(*kargs)
+        self._udevDev = None
+
+    def get_udev_device(self):
+        return self._udevDev
+
+
+class Connector(ParentManagedDevice):
+
+    def __init__(self, *kargs):
+        super().__init__(*kargs)
+        self._udevDev = None
+
+    def get_udev_device(self):
+        return self._udevDev

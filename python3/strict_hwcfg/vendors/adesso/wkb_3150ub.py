@@ -32,16 +32,19 @@ class TheComponent(Component):
         ]
 
         sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.getAndUseFirstDevice([
-                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
+        item = sysSnapshot.use_first_udev_device([
                     lambda x: x.udevDev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], componentId),
                 ])
-        if item is not None:
-            self._udevDev = item.udevDev
-            return (False, devices, item.udevDev["HID_PHYS"], None)             # online
+        if item is None:
+            # offline
+            return (False, devices, componentId, defaultOfflineReason)
+
+        self._udevDev = item.udevDev
+        return (False, devices, item.udevDev["HID_PHYS"], None)             # online
+
+
         else:
-            return (False, devices, componentId, defaultOfflineReason)          # offline
 
     def get_udev_device(self):
         return self._udevDev

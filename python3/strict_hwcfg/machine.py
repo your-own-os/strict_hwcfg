@@ -412,7 +412,7 @@ class Machine:
         assert self.__readyCheck(pre_ready_call)
 
         # pre-add check
-        assert isinstance(device, Device)
+        assert isinstance(device, ParentManagedDevice)
 
         # do add
         self._device.append(device)
@@ -433,7 +433,7 @@ class Machine:
 
         # pre-add check
         for device in devices:
-            assert isinstance(device, Device)
+            assert isinstance(device, ParentManagedDevice)
 
         # do add
         for device in devices:
@@ -811,7 +811,7 @@ class Component(abc.ABC):
         return bool(pre_ready_call) == (m is not None and m._ready)
 
 
-class Device(abc.ABC):
+class ParentManagedDevice(abc.ABC):
 
     def __init__(self, vendorPluginObj, model, block, deviceType):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
@@ -1054,7 +1054,7 @@ class DumbComponent(Component):
         )
 
 
-class DumbDevice(Device):
+class DumbDevice(ParentManagedDevice):
 
     def _evaluate(self, device_id, default_offline_reason):
         return (
@@ -1064,22 +1064,24 @@ class DumbDevice(Device):
         )
 
 
-class ParentManagedDevice(Device):
+class ParentManagedDevice(ParentManagedDevice):
 
     def __init__(self, *kargs, device_id=None, offline_reason=OfflineReason.UNKNOWN):
         super().__init__(*kargs)
         self._idFromParent = device_id
         self._offlineReasonFromParent = offline_reason
 
-    def set_id_by_parent(self, device_id):
+    def set_real_id(self, device_id):
         self._idFromParent = device_id
 
-    def set_offline_reason_by_parent(self, offline_reason):
+    def set_real_offline_reason(self, offline_reason):
         self._offlineReasonFromParent = offline_reason
 
     def _evaluate(self, deviceId, defaultOfflineReason):
         assert deviceId is None
         assert defaultOfflineReason == OfflineReason.UNKNOWN
+        if self._offlineReasonFromParent is not None:
+            assert self._idFromParent is None
         return (False, self._idFromParent, self._offlineReasonFromParent)
 
 
@@ -1128,7 +1130,7 @@ class _Util:
                 tlist = _getForMachine(obj._parent)
             else:
                 tlist = _getForComponent(obj)
-        elif isinstance(obj, Device):
+        elif isinstance(obj, ParentManagedDevice):
             if obj._parent is not None:
                 if obj._parent._parent is not None:
                     tlist = _getForMachine(obj._parent._parent)

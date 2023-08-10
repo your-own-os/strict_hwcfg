@@ -23,7 +23,7 @@
 
 from ...util import Util
 from ...const import DeviceType, OfflineReason
-from ...machine import Component, Device, DumbDevice, ParentManagedDevice
+from ...machine import Component, ParentManagedDevice, DumbDevice, ParentManagedDevice
 
 
 class TheComponent(Component):
@@ -41,14 +41,12 @@ class TheComponent(Component):
                    lambda x: x.name == 'WH-1000XM3',
                    lambda x: Util.compareAndNoneForAll("bluetooth-" + x.macAddress, componentId),
                ])
-
         if dev is None:
             # offline
             return (False, self._myDevices, componentId, defaultOfflineReason)
 
         componentId = "bluetooth-" + dev.macAddress
 
-        self._touchKeyUdevDev = None
         while True:
             dev = sysSnapshot.use_first_udev_device([
                       lambda x: x.udevDev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',

@@ -38,12 +38,12 @@ class TheComponent(Component):
         self._myDevices = []
         for i in range(0, coreNumber):
             d = CpuCore(None, None, None, DeviceType.CPU_CORE)
-            d.set_id_by_parent(str(i))
+            d.set_real_id(str(i))
             dev = sysSnapshot.use_first_udev_device([
                        lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (str(i)),
                    ])
             if dev is not None:
-                d.set_offline_reason_by_parent(None)
+                d.set_real_offline_reason(None)
                 d._udevDev = dev.udevDev
             self._myDevices.append(d)
 

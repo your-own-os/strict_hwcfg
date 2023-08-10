@@ -6,7 +6,8 @@
             "": {
                 "model_name": "HC550",
                 "component_type": "harddisk",
-                "module": "vendor_sony.wh_1000xm3"
+                "module": "harddisk",
+                "prober": "udev_env{ID_MODEL} == 'WDC_WUH721816ALE6L4'"
             }
         }
     }

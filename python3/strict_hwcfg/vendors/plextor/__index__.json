@@ -6,7 +6,8 @@
             "": {
                 "model_name": "PX-512M9PeGN",
                 "component_type": "harddisk",
-                "module": "nvme"
+                "module": "harddisk",
+                "prober": "udev_env{ID_SERIAL} == 'PLEXTOR_PX-512M9PeGN'"
             }
         }
     }

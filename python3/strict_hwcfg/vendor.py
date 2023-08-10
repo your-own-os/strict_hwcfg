@@ -31,8 +31,8 @@ from .machine import Component, Device, DumbComponent, DumbDevice
 
 class Vendor:
 
-    def __init__(self, internalVendor):
-        self._i = internalVendor
+    def __init__(self, vendorPluginObj):
+        self._i = vendorPluginObj
 
     @property
     def id(self):
@@ -55,11 +55,7 @@ def get_all_vendors():
 
 
 def get_vendor(vendor_id):
-    for vendorModName in VendorUtil.getVendorModuleNames():
-        vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
-        if vendor_id == vendorPluginObj.get_id():
-            return Vendor(vendorPluginObj)
-    return None
+    return Vendor(VendorUtil.getVendorModule(vendor_id))
 
 
 class VendorPlugin:

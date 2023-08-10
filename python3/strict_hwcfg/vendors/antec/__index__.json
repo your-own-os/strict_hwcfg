@@ -6,7 +6,7 @@
             "": {
                 "model_name": "P101-S",
                 "component_type": "chassis",
-                "is_dumb": true,
+                "is_dumb": true
             }
         }
     }

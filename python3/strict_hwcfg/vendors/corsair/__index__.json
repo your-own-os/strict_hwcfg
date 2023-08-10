@@ -2,11 +2,11 @@
     "vendor_id": "intel",
     "vendor_name": "Intel",
     "products": {
-        "sr300": {
+        "hx1200i": {
             "": {
-                "model_name": "SR300",
-                "component_type": "3d_camera",
-                "module": "sr300"
+                "model_name": "HX1200i",
+                "component_type": "power",
+                "module": "power"
             }
         }
     }

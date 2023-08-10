@@ -75,6 +75,7 @@ class DeviceType(enum.Enum):
     POINTER = "pointer"
     BATTERY = "battery"
 
+    HWMON = "hwmon"
     SENSOR_TEMPERATURE = "sensor_temperature"
 
 

@@ -129,7 +129,7 @@ class SysSnapshot:
         # data
         self._bluetoothDevices = []
         if os.path.exists("/usr/bin/bluetoothctl"):
-            for line in subprocess.check_output(["bluetoothctl", "devices"]).split("\n"):
+            for line in subprocess.check_output(["bluetoothctl", "devices"], universal_newlines=True).split("\n"):
                 if re.fullmatch("Device (.*) (\\S+)", line):
                     self._bluetoothDevices.append(self.BluetoothDevice(m.group(2), m.group(1)))
 

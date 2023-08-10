@@ -99,7 +99,7 @@ class SysSnapshot:
         self._kernelCmdline = None
         self._kernelCmdlineParsed = None
         if True:
-            self._kernelCmdline = pathlib.Path("/proc/cmdline")
+            self._kernelCmdline = pathlib.Path("/proc/cmdline").read_text()
         if True:
             self._kernelCmdlineParsed = self._kernelCmdline.split(" ")      # FIXME
 

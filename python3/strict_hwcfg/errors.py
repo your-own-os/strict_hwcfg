@@ -25,5 +25,9 @@ class ConfigError(Exception):
     pass
 
 
+class SystemError(Exception):
+    pass
+
+
 class CheckError(Exception):
     pass

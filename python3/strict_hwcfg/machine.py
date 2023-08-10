@@ -1045,7 +1045,7 @@ class Device(abc.ABC):
 
 class DumbComponent(Component):
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, default_offline_reason):
         return (
             True,   # realDumb
             None,   # realDevices
@@ -1056,12 +1056,37 @@ class DumbComponent(Component):
 
 class DumbDevice(Device):
 
-    def _evaluate(self, deviceId, defaultOfflineReason):
+    def _evaluate(self, device_id, default_offline_reason):
         return (
             True,   # realDumb
             None,   # realId
             None    # realOfflineReason
         )
+
+
+class ParentManagedDevice(Device):
+
+    def __init__(self, *kargs, device_id = None, offline_reason=OfflineReason.UNKNOWN):
+        super().__init__(*kargs)
+        self._deviceId = device_id
+        self._offlineReasonFromParent = offline_reason
+
+    def set_id(self, device_id):
+        self._deviceId = device_id
+
+    def set_offline_reason(self, offline_reason):
+        self._offlineReasonFromParent = offline_reason
+
+    def _evaluate(self, deviceId, defaultOfflineReason):
+        assert deviceId is None
+        if self._offlineReasonFromParent is None:
+            offlineReason = None
+        else:
+            if self._offlineReasonFromParent != OfflineReason.UNKNOWN:
+                offlineReason = self._offlineReasonFromParent
+            else:
+                offlineReason = defaultOfflineReason
+        return (False, self._deviceId, offlineReason)
 
 
 class _Util:

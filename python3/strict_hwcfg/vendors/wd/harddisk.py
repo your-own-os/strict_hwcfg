@@ -42,14 +42,14 @@ class TheComponent(Component):
                 ])
         if item is not None:
             self.set_serial(item.udevDev["ID_SERIAL"])
-            location = os.path.dirname(os.path.dirname(os.path.dirname(item.udevDev["DEVPATH"])))    # /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0/5:0:0:0/block/sda -> /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0
+            mainDevPath = Util.sysGetMainDevPath("sata-target", item.udevDev["DEVPATH"])              # /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0/5:0:0:0/block/sda -> /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0
             self._udevDev = sysSnapshot.getAndUseFirstDevice([
-                                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                                    lambda x: x.udevDev["DEVPATH"] == location,
-                                ])
+                                lambda x: isinstance(x, sysSnapshot.UdevDevice),
+                                lambda x: x.udevDev["DEVPATH"] == mainDevPath,
+                            ])
             sysSnapshot.useDevices([
                 lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                lambda x: x.udevDev["DEVPATH"].startswith(location + "/"),
+                lambda x: x.udevDev["DEVPATH"].startswith(mainDevPath + "/"),
             ])
             return (False, devices, item.udevDev["ID_SERIAL"], None)            # online
         else:

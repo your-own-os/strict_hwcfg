@@ -62,6 +62,7 @@ class DeviceType(enum.Enum):
 
     CPU_CORE = "cpu_core"
     CAMERA = "camera"
+    TREE_DIMENSION_SENSOR = "three_dimension_sensor"
     LOUDSPEAKER = "loudspeaker"
     MICROPHONE = "microphone"
     RENDER_CHIP = "render_chip"

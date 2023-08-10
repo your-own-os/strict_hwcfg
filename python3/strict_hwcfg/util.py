@@ -22,6 +22,7 @@
 
 
 import os
+import re
 import pathlib
 import subprocess
 
@@ -58,6 +59,23 @@ class Util:
     def filenameRemoveExt(filename):
         # FIXME
         return filename.replace(".json", "")
+
+    @staticmethod
+    def sysGetMainDevPath(targetLevel, devPath):
+        if targetLevel == "sata-target":
+            # /sys/devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0/5:0:0:0/block/sda -> /sys/devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0
+            while devPath != "/" and re.fullmatch(r".*/host[0-9]+/target[0-9]+:[0-9]+:[0-9]+", devPath) is None:
+                devPath = os.path.dirname(devPath)
+        elif targetLevel == "pci-slot":
+            # pci bus can have bridges, go to the last pci-slot
+            # /sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /sys/devices/pci0000:40/0000:40:01.1/0000:41:00.0
+            assert re.search(r"/pci[0-9]{4}:[0-9]{2}/", devPath) is not None
+            while devPath != "/" and re.fullmatch(r"/[0-9]{4}:[0-9]{2}:[0-9]+\.[0-9]+", devPath) is None:
+                devPath = os.path.dirname(devPath)
+        else:
+            assert False
+        assert devPath != "/"
+        return devPath
 
     _dmiDecodeCache = dict()
 

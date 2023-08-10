@@ -46,14 +46,14 @@ class TheComponent(Component):
                 ])
         if item is not None:
             self.set_serial(item.udevDev["ID_SERIAL_SHORT"])
-            pciLocation = os.path.dirname(os.path.dirname(os.path.dirname(item.udevDev["DEVPATH"])))    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
+            mainDevPath = Util.sysGetMainDevPath("pci-slot", item.udevDev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
             self._udevDev = sysSnapshot.getAndUseFirstDevice([
                                     lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                                    lambda x: x.udevDev["DEVPATH"] == pciLocation,
+                                    lambda x: x.udevDev["DEVPATH"] == mainDevPath,
                                 ])
             sysSnapshot.useDevices([
                 lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                lambda x: x.udevDev["DEVPATH"].startswith(pciLocation + "/"),
+                lambda x: x.udevDev["DEVPATH"].startswith(mainDevPath + "/"),
             ])
             return (False, devices, item.udevDev["ID_SERIAL_SHORT"], None)       # online
         else:

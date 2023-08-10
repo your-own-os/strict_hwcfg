@@ -21,24 +21,41 @@
 # THE SOFTWARE.
 
 
+from ...util import Util
+from ...const import DeviceType
+from ...machine import Component, Device, DumbDevice
+
+
 class TheComponent(Component):
 
-    def __init__(self, context):
-        super().__init__(context.vendor, context.model, context.block, context.component_type)
+    _MODEL_MAP = {
+        "hc550": "WDC_WUH721816ALE6L4"
+    }
 
-    def _getDumb(self):
-        return False
 
-    def _getDevices(self):
-        return [
+    def _evaluate(self, componentId, defaultOfflineReason):
+        devices = [
             Device(None, None, None, DeviceType.CAMERA),
-            Device(None, None, None, DeviceType.3D_SENSOR),
+            Device(None, None, None, DeviceType.TREE_DIMENSION_SENSOR),
             DumbDevice(None, None, None, DeviceType.MICROPHONE),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3),
         ]
 
-    def _isOnline(self):
-        pass
-
-    def _getOfflineReason(self):
-        return None
+        sysSnapshot = self.__getMachine()._sysSnapshot
+        item = sysSnapshot.getFirstDevice([
+                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
+                    lambda x: x.udevDev["DEVTYPE"] == 'disk',
+                    lambda x: x.udevDev["ID_MODEL"] == self._MODEL_MAP[self.get_model()],
+                    lambda x: Util.compareWithNone(x.udevDev["ID_SERIAL"], componentId),
+                ])
+        if item is not None:
+            self.set_serial(item.udevDev["ID_SERIAL"])
+            mainDevPath = Util.sysGetMainDevPath("pci-slot", item.udevDev["DEVPATH"])    # /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0/5:0:0:0/block/sda -> /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0
+            self._udevDev = sysSnapshot.getAndUseFirstDevice([
+                                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
+                                    lambda x: x.udevDev["DEVPATH"] == mainDevPath,
+                                ])
+            sysSnapshot.useAllSubDevices(self._udevDev)
+            return (False, devices, item.udevDev["ID_SERIAL"], None)            # online
+        else:
+            return (False, devices, componentId, defaultOfflineReason)          # offline

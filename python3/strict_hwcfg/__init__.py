@@ -43,9 +43,9 @@ from .machine import Machine
 from .machine import Component
 from .machine import Device
 
+from .vendor import Vendor
 from .vendor import get_all_vendors
 from .vendor import get_vendor
-from .vendor import Vendor
 
 from .errors import ConfigError
 from .errors import CheckError

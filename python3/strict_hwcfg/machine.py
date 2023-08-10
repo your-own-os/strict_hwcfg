@@ -768,6 +768,9 @@ class Component(abc.ABC):
             assert self._realId is None
             assert self._realOfflineReason is None
         else:
+            assert self._realDevices is not None
+            if self._id is not None:
+                assert self._readId == self._id
             assert isinstance(self._realOfflineReason, OfflineReason)
 
     def __getMachine(self):
@@ -995,6 +998,8 @@ class Device(abc.ABC):
             assert self._realId is None
             assert self._realOfflineReason is None
         else:
+            if self._id is not None:
+                assert self._readId == self._id
             assert isinstance(self._realOfflineReason, OfflineReason) and self._realOfflineReason not in [OfflineReason.REMOVED]
 
     def __getMachine(self):

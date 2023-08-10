@@ -1,6 +1,7 @@
 {
     "vendor_id": "antec",
     "vendor_name": "Antec",
+    "vendor_type": "type1",
     "products": {
         "p101s": {
             "": {

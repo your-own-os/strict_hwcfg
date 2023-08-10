@@ -1,6 +1,7 @@
 {
-    "vendor_id": "corsair",
-    "vendor_name": "CORSAIR",
+    "vendor_id": "intel",
+    "vendor_name": "Intel",
+    "vendor_type": "type1",
     "products": {
         "sr300": {
             "": {

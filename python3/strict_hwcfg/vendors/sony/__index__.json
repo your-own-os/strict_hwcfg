@@ -1,6 +1,7 @@
 {
     "vendor_id": "sony",
     "vendor_name": "Sony",
+    "vendor_type": "type1",
     "machines": {
     },
     "components": {

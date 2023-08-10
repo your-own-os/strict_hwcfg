@@ -1,6 +1,7 @@
 {
     "vendor_id": "logitech",
     "vendor_name": "Logitech",
+    "vendor_type": "type1",
     "products": {
         "m705": {
             "": {

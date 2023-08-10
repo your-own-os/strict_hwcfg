@@ -1,6 +1,7 @@
 {
     "vendor_id": "acer",
     "vendor_name": "Acer",
+    "vendor_type": "type1",
     "products": {
         "cp3271u": {
             "": {

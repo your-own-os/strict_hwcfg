@@ -1,6 +1,7 @@
 {
     "vendor_id": "adesso",
     "vendor_name": "Adesso",
+    "vendor_type": "type1",
     "products": {
         "wkb-3150ub": {
             "": {

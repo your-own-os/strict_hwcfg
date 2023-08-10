@@ -54,8 +54,8 @@ class Handy:
     @staticmethod
     def getVendorModule(vendorName):
         try:
-            exec("from . import vendors.%s" % (vendorName))
-            return eval("vendors.%s.VendorPluginImpl" % (vendorName))
+            exec("from .vendors.%s import VendorPluginImpl" % (vendorName))
+            return eval("VendorPluginImpl()")
         except ModuleNotFoundError:
             assert False
 

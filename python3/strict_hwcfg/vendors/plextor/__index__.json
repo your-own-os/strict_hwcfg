@@ -1,6 +1,7 @@
 {
     "vendor_id": "plextor",
     "vendor_name": "PLEXTOR",
+    "vendor_type": "type1",
     "products": {
         "px-512m9pegn": {
             "": {

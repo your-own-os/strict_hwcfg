@@ -1,6 +1,7 @@
 {
     "vendor_id": "wd",
     "vendor_name": "Western Digital",
+    "vendor_type": "type1",
     "products": {
         "hc550": {
             "": {

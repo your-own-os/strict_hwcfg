@@ -23,19 +23,21 @@
 
 import os
 import re
-import copy
 import json
 import pyudev
 import pathlib
 import functools
 import subprocess
-import multiprocessing
-from .const import MachineType, ComponentType
+from .const import MachineType
 from .errors import ConfigError
 from .machine import Component, ParentManagedDevice
 
 
 class Handy:
+
+    @staticmethod
+    def doNothing(msg):
+        pass
 
     @functools.cache
     @staticmethod
@@ -58,10 +60,6 @@ class Handy:
             return eval("vendors.%s.VendorPluginImpl" % (vendorName))
         except ModuleNotFoundError:
             assert False
-
-    @staticmethod
-    def doNothing(msg):
-        pass
 
     @staticmethod
     def compareUdevDevAndComponent(udevDevice, component):
@@ -391,105 +389,7 @@ class MachineInfo:
 class SeatUdevRule:
 
     @classmethod
-    def readRuleFileAndUpdateComponentsAndDevices(cls, seatName, components, devices):
-        assert seatName == "seat-main"
-
-        fullfn = cls._fullfn(seatName)
-
-        retPeripheralDict = dict()
-
-        section = None
-        preEnd = False
-        for line in pathlib.Path(fullfn).read_text().split("\n"):
-            if section is None:
-                if line == "# seat":
-                    section = "seat"                  # seat section
-                elif line == "# component":
-                    section = "component"             # component section
-                elif line == "# device":
-                    section = "device"                # device section
-                else:
-                    pass
-                continue
-            else:
-                if line == "":
-                    if not preEnd:
-                        preEnd = True
-                    else:
-                        section = None          # exit section after two consecutive \n
-                        preEnd = False
-                    continue
-
-            if section == "seat":
-                continue
-
-            if section == "component":
-                if "ENV{ID_COMPONENT_" in line:
-                    udevMatch = Util.udevRuleGetMatchPart(line)
-                    if Handy.findComponentFromComponentListByUdevMatch(udevMatch) is None:                   # don't update a exist component, should use runtime udev info
-                        obj = None
-
-                        m = re.search(r'ENV\{ID_COMPONENT_VENDOR\}="(.*?)", ENV\{ID_COMPONENT_MODEL\}="(.*?)"', line)
-                        if m is not None:
-                            obj = VendorUtil.getVendorModule(m.group(1)).component_get(m.group(2), None)
-                            line = line.replace(m.group(0), "")
-                        else:
-                            m = re.search(r'ENV\{ID_COMPONENT_TYPE\}="(.*?)"', line)
-                            if m is not None:
-                                obj = Component(component_type=ComponentType(m.group(1)), udev_match=udevMatch)
-                                line = line.replace(m.group(0), "")
-                            else:
-                                raise ConfigError("invalid content in %s" % (fullfn))
-
-                        m = re.search(r'ENV\{ID_COMPONENT_NAME\}="(.*?)"', line)
-                        if m is not None:
-                            obj._setName(m.group(1))
-                            line = line.replace(m.group(0), "")
-
-                        m = re.search(r'ENV\{ID_COMPONENT_DISABLEABLE\}=(1|0)', line)
-                        if m is not None:
-                            if m.group(1) == "1":
-                                obj._setDisableable(True)
-                            elif m.group(1) == "0":
-                                obj._setDisableable(False)
-                            else:
-                                assert False
-                            line = line.replace(m.group(0), "")
-
-                        m = re.search(r'ENV\{ID_COMPONENT_REMOVABLE\}=(1|0)', line)
-                        if m is not None:
-                            if m.group(1) == "1":
-                                obj._setRemovable(True)
-                            elif m.group(1) == "0":
-                                obj._setRemovable(False)
-                            else:
-                                assert False
-                            line = line.replace(m.group(0), "")
-
-                        m = re.search(r'ENV\{ID_COMPONENT_PERIPHERAL\}=(1|0)', line)
-                        if m is not None:
-                            if m.group(1) == "1":
-                                obj._setPeripheral(True)
-                            elif m.group(1) == "0":
-                                obj._setPeripheral(False)
-                            else:
-                                assert False
-                            line = line.replace(m.group(0), "")
-
-                        # no redundant should exist
-                        if "ENV{ID_COMPONENT_" in line:
-                            raise ConfigError("invalid content in %s" % (fullfn))
-
-                        components.append(obj)
-
-                continue
-
-            if section == "device":
-                # FIXME
-                continue
-
-    @classmethod
-    def generateRuleFile(cls, seatName, components, devices):
+    def generate(cls, seatName, components, devices):
         assert seatName == "seat-main"
 
         fullfn = cls._fullfn(seatName)
@@ -501,24 +401,11 @@ class SeatUdevRule:
             buf += "\n"
             buf += "\n"
 
-        if True:
-            buf += "# component\n"
-            for obj in components:
-                buf += obj.get_udev_rule() + "\n"
-            buf += "\n"
-            buf += "\n"
-
-        if True:
-            buf += "# device\n"
-            # FIXME
-            buf += "\n"
-            buf += "\n"
-
         return (fullfn, buf)
 
     @classmethod
-    def writeRuleFile(cls, seatName, components, devices):
-        fullfn, buf = cls.generateRuleFile(seatName, components, devices)
+    def write(cls, seatName, components, devices):
+        fullfn, buf = cls.generate(seatName, components, devices)
         with open(fullfn, "w") as f:
             f.write(buf)
 
@@ -778,145 +665,3 @@ class ComponentDeviceConfigFile:
         os.makedirs(os.path.dirname(fullfn))
         with open(fullfn, "w") as f:
             f.write(buf)
-
-
-class _UtilHwDict:
-
-    @staticmethod
-    def get(hwSpec):
-        if hwSpec is not None:
-            ret = copy.deepcopy(hwSpec)
-        else:
-            ret = dict()
-
-        _UtilHwDict._getCpuInfo(ret)
-        _UtilHwDict._getMemInfo(ret)
-        _UtilHwDict._getSensorInfo(ret)
-        return ret
-
-    @staticmethod
-    def _getCpuInfo(ret):
-        buf = pathlib.Path("/proc/cpuinfo").read_text()
-
-        ret["cpu"] = dict()
-
-        ret["cpu"]["vendor"] = "Unknown"
-        if True:
-            m = re.search(r'vendor_id\s*:\s*(\S+)', buf, re.M)
-            if m is not None:
-                if m.group(1) == "GenuineIntel":
-                    ret["cpu"]["vendor"] = "Intel"
-                if m.group(1) == "AuthenticAMD":
-                    ret["cpu"]["vendor"] = "AMD"
-
-        ret["cpu"]["model"] = "Unknown"
-        if True:
-            m = re.search(r'model name\s*:\s*(.*)', buf, re.M)
-            if m is not None:
-                # intel models
-                if "i7-4600U" in m.group(1):
-                    ret["cpu"]["model"] = "i7-4600U"
-
-                # amd models
-                if "Ryzen Threadripper 1920X" in m.group(1):
-                    ret["cpu"]["model"] = "Ryzen Threadripper 1920X"
-                if "Ryzen Threadripper 2990WX" in m.group(1):
-                    ret["cpu"]["model"] = "Ryzen Threadripper 2990WX"
-
-        ret["cpu"]["cores"] = multiprocessing.cpu_count()
-
-    @staticmethod
-    def _getMemInfo(ret):
-        ret["memory"] = {
-            "size": Util.getPhysicalMemorySize(),         # memory size in GiB
-        }
-
-    @staticmethod
-    def _getSensorInfo(ret):
-        ret["sensor"] = dict()
-
-
-class DevHwCfgDb:
-
-    @staticmethod
-    def getDevHwCfg(vendorId, deviceId):
-        ret = DevHwCfgDb._doGetDrm(vendorId, deviceId)
-        if ret is not None:
-            return ret
-
-        return None
-
-    @staticmethod
-    def _doGetDrm(vendorId, deviceId):
-        # returns: {
-        #     "mem": 8,           # unit: GB
-        #     "fp64": 760,        # unit: gflops
-        #     "fp32": 13200,      # unit: gflops
-        #     "fp16": 24500,      # unit: gflops
-        # }
-
-        if vendorId == 0x1002 and deviceId == 0x66af:
-            # AMD Radeon VII, https://www.amd.com/en/products/graphics/amd-radeon-vii
-            return {
-                "mem": 16 * 1024 * 1024 * 1024,                # 16GiB
-                "fp64": int(3.46 * 1024),                      # 3.46 TFLOPs
-                "fp32": int(13.8 * 1024),                      # 13.8 TFLOPs
-                "fp16": int(27.7 * 1024),                      # 27.7 TFLOPs
-            }
-
-        # unknown device
-        return None
-
-
-
-
-
-
-
-
-
-
-# class _PcDiy:
-
-#     def info(self):
-#         _tmpHwSpec = {
-#             "fan": {
-#                 "only-fan": {
-#                     "model": "Embedded",
-#                     "power": "strong",
-#                 },
-#             },
-#         }
-
-#         ret = ChassisPcAssembled()
-#         ret.arch = "amd64"
-#         ret.hwDict = _UtilHwDict.get(_tmpHwSpec)
-#         ret.chassis_type = Chassis.COMPUTER              # FIXME
-#         ret.kernelCfgRules = _Util.kernelCfgRules()
-#         ret.useFlags = self._useFlags()
-#         ret.grubExtraWaitTime = 0
-#         return ret
-
-#     def _useFlags(self):
-#         ret = _Util.getUseFlags("amd64")
-#         ret.update(_Util.getUseFlags2())
-#         return ret
-
-#     def getCase(self, lastUpdateTimeToBeUpdated):
-#         return _Util.readHwCfgFile("CASE", lastUpdateTimeToBeUpdated)
-
-#     def getPower(self, lastUpdateTimeToBeUpdated):
-#         return _Util.readHwCfgFile("POWER", lastUpdateTimeToBeUpdated)
-
-#     def getMobo(self, lastUpdateTimeToBeUpdated):
-#         return None
-
-#     def getCpu(self, lastUpdateTimeToBeUpdated):
-#         buf = ""
-#         with open("/proc/cpuinfo", "r") as f:
-#             buf = f.read()
-#         m = re.search("^model name *: (.*)$", buf, re.M)
-#         if m is not None:
-#             return [m.group(1)]
-#         return _Util.readHwCfgFile("CPU", lastUpdateTimeToBeUpdated)
-

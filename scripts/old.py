@@ -246,13 +246,6 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
             # FIXME: supplement device by udev devices
             pass
 
-        # supplement by seat udev rule file
-        SeatUdevRule.readRuleFileAndUpdateComponentsAndDevices("seat-main", obj._components, obj._devices)
-
-
-        # FIXME: supplement by libinput quirks file (if exists)
-        pass
-
 
         [component]
         component_type=="headset" : name="My HeadSet"
@@ -291,4 +284,98 @@ class MatchFuncName(enum.Enum):
 class Matcher:
     pass
 
+
+
+
+
+
+class DevHwCfgDb:
+
+    @staticmethod
+    def getDevHwCfg(vendorId, deviceId):
+        ret = DevHwCfgDb._doGetDrm(vendorId, deviceId)
+        if ret is not None:
+            return ret
+
+        return None
+
+    @staticmethod
+    def _doGetDrm(vendorId, deviceId):
+        # returns: {
+        #     "mem": 8,           # unit: GB
+        #     "fp64": 760,        # unit: gflops
+        #     "fp32": 13200,      # unit: gflops
+        #     "fp16": 24500,      # unit: gflops
+        # }
+
+        if vendorId == 0x1002 and deviceId == 0x66af:
+            # AMD Radeon VII, https://www.amd.com/en/products/graphics/amd-radeon-vii
+            return {
+                "mem": 16 * 1024 * 1024 * 1024,                # 16GiB
+                "fp64": int(3.46 * 1024),                      # 3.46 TFLOPs
+                "fp32": int(13.8 * 1024),                      # 13.8 TFLOPs
+                "fp16": int(27.7 * 1024),                      # 27.7 TFLOPs
+            }
+
+        # unknown device
+        return None
+
+
+
+
+
+class _UtilHwDict:
+
+    @staticmethod
+    def get(hwSpec):
+        if hwSpec is not None:
+            ret = copy.deepcopy(hwSpec)
+        else:
+            ret = dict()
+
+        _UtilHwDict._getCpuInfo(ret)
+        _UtilHwDict._getMemInfo(ret)
+        _UtilHwDict._getSensorInfo(ret)
+        return ret
+
+    @staticmethod
+    def _getCpuInfo(ret):
+        buf = pathlib.Path("/proc/cpuinfo").read_text()
+
+        ret["cpu"] = dict()
+
+        ret["cpu"]["vendor"] = "Unknown"
+        if True:
+            m = re.search(r'vendor_id\s*:\s*(\S+)', buf, re.M)
+            if m is not None:
+                if m.group(1) == "GenuineIntel":
+                    ret["cpu"]["vendor"] = "Intel"
+                if m.group(1) == "AuthenticAMD":
+                    ret["cpu"]["vendor"] = "AMD"
+
+        ret["cpu"]["model"] = "Unknown"
+        if True:
+            m = re.search(r'model name\s*:\s*(.*)', buf, re.M)
+            if m is not None:
+                # intel models
+                if "i7-4600U" in m.group(1):
+                    ret["cpu"]["model"] = "i7-4600U"
+
+                # amd models
+                if "Ryzen Threadripper 1920X" in m.group(1):
+                    ret["cpu"]["model"] = "Ryzen Threadripper 1920X"
+                if "Ryzen Threadripper 2990WX" in m.group(1):
+                    ret["cpu"]["model"] = "Ryzen Threadripper 2990WX"
+
+        ret["cpu"]["cores"] = multiprocessing.cpu_count()
+
+    @staticmethod
+    def _getMemInfo(ret):
+        ret["memory"] = {
+            "size": Util.getPhysicalMemorySize(),         # memory size in GiB
+        }
+
+    @staticmethod
+    def _getSensorInfo(ret):
+        ret["sensor"] = dict()
 

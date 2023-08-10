@@ -24,6 +24,7 @@
 import os
 import abc
 import json
+import functools
 from .const import ComponentType, DeviceType
 from .handy import Handy
 from .machine import Component, Device, DumbComponent, DumbDevice

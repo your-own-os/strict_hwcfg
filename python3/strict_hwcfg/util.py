@@ -24,7 +24,6 @@
 import os
 import re
 import math
-import random
 import pathlib
 import subprocess
 

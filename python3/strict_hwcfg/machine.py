@@ -23,11 +23,12 @@
 
 import os
 import abc
+import json
 import pathlib
 from .util import Util
 from .const import MachineType, OfflineReason, KernelConfigType, KernelCmdlineParameterType
 from .errors import ConfigError
-from .handy import Handy, SysSnapshot, MachineId, MachineInfo, SeatUdevRule, ComponentDeviceConfigFile
+from .handy import Handy, SysSnapshot, MachineId, MachineInfo, SeatUdevRule
 
 
 class Machine:
@@ -326,7 +327,7 @@ class Machine:
         self._name = name
 
         # post-set check
-        assert not _Util.hasDuplicateNames(self)
+        assert not MachineUtil.hasDuplicateNames(self)
 
         # write config file
         if not pre_ready_call:
@@ -349,8 +350,8 @@ class Machine:
 
         # post-add check
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
-        assert not _Util.hasDuplicateIds(self)
-        assert not _Util.hasDuplicateNames(self)
+        assert not MachineUtil.hasDuplicateIds(self)
+        assert not MachineUtil.hasDuplicateNames(self)
 
         # write config file
         if not pre_ready_call:
@@ -375,8 +376,8 @@ class Machine:
         # post-add check
         for component in components:
             assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
-        assert not _Util.hasDuplicateIds(self)
-        assert not _Util.hasDuplicateNames(self)
+        assert not MachineUtil.hasDuplicateIds(self)
+        assert not MachineUtil.hasDuplicateNames(self)
 
         # write config file
         if not pre_ready_call:
@@ -407,8 +408,8 @@ class Machine:
 
         # post-add check
         assert device.is_dumb() or not device.is_online()                     # devices that are not dumb nor offline should be auto detected, not added
-        assert not _Util.hasDuplicateIds(self)
-        assert not _Util.hasDuplicateNames(self)
+        assert not MachineUtil.hasDuplicateIds(self)
+        assert not MachineUtil.hasDuplicateNames(self)
 
         # write config file
         if not pre_ready_call:
@@ -430,8 +431,8 @@ class Machine:
         # post-add check
         for device in devices:
             assert device.is_dumb() or not device.is_online()                     # devices that are not dumb nor offline should be auto detected, not added
-        assert not _Util.hasDuplicateIds(self)
-        assert not _Util.hasDuplicateNames(self)
+        assert not MachineUtil.hasDuplicateIds(self)
+        assert not MachineUtil.hasDuplicateNames(self)
 
         # write config file
         if not pre_ready_call:
@@ -705,7 +706,7 @@ class Component(abc.ABC):
         self._name = name
 
         # post-set check
-        assert not _Util.hasDuplicateNames(self)
+        assert not MachineUtil.hasDuplicateNames(self)
 
         if not pre_ready_call:
             # FIXME: record to file
@@ -945,7 +946,7 @@ class ParentManagedDevice(abc.ABC):
         self._name = name
 
         # post set check
-        assert not _Util.hasDuplicateNames(self)
+        assert not MachineUtil.hasDuplicateNames(self)
 
         if not pre_ready_call:
             # FIXME: record to file
@@ -1056,7 +1057,260 @@ class ParentManagedDevice(ParentManagedDevice):
         return (False, self._idFromParent, self._offlineReasonFromParent)
 
 
-class _Util:
+class ComponentDeviceConfigFile:
+
+    """
+    Example:
+        [component]
+        {
+            "key_fields": ["vendor", "model"]
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+            "is_peripheral": true,
+            "seat": "seat1",
+            "name": "The big fan on desk",
+            "is_dumb": true,
+        }
+        {
+            "key_fields": ["component_type"]
+            "component_type": "printer",
+            "name": "Old printer",
+        }
+
+        [device]
+        {
+            "key_fields": ["device_type", "id"]
+            "device_type": "pump",
+            "id": "1",
+            "name": "Main pump",
+            "is_dumb": true,
+        }
+        {
+            "key_fields": ["device_type", "id"]
+            "device_type": "pump",
+            "id": "2",
+            "name": "Secondary pump",
+            "is_dumb": true,
+        }
+
+        [component.device]
+        vendor=="sony", model=="wh-1000xm3" : device_type="input" : is_dumb=true
+        vendor=="amd", model=="radeon7" : device_type="male_connector_hdmi_1_4" : name="Main Display Port"
+
+    """
+
+    _FULLFN = "/etc/udev/component-device.json"
+
+    @classmethod
+    def supplement_components_and_devices(cls, machine):
+        if not os.path.exists(cls._FULLFN):
+            return
+
+        components = []
+        devices = []
+        componentDeviceExprList = []
+
+        lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
+        section = None
+        objStr = None
+        for i in range(0, len(lines)):
+            line = lines[i]
+            if line in ["[component]", "[device]", "[component.device]"]:
+                section = line
+                continue
+            if line == "":
+                section = None
+                continue
+
+            if section == "[component]":
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr += line + "\n"
+                    ret = cls._processComponent(machine, json.loads(objStr))
+                    if ret is not None:
+                        components.append(ret)
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
+                continue
+
+            if section == "[device]":
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr += line + "\n"
+                    ret = cls._processDevice(machine, json.loads(objStr))
+                    if ret is not None:
+                        devices.append(ret)
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
+                continue
+
+            if section == "[component.device]":
+                componentDeviceExprList.append(line)
+                continue
+
+        machine.add_components(components)
+        machine.add_devices(devices)
+
+    @classmethod
+    def _processComponent(cls, machine, item):
+        c2 = None
+        isNew = True
+        if True:
+            keyFields = item.pop("key_fields")
+            for c in machine.get_components(include_disabled=True, include_removed=True):
+                if Handy.compareComponentOrDeviceByKeyFields(keyFields, c, item):
+                    c2 = c
+                    isNew = False
+                    break
+            if c2 is None:
+                vendor = item.pop("vendor", None)
+                model = item.pop("model", None)
+                componentType = item.pop("component_type", None)
+                if vendor is not None:
+                    if model is not None:
+                        if componentType is not None:
+                            raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                        vendorPluginObj = Handy.getVendorModule(vendor)
+                        c2 = vendorPluginObj.component_get(model, None)
+                    else:
+                        raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                else:
+                    if model is not None:
+                        raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                    else:
+                        if componentType is None:
+                            raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                        c2 = Component(None, None, None, componentType, None)
+
+        if "serial" in item:
+            c2.set_serial(item.pop("serial"))
+
+        if "seat" in item:
+            c2.set_seat(item.pop("seat"))
+
+        if "is_peripheral" in item:
+            c2.set_peripheral(item.pop("is_peripheral"))
+
+        if "name" in item:
+            c2.set_name(item.pop("name"))
+
+        if "is_dumb" in item:
+            c2.set_dumb(item.pop("is_dumb"))
+
+        if "default_offline_reason" in item:
+            c2.set_default_offline_reason(item.pop("default_offline_reason"))
+
+        if isNew:
+            return c2
+        else:
+            return None
+
+    @classmethod
+    def _processDevice(cls, machine, item):
+        d2 = None
+        isNew = True
+        if True:
+            keyFields = item.pop("key_fields")
+            for d in machine.get_devices(include_disabled=True, include_removed=True):
+                if Handy.compareComponentOrDeviceByKeyFields(keyFields, d, item):
+                    d2 = d
+                    isNew = False
+                    break
+            if d2 is None:
+                vendor = item.pop("vendor", None)
+                model = item.pop("model", None)
+                deviceType = item.pop("device_type", None)
+                if vendor is not None:
+                    if model is not None:
+                        if deviceType is not None:
+                            raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                        vendorPluginObj = Handy.getVendorModule(vendor)
+                        d2 = vendorPluginObj.device_get(model, None)
+                    else:
+                        raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                else:
+                    if model is not None:
+                        raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                    else:
+                        if deviceType is None:
+                            raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                        d2 = ParentManagedDevice(None, None, None, deviceType, None)
+
+        if "name" in item:
+            d2.set_name(item.pop("name"))
+
+        if "has_set_dumb" in item:
+            d2.set_dumb(item.pop("has_set_dumb"))
+
+        if "default_offline_reason" in item:
+            d2.set_default_offline_reason(item.pop("default_offline_reason"))
+
+        if isNew:
+            return d2
+        else:
+            return None
+
+    @classmethod
+    def generate(cls, machine):
+        buf = ""
+
+        buf += "[component]\n"
+        for c in machine.get_components(include_disabled=True, include_removed=True):
+            item = dict()
+            item["key_fields"] = c.get_key_fields()
+            for kf in item["key_fields"]:
+                item[kf] = eval("c.get_%s()" % (kf))
+            if c.get_name() is not None:
+                item["name"] = c._get_name()
+            if c.is_peripheral():
+                item["is_peripheral"] = True
+            if c.has_set_dumb():
+                item["is_dumb"] = True
+            buf += json.dumps(item, indent=4)
+            buf += "\n"
+
+        buf += "\n"
+
+        buf += "[device]\n"
+        for c in machine.get_components(include_disabled=True, include_removed=True):
+            item = dict()
+            item["key_fields"] = c.get_key_fields()
+            for kf in item["key_fields"]:
+                item[kf] = eval("c.get_%s()" % (kf))
+            if c.get_name() is not None:
+                item["name"] = c._get_name()
+            if c.has_set_dumb():
+                item["is_dumb"] = True
+            buf += json.dumps(item, indent=4)
+            buf += "\n"
+
+        buf += "\n"
+
+        return (cls._FULLFN, buf)
+
+    def write(cls, machine):
+        fullfn, buf = cls.generate(machine)
+        os.makedirs(os.path.dirname(fullfn))
+        with open(fullfn, "w") as f:
+            f.write(buf)
+
+
+class MachineUtil:
 
     @classmethod
     def hasDuplicateIds(cls, obj):

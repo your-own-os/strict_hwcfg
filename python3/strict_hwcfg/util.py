@@ -245,9 +245,6 @@ class Expression:
         self.ops1 = {
             'sqrt': math.sqrt,
             'abs': abs,
-            'ceil': math.ceil,
-            'floor': math.floor,
-            'round': round,
             '-': self.neg,
             'not': self.notOperator,
             'exp': math.exp,
@@ -271,21 +268,15 @@ class Expression:
             'min': min,
             'max': max,
             'pow': math.pow,
-            'atan2': math.atan2,
-            'concat':self.concat,
             'if': self.ifFunction
         }
 
         self.values = {
             'abs': abs,
-            'ceil': math.ceil,
-            'floor': math.floor,
-            'round': round,
             'exp': math.exp,
             'min': min,
             'max': max,
             'pow': math.pow,
-            'atan2': math.atan2,
             'E': math.e,
             'PI': math.pi
         }

@@ -191,19 +191,15 @@ class VendorPluginType1(VendorPlugin):
             model, block = k
             if "prober" not in data:
                 continue
-            for dev in machine._sysSnapshot.get_devices(include_used=True):
-                if not dev.used and Matcher.eval(data["prober"], dev):
-                    c = Component(self, model, block, data["component_type"])
-                    machine.add_component(c)
+            if Matcher.eval(data["prober"]):
+                machine.add_component(self.component_get(model, block))
 
         for k, data in self._products["devices"].items():
             model, block = k
             if "prober" not in data:
                 continue
-            for dev in machine._sysSnapshot.get_devices(include_used=True):
-                if not dev.used and Matcher.eval(data["prober"], dev):
-                    d = Device(self, model, block, data["device_type"])
-                    machine.add_device(d)
+            if Matcher.eval(data["prober"]):
+                machine.add_device(self.device_get(model, block))
 
 
 class VendorUtil:

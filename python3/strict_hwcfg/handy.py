@@ -29,7 +29,6 @@ import pathlib
 import functools
 import subprocess
 from .const import MachineType
-from .vendor import VendorPluginType1
 
 
 class Handy:

@@ -25,10 +25,10 @@ import os
 import abc
 import json
 import pathlib
-from .util import Util
-from .const import MachineType, OfflineReason, KernelConfigType, KernelCmdlineParameterType
+from .util import Util, MachineId
+from .const import MachineType, OfflineReason
 from .errors import ConfigError
-from .handy import Handy, SysSnapshot, MachineId, MachineInfo, SeatUdevRule
+from .handy import Handy, SysSnapshot, MachineInfo, SeatUdevRule
 
 
 class Machine:

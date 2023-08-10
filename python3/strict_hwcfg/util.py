@@ -23,6 +23,8 @@
 
 import os
 import re
+import math
+import random
 import pathlib
 import subprocess
 
@@ -151,141 +153,32 @@ class MachineId:
         os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
 
-"""
 
 class Expression:
 
-    class Variable(ast.NodeVisitor):
+    TNUMBER = 0
+    TOP1 = 1
+    TOP2 = 2
+    TVAR = 3
+    TFUNCALL = 4
 
-        def __init__(self, name):
-            self._name = name
+    class Token:
 
-        @abc.abstractmethod
-        def getValue(key=None):
-            pass
+        def __init__(self, type_, index_, prio_, number_):
+            self.type_ = type_
+            self.index_ = index_ or 0
+            self.prio_ = prio_ or 0
+            self.number_ = number_ if number_ != None else 0
 
-        def visit_Name(self, node):
-            if isinstance(node.ctx, ast.Load):
-                if node.id == self._name:
-                    return self.getValue()
-            return node
-
-
-    class VariableVisitor(ast.NodeVisitor):
-        def __init__(self, values):
-            self.values = values
-            
-        def visit_Name(self, node):
-            if isinstance(node.ctx, ast.Load):
-                if node.id in self.values:
-                    return self.values[node.id]
-            return node
-
-
-    def __init__(self, expression):
-        self._expr = expression
-        self._varList = []
-
-    def set_variables(self, variables):
-        self.
-
-    def evaluate(self):
-        try:
-            parsed_expr = ast.parse(self._expr, mode='eval')
-            visitor = VariableVisitor(values)
-            evaluated_expr = visitor.visit(parsed_expr.body)
-            result = eval(compile(evaluated_expr, '', 'eval'))
-            return result
-        except SyntaxError:
-            # 表达式解析有错误
-            return None
-
-
-
-
-import ast
-
-class VariableVisitor(ast.NodeVisitor):
-    def __init__(self, values):
-        self.values = values
-        
-    def visit_Name(self, node):
-        if isinstance(node.ctx, ast.Load):
-            if node.id in self.values:
-                return self.values[node.id]
-        return node
-
-def evaluate_expression(expression, values):
-    try:
-        parsed_expr = ast.parse(expression, mode='eval')
-        visitor = VariableVisitor(values)
-        evaluated_expr = visitor.visit(parsed_expr.body)
-        result = eval(compile(evaluated_expr, '', 'eval'))
-        return result
-    except SyntaxError:
-        # 表达式解析有错误
-        return None
-
-
-# 测试
-values = {'a': 2, 'b': 3}
-expression = "$a == $b"
-result = evaluate_expression(expression, values)
-print(result)
-
-
-上述代码中，我们首先定义了一个名为VariableVisitor的自定义解析器访问器，它继承自ast.NodeVisitor。
-在VariableVisitor中，我们重写了visit_Name方法，当解析到一个变量名时，如果变量名在values中存在，则返回对应的值，否则保持原样。
-
-接下来，我们定义了一个evaluate_expression函数，它接受一个表达式和一个存储变量值的字典作为参数。
-在函数中，我们首先使用ast.parse方法解析表达式成为一个AST对象，然后使用VariableVisitor访问器对AST对象进行访问和修改，将变量替换成对应的值。
-最后，我们使用compile函数将修改后的AST对象编译成可执行的代码，并使用eval函数执行该代码，得到最终的结果。
-
-最后，我们定义了一个字典values来存储变量值，然后定义了一个表达式"$a == $b"，并将它们作为参数传入evaluate_expression函数中。
-函数返回的结果就是计算得到的结果，这里是False。
-
-
-
-
-
-
-
-如果要写作python表达式格式之外的表达式，参考：https://github.com/axiacore/py-expression-eval
-
-
-from __future__ import division
-
-import math
-import random
-import re
-
-TNUMBER = 0
-TOP1 = 1
-TOP2 = 2
-TVAR = 3
-TFUNCALL = 4
-
-
-class Token():
-
-    def __init__(self, type_, index_, prio_, number_):
-        self.type_ = type_
-        self.index_ = index_ or 0
-        self.prio_ = prio_ or 0
-        self.number_ = number_ if number_ != None else 0
-
-    def toString(self):
-        if self.type_ == TNUMBER:
-            return self.number_
-        if self.type_ == TOP1 or self.type_ == TOP2 or self.type_ == TVAR:
-            return self.index_
-        elif self.type_ == TFUNCALL:
-            return 'CALL'
-        else:
-            return 'Invalid Token'
-
-
-class Expression():
+        def toString(self):
+            if self.type_ == TNUMBER:
+                return self.number_
+            if self.type_ == TOP1 or self.type_ == TOP2 or self.type_ == TVAR:
+                return self.index_
+            elif self.type_ == TFUNCALL:
+                return 'CALL'
+            else:
+                return 'Invalid Token'
 
     def __init__(self, tokens, ops1, ops2, functions):
         self.tokens = tokens
@@ -1083,4 +976,108 @@ class Parser:
                 self.pos = len(self.expression)
             return True
         return False
+
+
+"""
+
+class Expression:
+
+    class Variable(ast.NodeVisitor):
+
+        def __init__(self, name):
+            self._name = name
+
+        @abc.abstractmethod
+        def getValue(key=None):
+            pass
+
+        def visit_Name(self, node):
+            if isinstance(node.ctx, ast.Load):
+                if node.id == self._name:
+                    return self.getValue()
+            return node
+
+
+    class VariableVisitor(ast.NodeVisitor):
+        def __init__(self, values):
+            self.values = values
+            
+        def visit_Name(self, node):
+            if isinstance(node.ctx, ast.Load):
+                if node.id in self.values:
+                    return self.values[node.id]
+            return node
+
+
+    def __init__(self, expression):
+        self._expr = expression
+        self._varList = []
+
+    def set_variables(self, variables):
+        self.
+
+    def evaluate(self):
+        try:
+            parsed_expr = ast.parse(self._expr, mode='eval')
+            visitor = VariableVisitor(values)
+            evaluated_expr = visitor.visit(parsed_expr.body)
+            result = eval(compile(evaluated_expr, '', 'eval'))
+            return result
+        except SyntaxError:
+            # 表达式解析有错误
+            return None
+
+
+
+
+import ast
+
+class VariableVisitor(ast.NodeVisitor):
+    def __init__(self, values):
+        self.values = values
+        
+    def visit_Name(self, node):
+        if isinstance(node.ctx, ast.Load):
+            if node.id in self.values:
+                return self.values[node.id]
+        return node
+
+def evaluate_expression(expression, values):
+    try:
+        parsed_expr = ast.parse(expression, mode='eval')
+        visitor = VariableVisitor(values)
+        evaluated_expr = visitor.visit(parsed_expr.body)
+        result = eval(compile(evaluated_expr, '', 'eval'))
+        return result
+    except SyntaxError:
+        # 表达式解析有错误
+        return None
+
+
+# 测试
+values = {'a': 2, 'b': 3}
+expression = "$a == $b"
+result = evaluate_expression(expression, values)
+print(result)
+
+
+上述代码中，我们首先定义了一个名为VariableVisitor的自定义解析器访问器，它继承自ast.NodeVisitor。
+在VariableVisitor中，我们重写了visit_Name方法，当解析到一个变量名时，如果变量名在values中存在，则返回对应的值，否则保持原样。
+
+接下来，我们定义了一个evaluate_expression函数，它接受一个表达式和一个存储变量值的字典作为参数。
+在函数中，我们首先使用ast.parse方法解析表达式成为一个AST对象，然后使用VariableVisitor访问器对AST对象进行访问和修改，将变量替换成对应的值。
+最后，我们使用compile函数将修改后的AST对象编译成可执行的代码，并使用eval函数执行该代码，得到最终的结果。
+
+最后，我们定义了一个字典values来存储变量值，然后定义了一个表达式"$a == $b"，并将它们作为参数传入evaluate_expression函数中。
+函数返回的结果就是计算得到的结果，这里是False。
+
+
+
+
+
+
+
+如果要写作python表达式格式之外的表达式，参考：https://github.com/axiacore/py-expression-eval
+
+
 """

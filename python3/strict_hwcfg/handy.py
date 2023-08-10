@@ -23,13 +23,11 @@
 
 import os
 import re
-import json
 import pyudev
 import pathlib
 import functools
 import subprocess
 from .const import MachineType
-from .errors import ConfigError
 
 
 class Handy:

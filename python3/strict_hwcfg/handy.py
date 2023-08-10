@@ -201,13 +201,7 @@ class SysSnapshot:
         else:
             return self._procCpuInfoParsed
 
-    def getAllDevices(self):
-        ret = []
-        for dev in self._devices.keys():
-            ret.append(dev)
-        return ret
-
-    def getAndUseFirstDevice(self, filterFuncList):
+    def getFirstDevice(self, filterFuncList):
         assert len(filterFuncList) > 0
 
         for dev in self._devices.keys():
@@ -222,10 +216,40 @@ class SysSnapshot:
             if bFiltered:
                 continue
 
-            dev.used = True
             return dev
 
         return None
+
+    def getAndUseFirstDevice(self, filterFuncList):
+        dev = self.getFirstDevice(filterFuncList)
+        if dev is not None:
+            dev.used = True
+        return dev
+
+    def getDevices(self, filterFuncList):
+        assert len(filterFuncList) > 0
+
+        ret = []
+
+        for dev in self._devices.keys():
+            if dev.used:
+                continue
+
+            bFiltered = False
+            for func in filterFuncList:
+                if not func(dev):
+                    bFiltered = True
+                    break
+            if bFiltered:
+                continue
+
+            ret.append(dev)
+
+        return ret
+
+    def useDevices(self, filterFuncList):
+        for dev in self.getDevices(filterFuncList):
+            dev.used = True
 
 
 class MachineInfo:

@@ -2,11 +2,11 @@
     "vendor_id": "plextor",
     "vendor_name": "PLEXTOR",
     "products": {
-        "sr300": {
+        "px-512m9pegn": {
             "": {
-                "model_name": "SR300",
-                "component_type": "3d_camera",
-                "module": "sr300"
+                "model_name": "PX-512M9PeGN",
+                "component_type": "harddisk",
+                "module": "nvme"
             }
         }
     }

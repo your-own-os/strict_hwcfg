@@ -74,6 +74,9 @@ class DeviceType(enum.Enum):
     POINTER = "pointer"
     BATTERY = "battery"
 
+    SENSOR_TEMPERATURE = "sensor_temperature"
+
+
     MALE_CONNECTOR_PCI_2 = enum.auto()
     MALE_CONNECTOR_PCI_3 = enum.auto()
     FEMALE_CONNECTOR_PCI_2 = enum.auto()

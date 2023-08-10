@@ -41,7 +41,8 @@ class Handy:
     def getVendorNames():
         selfDir = os.path.dirname(os.path.realpath(__file__))
         vendorsDir = os.path.join(selfDir, "vendors")
-        ret = [x for x in os.listdir(vendorsDir) if os.path.isdir(os.path.join(vendorsDir, x))]
+        ret = [x for x in os.listdir(vendorsDir) if not x.startswith("__")]
+        assert all([os.path.isdir(os.path.join(vendorsDir, x)) for x in ret])
         ret.sort()
         return ret
 

@@ -400,7 +400,7 @@ class Machine:
         assert self.__readyCheck(pre_ready_call)
 
         # pre-add check
-        assert isinstance(device, ParentManagedDevice)
+        assert isinstance(device, Device)
 
         # do add
         self._device.append(device)
@@ -421,7 +421,7 @@ class Machine:
 
         # pre-add check
         for device in devices:
-            assert isinstance(device, ParentManagedDevice)
+            assert isinstance(device, Device)
 
         # do add
         for device in devices:
@@ -783,7 +783,7 @@ class Component(abc.ABC):
         return bool(pre_ready_call) == (m is not None and m._ready)
 
 
-class ParentManagedDevice(abc.ABC):
+class Device(abc.ABC):
 
     def __init__(self, vendorPluginObj, model, block, deviceType):
         # read:  self.get_vendor(), self.get_model(), self.get_block()
@@ -1026,7 +1026,7 @@ class DumbComponent(Component):
         )
 
 
-class DumbDevice(ParentManagedDevice):
+class DumbDevice(Device):
 
     def _evaluate(self, device_id, default_offline_reason):
         return (
@@ -1036,7 +1036,7 @@ class DumbDevice(ParentManagedDevice):
         )
 
 
-class ParentManagedDevice(ParentManagedDevice):
+class ParentManagedDevice(Device):
 
     def __init__(self, *kargs, device_id=None, offline_reason=OfflineReason.UNKNOWN):
         super().__init__(*kargs)
@@ -1249,7 +1249,7 @@ class ComponentDeviceConfigFile:
                     else:
                         if deviceType is None:
                             raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
-                        d2 = ParentManagedDevice(None, None, None, deviceType, None)
+                        d2 = Device(None, None, None, deviceType, None)
 
         if "name" in item:
             d2.set_name(item.pop("name"))
@@ -1355,7 +1355,7 @@ class MachineUtil:
                 tlist = _getForMachine(obj._parent)
             else:
                 tlist = _getForComponent(obj)
-        elif isinstance(obj, ParentManagedDevice):
+        elif isinstance(obj, Device):
             if obj._parent is not None:
                 if obj._parent._parent is not None:
                     tlist = _getForMachine(obj._parent._parent)

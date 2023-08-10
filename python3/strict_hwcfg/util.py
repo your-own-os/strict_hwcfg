@@ -298,18 +298,16 @@ class Expression:
                 n2 = nstack.pop()
                 n1 = nstack.pop()
                 f = item.index_
-                if toJS and f == '^':
-                    nstack.append('math.pow(' + n1 + ',' + n2 + ')')
-                else:
-                    frm='({n1}{f}{n2})'
-                    if f == ',':
-                        frm = '{n1}{f}{n2}'
 
-                    nstack.append(frm.format(
-                        n1=n1,
-                        n2=n2,
-                        f=f,
-                    ))
+                frm='({n1}{f}{n2})'
+                if f == ',':
+                    frm = '{n1}{f}{n2}'
+
+                nstack.append(frm.format(
+                    n1=n1,
+                    n2=n2,
+                    f=f,
+                ))
 
 
             elif type_ == TVAR:
@@ -362,30 +360,6 @@ class Parser:
     SIGN         = 64
     CALL         = 128
     NULLARY_CALL = 256
-
-    def add(self, a, b):
-        return a + b
-
-    def sub(self, a, b):
-        return a - b
-
-    def mul(self, a, b):
-        return a * b
-
-    def div(self, a, b):
-        return a / b
-
-    def pow(self, a, b):
-        return a ** b
-
-    def mod(self, a, b):
-        return a % b
-
-    def concat(self, a, b,*args):
-        result=u'{0}{1}'.format(a, b)
-        for arg in args:
-            result=u'{0}{1}'.format(result, arg)
-        return result
 
     def equal (self, a, b ):
         return a == b
@@ -450,23 +424,8 @@ class Parser:
     def atand(self, a):
         return math.degrees(math.atan(a))
 
-    def roll(self, a, b):
-        rolls = []
-        roll = 0
-        final = 0
-        for c in range(1, a):
-            roll = random.randint(1, b)
-            rolls.append(roll)
-        return rolls
-
     def ifFunction(self,a,b,c):
         return b if a else c
-
-    def append(self, a, b):
-        if type(a) != list:
-            return [a, b]
-        a.append(b)
-        return a
 
     def __init__(self, string_literal_quotes = ("'", "\"")):
         self.string_literal_quotes = string_literal_quotes
@@ -508,15 +467,6 @@ class Parser:
         }
 
         self.ops2 = {
-            '+': self.add,
-            '-': self.sub,
-            '*': self.mul,
-            '/': self.div,
-            '%': self.mod,
-            '^': self.pow,
-            '**': self.pow,
-            ',': self.append,
-            '||': self.concat,
             "==": self.equal,
             "!=": self.notEqual,
             ">": self.greaterThan,
@@ -527,7 +477,6 @@ class Parser:
             "or": self.orOperator,
             "xor": self.xorOperator,
             "in": self.inOperator,
-            "D": self.roll
         }
 
         self.functions = {
@@ -541,11 +490,6 @@ class Parser:
             'atan2': math.atan2,
             'concat':self.concat,
             'if': self.ifFunction
-        }
-
-        self.consts = {
-            'E': math.e,
-            'PI': math.pi,
         }
 
         self.values = {
@@ -649,12 +593,6 @@ class Parser:
                 noperators += 2
                 expected = \
                     self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
-            elif self.isConst():
-                if (expected & self.PRIMARY) == 0:
-                    self.error_parsing(self.pos, 'unexpected constant')
-                consttoken = Token(TNUMBER, 0, 0, self.tokennumber)
-                tokenstack.append(consttoken)
-                expected = self.OPERATOR | self.RPAREN | self.COMMA
             elif self.isOp2():
                 if (expected & self.FUNCTION) == 0:
                     self.error_parsing(self.pos, 'unexpected function')
@@ -825,33 +763,8 @@ class Parser:
                     break
         return r
 
-    def isConst(self):
-        for i in self.consts:
-            L = len(i)
-            str = self.expression[self.pos:self.pos+L]
-            if i == str:
-                if len(self.expression) <= self.pos + L:
-                    self.tokennumber = self.consts[i]
-                    self.pos += L
-                    return True
-                if not self.expression[self.pos + L].isalnum() and self.expression[self.pos + L] != "_":
-                    self.tokennumber = self.consts[i]
-                    self.pos += L
-                    return True
-        return False
-
     def isOperator(self):
         ops = (
-            ('**', 8, '**'),
-            ('^', 8, '^'),
-            ('%', 6, '%'),
-            ('/', 6, '/'),
-            (u'\u2219', 5, '*'), # bullet operator
-            (u'\u2022', 5, '*'), # black small circle
-            ('*', 5, '*'),
-            ('+', 4, '+'),
-            ('-', 4, '-'),
-            ('||', 3, '||'),
             ('==', 3, '=='),
             ('!=', 3, '!='),
             ('<=', 3, '<='),

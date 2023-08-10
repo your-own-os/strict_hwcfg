@@ -66,17 +66,3 @@ class HwmonDevice(ParentManagedDevice):
 
     def get_udev_device(self):
         return self._udevDev
-
-
-
-
-P: /devices/pci0000:00/0000:00:01.1/0000:01:00.0/usb1/1-11/1-11:1.0/0003:1B1C:1C08.0001/hwmon/hwmon7
-M: hwmon7
-R: 7
-U: hwmon
-E: DEVPATH=/devices/pci0000:00/0000:00:01.1/0000:01:00.0/usb1/1-11/1-11:1.0/0003:1B1C:1C08.0001/hwmon/hwmon7
-E: SUBSYSTEM=hwmon
-E: USEC_INITIALIZED=13868626
-E: ID_SEAT=seat-main
-E: TAGS=:seat-main:
-E: CURRENT_TAGS=:seat-main:

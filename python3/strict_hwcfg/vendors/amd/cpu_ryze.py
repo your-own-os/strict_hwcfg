@@ -34,10 +34,34 @@ class TheComponent(Component):
         else:
             assert False
 
-        devices = []
+        self._myDevices = []
         for i in range(0, coreNumber):
             d = DumbDevice(None, None, None, DeviceType.CPU_CORE)
             d.set_id(str(i))
-            devices.append(d)
+            self._myDevices.append(d)
 
-        return (False, devices, None, None)
+        return (False, self._myDevices, None, None)
+
+    def get_udev_device_for_cpu_core(self, i):
+        return self._myDevices[i].get_udev_device()
+
+
+class CpuCore(Device):
+
+    def _evaluate(self, deviceId, defaultOfflineReason):
+        assert deviceId is not None
+        sysSnapshot = self.__getMachine()._sysSnapshot
+        item = sysSnapshot.getAndUseFirstDevice([
+                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
+                    lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (deviceId),
+                ])
+        if item is not None:
+            assert self._parent.is_online()
+            self._udevDev = item.udevDev
+            return (False, deviceId, None)                      # online
+        else:
+            assert not self._parent.is_online()
+            return (False, deviceId, defaultOfflineReason)      # offline
+
+    def get_udev_device(self):
+        return self._udevDev

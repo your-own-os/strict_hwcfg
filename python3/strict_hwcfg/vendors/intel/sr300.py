@@ -46,7 +46,7 @@ class TheComponent(Component):
                     lambda x: isinstance(x, sysSnapshot.UdevDevice),
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
                     lambda x: x.udevDev["ID_MODEL"] == self._MODEL_MAP[self.get_model()],
-                    lambda x: Util.compareWithNone(x.udevDev["ID_SERIAL"], componentId),
+                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL"], componentId),
                 ])
         if item is not None:
             self.set_serial(item.udevDev["ID_SERIAL"])

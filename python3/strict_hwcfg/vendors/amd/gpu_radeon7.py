@@ -42,7 +42,7 @@ class TheComponent(Component):
         item = sysSnapshot.getAndUseFirstDevice([
                     lambda x: isinstance(x, sysSnapshot.UdevDevice),
                     lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'Vega 20 [Radeon VII]',
-                    lambda x: Util.compareWithNone(x.udevDev["DEVPATH"], componentId),
+                    lambda x: Util.compareAndNoneForAll(x.udevDev["DEVPATH"], componentId),
                 ])
         if item is not None:
             assert item.udevDev["DEVPATH"].endswith(".0")

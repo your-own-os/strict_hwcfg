@@ -34,9 +34,15 @@ class TheComponent(Component):
         else:
             assert False
 
+        sysSnapshot = self.__getMachine()._sysSnapshot
+
         self._myDevices = []
         for i in range(0, coreNumber):
-            d = DumbDevice(None, None, None, DeviceType.CPU_CORE)
+            d = CpuCore(None, None, None, DeviceType.CPU_CORE)
+
+
+
+
             d.set_id(str(i))
             self._myDevices.append(d)
 

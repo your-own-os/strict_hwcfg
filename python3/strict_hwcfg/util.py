@@ -48,7 +48,7 @@ class Util:
         return True
 
     @staticmethod
-    def compareWithNone(a, b):
+    def compareAndNoneForAll(a, b):
         assert a is not None
         if b is None:
             return True

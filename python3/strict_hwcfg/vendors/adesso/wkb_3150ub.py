@@ -35,7 +35,7 @@ class TheComponent(Component):
         item = sysSnapshot.getAndUseFirstDevice([
                     lambda x: isinstance(x, sysSnapshot.UdevDevice),
                     lambda x: x.udevDev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
-                    lambda x: Util.compareWithNone(x.udevDev["HID_PHYS"], componentId),
+                    lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], componentId),
                 ])
         if item is not None:
             self._udevDev = item.udevDev

@@ -29,41 +29,56 @@ from ...machine import Component, Device, DumbDevice, ParentManagedDevice
 class TheComponent(Component):
 
     def _evaluate(self, componentId, defaultOfflineReason):
-        devices = [
+        self._myDevices = [
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
-            ParentManagedDevice(None, None, None, DeviceType.MICROPHONE, OfflineReason.DISABLED_BY_USERSPACE_CONFIG),
-            ParentManagedDevice(None, None, None, DeviceType.INPUT),
+            Microphone(None, None, None, DeviceType.MICROPHONE),
+            TouchKey(None, None, None, DeviceType.INPUT),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
         ]
 
         sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.getAndUseFirstDevice([
-                    lambda x: isinstance(x, sysSnapshot.BluetoothDevice),
-                    lambda x: x.name == 'WH-1000XM3',
-                    lambda x: Util.compareWithNone("bluetooth-" + x.macAddress, componentId),
-                ])
-        if item is not None:
-            # offline
-            return (False, devices, componentId, defaultOfflineReason)
+        item = sysSnapshot.use_first_bluetooth_device([
+                   lambda x: x.name == 'WH-1000XM3',
+                   lambda x: Util.compareAndNoneForAll("bluetooth-" + x.macAddress, componentId),
+               ])
 
-        # online
+        if item is None:
+            # offline
+            return (False, self._myDevices, componentId, defaultOfflineReason)
+
         componentId = "bluetooth-" + item.macAddress
 
-        touchKeyItem = sysSnapshot.getAndUseFirstDevice([
-                            lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                            lambda x: x.udevDev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
-                            lambda x: x.udevDev["HID_PHYS"] == componentId,
-                        ])
-        assert touchKeyItem is not None
-        self._touchKeyUdevDev = touchKeyItem.udevDev
+        self._touchKeyUdevDev = None
+        while True:
+            ret = sysSnapshot.use_first_udev_device([
+                      lambda x: x.udevDev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
+                      lambda x: x.udevDev["HID_PHYS"] == componentId
+                  ])
+            if ret is None:
+                # touch key device is offline
+                break
 
-        return (False, devices, componentId, None)
+            self._myDevices[2]._udevDev = ret.udevDev
+            self._myDevices[2].set_offline_reason(None)
+            break
+
+        return (False, self._myDevices, componentId, None)
 
     def get_touch_key_udev_device(self):
-        return self._touchKeyUdevDev
+        return self._myDevices[2].get_udev_device()
+
+
+class Microphone(ParentManagedDevice):
+
+    def __init__(self, *kargs):
+        super().__init__(*kargs, offline_reason=OfflineReason.DISABLED_BY_USERSPACE_CONFIG)
 
 
 class TouchKey(ParentManagedDevice):
+
+    def __init__(self, *kargs):
+        super().__init__(*kargs)
+        self._udevDev = None
 
     def get_udev_device(self):
         return self._udevDev

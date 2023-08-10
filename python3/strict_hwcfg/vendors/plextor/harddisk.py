@@ -41,7 +41,7 @@ class TheComponent(Component):
                     lambda x: isinstance(x, sysSnapshot.UdevDevice),
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
                     lambda x: x.udevDev["ID_SERIAL"] == 'PLEXTOR_PX-512M9PeGN',
-                    lambda x: Util.compareWithNone(x.udevDev["ID_SERIAL_SHORT"], componentId),
+                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], componentId),
                     lambda x: re.fullmatch(".*/nvme[0-9]+n[0-9]+", x.udevDev["DEVPATH"]) is not None,
                 ])
         if item is not None:

@@ -257,12 +257,24 @@ class SysSnapshot:
                 continue
             assert not d.used
             ret.append(d)
+        assert len(ret) > 0
         return ret
 
     def use_udev_device_tree_by_devpath(self, devpath):
         ret = self.get_udev_device_tree_by_devpath(devpath)
         for d in ret:
             d.used = True
+        return ret
+
+    def get_udev_device_by_devpath(self, devpath):
+        for dev in self._udevDevices:
+            if not dev.used and dev.udevDev["DEVPATH"] == devpath:
+                return dev
+        assert False
+
+    def use_udev_device_by_devpath(self, devpath):
+        ret = self.get_udev_device_by_devpath(devpath)
+        ret.used = True
         return ret
 
     def get_first_bluetooth_device(self, filter_functions):

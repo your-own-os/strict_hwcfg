@@ -64,6 +64,10 @@ class Util:
     def sysDevPathIsPci(devPath):
         return re.search(r"/pci[0-9]{4}:[0-9]{2}/", devPath) is not None
 
+    @staticmethod
+    def sysDevPathIsUsb(devPath):
+        return re.search(r"/usb[0-9]+/", devPath) is not None
+
     @classmethod
     def sysDevPathGetMain(cls, target, devPath):
         if target == "sata-target":
@@ -89,7 +93,10 @@ class Util:
             # pci bus can have bridges, go to the last but one level pci device
             assert cls.sysDevPathIsPci(devPath)
             assert False
-
+        elif target == "usb-device":
+            assert cls.sysDevPathIsUsb(devPath)
+            while devPath != "/" and re.fullmatch(r"[0-9]+-[0-9]+(\.[0-9]+)*", os.path.basename(devPath)) is None:
+                devPath = os.path.dirname(devPath)
         else:
             assert False
         assert devPath != "/"

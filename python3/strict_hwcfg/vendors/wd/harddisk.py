@@ -29,31 +29,33 @@ from ...machine import Component, DumbDevice
 
 class TheComponent(Component):
 
+    _MODEL_MAP = {
+        "hc550": "WDC_WUH721816ALE6L4"
+    }
+
     def _evaluate(self, componentId, defaultOfflineReason):
         devices = [
         ]
 
         sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.getFirstDevice([
-                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
+        dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
-                    lambda x: x.udevDev["ID_MODEL"].startswith("WDC_WUH721816ALE6L4"),
+                    lambda x: x.udevDev["ID_MODEL"] == self._MODEL_MAP[self.get_model()],
                     lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL"], componentId),
                 ])
-        if item is not None:
-            self.set_serial(item.udevDev["ID_SERIAL"])
-            mainDevPath = Util.sysDevPathGetMain("sata-target", item.udevDev["DEVPATH"])              # /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0/5:0:0:0/block/sda -> /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0
-            self._udevDev = sysSnapshot.getAndUseFirstDevice([
-                                lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                                lambda x: x.udevDev["DEVPATH"] == mainDevPath,
-                            ])
-            sysSnapshot.useDevices([
-                lambda x: isinstance(x, sysSnapshot.UdevDevice),
-                lambda x: x.udevDev["DEVPATH"].startswith(mainDevPath + "/"),
-            ])
-            return (False, devices, item.udevDev["ID_SERIAL"], None)            # online
-        else:
-            return (False, devices, componentId, defaultOfflineReason)          # offline
+        if dev is None:
+            # offline
+            return (False, devices, componentId, defaultOfflineReason)
+
+        mainDevPath = Util.sysDevPathGetMain("sata-target", dev.udevDev["DEVPATH"])              # /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0/5:0:0:0/block/sda -> /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0
+
+        self.set_serial(dev.udevDev["ID_SERIAL"])
+
+        self._udevDev = sysSnapshot.get_udev_device_by_devpath(mainDevPath).udevDev
+
+        sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
+
+        return (False, devices, dev.udevDev["ID_SERIAL"], None)
 
     def get_udev_device(self):
         return self._udevDev

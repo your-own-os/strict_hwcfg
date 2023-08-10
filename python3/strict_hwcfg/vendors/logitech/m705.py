@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from ..util import Util
+from ...util import Util
 from ...const import DeviceType, OfflineReason
 from ...machine import Component, ParentManagedDevice, DumbDevice
 
@@ -35,8 +35,7 @@ class TheComponent(Component):
         ]
 
         sysSnapshot = self.__getMachine()._sysSnapshot
-        item = sysSnapshot.getAndUseFirstDevice([
-                    lambda x: isinstance(x, sysSnapshot.UdevDevice),
+        item = sysSnapshot.use_first_udev_device([
                     lambda x: x.udevDev["HID_NAME"] == 'Logitech M705',
                     lambda x: Util.compareWithNone(x.udevDev["HID_PHYS"], componentId),
                 ])

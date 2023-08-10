@@ -1,14 +1,14 @@
 {
-    "vendor_id": "intel",
-    "vendor_name": "Intel",
+    "vendor_id": "corsair",
+    "vendor_name": "Corsair",
     "products": {
         "hx1200i": {
             "": {
                 "model_name": "HX1200i",
                 "component_type": "power",
-                "module": "power"
+                "module": "power",
+                "prober": "udev{ID_VENDOR_FROM_DATABASE}=='Corsair' and udev{ID_MODEL_FROM_DATABASE} == 'HX1200i Power Supply'"
             }
         }
     }
-
 }

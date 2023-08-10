@@ -30,7 +30,7 @@ import pathlib
 import functools
 import subprocess
 import multiprocessing
-from .const import ComponentType, DeviceType
+from .const import MachineType, ComponentType
 from .errors import ConfigError
 from .machine import Component, Device
 
@@ -62,11 +62,6 @@ class Handy:
     @staticmethod
     def doNothing(msg):
         pass
-
-    @staticmethod
-    def compareMatchRules(matchRule1, matchRule2):
-        # FIXME
-        assert False
 
     @staticmethod
     def compareUdevDevAndComponent(udevDevice, component):
@@ -166,8 +161,12 @@ class SysSnapshot:
         self._kernelConfig = None                                       # FIXME
 
         # data
-        self._kernelCmdline = pathlib.Path("/proc/cmdline")
-        self._kernelCmdlineParsed = self._kernelCmdline.split(" ")      # FIXME
+        self._kernelCmdline = None
+        self._kernelCmdlineParsed = None
+        if True:
+            self._kernelCmdline = pathlib.Path("/proc/cmdline")
+        if True:
+            self._kernelCmdlineParsed = self._kernelCmdline.split(" ")      # FIXME
 
         # data
         self._procCpuInfo = None

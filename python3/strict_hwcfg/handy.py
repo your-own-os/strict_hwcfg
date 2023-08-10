@@ -111,7 +111,7 @@ class SysSnapshot:
                 if m is not None:
                     if m.group(1) == "processor":
                         i = int(m.group(2))
-                        assert i == str(len(self._procCpuInfoParsed))
+                        assert i == len(self._procCpuInfoParsed)
                         self._procCpuInfoParsed.append(self.CpuCore(i))
                         continue
                     else:

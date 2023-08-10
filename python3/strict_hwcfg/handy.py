@@ -104,18 +104,18 @@ class SysSnapshot:
             self._kernelCmdlineParsed = self._kernelCmdline.split(" ")      # FIXME
 
         # data
-        self._procCpuInfoParsed = []
+        self._cpuCores = []
         try:
             for line in pathlib.Path("/proc/cpuinfo").read_text().split("\n"):
                 m = re.fullmatch(r"(.*?)\s+:\s+(.*)", line)
                 if m is not None:
                     if m.group(1) == "processor":
                         i = int(m.group(2))
-                        assert i == len(self._procCpuInfoParsed)
-                        self._procCpuInfoParsed.append(self.CpuCore(i))
+                        assert i == len(self._cpuCores)
+                        self._cpuCores.append(self.CpuCore(i))
                         continue
                     else:
-                        self._procCpuInfoParsed[-1].properties[m.group(1)] = m.group(2)
+                        self._cpuCores[-1].properties[m.group(1)] = m.group(2)
         except FileNotFoundError:
             raise SystemError("/proc/cpuinfo does not exist")
         except ValueError:
@@ -143,7 +143,7 @@ class SysSnapshot:
             return self._kernelCmdlineParsed
 
     def get_cpu_cores(self):
-        return self._procCpuInfoParsed
+        return self._cpuCores
 
     def get_first_udev_device(self, filter_functions):
         for dev in self._udevDevices:

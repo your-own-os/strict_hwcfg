@@ -209,6 +209,8 @@ class SysSnapshot:
         return ret
 
     def getAndUseFirstDevice(self, filterFuncList):
+        assert len(filterFuncList) > 0
+
         for dev in self._devices.keys():
             if dev.used:
                 continue

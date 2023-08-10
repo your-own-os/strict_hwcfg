@@ -83,16 +83,12 @@ class VendorPlugin:
 
 class VendorPluginType1(VendorPlugin):
 
-    def __init__(self, vendor_dir):
+    def __init__(self, vendor_dir, indexDict):
         self._dir = vendor_dir
 
-        data = None
-        with open(os.path.join(self._dir, "__index__.json")) as f:
-            data = json.load(f)
+        self._id = indexDict["vendor_id"]
 
-        self._id = data["vendor_id"]
-
-        self._name = data["vendor_name"]
+        self._name = indexDict["vendor_name"]
 
         self._products = {
             "machines": dict(),
@@ -100,9 +96,9 @@ class VendorPluginType1(VendorPlugin):
             "devices": dict(),
         }
         for category, dataDict in self._products.items():
-            if category not in data:
+            if category not in indexDict:
                 continue
-            for model, blockDict in data[category].items():
+            for model, blockDict in indexDict[category].items():
                 for block, value in blockDict.items():
                     if block == "":
                         assert len(blockDict) == 1

@@ -53,11 +53,21 @@ class Handy:
 
     @staticmethod
     def getVendorModule(vendorName):
-        try:
-            exec("from .vendors.%s import VendorPluginImpl" % (vendorName))
-            return eval("VendorPluginImpl()")
-        except ModuleNotFoundError:
-            assert False
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        vendorDir = os.path.join(selfDir, "vendors", vendorName)
+
+        indexDict = None
+        with open(os.path.join(vendorDir, "__index__.json")) as f:
+            indexDict = json.load(f)
+
+        if indexDict.get("vendor_type", None) == "type1":
+            return VendorPluginType1(vendorDir, indexDict)
+        else:
+            try:
+                exec("from .vendors.%s import VendorPluginImpl" % (vendorName))
+                return eval("VendorPluginImpl()")
+            except ModuleNotFoundError:
+                assert False
 
     @staticmethod
     def compareComponentOrDeviceByKeyFields(keyFields, componentOrDevice, dataDict):

@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+from ...util import Util
 from ...machine import Component
 
 
@@ -37,7 +38,6 @@ class TheComponent(Component):
                     lambda x: Util.compareWithNone(x.udevDev["HID_PHYS"], componentId),
                 ])
         if item is not None:
-            item.used = True
             self._udevDev = item.udevDev
             return (False, devices, item.udevDev["HID_PHYS"], None)             # online
         else:

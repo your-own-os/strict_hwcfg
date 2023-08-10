@@ -43,7 +43,6 @@ class TheComponent(Component):
                     lambda x: Util.compareWithNone("bluetooth-" + x.macAddress, componentId),
                 ])
         if item is not None:
-            item.used = True
             return (False, devices, "bluetooth-" + item.macAddress, None)       # online
         else:
             return (False, devices, componentId, defaultOfflineReason)          # offline
@@ -71,7 +70,6 @@ class TouchKey(Device):
                 ])
         if item is not None:
             assert self._parent.is_online()
-            item.used = True
             self._parent._touchKeyUdevDev = item.udevDev
             return (False, None, None)                      # online
         else:

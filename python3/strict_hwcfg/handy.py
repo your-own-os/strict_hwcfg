@@ -163,7 +163,7 @@ class SysSnapshot:
                         self._devices[self.BluetoothDevice(m.group(2), m.group(1))] = None
 
         # data
-        self._kernelConfig = None
+        self._kernelConfig = None                                       # FIXME
 
         # data
         self._kernelCmdline = pathlib.Path("/proc/cmdline")

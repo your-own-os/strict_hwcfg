@@ -41,7 +41,6 @@ class TheComponent(Component):
                     lambda x: Util.compareWithNone(x.udevDev["HID_PHYS"], componentId),
                 ])
         if item is not None:
-            item.used = True
             return (False, devices, item.udevDev["HID_PHYS"], None)             # online
         else:
             return (False, devices, componentId, defaultOfflineReason)          # offline

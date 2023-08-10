@@ -45,7 +45,6 @@ class TheComponent(Component):
                     lambda x: Util.compareWithNone(x.udevDev["DEVPATH"], componentId),
                 ])
         if item is not None:
-            item.used = True
             assert item.udevDev["DEVPATH"].endswith(".0")
             componentId = item.udevDev["DEVPATH"]
             offlineReason = None                            # online
@@ -77,7 +76,6 @@ class RenderChip(Device):
                 ])
         if item is not None:
             assert self._parent.is_online()
-            item.used = True
             self._parent._renderUdevDev = item.udevDev
             return (False, None, None)                      # online
         else:
@@ -96,7 +94,6 @@ class SoundChip(Device):
                 ])
         if item is not None:
             assert self._parent.is_online()
-            item.used = True
             self._parent._audioUdevDev = item.udevDev
             return (False, None, None)                      # online
         else:
@@ -115,7 +112,6 @@ class Connector(Device):
                 ])
         if item is not None:
             assert self._parent.is_online()
-            item.used = True
             return (False, deviceId, None)                      # online
         else:
             assert not self._parent.is_online()

@@ -738,67 +738,45 @@ class ComponentDeviceConfigFile:
     @classmethod
     def generate(cls, machine):
         buf = ""
+
+        buf += "[component]\n"
         for c in machine.get_components(include_disabled=True, include_removed=True):
             item = dict()
+            item["key_fields"] = c.get_key_fields()
+            for kf in item["key_fields"]:
+                item[kf] = eval("c.get_%s()" % (kf))
             if c.get_name() is not None:
                 item["name"] = c._get_name()
             if c.is_peripheral():
                 item["is_peripheral"] = True
             if c.has_set_dumb():
                 item["is_dumb"] = True
-            if c.has_set_id():
-                item["component_id"] = True
+            buf += json.dumps(item, indent=4)
+            buf += "\n"
 
+        buf += "\n"
 
+        buf += "[device]\n"
+        for c in machine.get_components(include_disabled=True, include_removed=True):
+            item = dict()
+            item["key_fields"] = c.get_key_fields()
+            for kf in item["key_fields"]:
+                item[kf] = eval("c.get_%s()" % (kf))
+            if c.get_name() is not None:
+                item["name"] = c._get_name()
+            if c.has_set_dumb():
+                item["is_dumb"] = True
+            buf += json.dumps(item, indent=4)
+            buf += "\n"
 
+        buf += "\n"
 
-
-
+        return (cls._FULLFN, buf)
 
     def write(cls, machine):
-
-
-        # dumb-componnets
-        buf += "[dumb-components]"
-        for c in machine.get_components(include_disabled=True, include_removed=True):
-            if c.is_dumb():
-                data = dict()
-                if c.get_vendor() is not None:
-                    data["vendor"] = c.get_vendor()
-                    data["model"] = c.get_model()
-                    data["block"] = c.get_block()
-                else:
-                    data["component_type"] = c.get_component_type()
-                if c.get_serial() is not None:
-                    data["serial"] = c.get_serial()
-                if c.get_seat() is not None:
-                    data["seat"] = c.get_seat()
-                if c.is_peripheral():
-                    data["is_peripheral"] = True
-                if c.get_name() is not None:
-                    data["name"] = c.get_name()
-                buf += json.dumps(data, indent=4)
-        buf += "\n"
-
-        # dumb-devices
-        buf += "[dumb-devices]"
-        for c in machine.get_devices(include_disabled=True):
-            if c.is_dumb():
-                data = dict()
-                if c.get_vendor() is not None:
-                    data["vendor"] = c.get_vendor()
-                    data["model"] = c.get_model()
-                    data["block"] = c.get_block()
-                else:
-                    data["device_type"] = c.get_device_type()
-                if c.get_name() is not None:
-                    data["name"] = c.get_name()
-                buf += json.dumps(data, indent=4)
-        buf += "\n"
-
-        # save to file
-        os.makedirs(os.path.dirname(cls._FULLFN))
-        with open(cls._FULLFN, "w") as f:
+        fullfn, buf = cls.generate(machine)
+        os.makedirs(os.path.dirname(fullfn))
+        with open(fullfn, "w") as f:
             f.write(buf)
 
 

@@ -153,8 +153,17 @@ class MachineId:
         os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
 
-
 class Expression:
+
+    PRIMARY      = 1
+    OPERATOR     = 2
+    FUNCTION     = 4
+    LPAREN       = 8
+    RPAREN       = 16
+    COMMA        = 32
+    SIGN         = 64
+    CALL         = 128
+    NULLARY_CALL = 256
 
     TNUMBER = 0
     TOP1 = 1
@@ -180,11 +189,233 @@ class Expression:
             else:
                 return 'Invalid Token'
 
-    def __init__(self, tokens, ops1, ops2, functions):
-        self.tokens = tokens
-        self.ops1 = ops1
-        self.ops2 = ops2
-        self.functions = functions
+    def equal (self, a, b ):
+        return a == b
+
+    def notEqual (self, a, b ):
+        return a != b
+
+    def greaterThan (self, a, b ):
+        return a > b
+
+    def lessThan (self, a, b ):
+        return a < b
+
+    def greaterThanEqual (self, a, b ):
+        return a >= b
+
+    def lessThanEqual (self, a, b ):
+        return a <= b
+
+    def andOperator (self, a, b ):
+        return ( a and b )
+
+    def orOperator (self, a, b ):
+        return  ( a or  b )
+
+    def xorOperator (self, a, b ):
+        return  ( a ^ b )
+
+    def inOperator(self, a, b):
+        return a in b
+
+    def notOperator(self, a):
+        return not a
+
+    def neg(self, a):
+        return -a
+
+    def random(self, a):
+        return random.random() * (a or 1)
+
+    def fac(self, a):  # a!
+        return math.factorial(a)
+
+    def pyt(self, a, b):
+        return math.sqrt(a * a + b * b)
+
+    def ifFunction(self,a,b,c):
+        return b if a else c
+
+    def __init__(self, expr, string_literal_quotes = ("'", "\"")):
+        self.string_literal_quotes = string_literal_quotes
+
+        self.success = False
+        self.errormsg = ''
+        self.expression = ''
+
+        self.pos = 0
+
+        self.tokennumber = 0
+        self.tokenprio = 0
+        self.tokenindex = 0
+        self.tmpprio = 0
+
+        self.ops1 = {
+            'sqrt': math.sqrt,
+            'abs': abs,
+            'ceil': math.ceil,
+            'floor': math.floor,
+            'round': round,
+            '-': self.neg,
+            'not': self.notOperator,
+            'exp': math.exp,
+        }
+
+        self.ops2 = {
+            "==": self.equal,
+            "!=": self.notEqual,
+            ">": self.greaterThan,
+            "<": self.lessThan,
+            ">=": self.greaterThanEqual,
+            "<=": self.lessThanEqual,
+            "and": self.andOperator,
+            "or": self.orOperator,
+            "xor": self.xorOperator,
+            "in": self.inOperator,
+        }
+
+        self.functions = {
+            'random': self.random,
+            'fac': self.fac,
+            'log': math.log,
+            'min': min,
+            'max': max,
+            'pyt': self.pyt,
+            'pow': math.pow,
+            'atan2': math.atan2,
+            'concat':self.concat,
+            'if': self.ifFunction
+        }
+
+        self.values = {
+            'abs': abs,
+            'ceil': math.ceil,
+            'floor': math.floor,
+            'round': round,
+            'random': self.random,
+            'fac': self.fac,
+            'exp': math.exp,
+            'min': min,
+            'max': max,
+            'pyt': self.pyt,
+            'pow': math.pow,
+            'atan2': math.atan2,
+            'E': math.e,
+            'PI': math.pi
+        }
+
+        self.errormsg = ''
+        self.success = True
+        operstack = []
+        tokenstack = []
+        self.tmpprio = 0
+        expected = self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
+        noperators = 0
+        self.expression = expr
+        self.pos = 0
+
+        while self.pos < len(self.expression):
+            if self.isOperator():
+                if self.isSign() and expected & self.SIGN:
+                    if self.isNegativeSign():
+                        self.tokenprio = 5
+                        self.tokenindex = '-'
+                        noperators += 1
+                        self.addfunc(tokenstack, operstack, TOP1)
+                    expected = \
+                        self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
+                elif self.isLogicalNot() and expected & self.SIGN:
+                    self.tokenprio = 2
+                    self.tokenindex = 'not'
+                    noperators += 1
+                    self.addfunc(tokenstack, operstack, TOP1)
+                    expected = \
+                        self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
+                elif self.isComment():
+                    pass
+                else:
+                    if expected and self.OPERATOR == 0:
+                        self.error_parsing(self.pos, 'unexpected operator')
+                    noperators += 2
+                    self.addfunc(tokenstack, operstack, TOP2)
+                    expected = \
+                        self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
+            elif self.isNumber():
+                if expected and self.PRIMARY == 0:
+                    self.error_parsing(self.pos, 'unexpected number')
+                token = Token(TNUMBER, 0, 0, self.tokennumber)
+                tokenstack.append(token)
+                expected = self.OPERATOR | self.RPAREN | self.COMMA
+            elif self.isString():
+                if (expected & self.PRIMARY) == 0:
+                    self.error_parsing(self.pos, 'unexpected string')
+                token = Token(TNUMBER, 0, 0, self.tokennumber)
+                tokenstack.append(token)
+                expected = self.OPERATOR | self.RPAREN | self.COMMA
+            elif self.isLeftParenth():
+                if (expected & self.LPAREN) == 0:
+                    self.error_parsing(self.pos, 'unexpected \"(\"')
+                if expected & self.CALL:
+                    noperators += 2
+                    self.tokenprio = -2
+                    self.tokenindex = -1
+                    self.addfunc(tokenstack, operstack, TFUNCALL)
+                expected = \
+                    self.PRIMARY | self.LPAREN | self.FUNCTION | \
+                    self.SIGN | self.NULLARY_CALL
+            elif self.isRightParenth():
+                if expected & self.NULLARY_CALL:
+                    token = Token(TNUMBER, 0, 0, [])
+                    tokenstack.append(token)
+                elif (expected & self.RPAREN) == 0:
+                    self.error_parsing(self.pos, 'unexpected \")\"')
+                expected = \
+                    self.OPERATOR | self.RPAREN | self.COMMA | \
+                    self.LPAREN | self.CALL
+            elif self.isComma():
+                if (expected & self.COMMA) == 0:
+                    self.error_parsing(self.pos, 'unexpected \",\"')
+                self.addfunc(tokenstack, operstack, TOP2)
+                noperators += 2
+                expected = \
+                    self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
+            elif self.isOp2():
+                if (expected & self.FUNCTION) == 0:
+                    self.error_parsing(self.pos, 'unexpected function')
+                self.addfunc(tokenstack, operstack, TOP2)
+                noperators += 2
+                expected = self.LPAREN
+            elif self.isOp1():
+                if (expected & self.FUNCTION) == 0:
+                    self.error_parsing(self.pos, 'unexpected function')
+                self.addfunc(tokenstack, operstack, TOP1)
+                noperators += 1
+                expected = self.LPAREN
+            elif self.isVar():
+                if (expected & self.PRIMARY) == 0:
+                    self.error_parsing(self.pos, 'unexpected variable')
+                vartoken = Token(TVAR, self.tokenindex, 0, 0)
+                tokenstack.append(vartoken)
+                expected = \
+                    self.OPERATOR | self.RPAREN | \
+                    self.COMMA | self.LPAREN | self.CALL
+            elif self.isWhite():
+                pass
+            else:
+                if self.errormsg == '':
+                    self.error_parsing(self.pos, 'unknown character')
+                else:
+                    self.error_parsing(self.pos, self.errormsg)
+        if self.tmpprio < 0 or self.tmpprio >= 10:
+            self.error_parsing(self.pos, 'unmatched \"()\"')
+        while len(operstack) > 0:
+            tmp = operstack.pop()
+            tokenstack.append(tmp)
+        if (noperators + 1) != len(tokenstack):
+            self.error_parsing(self.pos, 'parity')
+
+        self.tokens = tokenstack
 
     def simplify(self, values):
         values = values or {}
@@ -344,294 +575,6 @@ class Expression:
         return [
             sym for sym in self.symbols()
             if sym not in self.functions]
-
-
-class Parser:
-
-    class Expression(Expression):
-        pass
-
-    PRIMARY      = 1
-    OPERATOR     = 2
-    FUNCTION     = 4
-    LPAREN       = 8
-    RPAREN       = 16
-    COMMA        = 32
-    SIGN         = 64
-    CALL         = 128
-    NULLARY_CALL = 256
-
-    def equal (self, a, b ):
-        return a == b
-
-    def notEqual (self, a, b ):
-        return a != b
-
-    def greaterThan (self, a, b ):
-        return a > b
-
-    def lessThan (self, a, b ):
-        return a < b
-
-    def greaterThanEqual (self, a, b ):
-        return a >= b
-
-    def lessThanEqual (self, a, b ):
-        return a <= b
-
-    def andOperator (self, a, b ):
-        return ( a and b )
-
-    def orOperator (self, a, b ):
-        return  ( a or  b )
-
-    def xorOperator (self, a, b ):
-        return  ( a ^ b )
-
-    def inOperator(self, a, b):
-        return a in b
-
-    def notOperator(self, a):
-        return not a
-
-    def neg(self, a):
-        return -a
-
-    def random(self, a):
-        return random.random() * (a or 1)
-
-    def fac(self, a):  # a!
-        return math.factorial(a)
-
-    def pyt(self, a, b):
-        return math.sqrt(a * a + b * b)
-
-    def sind(self, a):
-        return math.sin(math.radians(a))
-
-    def cosd(self, a):
-        return math.cos(math.radians(a))
-
-    def tand(self, a):
-        return math.tan(math.radians(a))
-
-    def asind(self, a):
-        return math.degrees(math.asin(a))
-
-    def acosd(self, a):
-        return math.degrees(math.acos(a))
-
-    def atand(self, a):
-        return math.degrees(math.atan(a))
-
-    def ifFunction(self,a,b,c):
-        return b if a else c
-
-    def __init__(self, string_literal_quotes = ("'", "\"")):
-        self.string_literal_quotes = string_literal_quotes
-
-        self.success = False
-        self.errormsg = ''
-        self.expression = ''
-
-        self.pos = 0
-
-        self.tokennumber = 0
-        self.tokenprio = 0
-        self.tokenindex = 0
-        self.tmpprio = 0
-
-        self.ops1 = {
-            'sin': math.sin,
-            'cos': math.cos,
-            'tan': math.tan,
-            'asin': math.asin,
-            'acos': math.acos,
-            'atan': math.atan,
-
-            'sind': self.sind,
-            'cosd': self.cosd,
-            'tand': self.tand,
-            'asind': self.asind,
-            'acosd': self.acosd,
-            'atand': self.atand,
-
-            'sqrt': math.sqrt,
-            'abs': abs,
-            'ceil': math.ceil,
-            'floor': math.floor,
-            'round': round,
-            '-': self.neg,
-            'not': self.notOperator,
-            'exp': math.exp,
-        }
-
-        self.ops2 = {
-            "==": self.equal,
-            "!=": self.notEqual,
-            ">": self.greaterThan,
-            "<": self.lessThan,
-            ">=": self.greaterThanEqual,
-            "<=": self.lessThanEqual,
-            "and": self.andOperator,
-            "or": self.orOperator,
-            "xor": self.xorOperator,
-            "in": self.inOperator,
-        }
-
-        self.functions = {
-            'random': self.random,
-            'fac': self.fac,
-            'log': math.log,
-            'min': min,
-            'max': max,
-            'pyt': self.pyt,
-            'pow': math.pow,
-            'atan2': math.atan2,
-            'concat':self.concat,
-            'if': self.ifFunction
-        }
-
-        self.values = {
-            'sin': math.sin,
-            'cos': math.cos,
-            'tan': math.tan,
-            'asin': math.asin,
-            'acos': math.acos,
-            'atan': math.atan,
-            'sqrt': math.sqrt,
-            'log': math.log,
-            'abs': abs,
-            'ceil': math.ceil,
-            'floor': math.floor,
-            'round': round,
-            'random': self.random,
-            'fac': self.fac,
-            'exp': math.exp,
-            'min': min,
-            'max': max,
-            'pyt': self.pyt,
-            'pow': math.pow,
-            'atan2': math.atan2,
-            'E': math.e,
-            'PI': math.pi
-        }
-
-    def parse(self, expr):
-        self.errormsg = ''
-        self.success = True
-        operstack = []
-        tokenstack = []
-        self.tmpprio = 0
-        expected = self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
-        noperators = 0
-        self.expression = expr
-        self.pos = 0
-
-        while self.pos < len(self.expression):
-            if self.isOperator():
-                if self.isSign() and expected & self.SIGN:
-                    if self.isNegativeSign():
-                        self.tokenprio = 5
-                        self.tokenindex = '-'
-                        noperators += 1
-                        self.addfunc(tokenstack, operstack, TOP1)
-                    expected = \
-                        self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
-                elif self.isLogicalNot() and expected & self.SIGN:
-                    self.tokenprio = 2
-                    self.tokenindex = 'not'
-                    noperators += 1
-                    self.addfunc(tokenstack, operstack, TOP1)
-                    expected = \
-                        self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
-                elif self.isComment():
-                    pass
-                else:
-                    if expected and self.OPERATOR == 0:
-                        self.error_parsing(self.pos, 'unexpected operator')
-                    noperators += 2
-                    self.addfunc(tokenstack, operstack, TOP2)
-                    expected = \
-                        self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
-            elif self.isNumber():
-                if expected and self.PRIMARY == 0:
-                    self.error_parsing(self.pos, 'unexpected number')
-                token = Token(TNUMBER, 0, 0, self.tokennumber)
-                tokenstack.append(token)
-                expected = self.OPERATOR | self.RPAREN | self.COMMA
-            elif self.isString():
-                if (expected & self.PRIMARY) == 0:
-                    self.error_parsing(self.pos, 'unexpected string')
-                token = Token(TNUMBER, 0, 0, self.tokennumber)
-                tokenstack.append(token)
-                expected = self.OPERATOR | self.RPAREN | self.COMMA
-            elif self.isLeftParenth():
-                if (expected & self.LPAREN) == 0:
-                    self.error_parsing(self.pos, 'unexpected \"(\"')
-                if expected & self.CALL:
-                    noperators += 2
-                    self.tokenprio = -2
-                    self.tokenindex = -1
-                    self.addfunc(tokenstack, operstack, TFUNCALL)
-                expected = \
-                    self.PRIMARY | self.LPAREN | self.FUNCTION | \
-                    self.SIGN | self.NULLARY_CALL
-            elif self.isRightParenth():
-                if expected & self.NULLARY_CALL:
-                    token = Token(TNUMBER, 0, 0, [])
-                    tokenstack.append(token)
-                elif (expected & self.RPAREN) == 0:
-                    self.error_parsing(self.pos, 'unexpected \")\"')
-                expected = \
-                    self.OPERATOR | self.RPAREN | self.COMMA | \
-                    self.LPAREN | self.CALL
-            elif self.isComma():
-                if (expected & self.COMMA) == 0:
-                    self.error_parsing(self.pos, 'unexpected \",\"')
-                self.addfunc(tokenstack, operstack, TOP2)
-                noperators += 2
-                expected = \
-                    self.PRIMARY | self.LPAREN | self.FUNCTION | self.SIGN
-            elif self.isOp2():
-                if (expected & self.FUNCTION) == 0:
-                    self.error_parsing(self.pos, 'unexpected function')
-                self.addfunc(tokenstack, operstack, TOP2)
-                noperators += 2
-                expected = self.LPAREN
-            elif self.isOp1():
-                if (expected & self.FUNCTION) == 0:
-                    self.error_parsing(self.pos, 'unexpected function')
-                self.addfunc(tokenstack, operstack, TOP1)
-                noperators += 1
-                expected = self.LPAREN
-            elif self.isVar():
-                if (expected & self.PRIMARY) == 0:
-                    self.error_parsing(self.pos, 'unexpected variable')
-                vartoken = Token(TVAR, self.tokenindex, 0, 0)
-                tokenstack.append(vartoken)
-                expected = \
-                    self.OPERATOR | self.RPAREN | \
-                    self.COMMA | self.LPAREN | self.CALL
-            elif self.isWhite():
-                pass
-            else:
-                if self.errormsg == '':
-                    self.error_parsing(self.pos, 'unknown character')
-                else:
-                    self.error_parsing(self.pos, self.errormsg)
-        if self.tmpprio < 0 or self.tmpprio >= 10:
-            self.error_parsing(self.pos, 'unmatched \"()\"')
-        while len(operstack) > 0:
-            tmp = operstack.pop()
-            tokenstack.append(tmp)
-        if (noperators + 1) != len(tokenstack):
-            self.error_parsing(self.pos, 'parity')
-
-        return Expression(tokenstack, self.ops1, self.ops2, self.functions)
-
-    def evaluate(self, expr, variables):
-        return self.parse(expr).evaluate(variables)
 
     def error_parsing(self, column, msg):
         self.success = False

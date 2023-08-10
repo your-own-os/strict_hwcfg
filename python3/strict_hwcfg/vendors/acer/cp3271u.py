@@ -21,21 +21,19 @@
 # THE SOFTWARE.
 
 
-
-class MatchFuncName(enum.Enum):
-    BUS = "MatchBus"
-    VID = "MatchVendorId"
-    PID = "MatchProductId"
-    VERSION = "MatchVersion"
-    DMI = "MatchDMIModalias"
-    UDEV_TYPE = "MatchUdevType"
-    UDEV_ENV = "MatchUdevEnv"
-    DT = "MatchDeviceTree"
+from ...const import DeviceType
+from ...machine import Component, DumbDevice
 
 
-#    NAME = "MatchName"
+class TheComponent(Component):
 
-class Matcher:
-    pass
+    def _evaluate(self, componentId, defaultOfflineReason):
+        devices = [
+            DumbDevice(None, None, None, DeviceType.SCREEN),
+            DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
+            DumbDevice(None, None, None, DeviceType.LIGHT_SENSOR),
+            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0),
+            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0),
+        ]
 
-
+        return (False, devices, None, None)                          # online

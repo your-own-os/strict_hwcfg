@@ -125,6 +125,7 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
         #        Runtime properties, only "attached Device object" can do the above operations
         # write: Runtime properties, not writable
         pass
+    
 
 
 
@@ -253,25 +254,6 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
         pass
 
 
-        data = None
-        for fullfn in glob.glob(os.path.join(self._dir, '**/%s.json' % (model)), recursive=True):
-            with open(fullfn) as f:
-                tdata = json.load(f)
-                if "device_type" in tdata:
-                    data = tdata
-                    break
-        if data is None:
-            return None
-
-        obj = Device(self._id, model, block, d.pop("device_type"), Matcher(d.pop("match_expr")) if "match_expr" in d else None)
-
-        if "default_offline_reason" in d:
-            obj._setDefaultOfflineReason(d.pop("default_offline_reason"))
-
-        assert len(d) == 0
-        return obj
-
-
         [component]
         component_type=="headset" : name="My HeadSet"
         vendor=="sony", model=="wh-1000xm3" : name="My Sony HeadSet"
@@ -282,21 +264,6 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
 
 
 
-    # def getDevices(self, deviceType=None, filterFunc=None):
-    #     ret = []
-    #     for dev in self._data.keys():
-    #         if not bIncludeUsed and dev.used:
-    #             continue
-    #         if deviceType is not None:
-    #             if deviceType == "udev" and not isinstance(dev, self.UdevDevice):
-    #                 continue
-    #             if deviceType == "bluetooth" and not isinstance(dev, self.BluetoothDevice):
-    #                 continue
-    #         if filterFunc is not None and not filterFunc(dev):
-    #             continue
-    #         ret.append(dev)
-    #     return ret
-    
 
 
 
@@ -305,5 +272,23 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
         # FIXME: for lm-sensors plugin
         # check sensor.conf is good
         # check the result of sensor-detect is same as sensor.conf
+
+
+
+class MatchFuncName(enum.Enum):
+    BUS = "MatchBus"
+    VID = "MatchVendorId"
+    PID = "MatchProductId"
+    VERSION = "MatchVersion"
+    DMI = "MatchDMIModalias"
+    UDEV_TYPE = "MatchUdevType"
+    UDEV_ENV = "MatchUdevEnv"
+    DT = "MatchDeviceTree"
+
+
+#    NAME = "MatchName"
+
+class Matcher:
+    pass
 
 

@@ -66,6 +66,8 @@ class DeviceType(enum.Enum):
     MICROPHONE = "microphone"
     RENDER_CHIP = "render_chip"
     SOUND_CHIP = "sound_chip"
+    LIGHT_SENSOR = "light_sensor"
+    SCREEN = "screen"
 
     KEYBOARD = "keyboard"
 

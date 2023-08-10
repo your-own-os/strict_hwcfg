@@ -2,11 +2,11 @@
     "vendor_id": "acer",
     "vendor_name": "Acer",
     "products": {
-        "hc550": {
+        "cp3271u": {
             "": {
-                "model_name": "HC550",
-                "component_type": "harddisk",
-                "module": "vendor_sony.wh_1000xm3"
+                "model_name": "CP3271U",
+                "component_type": "monitor",
+                "module": "cp3271u"
             }
         }
     }

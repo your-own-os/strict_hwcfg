@@ -611,8 +611,8 @@ class ComponentDeviceConfigFile:
         if "name" in item:
             c2.set_name(item.pop("name"))
 
-        if "has_set_dumb" in item:
-            c2.set_dumb(item.pop("has_set_dumb"))
+        if "is_dumb" in item:
+            c2.set_dumb(item.pop("is_dumb"))
 
         if "default_offline_reason" in item:
             c2.set_default_offline_reason(item.pop("default_offline_reason"))
@@ -668,8 +668,27 @@ class ComponentDeviceConfigFile:
             return None
 
     @classmethod
-    def write(cls, machine):
+    def generate(cls, machine):
         buf = ""
+        for c in machine.get_components(include_disabled=True, include_removed=True):
+            item = dict()
+            if c.get_name() is not None:
+                item["name"] = c._get_name()
+            if c.is_peripheral():
+                item["is_peripheral"] = True
+            if c.has_set_dumb():
+                item["is_dumb"] = True
+            if c.has_set_id():
+                item["component_id"] = True
+
+
+
+
+
+
+
+    def write(cls, machine):
+
 
         # dumb-componnets
         buf += "[dumb-components]"

@@ -145,9 +145,6 @@ class Machine:
     def get_serial(self):
         return self._serial
 
-    def get_seats(self):
-        return self._seats
-
     def get_name(self):
         return self._name
 
@@ -174,9 +171,8 @@ class Machine:
             ret.append(d)
         return ret
 
-    def get_connectors(self, seat=None, include_disabled=False):
+    def get_connectors(self, include_disabled=False):
         assert self._ready
-        assert seat is None
 
         # FIXME: should be only peripheral connectors
         ret = []
@@ -191,9 +187,8 @@ class Machine:
             ret.append(d)
         return ret
 
-    def get_peripherals(self, seat=None, include_disabled=False, include_removed=False):
+    def get_peripherals(self, include_disabled=False, include_removed=False):
         assert self._ready
-        assert seat is None
 
         ret = []
         for c in self._components:
@@ -318,14 +313,6 @@ class Machine:
         if not pre_ready_call:
             # FIXME: record to file
             pass
-
-    def add_seat(self, seat_name):
-        # FIXME
-        assert False
-
-    def remove_seat(self, seat_name):
-        # FIXME
-        assert False
 
     def set_name(self, name, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -578,9 +565,6 @@ class Component(abc.ABC):
     def get_serial(self):
         return self._serial
 
-    def get_seat(self):
-        return self._seat
-
     def get_key_fields(self):
         return self._keyFields
 
@@ -669,18 +653,6 @@ class Component(abc.ABC):
         if serial == self._serial:
             return
         self._serial = serial
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
-    def set_seat(self, seat_name, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # do set
-        if seat_name == self._seat:
-            return
-        self._seat = seat_name
 
         if not pre_ready_call:
             # FIXME: record to file
@@ -1143,37 +1115,3 @@ class _Util:
 
         tlist = [x for x in tlist if validTestFunc(x)]
         return len(set(tlist)) == len(tlist)
-
-
-"""
-self.hwDict example:
-{
-    "mobo": {
-        "vendor": "Asrock",
-        "model": "X399 Fatality Professional Gaming",
-    },
-    "cpu": {
-        "vendor": "Intel",
-        "model": "i7-4600U",
-        "cores": 4,
-    },
-    "memory: {
-        "size": 16,             # in GiB
-    },
-    "gpu": {
-
-
-    },
-    "worker-gpu": {
-
-
-    },
-    "fan": {
-        "only-fan": {
-            "model": "Embedded",
-            "power": "weak",
-        },
-    }
-
-}
-"""

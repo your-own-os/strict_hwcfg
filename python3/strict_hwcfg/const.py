@@ -78,7 +78,6 @@ class DeviceType(enum.Enum):
     HWMON = "hwmon"
     SENSOR_TEMPERATURE = "sensor_temperature"
 
-
     MALE_CONNECTOR_PCI_2 = enum.auto()
     MALE_CONNECTOR_PCI_3 = enum.auto()
     FEMALE_CONNECTOR_PCI_2 = enum.auto()

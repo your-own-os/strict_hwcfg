@@ -25,7 +25,8 @@ import os
 import abc
 import json
 from .const import ComponentType, DeviceType
-from .machine import DumbComponent, DumbDevice
+from .handy import Handy
+from .machine import Component, Device, DumbComponent, DumbDevice
 
 
 class Vendor:
@@ -199,16 +200,15 @@ class VendorPluginType1(VendorPlugin):
 
 def get_all_vendors():
     ret = []
-    for vendorModName in VendorUtil.getVendorModuleNames():
-        vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
+    for vendorModName in Handy.getVendorModuleNames():
+        vendorPluginObj = Handy.getVendorModule(vendorModName)
         ret.append(Vendor(vendorPluginObj))
     return ret
 
 
 def get_vendor(vendor_id):
-    for vendorModName in VendorUtil.getVendorModuleNames():
-        vendorPluginObj = VendorUtil.getVendorModule(vendorModName)
+    for vendorModName in Handy.getVendorModuleNames():
+        vendorPluginObj = Handy.getVendorModule(vendorModName)
         if vendor_id == vendorPluginObj.get_id():
             return Vendor(vendorPluginObj)
     return None
-

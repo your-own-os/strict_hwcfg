@@ -487,7 +487,6 @@ class Machine:
                 else:
                     errCb("Invalid content for %s." % (fullfn))
 
-
     def __readyCheck(self, pre_ready_call):
         return bool(pre_ready_call) == self._ready
 
@@ -533,7 +532,7 @@ class Component(abc.ABC):
 
         # read:  self.has_set_dumb(), self.has_set_id(), self.get_default_offline_reason()
         # write: self.set_dumb(), self.set_id(), self.set_default_offline_reason()
-        #        Can do the above operation only when this component is NOT attached to machine 
+        #        Can do the above operation only when this component is NOT attached to machine
         self._bDumb = False
         self._componentId = None
         self._defaultOfflineReason = OfflineReason.REMOVED
@@ -812,13 +811,13 @@ class ParentManagedDevice(abc.ABC):
 
         # read:  self.has_set_dumb(), self.has_set_id(), self.get_default_offline_reason()
         # write: self.set_dumb(), self.set_id(), self.set_default_offline_reason()
-        #        Can do the above operation only when this device is NOT attached to machine 
+        #        Can do the above operation only when this device is NOT attached to machine
         self._bDumb = False
         self._id = None
         self._defaultOfflineReason = OfflineReason.UNKNOWN
 
         # read:  self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
-        #        Can do the above operation only when this device is attached to machine 
+        #        Can do the above operation only when this device is attached to machine
         # write: self._realDumb, self._realId, self._realOfflineReason are set by self._evaluate() when attached to machine
         self._realDumb = None
         self._realId = None

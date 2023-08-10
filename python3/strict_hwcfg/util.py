@@ -150,6 +150,7 @@ class MachineId:
             f.write(machine_id + "\n")
         os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
+
 """
 
 class Expression:

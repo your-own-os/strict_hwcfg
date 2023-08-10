@@ -21,8 +21,6 @@
 # THE SOFTWARE.
 
 
-import os
-import re
 from ...util import Util
 from ...const import DeviceType
 from ...machine import Component, DumbDevice

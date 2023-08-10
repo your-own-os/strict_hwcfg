@@ -258,6 +258,55 @@ TAG=="seat", ENV{ID_SEAT}="@@SEAT_NAME@@"
 
 
 
+    @staticmethod
+    def compareUdevDevAndComponent(udevDevice, component):
+        for k, v in component.get_udev_match():
+            if k not in udevDevice:
+                return False
+            if udevDevice[k] != v:
+                return False
+        return True
+
+    @staticmethod
+    def compareUdevDevAndDevice(udevDevice, device):
+        for k, v in device.get_udev_match():
+            if k not in udevDevice:
+                return False
+            if udevDevice[k] != v:
+                return False
+        return True
+
+    @staticmethod
+    def findComponentFromComponentListByUdevDev(componentList, udevDev):
+        for c in componentList:
+            if Handy.compareUdevDevAndComponent(udevDev, c):
+                return c
+        return None
+
+    @staticmethod
+    def findComponentFromComponentListByUdevMatch(componentList, udevMatch):
+        ret = None
+        for c in componentList:
+            if c.get_udev_match() == udevMatch:
+                assert ret is None
+                ret = c
+        return ret
+
+    @staticmethod
+    def findDeviceFromDeviceListByUdevDev(deviceList, udevDev):
+        for d in deviceList:
+            if Handy.compareUdevDevAndDevice(udevDev, d):
+                return d
+        return None
+
+    @staticmethod
+    def findDeviceFromDeviceListByUdevMatch(deviceList, udevMatch):
+        ret = None
+        for d in deviceList:
+            if d.get_udev_match() == udevMatch:
+                assert ret is None
+                ret = d
+        return ret
 
 
 

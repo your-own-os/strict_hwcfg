@@ -21,10 +21,8 @@
 # THE SOFTWARE.
 
 
-import os
 from ...util import Util
-from ...const import DeviceType
-from ...machine import Component, DumbDevice
+from ...machine import Component
 
 
 class TheComponent(Component):

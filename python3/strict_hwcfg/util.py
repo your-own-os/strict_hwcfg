@@ -225,15 +225,6 @@ class Expression:
     def neg(self, a):
         return -a
 
-    def random(self, a):
-        return random.random() * (a or 1)
-
-    def fac(self, a):  # a!
-        return math.factorial(a)
-
-    def pyt(self, a, b):
-        return math.sqrt(a * a + b * b)
-
     def ifFunction(self,a,b,c):
         return b if a else c
 
@@ -276,12 +267,9 @@ class Expression:
         }
 
         self.functions = {
-            'random': self.random,
-            'fac': self.fac,
             'log': math.log,
             'min': min,
             'max': max,
-            'pyt': self.pyt,
             'pow': math.pow,
             'atan2': math.atan2,
             'concat':self.concat,
@@ -293,12 +281,9 @@ class Expression:
             'ceil': math.ceil,
             'floor': math.floor,
             'round': round,
-            'random': self.random,
-            'fac': self.fac,
             'exp': math.exp,
             'min': min,
             'max': max,
-            'pyt': self.pyt,
             'pow': math.pow,
             'atan2': math.atan2,
             'E': math.e,

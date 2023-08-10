@@ -193,7 +193,7 @@ class SeatHandy:
                             raise ConfigError("no ID_COMPONENT_MODEL property found for udev device %s" % (udevDev.path))
                         if componentType is not None:
                             raise ConfigError("redundant ID_COMPONENT_TYPE property found for udev device %s" % (udevDev.path))
-                        obj = Handy.getVendorModule(componentVendor).component_get(componentModel, None)
+                        obj = VendorUtil.getVendorModule(componentVendor).component_get(componentModel, None)
                     elif componentModel is not None:
                         raise ConfigError("no ID_COMPONENT_VENDOR property found for udev device %s" % (udevDev.path))
                     elif componentType is not None:

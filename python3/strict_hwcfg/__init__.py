@@ -41,7 +41,7 @@ from .const import DeviceType
 
 from .machine import Machine
 from .machine import Component
-from .machine import ParentManagedDevice
+from .machine import Device
 
 from .vendor import get_all_vendors
 from .vendor import get_vendor

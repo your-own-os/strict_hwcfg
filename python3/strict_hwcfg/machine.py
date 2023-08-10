@@ -29,6 +29,7 @@ from .util import Util, MachineId
 from .const import MachineType, OfflineReason
 from .errors import ConfigError
 from .handy import Handy, SysSnapshot, MachineInfo, SeatUdevRule
+from .vendor import VendorUtil
 
 
 class Machine:
@@ -47,7 +48,7 @@ class Machine:
             if vendor is not None:
                 if model is not None:
                     mObj.set_manufacture_info(vendor, model, None, pre_ready_call=True)
-                    vendorPluginObj = Handy.getVendorModule(vendor)
+                    vendorPluginObj = VendorUtil.getVendorModule(vendor)
                 else:
                     raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
             else:
@@ -56,7 +57,7 @@ class Machine:
                 else:
                     # use machine_detect() to get vendor and model
                     for vendorName in Handy.getVendorNames():
-                        vendorPluginObj = Handy.getVendorModule(vendorName)
+                        vendorPluginObj = VendorUtil.getVendorModule(vendorName)
                         ret = vendorPluginObj.machine_detect()
                         if ret is not None:
                             mObj.set_manufacture_info(ret[0], ret[1], None, via_config_file=False, pre_ready_call=True)
@@ -67,7 +68,7 @@ class Machine:
 
         # supplement components and devices
         for vendorName in Handy.getVendorNames():
-            vendorPluginObj = Handy.getVendorModule(vendorName)
+            vendorPluginObj = VendorUtil.getVendorModule(vendorName)
             vendorPluginObj.supplement_components_and_devices(mObj)
 
         # supplement by component and device config file
@@ -1190,7 +1191,7 @@ class ComponentDeviceConfigFile:
                     if model is not None:
                         if componentType is not None:
                             raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
-                        vendorPluginObj = Handy.getVendorModule(vendor)
+                        vendorPluginObj = VendorUtil.getVendorModule(vendor)
                         c2 = vendorPluginObj.component_get(model, None)
                     else:
                         raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
@@ -1244,7 +1245,7 @@ class ComponentDeviceConfigFile:
                     if model is not None:
                         if deviceType is not None:
                             raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
-                        vendorPluginObj = Handy.getVendorModule(vendor)
+                        vendorPluginObj = VendorUtil.getVendorModule(vendor)
                         d2 = vendorPluginObj.device_get(model, None)
                     else:
                         raise ConfigError("invalid device found in file %s" % (cls._FULLFN))

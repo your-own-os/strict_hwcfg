@@ -48,6 +48,7 @@ setup(
         'strict_hwcfg': ['vendors/*', 'vendors/*/*'],
     },
     scripts=[
+        'tools/strict_hwcfg',
         'tools/my-peripherals',
     ],
 )

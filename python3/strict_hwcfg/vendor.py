@@ -286,29 +286,21 @@ class VendorPluginType1(VendorPlugin):
         assert False
 
     def supplement_components_and_devices(self, machine):
+        prober = SysSnapshotProber(machine._sysSnapshot)
         for k, data in self._products["components"].items():
             if "prober" not in data:
                 continue
             model, block = k
-            exprObj = Expression(data["prober"])
-            valueProvider = self._ValueProvider(machine._sysSnapshot)
-            while True:
-                if exprObj.evaluate(exprObj, valueProvider):
-                    machine.add_component(self.component_get(model, block))
-                else:
-                    valueProvider.next()
+            prober.add_expression(data["prober"], lambda: machine.add_component(self.component_get(model, block)))
+        prober.evaluate()
 
+        prober = SysSnapshotProber(machine._sysSnapshot)
         for k, data in self._products["devices"].items():
             if "prober" not in data:
                 continue
             model, block = k
-            exprObj = Expression(data["prober"])
-            valueProvider = self._ValueProvider(machine._sysSnapshot)
-            while True:
-                if exprObj.evaluate(exprObj, valueProvider):
-                    machine.add_device(self.device_get(model, block))
-                else:
-                    valueProvider.next()
+            prober.add_expression(data["prober"], lambda: machine.add_device(self.device_get(model, block)))
+        prober.evaluate()
 
 
 class VendorUtil:

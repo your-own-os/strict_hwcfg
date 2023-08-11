@@ -154,20 +154,12 @@ class MachineId:
 
 class Expression:
 
-    class ValueProvider(abc.ABC):
-
-        @abc.abstractmethod
-        def get_variables(self):
-            pass
-
     def __init__(self, expr):
         self._expr = expr
 
-    def evaluate(self, value_provider):
-        assert isinstance(value_provider, self.ValueProvider)
-
+    def evaluate(self, variables):
         nonExistVarNames = []
-        for varName, value in value_provider.get_variables():
+        for varName, value in variables:
             if value is None:
                 nonExistVarNames.append(varName)
             else:

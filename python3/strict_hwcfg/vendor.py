@@ -25,6 +25,7 @@ import os
 import abc
 import json
 import functools
+from .util import Expression
 from .const import ComponentType, DeviceType
 from .handy import Handy
 from .machine import Component, Device, DumbComponent, DumbDevice
@@ -95,6 +96,22 @@ class VendorPlugin:
 
 
 class VendorPluginType1(VendorPlugin):
+
+    class _ValueProvider(Expression.ValueProvider):
+
+        def __init__(self, sysSnapshot):
+            self._sysSnapshot = sysSnapshot
+
+            self._cpuCoreIndex = None
+            self._udevDevIndex = None
+            self._bluetoothDevIndex = None
+
+        def get_code_line_list(self):
+            if self._cpuCoreIndex is 
+
+
+        def next(self):
+            assert False
 
     def __init__(self, vendor_dir, indexDict):
         self._dir = vendor_dir
@@ -189,18 +206,28 @@ class VendorPluginType1(VendorPlugin):
 
     def supplement_components_and_devices(self, machine):
         for k, data in self._products["components"].items():
-            model, block = k
             if "prober" not in data:
                 continue
-            if Matcher.eval(data["prober"]):
-                machine.add_component(self.component_get(model, block))
+            model, block = k
+            exprObj = Expression(data["prober"])
+            valueProvider = self._ValueProvider(machine._sysSnapshot)
+            while True:
+                if exprObj.evaluate(exprObj, valueProvider):
+                    machine.add_component(self.component_get(model, block))
+                else:
+                    valueProvider.next()
 
         for k, data in self._products["devices"].items():
-            model, block = k
             if "prober" not in data:
                 continue
-            if Matcher.eval(data["prober"]):
-                machine.add_device(self.device_get(model, block))
+            model, block = k
+            exprObj = Expression(data["prober"])
+            valueProvider = self._ValueProvider(machine._sysSnapshot)
+            while True:
+                if exprObj.evaluate(exprObj, valueProvider):
+                    machine.add_device(self.device_get(model, block))
+                else:
+                    valueProvider.next()
 
 
 class VendorUtil:

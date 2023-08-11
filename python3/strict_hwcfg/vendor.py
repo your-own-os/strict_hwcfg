@@ -112,13 +112,19 @@ class VendorPluginType1(VendorPlugin):
             if self._stage == 0:
                 return [
                     ("cpuCore", self._sysSnapshot.get_all_cpu_cores()[self._cpuCoreIndex]),
+                    ("udevDev", None),
+                    ("bluetoothDev", None),
                 ]
             elif self._stage == 1:
                 return [
+                    ("cpuCore", None),
                     ("udevDev", self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex].udevDev),
+                    ("bluetoothDev", None),
                 ]
             elif self._stage == 2:
                 return [
+                    ("cpuCore", None),
+                    ("udevDev", None),
                     ("bluetoothDev", self._sysSnapshot.get_all_bluetooth_devices()[self._udevBluetoothIndex]),
                 ]
             else:

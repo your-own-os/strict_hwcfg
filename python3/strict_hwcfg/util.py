@@ -166,9 +166,20 @@ class Expression:
     def evaluate(self, value_provider):
         assert isinstance(value_provider, self.ValueProvider)
 
+        nonExistVarNames = []
         for varName, value in value_provider.get_variables():
-            exec("%s = value" % (varName))
-        return eval(self._expr)
+            if value is None:
+                nonExistVarNames.append(varName)
+            else:
+                exec("%s = value" % (varName))
+
+        try:
+            return eval(self._expr)
+        except NameError as e:
+            m = re.fullmatch("name '(.*)' is not defined")
+            if m is not None and m.group(1) in nonExistVarNames:
+                return False
+            raise
 
 
 # class Expression:

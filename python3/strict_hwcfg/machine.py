@@ -1044,10 +1044,10 @@ class DumbDevice(Device):
 
 class ParentManagedDevice(Device):
 
-    def __init__(self, *kargs, device_id=None, offline_reason=OfflineReason.UNKNOWN):
+    def __init__(self, *kargs, real_device_id=None, real_offline_reason=OfflineReason.UNKNOWN):
         super().__init__(*kargs)
-        self._idFromParent = device_id
-        self._offlineReasonFromParent = offline_reason
+        self._idFromParent = real_device_id
+        self._offlineReasonFromParent = real_offline_reason
 
     def set_real_id(self, device_id):
         self._idFromParent = device_id

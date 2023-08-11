@@ -69,7 +69,7 @@ class TheComponent(Component):
 class Microphone(ParentManagedDevice):
 
     def __init__(self, *kargs):
-        super().__init__(*kargs, offline_reason=OfflineReason.DISABLED_BY_USERSPACE_CONFIG)
+        super().__init__(*kargs, real_offline_reason=OfflineReason.DISABLED_BY_USERSPACE_CONFIG)
 
 
 class TouchKey(ParentManagedDevice):

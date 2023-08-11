@@ -131,13 +131,6 @@ class OfflineReason(enum.Enum):
     POWER_OFF = "power_off"
     REMOVED = "removed"
 
-    @staticmethod
-    def evaluate(value, upstream_value):
-        if upstream_value == OfflineReason.UNKNOWN:
-            return value
-        else:
-            return upstream_value
-
 
 class KernelConfigType(enum.Enum):
     ENABLE = enum.auto()

@@ -74,3 +74,5 @@ strict_hwcfg：
         return self._i.apply_oem_repair(model, block, serial_number)
 
 
+
+# 如果要写作python表达式格式之外的表达式，参考：https://github.com/axiacore/py-expression-eval

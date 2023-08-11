@@ -157,7 +157,7 @@ class Expression:
     class ValueProvider(abc.ABC):
 
         @abc.abstractmethod
-        def get_code_line_list(self):
+        def get_variables(self):
             pass
 
     def __init__(self, expr):
@@ -166,8 +166,8 @@ class Expression:
     def evaluate(self, value_provider):
         assert isinstance(value_provider, self.ValueProvider)
 
-        for line in value_provider.get_code_line_list():
-            exec(line)
+        for varName, value in value_provider.get_variables():
+            exec("%s = value" % (varName))
         return eval(self._expr)
 
 

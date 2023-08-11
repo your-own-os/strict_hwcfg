@@ -102,16 +102,91 @@ class VendorPluginType1(VendorPlugin):
         def __init__(self, sysSnapshot):
             self._sysSnapshot = sysSnapshot
 
+            self._stage = 0
             self._cpuCoreIndex = None
             self._udevDevIndex = None
             self._bluetoothDevIndex = None
+            self.next()
 
-        def get_code_line_list(self):
-            if self._cpuCoreIndex is 
-
+        def get_variables(self):
+            if self._stage == 0:
+                return [
+                    ("cpuCore", self._sysSnapshot.get_all_cpu_cores()[self._cpuCoreIndex]),
+                ]
+            elif self._stage == 1:
+                return [
+                    ("udevDev", self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex]),
+                ]
+            elif self._stage == 2:
+                return [
+                    ("bluetoothDev", self._sysSnapshot.get_all_bluetooth_devices()[self._udevBluetoothIndex]),
+                ]
+            else:
+                assert False
 
         def next(self):
-            assert False
+            while True:
+                if self._stage == 0:
+                    if self._cpuCoreIndex is None:
+                        if len(self._sysSnapshot.get_all_cpu_cores()) > 0:
+                            self._cpuCoreIndex = 0
+                            return
+                        else:
+                            self._stage += 1
+                            continue
+                    else:
+                        if len(self._sysSnapshot.get_all_cpu_cores()) > self._cpuCoreIndex + 1:
+                            self._cpuCoreIndex += 1
+                            return
+                        else:
+                            self._cpuCoreIndex = None
+                            self._stage += 1
+                            continue
+
+                if self._stage == 1:
+                    if self._udevDevIndex is None:
+                        if len(self._sysSnapshot.get_all_udev_devices()) > 0:
+                            self._udevDevIndex = 0
+                            return
+                        else:
+                            self._stage += 1
+                            continue
+                    else:
+                        if len(self._sysSnapshot.get_all_udev_devices()) > self._udevDevIndex + 1:
+                            self._udevDevIndex += 1
+                            if not self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex].used:
+                                return
+                            else:
+                                continue
+                        else:
+                            self._udevDevIndex = None
+                            self._stage += 1
+                            continue
+
+                if self._stage == 2:
+                    if self._bluetoothDevIndex is None:
+                        if len(self._sysSnapshot.get_all_bluetooth_devices()) > 0:
+                            self._bluetoothDevIndex = 0
+                            return
+                        else:
+                            self._stage += 1
+                            continue
+                    else:
+                        if len(self._sysSnapshot.get_all_bluetooth_devices()) > self._bluetoothDevIndex + 1:
+                            self._bluetoothDevIndex += 1
+                            if not self._sysSnapshot.get_all_bluetooth_devices()[self._bluetoothDevIndex].used:
+                                return
+                            else:
+                                continue
+                        else:
+                            self._bluetoothDevIndex = None
+                            self._stage += 1
+                            continue
+
+                assert False
+
+        def eof(self):
+            return self._stage > 2
 
     def __init__(self, vendor_dir, indexDict):
         self._dir = vendor_dir

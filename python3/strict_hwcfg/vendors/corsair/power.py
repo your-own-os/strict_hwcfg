@@ -44,7 +44,7 @@ class TheComponent(Component):
 
         assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
 
-        for d in sysSnapshot.get_all_sub_udev_devices(dev):
+        for d in sysSnapshot.get_sub_udev_devices(dev):
             if d.udevDev["SUBSYSTEM"] == "hwmon":
                 self._myDevices[0]._udevDev = d.udevDev
                 self._myDevices[0].set_real_offline_reason(None)

@@ -120,8 +120,11 @@ class SysSnapshot:
         else:
             return self._kernelCmdlineParsed
 
-    def get_cpu_cores(self):
+    def get_all_cpu_cores(self):
         return self._cpuCores
+
+    def get_all_udev_devices(self):
+        return self._udevDevices
 
     def get_first_udev_device(self, filter_functions):
         for dev in self._udevDevices:
@@ -148,7 +151,7 @@ class SysSnapshot:
             dev.used = True
         return ret
 
-    def get_all_sub_udev_devices(self, dev):
+    def get_sub_udev_devices(self, dev):
         ret = []
         for d in self._udevDevices:
             if not d.udevDev["DEVPATH"].startswith(dev.udevDev["DEVPATH"] + "/"):
@@ -157,15 +160,15 @@ class SysSnapshot:
             ret.append(d)
         return ret
 
-    def use_all_sub_udev_devices(self, d):
-        ret = self.get_all_sub_udev_devices(d)
+    def use_sub_udev_devices(self, d):
+        ret = self.get_sub_udev_devices(d)
         for d in ret:
             d.used = True
         return ret
 
     def get_udev_device_tree(self, dev):
         assert not dev.used
-        return [dev] + self.get_all_sub_udev_devices(dev)
+        return [dev] + self.get_sub_udev_devices(dev)
 
     def use_udev_device_tree(self, dev):
         ret = self.get_udev_device_tree(dev)
@@ -199,6 +202,9 @@ class SysSnapshot:
         ret = self.get_udev_device_by_devpath(devpath)
         ret.used = True
         return ret
+
+    def get_all_bluetooth_devices(self):
+        return self._bluetoothDevices
 
     def get_first_bluetooth_device(self, filter_functions):
         for dev in self._bluetoothDevices:

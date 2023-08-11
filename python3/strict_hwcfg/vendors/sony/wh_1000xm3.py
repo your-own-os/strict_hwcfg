@@ -38,14 +38,14 @@ class TheComponent(Component):
 
         sysSnapshot = self.__getMachine()._sysSnapshot
         dev = sysSnapshot.use_first_bluetooth_device([
-                   lambda x: x.name == 'WH-1000XM3',
-                   lambda x: Util.compareAndNoneForAll("bluetooth-" + x.macAddress, componentId),
+                   lambda x: x.properties['Name'] == 'WH-1000XM3',
+                   lambda x: Util.compareAndNoneForAll("bluetooth-" + x.mac_address, componentId),
                ])
         if dev is None:
             # offline
             return (False, self._myDevices, componentId, defaultOfflineReason)
 
-        componentId = "bluetooth-" + dev.macAddress
+        componentId = "bluetooth-" + dev.mac_address
 
         while True:
             dev = sysSnapshot.use_first_udev_device([

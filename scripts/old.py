@@ -16,6 +16,15 @@
     #     pass
 
 
+
+
+        if os.path.exists("/usr/bin/bluetoothctl"):
+            for line in subprocess.check_output(["bluetoothctl", "devices"], universal_newlines=True).split("\n"):
+                m = re.fullmatch(r"Device (.*) (\S+)", line)
+                if m is not None:
+                    self._bluetoothDevices.append(self.BluetoothDevice(m.group(2), m.group(1)))
+
+
     def get_kernel_config(self, operation):
         assert self.__ready()
         assert not self.is_dumb()

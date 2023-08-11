@@ -23,6 +23,7 @@
 
 import os
 import re
+import dbus
 import pyudev
 import pathlib
 import subprocess
@@ -63,9 +64,11 @@ class SysSnapshot:
             self.used = False
 
     class BluetoothDevice:
-        def __init__(self, name, mac_address):
-            self.name = name
+        def __init__(self, mac_address, connected, properties, profiles):
             self.mac_address = mac_address
+            self.is_connected = connected
+            self.properties = properties
+            self.profiles = profiles
             self.used = False
 
     def __init__(self):
@@ -105,11 +108,19 @@ class SysSnapshot:
 
         # data
         self._bluetoothDevices = []
-        if os.path.exists("/usr/bin/bluetoothctl"):
-            for line in subprocess.check_output(["bluetoothctl", "devices"], universal_newlines=True).split("\n"):
-                m = re.fullmatch(r"Device (.*) (\S+)", line)
-                if m is not None:
-                    self._bluetoothDevices.append(self.BluetoothDevice(m.group(2), m.group(1)))
+        if True:
+            bus = dbus.SystemBus()
+            manager = dbus.Interface(bus.get_object('org.bluez', '/'), 'org.freedesktop.DBus.ObjectManager')
+            for dev_path, dev_props in manager.GetManagedObjects().items():
+                if 'org.bluez.Device1' not in dev_props.keys():
+                    continue
+                properties = dev_props['org.bluez.Device1']
+                profiles = None
+                if properties['Connected']:
+                    device = dbus.Interface(bus.get_object('org.bluez', dev_path), 'org.bluez.Device1')
+                    profiles = device.ListAssignedNumbers()
+                obj = self.BluetoothDevice(properties['Address'], properties['Connected'], properties, profiles)
+                self._bluetoothDevices.append(obj)
 
     def get_kernel_config(self):
         return self._kernelConfig

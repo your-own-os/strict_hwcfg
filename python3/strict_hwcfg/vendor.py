@@ -115,7 +115,7 @@ class VendorPluginType1(VendorPlugin):
                 ]
             elif self._stage == 1:
                 return [
-                    ("udevDev", self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex]),
+                    ("udevDev", self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex].udevDev),
                 ]
             elif self._stage == 2:
                 return [

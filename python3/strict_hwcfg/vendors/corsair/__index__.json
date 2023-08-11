@@ -8,7 +8,7 @@
                 "model_name": "HX1200i",
                 "component_type": "power",
                 "module": "power",
-                "prober": "udev{ID_VENDOR_FROM_DATABASE}=='Corsair' and udev{ID_MODEL_FROM_DATABASE} == 'HX1200i Power Supply'"
+                "prober": "udevDev['ID_VENDOR_FROM_DATABASE'] == 'Corsair' and udevDev['ID_MODEL_FROM_DATABASE'] == 'HX1200i Power Supply'"
             }
         }
     }

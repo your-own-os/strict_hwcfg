@@ -8,7 +8,7 @@
                 "model_name": "WKB-3150UB",
                 "component_type": "keyboard",
                 "module": "wkb_3150ub",
-                "prober": "udev{env{HID_NAME}}=='MOSART Semi. 2.4G Keyboard Mouse'",
+                "prober": "udevDev['HID_NAME'] == 'MOSART Semi. 2.4G Keyboard Mouse'",
             }
         }
     }

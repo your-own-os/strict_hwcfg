@@ -8,7 +8,7 @@
                 "model_name": "HC550",
                 "component_type": "harddisk",
                 "module": "harddisk",
-                "prober": "udev_env{ID_MODEL} == 'WDC_WUH721816ALE6L4'"
+                "prober": "udevDev['ID_MODEL'] == 'WDC_WUH721816ALE6L4'"
             }
         }
     }

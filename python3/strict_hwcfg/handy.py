@@ -126,18 +126,6 @@ class SysSnapshot:
     def get_all_udev_devices(self):
         return self._udevDevices
 
-    def get_first_udev_device(self, filter_functions):
-        for dev in self._udevDevices:
-            if not dev.used and self._filtered(dev, filter_functions):
-                return dev
-        return None
-
-    def use_first_udev_device(self, filter_functions):
-        dev = self.get_first_udev_device(filter_functions)
-        if dev is not None:
-            dev.used = True
-        return dev
-
     def get_udev_devices(self, filter_functions):
         ret = []
         for dev in self._udevDevices:
@@ -150,6 +138,18 @@ class SysSnapshot:
         for dev in ret:
             dev.used = True
         return ret
+
+    def get_first_udev_device(self, filter_functions):
+        for dev in self._udevDevices:
+            if not dev.used and self._filtered(dev, filter_functions):
+                return dev
+        return None
+
+    def use_first_udev_device(self, filter_functions):
+        dev = self.get_first_udev_device(filter_functions)
+        if dev is not None:
+            dev.used = True
+        return dev
 
     def get_sub_udev_devices(self, dev):
         ret = []
@@ -205,6 +205,19 @@ class SysSnapshot:
 
     def get_all_bluetooth_devices(self):
         return self._bluetoothDevices
+
+    def get_bluetooth_devices(self, filter_functions):
+        ret = []
+        for dev in self._bluetoothDevices:
+            if not dev.used and self._filtered(dev, filter_functions):
+                ret.append(dev)
+        return ret
+
+    def use_bluetooth_devices(self, filter_functions):
+        ret = self.get_bluetooth_devices(filter_functions)
+        for dev in ret:
+            dev.used = True
+        return ret
 
     def get_first_bluetooth_device(self, filter_functions):
         for dev in self._bluetoothDevices:

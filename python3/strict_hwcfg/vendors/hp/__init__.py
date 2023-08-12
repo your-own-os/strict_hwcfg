@@ -21,73 +21,73 @@
 # THE SOFTWARE.
 
 
-from .common import Util
-from .core import Machine
-from .handy import VendorPlugin
+# from .common import Util
+# from .core import Machine
+# from .handy import VendorPlugin
 
 
-class VendorPluginImpl(VendorPlugin):
+# class VendorPluginImpl(VendorPlugin):
 
-    def get_id(self):
-        return "hp"
+#     def get_id(self):
+#         return "hp"
 
-    def get_name(self):
-        return "hp"              # FIXME
+#     def get_name(self):
+#         return "hp"              # FIXME
 
-    def get_all_products(self):
-        return []
+#     def get_all_products(self):
+#         return []
 
-    def machine_detect(self):
-        manu = Util.dmiDecodeWithCache("system-manufacturer")
-        if manu not in ["Hewlett-Packard", "HP"]:
-            return None
+#     def machine_detect(self):
+#         manu = Util.dmiDecodeWithCache("system-manufacturer")
+#         if manu not in ["Hewlett-Packard", "HP"]:
+#             return None
 
-        model = Util.dmiDecodeWithCache("system-product-name")
-        model = self._convert_model_name(model)
+#         model = Util.dmiDecodeWithCache("system-product-name")
+#         model = self._convert_model_name(model)
 
-        sn = Util.dmiDecodeWithCache("system-serial-number")
+#         sn = Util.dmiDecodeWithCache("system-serial-number")
 
-        return (model, None, sn)
+#         return (model, None, sn)
 
-    def machine_get_type(self, model, block):
-        assert block is None
+#     def machine_get_type(self, model, block):
+#         assert block is None
 
-        if model == "EliteBook 820 G1":
-            return Machine.TYPE_LAPTOP
-        if model == "EliteBook 820 G3":
-            return Machine.TYPE_LAPTOP
-        if model == "EliteBook 840 G1":
-            return Machine.TYPE_LAPTOP
-        if model == "EliteBook 840 G3":
-            return Machine.TYPE_LAPTOP
-        if model == "EliteBook 850 G1":
-            return Machine.TYPE_LAPTOP
-        assert False
+#         if model == "EliteBook 820 G1":
+#             return Machine.TYPE_LAPTOP
+#         if model == "EliteBook 820 G3":
+#             return Machine.TYPE_LAPTOP
+#         if model == "EliteBook 840 G1":
+#             return Machine.TYPE_LAPTOP
+#         if model == "EliteBook 840 G3":
+#             return Machine.TYPE_LAPTOP
+#         if model == "EliteBook 850 G1":
+#             return Machine.TYPE_LAPTOP
+#         assert False
 
-    def machine_get_spec(self, model, block):
-        assert block is None
+#     def machine_get_spec(self, model, block):
+#         assert block is None
 
-    def component_detect(self, dev_path):
-        return None
+#     def component_detect(self, dev_path):
+#         return None
 
-    def component_get_type(self, model, block):
-        assert False
+#     def component_get_type(self, model, block):
+#         assert False
 
-    def component_get_spec(self, model, block):
-        assert False
+#     def component_get_spec(self, model, block):
+#         assert False
 
-    def _convert_model_name(self, model):
-        if model == "HP EliteBook 820 G1":
-            return model.replace("HP ", "")
-        if model == "HP EliteBook 820 G3":
-            return model.replace("HP ", "")
-        if model == "HP EliteBook 840 G1":
-            return model.replace("HP ", "")
-        if model == "HP EliteBook 840 G3":
-            return model.replace("HP ", "")
-        if model == "HP EliteBook 850 G1":
-            return model.replace("HP ", "")
-        assert False
+#     def _convert_model_name(self, model):
+#         if model == "HP EliteBook 820 G1":
+#             return model.replace("HP ", "")
+#         if model == "HP EliteBook 820 G3":
+#             return model.replace("HP ", "")
+#         if model == "HP EliteBook 840 G1":
+#             return model.replace("HP ", "")
+#         if model == "HP EliteBook 840 G3":
+#             return model.replace("HP ", "")
+#         if model == "HP EliteBook 850 G1":
+#             return model.replace("HP ", "")
+#         assert False
 
 
 # def _hwSpec(self):

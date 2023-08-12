@@ -30,14 +30,14 @@ def usage():
     print('Usage:')
     print('   strict_hwcfg list-components')
     print('   strict_hwcfg list-devices')
-    print('   strict_hwcfg list-component-devices component-index')
-    print('   strict_hwcfg add-dumb-component [--id component-id] [--vendor component-vendor] [--model component-model] [--type component-type]')
-    print('   strict_hwcfg add-dumb-device [--id device-id] [--vendor device-vendor] [--model device-model] [--type device-type]')
-    print('   strict_hwcfg set-component component-index [--name=NAME] [--is-peripheral=true|false]')
-    print('   strict_hwcfg set-device device-index [--name=NAME]')
-    print('   strict_hwcfg set-component-device component-index [device-index] [--name=NAME]')
-    print('   strict_hwcfg del-dumb-component component-index')
-    print('   strict_hwcfg del-dumb-device device-index')
+    print('   strict_hwcfg list-component-devices INDEX')
+    print('   strict_hwcfg add-dumb-component [--id component-id] [--vendor VENDOR] [--model MODEL] [--type TYPE] [--name=NAME] [--is-peripheral=true|false]')
+    print('   strict_hwcfg add-dumb-device [--id device-id] [--vendor VENDOR] [--model MODEL] [--type TYPE] [--name=NAME] [--is-peripheral=true|false]')
+    print('   strict_hwcfg set-component INDEX [--name=NAME] [--is-peripheral=true|false]')
+    print('   strict_hwcfg set-device INDEX [--name=NAME]')
+    print('   strict_hwcfg set-component-device INDEX [--name=NAME]')
+    print('   strict_hwcfg del-component INDEX')
+    print('   strict_hwcfg del-device INDEX')
     print('   strict_hwcfg check')
     print('')
 
@@ -115,11 +115,15 @@ def doSetComponentDevice():
     assert False
 
 
-def doDelDumbComponent():
+def doDelComponent():
     assert False
 
 
-def doDelDumbDevice():
+def doDelDevice():
+    assert False
+
+
+def doCheck():
     assert False
 
 
@@ -153,9 +157,9 @@ if __name__ == '__main__':
     elif op == "set-component-device":
         doSetComponentDevice()
     elif op == "del-dumb-component":
-        doDelDumbComponent()
+        doDelComponent()
     elif op == "del-dumb-device":
-        doDelDumbDevice()
+        doDelDevice()
     elif op == "check":
         doCheck()
     else:

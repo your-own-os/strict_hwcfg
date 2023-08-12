@@ -190,7 +190,7 @@ class VendorPluginType1(VendorPlugin):
             if "prober" not in data:
                 continue
             model, block = k
-            prober.add_expression(data["prober"], lambda: machine.add_component(self.component_get(model, block)))
+            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(self.component_get(m, b)))
         prober.evaluate()
 
         prober = SysSnapshotProber(machine._sysSnapshot)
@@ -198,5 +198,5 @@ class VendorPluginType1(VendorPlugin):
             if "prober" not in data:
                 continue
             model, block = k
-            prober.add_expression(data["prober"], lambda: machine.add_device(self.device_get(model, block)))
+            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_device(self.device_get(m, b)))
         prober.evaluate()

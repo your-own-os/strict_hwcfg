@@ -438,29 +438,27 @@ class SysSnapshotProber:
                 else:
                     self._cpuCoreIndex = None
                     self._stage += 1
-                    continue
+                continue
 
             if self._stage == 1:
                 if len(self._sysSnapshot.get_all_udev_devices()) > self._udevDevIndex + 1:
                     self._udevDevIndex += 1
-                    if self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex].used:
-                        continue
-                    return
+                    if not self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex].used:
+                        return
                 else:
                     self._udevDevIndex = None
                     self._stage += 1
-                    continue
+                continue
 
             if self._stage == 2:
                 if len(self._sysSnapshot.get_all_bluetooth_devices()) > self._bluetoothDevIndex + 1:
                     self._bluetoothDevIndex += 1
                     if not self._sysSnapshot.get_all_bluetooth_devices()[self._bluetoothDevIndex].used:
-                        continue
-                    return
+                        return
                 else:
                     self._bluetoothDevIndex = None
                     self._stage += 1
-                    continue
+                continue
 
             assert False
 

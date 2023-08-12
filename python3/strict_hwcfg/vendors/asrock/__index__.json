@@ -1,4 +1,5 @@
 {
     "vendor_id": "asrock",
-    "vendor_name": "Asrock"
+    "vendor_name": "Asrock",
+    "vendor_type": "type1"
 }

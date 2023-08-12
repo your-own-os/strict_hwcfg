@@ -1,4 +1,5 @@
 {
     "vendor_id": "aliyun",
-    "vendor_name": "Aliyun"
+    "vendor_name": "Aliyun",
+    "vendor_type": "type1"
 }

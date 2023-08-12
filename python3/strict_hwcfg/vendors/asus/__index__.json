@@ -1,4 +1,5 @@
 {
     "vendor_id": "asus",
-    "vendor_name": "ASUS"
+    "vendor_name": "ASUS",
+    "vendor_type": "type1"
 }

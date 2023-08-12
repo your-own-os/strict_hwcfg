@@ -512,6 +512,9 @@ class Machine:
 class Component(abc.ABC):
 
     def __init__(self, vendorPluginObj, model, block, componentType):
+        # parent machine
+        self._parent = None
+
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this component"
         self._vendorObj = vendorPluginObj
@@ -563,8 +566,10 @@ class Component(abc.ABC):
         self._realId = None
         self._realOfflineReason = None
 
-        # parent machine
-        self._parent = None
+    @property
+    def parent(self):
+        assert self._parent is not None
+        return self._parent
 
     def get_vendor(self):
         return self._vendorObj.get_id()
@@ -817,6 +822,9 @@ class Component(abc.ABC):
 class Device(abc.ABC):
 
     def __init__(self, vendorPluginObj, model, block, deviceType):
+        # parent machine or parent component
+        self._parent = None
+
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this device"
         self._vendorObj = vendorPluginObj
@@ -855,8 +863,10 @@ class Device(abc.ABC):
         self._realId = None
         self._realOfflineReason = None
 
-        # parent machine or parent component
-        self._parent = None
+    @property
+    def parent(self):
+        assert self._parent is not None
+        return self._parent
 
     def get_vendor(self):
         return self._vendorObj.get_id()
@@ -1356,7 +1366,7 @@ class MachineUtil:
         return cls._hasDuplicateX(obj,
                                   lambda m: (None, None),
                                   lambda c: (c.get_component_type(), c.get_id()),
-                                  lambda d: (d.get_device_type(), d.get_id()),
+                                  lambda d: (d._parent, d.get_device_type(), d.get_id()),
                                   lambda x: x[1] is not None)
 
     @classmethod

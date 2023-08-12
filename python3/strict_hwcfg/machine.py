@@ -56,11 +56,12 @@ class Machine:
                 else:
                     # use machine_detect() to get vendor and model
                     for vendorName in Handy.getVendorNames():
-                        vendorPluginObj = Handy.getVendorModule(vendorName)
-                        ret = vendorPluginObj.machine_detect()
+                        vModule = Handy.getVendorModule(vendorName)
+                        ret = vModule.machine_detect()
                         if ret is not None:
                             mObj.set_manufacture_info(ret[0], ret[1], None, via_config_file=False, pre_ready_call=True)
                             mObj.set_serial(ret[2], pre_ready_call=True)
+                            vendorPluginObj = vModule
                             break
 
             if vendorPluginObj is not None:

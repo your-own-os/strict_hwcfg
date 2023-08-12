@@ -45,7 +45,7 @@ class TheComponent(Component):
             # offline
             return (False, devices, componentId, defaultOfflineReason)
 
-        mainDevPath = Util.sysDevPathGetMain("sata-target", dev.udevDev["DEVPATH"])              # /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0/5:0:0:0/block/sda -> /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0
+        mainDevPath = Util.sysDevPathGetMain("sata-target", dev.udevDev["DEVPATH"])
 
         self.set_serial(dev.udevDev["ID_SERIAL"])
 

@@ -21,56 +21,56 @@
 # THE SOFTWARE.
 
 
-from .common import Util
-from .core import Machine
-from .handy import VendorPlugin
+# from ...util import Util
+# from ...machine import Machine
+# from .handy import VendorPlugin
 
 
-class VendorPluginImpl(VendorPlugin):
+# class VendorPluginImpl(VendorPlugin):
 
-    _MODELS = {
-        "ecs.t1.small": (
-            Machine.TYPE_HEADLESS,      # machine type
-        ),
-    }
+#     _MODELS = {
+#         "ecs.t1.small": (
+#             Machine.TYPE_HEADLESS,      # machine type
+#         ),
+#     }
 
-    def get_id(self):
-        return "aliyun"
+#     def get_id(self):
+#         return "aliyun"
 
-    def get_name(self):
-        return "aliyun"              # FIXME
+#     def get_name(self):
+#         return "aliyun"              # FIXME
 
-    def get_all_products(self):
-        return [(x, None) for x in self._MODELS.keys()]
+#     def get_all_products(self):
+#         return [(x, None) for x in self._MODELS.keys()]
 
-    def machine_detect(self):
-        manu = Util.dmiDecodeWithCache("system-manufacturer")
-        if manu != "Alibaba Cloud":
-            return None
-        assert Util.dmiDecodeWithCache("system-product-name") == "Alibaba Cloud ECS"
+#     def machine_detect(self):
+#         manu = Util.dmiDecodeWithCache("system-manufacturer")
+#         if manu != "Alibaba Cloud":
+#             return None
+#         assert Util.dmiDecodeWithCache("system-product-name") == "Alibaba Cloud ECS"
 
-        sn = Util.dmiDecodeWithCache("system-serial-number")
+#         sn = Util.dmiDecodeWithCache("system-serial-number")
 
-        model = Util.getMachineInfoWithCache("ALIYUN-HWNAME")
-        assert model in self._MODELS
+#         model = Util.getMachineInfoWithCache("ALIYUN-HWNAME")
+#         assert model in self._MODELS
 
-        return (model, None, sn)
+#         return (model, None, sn)
 
-    def machine_get_type(self, model, block):
-        assert block is None
-        return self._MODELS[model]
+#     def machine_get_type(self, model, block):
+#         assert block is None
+#         return self._MODELS[model]
 
-    def machine_get_spec(self, model, block):
-        assert block is None
+#     def machine_get_spec(self, model, block):
+#         assert block is None
 
-    def component_detect(self, dev_path):
-        return None
+#     def component_detect(self, dev_path):
+#         return None
 
-    def component_get_type(self, model, block):
-        assert False
+#     def component_get_type(self, model, block):
+#         assert False
 
-    def component_get_spec(self, model, block):
-        assert False
+#     def component_get_spec(self, model, block):
+#         assert False
 
 
 

@@ -24,8 +24,10 @@
 import os
 import re
 import dbus
+import json
 import pyudev
 import pathlib
+import functools
 import subprocess
 from .util import Expression
 from .const import MachineType
@@ -50,6 +52,40 @@ class Handy:
             if dataDict[key] != eval("componentOrDevice.get_%s()" % (key)):
                 return False
         return True
+
+    @functools.cache
+    @staticmethod
+    def getVendorNames():
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        vendorsDir = os.path.join(selfDir, "vendors")
+        ret = [x for x in os.listdir(vendorsDir) if not x.startswith("__")]
+        assert all([os.path.isdir(os.path.join(vendorsDir, x)) for x in ret])
+        ret.sort()
+        return ret
+
+    @functools.cache
+    @staticmethod
+    def getVendorModuleNames():
+        return ["vendors.%s" % (x) for x in Handy.getVendorNames()]
+
+    @staticmethod
+    def getVendorModule(vendorName):
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        vendorDir = os.path.join(selfDir, "vendors", vendorName)
+
+        indexDict = None
+        with open(os.path.join(vendorDir, "__index__.json")) as f:
+            indexDict = json.load(f)
+
+        if indexDict.get("vendor_type", None) == "type1":
+            from .vendor import VendorPluginType1
+            return VendorPluginType1(vendorDir, indexDict)
+        else:
+            try:
+                exec("from .vendors.%s import VendorPluginImpl" % (vendorName))
+                return eval("VendorPluginImpl()")
+            except ModuleNotFoundError:
+                assert False
 
 
 class SysSnapshot:

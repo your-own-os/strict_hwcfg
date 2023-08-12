@@ -129,8 +129,7 @@ class VendorPluginType1(VendorPlugin):
         return ret
 
     def machine_detect(self):
-        # FIXME
-        assert False
+        return None
 
     def component_get(self, model, block):
         dataDict = self._products["components"]

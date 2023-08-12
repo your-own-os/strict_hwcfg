@@ -60,6 +60,7 @@ class Machine:
                         ret = vendorPluginObj.machine_detect()
                         if ret is not None:
                             mObj.set_manufacture_info(ret[0], ret[1], None, via_config_file=False, pre_ready_call=True)
+                            mObj.set_serial(ret[2], pre_ready_call=True)
                             break
 
             if vendorPluginObj is not None:

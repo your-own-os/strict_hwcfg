@@ -129,6 +129,7 @@ class VendorPluginType1(VendorPlugin):
         return ret
 
     def machine_detect(self):
+        # FIXME
         return None
 
     def component_get(self, model, block):

@@ -64,7 +64,7 @@ class Machine:
                             break
 
             if vendorPluginObj is not None:
-                vendorPluginObj.fill_machine(mObj)
+                vendorPluginObj.fill_machine(mObj, model, None)
 
         # supplement components and devices
         for vendorName in Handy.getVendorNames():

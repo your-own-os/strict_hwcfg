@@ -453,7 +453,7 @@ class SysSnapshotProber:
             return [
                 ("cpuCore", None),
                 ("udevDev", None),
-                ("bluetoothDev", self._sysSnapshot.get_all_bluetooth_devices()[self._udevBluetoothIndex]),
+                ("bluetoothDev", self._sysSnapshot.get_all_bluetooth_devices()[self._bluetoothDevIndex]),
             ]
         else:
             assert False

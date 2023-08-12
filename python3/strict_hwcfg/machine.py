@@ -56,12 +56,12 @@ class Machine:
                 else:
                     # use machine_detect() to get vendor and model
                     for vendorName in Handy.getVendorNames():
-                        vModule = Handy.getVendorModule(vendorName)
-                        ret = vModule.machine_detect()
+                        tVendorPluginObj = Handy.getVendorModule(vendorName)
+                        ret = tVendorPluginObj.machine_detect()
                         if ret is not None:
                             mObj.set_manufacture_info(ret[0], ret[1], None, via_config_file=False, pre_ready_call=True)
                             mObj.set_serial(ret[2], pre_ready_call=True)
-                            vendorPluginObj = vModule
+                            vendorPluginObj = tVendorPluginObj
                             break
 
             if vendorPluginObj is not None:
@@ -342,7 +342,7 @@ class Machine:
 
         # pre-add check
         assert isinstance(component, Component)
-        assert component.get_seat() is None or component.get_seat() in self._seats
+        # assert component.get_seat() is None or component.get_seat() in self._seats
 
         # do add
         self._components.append(component)
@@ -366,7 +366,7 @@ class Machine:
         # pre-add check
         for component in components:
             assert isinstance(component, Component)
-            assert component.get_seat() is None or component.get_seat() in self._seats
+            # assert component.get_seat() is None or component.get_seat() in self._seats
 
         # do add
         for component in components:

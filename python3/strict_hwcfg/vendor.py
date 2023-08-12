@@ -153,8 +153,7 @@ class VendorPluginType1(VendorPlugin):
         else:
             componentClass = DumbComponent
 
-        ret = componentClass(self, model, block, componentType)
-        return ret
+        return componentClass(self, model, block, componentType)
 
     def device_get(self, model, block):
         dataDict = self._products["devices"]
@@ -171,14 +170,13 @@ class VendorPluginType1(VendorPlugin):
             try:
                 pythonModule = data["module"]
                 exec("from .vendors.%s.%s import TheDevice" % (self._id, pythonModule))
-                componentClass = eval("TheDevice")
+                deviceClass = eval("TheDevice")
             except ModuleNotFoundError:
                 assert False
         else:
             deviceClass = DumbDevice
 
-        ret = deviceClass(self, model, block, deviceType)
-        return ret
+        return deviceClass(self, model, block, deviceType)
 
     def fill_machine(self, machine, model, block):
         # FIXME

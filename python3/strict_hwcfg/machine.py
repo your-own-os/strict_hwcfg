@@ -156,11 +156,11 @@ class Machine:
 
         ret = []
         for c in self._components:
+            assert not c.is_removed()
             if c.is_peripheral():
                 continue
             if not include_disabled and c.is_disabled():
                 continue
-            assert not c.is_removed()
             ret.append(c)
         return ret
 
@@ -179,12 +179,17 @@ class Machine:
 
         # FIXME: should be only peripheral connectors
         ret = []
-        for c in self.get_system_components(include_disabled=include_disabled):
-            for d in c.get_devices():
+        for c in self._components:
+            assert not c.is_removed()
+            if not include_disabled and c.is_disabled():
+                continue
+            for d in c._getDevices():
                 if not d.device_type.is_connector():
                     continue
                 ret.append(d)
-        for d in self.get_system_devices(include_disabled=include_disabled):
+        for d in self._devices:
+            if not include_disabled and c.is_disabled():
+                continue
             if not d.device_type.is_connector():
                 continue
             ret.append(d)
@@ -349,7 +354,7 @@ class Machine:
         self._components.append(component)
         component._parent = self
         component._callEvaluate()
-        for d in component.get_devices(include_disabled=True):
+        for d in component._getDevices():
             d._callEvaluate()
 
         # post-add check
@@ -376,7 +381,7 @@ class Machine:
             self._components.append(component)
             component._parent = self
             component._callEvaluate()
-            for d in component.get_devices(include_disabled=True):
+            for d in component._getDevices():
                 d._callEvaluate()
 
         # post-add check
@@ -603,10 +608,7 @@ class Component(abc.ABC):
     def get_devices(self, include_disabled=False):
         assert self._getMachine() is not None
 
-        if self._realDumb:
-            return []
-        else:
-            return [d for d in self._realDevices if include_disabled or not d.is_disabled()]
+        return [d for d in self._getDevices() if include_disabled or not d.is_disabled()]
 
     def get_id(self):
         assert self._getMachine() is not None
@@ -794,6 +796,12 @@ class Component(abc.ABC):
             return self._parent
         else:
             assert False
+
+    def _getDevices(self):
+        if self._realDumb:
+            return []
+        else:
+            return self._realDevices
 
     def _readyCheck(self, pre_ready_call):
         m = self._getMachine()
@@ -1191,7 +1199,7 @@ class ComponentDeviceConfigFile:
         isNew = True
         if True:
             keyFields = item.pop("key_fields")
-            for c in machine.get_components(include_disabled=True, include_removed=True):
+            for c in machine._components:
                 if Handy.compareComponentOrDeviceByKeyFields(keyFields, c, item):
                     c2 = c
                     isNew = False
@@ -1245,7 +1253,7 @@ class ComponentDeviceConfigFile:
         isNew = True
         if True:
             keyFields = item.pop("key_fields")
-            for d in machine.get_devices(include_disabled=True, include_removed=True):
+            for d in machine._devices:
                 if Handy.compareComponentOrDeviceByKeyFields(keyFields, d, item):
                     d2 = d
                     isNew = False
@@ -1289,7 +1297,7 @@ class ComponentDeviceConfigFile:
         buf = ""
 
         buf += "[component]\n"
-        for c in machine.get_components(include_disabled=True, include_removed=True):
+        for c in machine._components:
             item = dict()
             item["key_fields"] = c.get_key_fields()
             for kf in item["key_fields"]:
@@ -1306,7 +1314,7 @@ class ComponentDeviceConfigFile:
         buf += "\n"
 
         buf += "[device]\n"
-        for c in machine.get_components(include_disabled=True, include_removed=True):
+        for c in machine._devices:
             item = dict()
             item["key_fields"] = c.get_key_fields()
             for kf in item["key_fields"]:
@@ -1352,18 +1360,18 @@ class MachineUtil:
 
         def _getForMachine(obj):
             tlist = [machineFunc(obj)]
-            for c in obj.get_components(include_disabled=True, include_removed=True):
+            for c in obj._components:
                 tlist.append(componentFunc(c))
-                for d in c.get_devices(include_disabled=True):
+                for d in c._getDevices():
                     tlist.append(deviceFunc(d))
-            for d in obj.get_devices(include_disabled=True):
+            for d in obj._devices:
                 tlist.append(deviceFunc(d))
             return tlist
 
         def _getForComponent(obj):
             tlist = []
             tlist.append(componentFunc(obj))
-            for d in obj.get_devices(include_disabled=True):
+            for d in obj._devices:
                 tlist.append(deviceFunc(obj))
             return tlist
 

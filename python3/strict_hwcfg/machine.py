@@ -107,7 +107,7 @@ class Machine:
 
         # read:  self.get_id()
         # write: self.set_id(), self.generate_id()
-        self._machineId = None
+        self._id = None
 
         # read:  self.get_serial()
         # write: self.set_serial()
@@ -143,7 +143,7 @@ class Machine:
         return self._machineType
 
     def get_id(self):
-        return self._machineId
+        return self._id
 
     def get_serial(self):
         return self._serial
@@ -216,7 +216,7 @@ class Machine:
         if self._usingModifiedMachineType:
             MachineInfo.saveChassisTypeToConfig(self._machineType)
 
-        MachineId.saveMachineId(self._machineId)
+        MachineId.saveMachineId(self._id)
 
         if self._name is not None:
             MachineInfo.saveToMachineInfo({
@@ -283,27 +283,27 @@ class Machine:
         assert self.__readyCheck(pre_ready_call)
         assert MachineId.checkMachineId(machine_id)
 
-        if machine_id == self._machineId:
+        if machine_id == self._id:
             return
-        self._machineId = machine_id
+        self._id = machine_id
 
         # write config file
         if not pre_ready_call:
-            MachineId.saveMachineId(self._machineId)
+            MachineId.saveMachineId(self._id)
 
     def generate_id(self, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
         for i in range(0, 3):
             machine_id = MachineId.generateMachineId()
-            if machine_id != self._machineId:
+            if machine_id != self._id:
                 break
-        assert machine_id != self._machineId
-        self._machineId = machine_id
+        assert machine_id != self._id
+        self._id = machine_id
 
         # write config file
         if not pre_ready_call:
-            MachineId.saveMachineId(self._machineId)
+            MachineId.saveMachineId(self._id)
 
     def set_serial(self, serial, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -468,7 +468,7 @@ class Machine:
 
         errCb = error_callback if error_callback is not None else Util.doNothing
 
-        if self._machineId is None:
+        if self._id is None:
             if auto_fix:
                 self.generate_id()
             else:
@@ -547,7 +547,7 @@ class Component(abc.ABC):
         # write: self.set_dumb(), self.set_id(), self.set_default_offline_reason()
         #        Can do the above operation only when this component is NOT attached to machine
         self._bDumb = False
-        self._componentId = None
+        self._id = None
         self._defaultOfflineReason = OfflineReason.REMOVED
 
         # read:  self.is_dumb(), self.get_devices(), self.get_id(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
@@ -590,7 +590,7 @@ class Component(abc.ABC):
         return self._bDumb
 
     def has_set_id(self):
-        return self._componentId is not None
+        return self._id is not None
 
     def get_default_offline_reason(self):
         return self._defaultOfflineReason
@@ -697,7 +697,7 @@ class Component(abc.ABC):
             assert "block" not in self._keyFields
             assert "serial" not in self._keyFields
             assert "component_type" in self._keyFields
-        if self._componentId is None:
+        if self._id is None:
             assert "id" not in self._keyFields
         if self._serial is None:
             assert "serial" not in self._keyFields
@@ -749,8 +749,8 @@ class Component(abc.ABC):
         assert self.__getMachine() is None
 
         # do set
-        assert self._componentId is None
-        self._componentId = component_id
+        assert self._id is None
+        self._id = component_id
 
     def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
         assert pre_ready_call

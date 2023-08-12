@@ -146,8 +146,8 @@ class VendorPluginType1(VendorPlugin):
         if "module" in data:
             try:
                 pythonModule = data["module"]
-                exec("from . import vendors.%s.%s" % (self._id, pythonModule))
-                componentClass = eval("vendors.%s.%s.TheComponent" % (self._id, pythonModule))
+                exec("from .vendors.%s.%s import TheComponent" % (self._id, pythonModule))
+                componentClass = eval("TheComponent")
             except ModuleNotFoundError:
                 assert False
         else:
@@ -170,8 +170,8 @@ class VendorPluginType1(VendorPlugin):
         if "module" in data:
             try:
                 pythonModule = data["module"]
-                exec("from . import vendors.%s.%s" % (self._id, pythonModule))
-                deviceClass = eval("vendors.%s.%s.TheDevice" % (self._id, pythonModule))
+                exec("from .vendors.%s.%s import TheDevice" % (self._id, pythonModule))
+                componentClass = eval("TheDevice")
             except ModuleNotFoundError:
                 assert False
         else:

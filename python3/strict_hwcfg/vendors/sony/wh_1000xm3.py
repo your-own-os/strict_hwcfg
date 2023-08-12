@@ -36,7 +36,7 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
         ]
 
-        sysSnapshot = super().__getMachine()._sysSnapshot
+        sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.use_first_bluetooth_device([
                    lambda x: x.properties['Name'] == 'WH-1000XM3',
                    lambda x: Util.compareAndNoneForAll("bluetooth-" + x.mac_address, componentId),

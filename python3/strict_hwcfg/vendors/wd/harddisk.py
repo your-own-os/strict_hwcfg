@@ -35,7 +35,7 @@ class TheComponent(Component):
         devices = [
         ]
 
-        sysSnapshot = super().__getMachine()._sysSnapshot
+        sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
                     lambda x: x.udevDev["ID_MODEL"] == self._MODEL_MAP[self.get_model()],

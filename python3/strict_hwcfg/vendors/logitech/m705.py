@@ -34,7 +34,7 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3_0, None),
         ]
 
-        sysSnapshot = super().__getMachine()._sysSnapshot
+        sysSnapshot = self._getMachine()._sysSnapshot
         item = sysSnapshot.use_first_udev_device([
                     lambda x: x.udevDev["HID_NAME"] == 'Logitech M705',
                     lambda x: Util.compareWithNone(x.udevDev["HID_PHYS"], componentId),

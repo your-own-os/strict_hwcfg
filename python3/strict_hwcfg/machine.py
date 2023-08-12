@@ -342,10 +342,12 @@ class Machine:
 
         # pre-add check
         assert isinstance(component, Component)
+        assert component._parent is None
         # assert component.get_seat() is None or component.get_seat() in self._seats
 
         # do add
         self._components.append(component)
+        component._parent = self
         component._callEvaluate()
         for d in component.get_devices(include_disabled=True):
             d._callEvaluate()
@@ -366,11 +368,13 @@ class Machine:
         # pre-add check
         for component in components:
             assert isinstance(component, Component)
+            assert component._parent is None
             # assert component.get_seat() is None or component.get_seat() in self._seats
 
         # do add
         for component in components:
             self._components.append(component)
+            component._parent = self
             component._callEvaluate()
             for d in component.get_devices(include_disabled=True):
                 d._callEvaluate()
@@ -392,6 +396,7 @@ class Machine:
         assert component.is_dumb() or not component.is_online()               # only dumb or offline component can be removed
 
         # do remove
+        component._parent = None
         self._components.remove(component)
 
         # FIXME: how to identify which file should be write
@@ -403,9 +408,11 @@ class Machine:
 
         # pre-add check
         assert isinstance(device, Device)
+        assert device._parent is None
 
         # do add
         self._device.append(device)
+        device._parent = self
         device._callEvaluate()
 
         # post-add check
@@ -424,10 +431,12 @@ class Machine:
         # pre-add check
         for device in devices:
             assert isinstance(device, Device)
+            assert device._parent is None
 
         # do add
         for device in devices:
             self._device.append(device)
+            device._parent = self
             device._callEvaluate()
 
         # post-add check
@@ -447,6 +456,7 @@ class Machine:
         assert device.is_dumb() or not device.is_online()                     # only dumb or offline device can be removed
 
         # do remove
+        device._parent = None
         self._devices.remove(device)
 
         # FIXME: how to identify which file should be write
@@ -770,7 +780,9 @@ class Component(abc.ABC):
             assert self._realId is None
             assert self._realOfflineReason is None
         else:
-            assert self._realDevices is not None
+            for d in self._realDevices:
+                assert d._parent is None
+                d._parent = self
             if self._id is not None:
                 assert self._readId == self._id
             assert isinstance(self._realOfflineReason, OfflineReason)

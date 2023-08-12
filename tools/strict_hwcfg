@@ -30,14 +30,14 @@ def usage():
     print('Usage:')
     print('   strict_hwcfg list-components')
     print('   strict_hwcfg list-devices')
-    print('   strict_hwcfg list-component-devices [component-index]')
-    print('   strict_hwcfg add-dumb-component [--id component-id]')
-    print('   strict_hwcfg add-dumb-device [--id device-id]')
-    print('   strict_hwcfg set-component [component-index] [--name=NAME] [--is-peripheral=true|false]')
-    print('   strict_hwcfg set-device [device-index] [--name=NAME]')
-    print('   strict_hwcfg set-component-device [component-index] [device-index] [--name=NAME]')
-    print('   strict_hwcfg del-dumb-component [component-index]')
-    print('   strict_hwcfg del-dumb-device [device-index]')
+    print('   strict_hwcfg list-component-devices component-index')
+    print('   strict_hwcfg add-dumb-component [--id component-id] --type component-type')
+    print('   strict_hwcfg add-dumb-device [--id device-id] [--vendor device-vendor] [--model device-model] [--type device-type]')
+    print('   strict_hwcfg set-component component-index [--name=NAME] [--is-peripheral=true|false]')
+    print('   strict_hwcfg set-device device-index [--name=NAME]')
+    print('   strict_hwcfg set-component-device component-index [device-index] [--name=NAME]')
+    print('   strict_hwcfg del-dumb-component component-index')
+    print('   strict_hwcfg del-dumb-device device-index')
     print('   strict_hwcfg check')
     print('')
 
@@ -69,7 +69,22 @@ def doListComponents():
 
 
 def doListDevices():
-    assert False
+    machine = strict_hwcfg.Machine.get()
+
+    print("Index          Device Id              Name")
+    pList = machine.get_system_components() + machine.get_peripherals()
+    for i in range(0, len(pList)):
+        strIndex = str(i)
+        strDeviceId = pList[i].get_id() if pList[i].get_id() is not None else ""
+        strDeviceName = pList[i].get_name() if pList[i].get_name() is not None else ""
+
+        buf += strIndex
+        buf += " " * (15 - len(strIndex))
+        buf += strDeviceId
+        buf += " " * (23 - len(strDeviceId))
+        buf += strDeviceName
+        buf += " " * (17 - len(strDeviceName))
+        print(buf)
 
 
 def doListComponentDevices():
@@ -77,11 +92,15 @@ def doListComponentDevices():
 
 
 def doAddDumbComponent():
-    assert False
+    machine = strict_hwcfg.Machine.get()
+    c = strict_hwcfg.Component(None, None, None, strict_hwcfg.ComponentType())
+    machine.add_component(c)
 
 
 def doAddDumbDevice():
-    assert False
+    machine = strict_hwcfg.Machine.get()
+    c = strict_hwcfg.Device(None, None, None, strict_hwcfg.DeviceType())
+    machine.add_device(c)
 
 
 def doSetComponent():

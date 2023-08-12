@@ -635,7 +635,13 @@ class Component(abc.ABC):
             if self._realOfflineReason is None:
                 return False
             else:
-                return self._realOfflineReason in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
+                return self._realOfflineReason in [
+                    OfflineReason.DISABLED_BY_HARDWARE,
+                    OfflineReason.DISABLED_BY_BIOS,
+                    OfflineReason.DISABLED_BY_KERNEL_CONFIG,
+                    OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
+                    OfflineReason.DISABLED_BY_USERSPACE_CONFIG
+                ]
 
     def is_removed(self):
         assert self._getMachine() is not None
@@ -914,7 +920,13 @@ class Device(abc.ABC):
             if self._realOfflineReason is None:
                 return False
             else:
-                return self._realOfflineReason in [OfflineReason.DISABLED_BY_HARDWARE, OfflineReason.DISABLED_BY_BIOS, OfflineReason.DISABLED_BY_KERNEL_CONFIG, OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER, OfflineReason.DISABLED_BY_USERSPACE_CONFIG]
+                return self._realOfflineReason in [
+                    OfflineReason.DISABLED_BY_HARDWARE,
+                    OfflineReason.DISABLED_BY_BIOS,
+                    OfflineReason.DISABLED_BY_KERNEL_CONFIG,
+                    OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
+                    OfflineReason.DISABLED_BY_USERSPACE_CONFIG
+                ]
 
     def get_offline_reason(self):
         assert self._getMachine() is not None

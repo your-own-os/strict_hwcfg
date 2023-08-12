@@ -23,7 +23,6 @@
 
 import os
 import re
-import abc
 import pathlib
 import subprocess
 
@@ -168,7 +167,7 @@ class Expression:
         try:
             return eval(self._expr)
         except NameError as e:
-            m = re.fullmatch("name '(.*)' is not defined")
+            m = re.fullmatch("name '(.*)' is not defined", str(e))
             if m is not None and m.group(1) in nonExistVarNames:
                 return False
             raise

@@ -27,6 +27,7 @@ import dbus
 import pyudev
 import pathlib
 import subprocess
+from .util import Expression
 from .const import MachineType
 
 
@@ -499,4 +500,3 @@ class ComponentMatcher:
 
 class DeviceMatcher:
     pass
-

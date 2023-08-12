@@ -33,7 +33,7 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
             Microphone(None, None, None, DeviceType.MICROPHONE),
             TouchKey(None, None, None, DeviceType.INPUT),
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2, None),
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
         ]
 
         sysSnapshot = self.__getMachine()._sysSnapshot

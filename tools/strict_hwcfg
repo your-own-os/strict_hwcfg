@@ -31,7 +31,7 @@ def usage():
     print('   strict_hwcfg list-components')
     print('   strict_hwcfg list-devices')
     print('   strict_hwcfg list-component-devices component-index')
-    print('   strict_hwcfg add-dumb-component [--id component-id] --type component-type')
+    print('   strict_hwcfg add-dumb-component [--id component-id] [--vendor component-vendor] [--model component-model] [--type component-type]')
     print('   strict_hwcfg add-dumb-device [--id device-id] [--vendor device-vendor] [--model device-model] [--type device-type]')
     print('   strict_hwcfg set-component component-index [--name=NAME] [--is-peripheral=true|false]')
     print('   strict_hwcfg set-device device-index [--name=NAME]')

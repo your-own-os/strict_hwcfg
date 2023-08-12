@@ -34,7 +34,7 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.SENSOR_TEMPERATURE),
         ]
 
-        sysSnapshot = self.__getMachine()._sysSnapshot
+        sysSnapshot = super().__getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
                     lambda x: x.udevDev["ID_SERIAL"] == 'PLEXTOR_PX-512M9PeGN',

@@ -33,7 +33,7 @@ class TheComponent(Component):
             HwmonDevice(None, None, None, DeviceType.HWMON),
         ]
 
-        sysSnapshot = self.__getMachine()._sysSnapshot
+        sysSnapshot = super().__getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["ID_VENDOR_FROM_DATABASE"] == 'Corsair',
                     lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'HX1200i Power Supply',

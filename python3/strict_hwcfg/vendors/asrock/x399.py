@@ -39,7 +39,7 @@ class TheComponent(Component):
             Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
         ]
 
-        sysSnapshot = self.__getMachine()._sysSnapshot
+        sysSnapshot = super().__getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["ID_PCI_CLASS_FROM_DATABASE"] == 'Display controller',
                     lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'Vega 20 [Radeon VII]',

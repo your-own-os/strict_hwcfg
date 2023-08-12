@@ -33,7 +33,7 @@ class TheComponent(Component):
         else:
             assert False
 
-        sysSnapshot = self.__getMachine()._sysSnapshot
+        sysSnapshot = super().__getMachine()._sysSnapshot
 
         self._myDevices = []
         for i in range(0, coreNumber):

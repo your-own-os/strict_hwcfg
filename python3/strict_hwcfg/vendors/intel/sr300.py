@@ -36,7 +36,7 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3),
         ]
 
-        sysSnapshot = self.__getMachine()._sysSnapshot
+        sysSnapshot = super().__getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
                     lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'RealSense SR300',

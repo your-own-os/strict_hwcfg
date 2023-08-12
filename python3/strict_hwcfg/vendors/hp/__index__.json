@@ -1,4 +1,5 @@
 {
     "vendor_id": "hp",
-    "vendor_name": "HP"
+    "vendor_name": "HP",
+    "vendor_type": "type1"
 }

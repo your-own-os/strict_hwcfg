@@ -386,10 +386,10 @@ class SysSnapshotProber:
     def __init__(self, sysSnapshot):
         self._sysSnapshot = sysSnapshot
         self._exprDict = dict()
-
         self._resetVariables()
 
     def add_expression(self, expression, func):
+        assert expression not in self._exprDict
         self._exprDict[expression] = func
 
     def evaluate(self):
@@ -424,69 +424,43 @@ class SysSnapshotProber:
 
     def _resetVariables(self):
         self._stage = 0
-        self._cpuCoreIndex = None
-        self._udevDevIndex = None
-        self._bluetoothDevIndex = None
+        self._cpuCoreIndex = -1
+        self._udevDevIndex = -1
+        self._bluetoothDevIndex = -1
         self._next()
 
     def _next(self):
         while True:
             if self._stage == 0:
-                if self._cpuCoreIndex is None:
-                    if len(self._sysSnapshot.get_all_cpu_cores()) > 0:
-                        self._cpuCoreIndex = 0
-                        return
-                    else:
-                        self._stage += 1
-                        continue
+                if len(self._sysSnapshot.get_all_cpu_cores()) > self._cpuCoreIndex + 1:
+                    self._cpuCoreIndex += 1
+                    return
                 else:
-                    if len(self._sysSnapshot.get_all_cpu_cores()) > self._cpuCoreIndex + 1:
-                        self._cpuCoreIndex += 1
-                        return
-                    else:
-                        self._cpuCoreIndex = None
-                        self._stage += 1
-                        continue
+                    self._cpuCoreIndex = None
+                    self._stage += 1
+                    continue
 
             if self._stage == 1:
-                if self._udevDevIndex is None:
-                    if len(self._sysSnapshot.get_all_udev_devices()) > 0:
-                        self._udevDevIndex = 0
-                        return
-                    else:
-                        self._stage += 1
+                if len(self._sysSnapshot.get_all_udev_devices()) > self._udevDevIndex + 1:
+                    self._udevDevIndex += 1
+                    if self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex].used:
                         continue
+                    return
                 else:
-                    if len(self._sysSnapshot.get_all_udev_devices()) > self._udevDevIndex + 1:
-                        self._udevDevIndex += 1
-                        if not self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex].used:
-                            return
-                        else:
-                            continue
-                    else:
-                        self._udevDevIndex = None
-                        self._stage += 1
-                        continue
+                    self._udevDevIndex = None
+                    self._stage += 1
+                    continue
 
             if self._stage == 2:
-                if self._bluetoothDevIndex is None:
-                    if len(self._sysSnapshot.get_all_bluetooth_devices()) > 0:
-                        self._bluetoothDevIndex = 0
-                        return
-                    else:
-                        self._stage += 1
+                if len(self._sysSnapshot.get_all_bluetooth_devices()) > self._bluetoothDevIndex + 1:
+                    self._bluetoothDevIndex += 1
+                    if not self._sysSnapshot.get_all_bluetooth_devices()[self._bluetoothDevIndex].used:
                         continue
+                    return
                 else:
-                    if len(self._sysSnapshot.get_all_bluetooth_devices()) > self._bluetoothDevIndex + 1:
-                        self._bluetoothDevIndex += 1
-                        if not self._sysSnapshot.get_all_bluetooth_devices()[self._bluetoothDevIndex].used:
-                            return
-                        else:
-                            continue
-                    else:
-                        self._bluetoothDevIndex = None
-                        self._stage += 1
-                        continue
+                    self._bluetoothDevIndex = None
+                    self._stage += 1
+                    continue
 
             assert False
 

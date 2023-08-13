@@ -780,24 +780,26 @@ class Component(abc.ABC):
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
+        self._readId = self._id
+
         if self._bDumb:
             self._realDumb = True
             self._realDevices = None
-            self._realId = None
             self._realOfflineReason = None
-            return
-
-        self._realId, self._realDumb, self._realDevices, self._realOfflineReason = self._evaluate(self._id, self._defaultOfflineReason)
-        if self._id is not None:
-            assert self._readId == self._id
-        if self._realDumb:
-            assert self._realDevices is None
-            assert self._realOfflineReason is None
         else:
-            for d in self._realDevices:
-                assert d._parent is None
-                d._parent = self
-            assert isinstance(self._realOfflineReason, OfflineReason)
+            realId, self._realDumb, self._realDevices, self._realOfflineReason = self._evaluate(self._id, self._defaultOfflineReason)
+            if self._readId is not None:
+                assert realId == self._readId
+            else:
+                self._realId = realId
+            if self._realDumb:
+                assert self._realDevices is None
+                assert self._realOfflineReason is None
+            else:
+                for d in self._realDevices:
+                    assert d._parent is None
+                    d._parent = self
+                assert isinstance(self._realOfflineReason, OfflineReason)
 
     def _getMachine(self):
         if self._parent is None:
@@ -1030,19 +1032,21 @@ class Device(abc.ABC):
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
+        self._readId = self._id
+
         if self._bDumb:
             self._realDumb = True
-            self._realId = None
             self._realOfflineReason = None
-            return
-
-        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._defaultOfflineReason)
-        if self._id is not None:
-            assert self._readId == self._id
-        if self._realDumb:
-            assert self._realOfflineReason is None
         else:
-            assert isinstance(self._realOfflineReason, OfflineReason) and self._realOfflineReason not in [OfflineReason.REMOVED]
+            realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._defaultOfflineReason)
+            if self._readId is not None:
+                assert realId == self._readId
+            else:
+                self._realId = realId
+            if self._realDumb:
+                assert self._realOfflineReason is None
+            else:
+                assert isinstance(self._realOfflineReason, OfflineReason) and self._realOfflineReason not in [OfflineReason.REMOVED]
 
     def _getMachine(self):
         if self._parent is None:

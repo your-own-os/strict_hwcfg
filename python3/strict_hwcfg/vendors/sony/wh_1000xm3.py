@@ -37,7 +37,7 @@ class TheComponent(Component):
         ]
 
         if is_dumb:
-            return (component_id, devices, True, None)                                # dumb
+            return (component_id, self._myDevices, True, None)                        # dumb
 
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.use_first_bluetooth_device([

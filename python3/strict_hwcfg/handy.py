@@ -30,7 +30,8 @@ import pathlib
 import functools
 import subprocess
 from .util import Expression
-from .const import MachineType
+from .const import MachineType, OfflineReason
+from .errors import ConfigError
 
 
 class Handy:
@@ -40,7 +41,43 @@ class Handy:
         pass
 
     @staticmethod
-    def findComponents(components, vendor, model, block, component_type, component_id):
+    def findItemsByComponent(items, component):
+        retList = []
+
+        for item in items:
+            vendor = item.pop("vendor", None)
+            model = item.pop("model", None)
+            component_type = item.pop("component_type", None)
+            component_id = item.pop("id", None)
+
+            if vendor is not None:
+                assert model is not None
+                assert component_type is None
+                keyFields = ["vendor", "model"]
+            else:
+                assert model is None
+                assert component_type is not None
+                keyFields = ["component_type"]
+
+            if component_id is not None:
+                keyFields.append("id")
+
+            bFound = True
+            for key in keyFields:
+                if eval("component.get_%s()" % (key)) != eval("%s" % (key)):
+                    bFound = False
+            if bFound:
+                retList.append(item)
+
+        return retList
+
+    @staticmethod
+    def findComponentsByItem(components, item):
+        vendor = item.pop("vendor", None)
+        model = item.pop("model", None)
+        component_type = item.pop("component_type", None)
+        component_id = item.pop("id", None)
+
         if vendor is not None:
             assert model is not None
             assert component_type is None
@@ -66,7 +103,43 @@ class Handy:
         return objList
 
     @staticmethod
-    def findDevices(devices, vendor, model, block, device_type, device_id):
+    def findItemsByDevice(items, device):
+        retList = []
+
+        for item in items:
+            vendor = item.pop("vendor", None)
+            model = item.pop("model", None)
+            device_type = item.pop("device_type", None)
+            device_id = item.pop("id", None)
+
+            if vendor is not None:
+                assert model is not None
+                assert device_type is None
+                keyFields = ["vendor", "model"]
+            else:
+                assert model is None
+                assert device_type is not None
+                keyFields = ["device_type"]
+
+            if device_id is not None:
+                keyFields.append("id")
+
+            bFound = True
+            for key in keyFields:
+                if eval("device.get_%s()" % (key)) != eval("%s" % (key)):
+                    bFound = False
+            if bFound:
+                retList.append(item)
+
+        return retList
+
+    @staticmethod
+    def findDevicesByItem(devices, item):
+        vendor = item.pop("vendor", None)
+        model = item.pop("model", None)
+        device_type = item.pop("device_type", None)
+        device_id = item.pop("id", None)
+
         if vendor is not None:
             assert model is not None
             assert device_type is None
@@ -90,20 +163,6 @@ class Handy:
                 objList.append(d)
 
         return objList
-
-    @staticmethod
-    def compareComponentOrDeviceByKeyFields(keyFields, componentOrDevice, dataDict):
-        assert len(keyFields) > 0
-        for key in keyFields:
-            if key not in dataDict:
-                return False
-            if dataDict[key] is None:
-                return False
-            if eval("componentOrDevice.get_%s()" % (key)) is None:
-                return False
-            if dataDict[key] != eval("componentOrDevice.get_%s()" % (key)):
-                return False
-        return True
 
     @functools.cache
     @staticmethod
@@ -469,6 +528,393 @@ class SeatUdevRule:
         return "/etc/udev/rules.d/72-%s.rules" % (seatName)
 
 
+class ComponentDeviceFile:
+
+    """
+    Example:
+        [component]
+        {
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+            "id": "xxx",
+            "is_dumb": true,
+            "default_offline_reason": "xxx",
+        }
+        {
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+        }
+        {
+            "component_type": "printer",
+            "id": "xxx",
+        }
+        {
+            "component_type": "printer",
+        }
+
+        [device]
+        {
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+            "id": "xxx",
+        }
+        {
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+        }
+        {
+            "device_type": "pump",
+            "id": "xxx",
+        }
+        {
+            "device_type": "pump",
+        }
+    """
+
+    _FULLFN = "/etc/udev/component-device.json"
+    _COMPONENTS = None
+    _DEVICES = None
+
+    @classmethod
+    def modify_component(cls, component):
+        cls._read()
+
+        ret = Handy.findItemsByComponent(cls._COMPONENTS, component)
+        if len(ret) > 1:
+            raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+        elif len(ret) == 1:
+            item = ret[0]
+            if "is_dumb" in item:
+                component.set_dumb()
+            if "default_offline_reason" in item:
+                component.set_default_offline_reason(OfflineReason(item["default_offline_reason"]))
+            return component
+        elif len(ret) == 0:
+            return component
+        else:
+            assert False
+
+    @classmethod
+    def modify_device(cls, device):
+        cls._read()
+
+        ret = Handy.findItemsByDevice(cls._DEVICES, device)
+        if len(ret) > 1:
+            raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+        elif len(ret) == 1:
+            item = ret[0]
+            if "is_dumb" in item:
+                device.set_dumb()
+            if "default_offline_reason" in item:
+                device.set_default_offline_reason(OfflineReason(item["default_offline_reason"]))
+            return device
+        elif len(ret) == 0:
+            return device
+        else:
+            assert False
+
+    @classmethod
+    def supplement_components_and_devices(cls, machine):
+        cls._read()
+
+        tlist = []
+        for item in cls._COMPONENTS:
+            ret = Handy.findComponentsByItem(machine._components, item)
+            if len(ret) > 1:
+                raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+            elif len(ret) == 1:
+                pass
+            elif len(ret) == 0:
+                if "vendor" in item:
+                    ret = Handy.getVendorModule(item["vendor"]).component_get(item["model"], None)
+                else:
+                    from .machine import Component
+                    ret = Component(None, None, None, item["component_type"])
+                ret.set_id(item.get("component_id", None))
+                if "is_dumb" in item:
+                    ret.set_dumb()
+                if "default_offline_reason" in item:
+                    ret.set_default_offline_reason(OfflineReason(item["default_offline_reason"]))
+                tlist.append(ret)
+            else:
+                assert False
+        if len(tlist) > 0:
+            machine.add_components(tlist)
+
+        tlist = []
+        for item in cls._DEVICES:
+            ret = Handy.findDevicesByItem(machine._devices, item)
+            if len(ret) > 1:
+                raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+            elif len(ret) == 1:
+                pass
+            elif len(ret) == 0:
+                if "vendor" in item:
+                    ret = Handy.getVendorModule(item["vendor"]).device_get(item["model"], None)
+                else:
+                    from .machine import Device
+                    ret = Device(None, None, None, item["device_type"])
+                ret.set_id(item.get("device_id", None))
+                if "is_dumb" in item:
+                    ret.set_dumb()
+                if "default_offline_reason" in item:
+                    ret.set_default_offline_reason(OfflineReason(item["default_offline_reason"]))
+                tlist.append(ret)
+            else:
+                assert False
+        if len(tlist) > 0:
+            machine.add_devices(tlist)
+
+    @classmethod
+    def _read(cls):
+        if cls._COMPONENTS is not None:
+            return
+
+        cls._COMPONENTS = []
+        cls._DEVICES = []
+
+        if not os.path.exists(cls._FULLFN):
+            return
+
+        def _checkComponent(item):
+            vendor = item.get("vendor", None)
+            model = item.get("model", None)
+            componentType = item.get("component_type", None)
+
+            if vendor is not None:
+                if model is not None:
+                    if componentType is not None:
+                        raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                else:
+                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+            else:
+                if model is not None:
+                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                else:
+                    if componentType is None:
+                        raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+
+            if "is_dumb" in item:
+                if not item["is_dumb"]:
+                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+
+            if "default_offline_reason" in item:
+                if not isinstance(item["default_offline_reason"], OfflineReason):
+                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+
+        def _checkDevice(item):
+            vendor = item.get("vendor", None)
+            model = item.get("model", None)
+            deviceType = item.get("device_type", None)
+
+            if vendor is not None:
+                if model is not None:
+                    if deviceType is not None:
+                        raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                else:
+                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+            else:
+                if model is not None:
+                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                else:
+                    if deviceType is None:
+                        raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+
+            if "is_dumb" in item:
+                if not item["is_dumb"]:
+                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+
+            if "default_offline_reason" in item:
+                if not isinstance(item["default_offline_reason"], OfflineReason):
+                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+
+        lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
+        section = None
+        objStr = None
+        for i in range(0, len(lines)):
+            line = lines[i]
+            if line in ["[component]", "[device]"]:
+                section = line
+                continue
+            if line == "":
+                section = None
+                continue
+
+            if section == "[component]":
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr += line + "\n"
+                    item = json.loads(objStr)
+                    cls._checkComponent(item)
+                    cls._COMPONENTS.append(item)
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
+                continue
+
+            if section == "[device]":
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr += line + "\n"
+                    item = json.loads(objStr)
+                    cls._checkDevice(item)
+                    cls._DEVICES.append(item)
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
+                continue
+
+    @classmethod
+    def generate(cls, machine):
+        buf = ""
+
+        buf += "[component]\n"
+        for c in machine._components:
+            item = dict()
+            if c.get_vendor() is not None:
+                item["vendor"] = c.get_vendor()
+                item["model"] = c.get_model()
+            else:
+                item["component_type"] = c.get_component_type()
+            if c.get_id() is not None:
+                item["id"] = c.get_id()
+            buf += json.dumps(item, indent=4)
+            buf += "\n"
+        buf += "\n"
+
+        buf += "[device]\n"
+        for c in machine._devices:
+            item = dict()
+            if c.get_vendor() is not None:
+                item["vendor"] = c.get_vendor()
+                item["model"] = c.get_model()
+            else:
+                item["device_type"] = c.get_device_type()
+            if c.get_id() is not None:
+                item["id"] = c.get_id()
+            buf += json.dumps(item, indent=4)
+            buf += "\n"
+        buf += "\n"
+
+        return (cls._FULLFN, buf)
+
+    @classmethod
+    def write(cls, machine):
+        fullfn, buf = cls.generate(machine)
+        os.makedirs(os.path.dirname(fullfn), exist_ok=True)
+        with open(fullfn, "w") as f:
+            f.write(buf)
+
+
+class ComponentDevicePropertiesFile:
+
+    """
+    Example:
+        [component]
+        {
+            "mactcher": "xxx",
+            "serial": "xxx",
+            "name": "xxx"
+            "is_peripheral": true,
+        }
+
+        [device]
+        {
+            "mactcher": "xxx",
+            "name": "xxx"
+        }
+    """
+
+    _FULLFN = "/etc/udev/component-device-properties.json"
+
+    @classmethod
+    def supplement_components_and_devices(cls, machine):
+        if not os.path.exists(cls._FULLFN):
+            return
+
+        cMatcher = ComponentMatcher(machine)
+        dMatcher = DeviceMatcher(machine)
+
+        lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
+        section = None
+        objStr = None
+        for i in range(0, len(lines)):
+            line = lines[i]
+            if line in ["[component]", "[device]"]:
+                section = line
+                continue
+            if line == "":
+                section = None
+                continue
+
+            if section == "[component]":
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr += line + "\n"
+                    item = json.loads(objStr)
+                    cMatcher.add_expression(item["mactcher"], functools.partial(cls._processComponent, item))
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
+                continue
+
+            if section == "[device]":
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr += line + "\n"
+                    item = json.loads(objStr)
+                    dMatcher.add_expression(item["mactcher"], functools.partial(cls._processDevice, item))
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
+                continue
+
+        cMatcher.evaluate()
+        dMatcher.evaluate()
+
+    @staticmethod
+    def _processComponent(item, component):
+        if "serial" in item:
+            component.set_serial(item["serial"])
+        if "name" in item:
+            component.set_name(item["name"])
+        if "is_peripheral" in item:
+            component.set_peripheral(item["is_peripheral"])
+
+    @staticmethod
+    def _processDevice(item, device):
+        if "name" in item:
+            device.set_name(item["name"])
+
+
 class SysSnapshotProber:
 
     def __init__(self, sysSnapshot):
@@ -483,6 +929,7 @@ class SysSnapshotProber:
     def evaluate(self):
         for expr, func in self._exprDict.items():
             exprObj = Expression(expr)
+            self._resetVariables()
             while not self._eof():
                 if exprObj.evaluate(self._getVariables()):
                     func()
@@ -555,8 +1002,105 @@ class SysSnapshotProber:
 
 
 class ComponentMatcher:
-    pass
+
+    def __init__(self, machine):
+        self._machine = machine
+        self._exprDict = dict()
+        self._resetVariables()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self):
+        for expr, func in self._exprDict.items():
+            exprObj = Expression(expr)
+            self._resetVariables()
+            while not self._eof():
+                if exprObj.evaluate(self._getVariables()):
+                    func(self._machine._components[self._index])
+                self._next()
+
+    def _getVariables(self):
+        return [
+            ("component", self._machine._components[self._index]),
+        ]
+
+    def _resetVariables(self):
+        self._index = -1
+        self._next()
+
+    def _next(self):
+        self._index += 1
+
+    def _eof(self):
+        return self._index >= self._machine._components
 
 
 class DeviceMatcher:
-    pass
+
+    def __init__(self, machine):
+        self._machine = machine
+        self._exprDict = dict()
+        self._resetVariables()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self):
+        for expr, func in self._exprDict.items():
+            exprObj = Expression(expr)
+            self._resetVariables()
+            while not self._eof():
+                if exprObj.evaluate(self._getVariables()):
+                    if self._componentIndex is not None:
+                        func(self._machine._components[self._componentIndex]._getDevices()[self._index])
+                    else:
+                        func(self._machine._devices[self._index])
+                self._next()
+
+    def _getVariables(self):
+        if self._componentIndex is not None:
+            return [
+                ("component", self._machine._components[self._componentIndex]),
+                ("device", self._machine._components[self._componentIndex]._getDevices()[self._index])
+            ]
+        else:
+            return [
+                ("component", None),
+                ("device", self._machine._devices[self._index])
+            ]
+
+    def _resetVariables(self):
+        if len(self._machine._components) > 0:
+            self._componentIndex = 0                # iterate component.device
+        else:
+            self._componentIndex = None             # iterate machine.device
+        self._index = -1
+
+    def _next(self):
+        while True:
+            if self._componentIndex is not None:
+                if self._index < len(self._machine._components[self._componentIndex]._getDevices()) - 1:
+                    self._index += 1
+                    break
+                else:
+                    if self._componentIndex < len(self._machine._components) - 1:
+                        self._componentIndex += 1
+                        self._index = -1
+                        continue
+                    else:
+                        self._componentIndex = None
+                        self._index = -1
+                        continue
+            else:
+                if self._index < len(self._machine._devices) - 1:
+                    self._index += 1
+                    break
+                else:
+                    self._index = None
+                    break
+
+    def _eof(self):
+        return self._index is None

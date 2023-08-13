@@ -1210,8 +1210,10 @@ class ComponentDeviceFile:
                     objStr += line + "\n"
                 continue
 
-        machine.add_components(components)
-        machine.add_devices(devices)
+        if len(components) > 0:
+            machine.add_components(components)
+        if len(devices) > 0:
+            machine.add_devices(devices)
 
     @classmethod
     def _processComponent(cls, machine, item):

@@ -29,7 +29,7 @@ from ...machine import Component, ParentManagedDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         self._myDevices = [
             RenderChip(None, None, None, DeviceType.RENDER_CHIP),
             SoundChip(None, None, None, DeviceType.SOUND_CHIP),
@@ -39,6 +39,11 @@ class TheComponent(Component):
             Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
         ]
 
+        if is_dumb:
+            for d in self._myDevices:
+                d.set_real_dumb()
+            return (component_id, self._myDevices, True, None)                              # dumb
+
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["ID_PCI_CLASS_FROM_DATABASE"] == 'Display controller',
@@ -46,15 +51,14 @@ class TheComponent(Component):
                     lambda x: Util.compareAndNoneForAll(x.udevDev["DEVPATH"], componentId),
                 ])
         if dev is None:
-            # offline
-            if componentId is not None:
-                self._myDevices[0].set_real_id(self._getDeviceId(componentId, 0))
-                self._myDevices[1].set_real_id(self._getDeviceId(componentId, 1))
-                self._myDevices[2].set_real_id(self._getDeviceId(componentId, 2))
-                self._myDevices[3].set_real_id(self._getDeviceId(componentId, 3))
-                self._myDevices[4].set_real_id(self._getDeviceId(componentId, 4))
-                self._myDevices[5].set_real_id(self._getDeviceId(componentId, 5))
-            return (componentId, False, self._myDevices, defaultOfflineReason)
+            if component_id is not None:
+                self._myDevices[0].set_real_id(self._getDeviceId(component_id, 0))
+                self._myDevices[1].set_real_id(self._getDeviceId(component_id, 1))
+                self._myDevices[2].set_real_id(self._getDeviceId(component_id, 2))
+                self._myDevices[3].set_real_id(self._getDeviceId(component_id, 3))
+                self._myDevices[4].set_real_id(self._getDeviceId(component_id, 4))
+                self._myDevices[5].set_real_id(self._getDeviceId(component_id, 5))
+            return (component_id, self._myDevices, False, default_offline_reason)           # offline
 
         componentId = dev.udevDev["DEVPATH"]
 
@@ -106,7 +110,7 @@ class TheComponent(Component):
         self._mainDevPath = os.path.dirname(componentId)
         sysSnapshot.use_udev_device_tree_by_devpath(self._mainDevPath)
 
-        return (componentId, False, self._myDevices, None)
+        return (componentId, self._myDevices, False, None)                                  # online
 
     def get_main_devpath(self):
         return self._mainDevPath

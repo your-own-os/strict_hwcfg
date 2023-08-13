@@ -31,19 +31,21 @@ class TheComponent(Component):
         "hc550": "WDC_WUH721816ALE6L4"
     }
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         devices = [
         ]
+
+        if is_dumb:
+            return (component_id, devices, True, None)                                # dumb
 
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
                     lambda x: x.udevDev["ID_MODEL"] == self._MODEL_MAP[self.get_model()],
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL"], componentId),
+                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL"], component_id),
                 ])
         if dev is None:
-            # offline
-            return (componentId, False, devices, defaultOfflineReason)
+            return (component_id, devices, False, default_offline_reason)             # offline
 
         mainDevPath = Util.sysDevPathGetMain("sata-target", dev.udevDev["DEVPATH"])
 
@@ -53,7 +55,7 @@ class TheComponent(Component):
 
         sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
 
-        return (dev.udevDev["ID_SERIAL"], False, devices, None)
+        return (dev.udevDev["ID_SERIAL"], devices, False, None)                       # online
 
     def get_udev_device(self):
         return self._udevDev

@@ -352,3 +352,54 @@ class _UtilHwDict:
     def _getSensorInfo(ret):
         ret["sensor"] = dict()
 
+
+
+
+
+
+
+
+
+
+class ComponentDevicePropertiesFile:
+
+    """
+    Example:
+        [component]
+        {
+            "key_fields": ["vendor", "model"]
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+            "is_peripheral": true,
+            "seat": "seat1",
+            "name": "The big fan on desk",
+            "is_dumb": true,
+        }
+        {
+            "key_fields": ["component_type"]
+            "component_type": "printer",
+            "name": "Old printer",
+        }
+
+        [device]
+        {
+            "key_fields": ["device_type", "id"]
+            "device_type": "pump",
+            "id": "1",
+            "name": "Main pump",
+            "is_dumb": true,
+        }
+        {
+            "key_fields": ["device_type", "id"]
+            "device_type": "pump",
+            "id": "2",
+            "name": "Secondary pump",
+            "is_dumb": true,
+        }
+
+        [component.device]
+        vendor=="sony", model=="wh-1000xm3" : device_type="input" : is_dumb=true
+        vendor=="amd", model=="radeon7" : device_type="male_connector_hdmi_1_4" : name="Main Display Port"
+
+    """

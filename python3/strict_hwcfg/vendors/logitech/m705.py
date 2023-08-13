@@ -28,18 +28,21 @@ from ...machine import Component, DumbDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         devices = [
             DumbDevice(None, None, None, DeviceType.BATTERY, None),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3_0, None),
         ]
 
+        if is_dumb:
+            return (component_id, devices, True, None)                             # dumb
+
         sysSnapshot = self._getMachine()._sysSnapshot
         item = sysSnapshot.use_first_udev_device([
                     lambda x: x.udevDev["HID_NAME"] == 'Logitech M705',
-                    lambda x: Util.compareWithNone(x.udevDev["HID_PHYS"], componentId),
+                    lambda x: Util.compareWithNone(x.udevDev["HID_PHYS"], component_id),
                 ])
         if item is not None:
-            return (item.udevDev["HID_PHYS"], False, devices, None)             # online
+            return (item.udevDev["HID_PHYS"], devices, False, None)                # online
         else:
-            return (componentId, False, devices, defaultOfflineReason)          # offline
+            return (component_id, devices, False, default_offline_reason)          # offline

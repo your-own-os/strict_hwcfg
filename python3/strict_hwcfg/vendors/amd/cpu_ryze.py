@@ -27,27 +27,33 @@ from ...machine import Component, ParentManagedDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         if self.get_model() == "ryzen-2990wx":
             coreNumber = 32
         else:
             assert False
 
-        sysSnapshot = self._getMachine()._sysSnapshot
-
         self._myDevices = []
         for i in range(0, coreNumber):
             d = CpuCore(None, None, None, DeviceType.CPU_CORE)
             d.set_real_id(str(i))
+            self._myDevices.append(d)
+
+        if is_dumb:
+            for d in self._myDevices:
+                d.set_real_dumb()
+            return (component_id, self._myDevices, True, None)      # dumb
+
+        sysSnapshot = self._getMachine()._sysSnapshot
+        for d in self._myDevices:
             dev = sysSnapshot.use_first_udev_device([
-                       lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (str(i)),
-                   ])
+                    lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (d._idFromParent),
+                ])
             if dev is not None:
                 d.set_real_offline_reason(None)
                 d._udevDev = dev.udevDev
-            self._myDevices.append(d)
 
-        return (None, False, self._myDevices, None)
+        return (None, self._myDevices, False, None)                 # online
 
     def get_udev_device_for_cpu_core(self, i):
         return self._myDevices[i].get_udev_device()

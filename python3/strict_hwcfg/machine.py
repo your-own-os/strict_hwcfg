@@ -558,12 +558,12 @@ class Component(abc.ABC):
         # write: self.set_peripheral()
         self._bPeripheral = False
 
-        # read:  self.is_dumb(), self.get_devices(), self.get_id(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        # read:  self.get_id(), self.get_devices(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine
-        # write: self._realDumb, self._realDevices, self._realId, self._realOfflineReason are set by self._evaluate() when attached to machine
-        self._realDumb = None
-        self._realDevices = None
+        # write: self._realId, self._realDevices, self._realDumb, self._realOfflineReason are set by self._evaluate() when attached to machine
         self._realId = None
+        self._realDevices = None
+        self._realDumb = None
         self._realOfflineReason = None
 
     @property
@@ -605,23 +605,20 @@ class Component(abc.ABC):
     def is_peripheral(self):
         return self._bPeripheral
 
-    def is_dumb(self):
+    def get_id(self):
         assert self._getMachine() is not None
 
-        return self._realDumb
+        return self._realId
 
     def get_devices(self, include_disabled=False):
         assert self._getMachine() is not None
 
         return [d for d in self._getDevices() if include_disabled or not d.is_disabled()]
 
-    def get_id(self):
+    def is_dumb(self):
         assert self._getMachine() is not None
 
-        if self._realDumb:
-            return None
-        else:
-            return self._realId
+        return self._realDumb
 
     def is_online(self):
         assert self._getMachine() is not None
@@ -774,32 +771,28 @@ class Component(abc.ABC):
             pass
 
     @abc.abstractmethod
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         pass
 
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
-        self._readId = self._id
+        self._realId, self._realDevices, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._bDumb, self._defaultOfflineReason)
+
+        if self._id is not None:
+            assert self._realId == self._readId
+
+        for d in self._realDevices:
+            assert d._parent is None
+            d._parent = self
 
         if self._bDumb:
-            self._realDumb = True
-            self._realDevices = None
-            self._realOfflineReason = None
+            assert self._realDumb
+
+        if self._realDumb:
+            assert self._realOfflineReason is None
         else:
-            realId, self._realDumb, self._realDevices, self._realOfflineReason = self._evaluate(self._id, self._defaultOfflineReason)
-            if self._readId is not None:
-                assert realId == self._readId
-            else:
-                self._realId = realId
-            if self._realDumb:
-                assert self._realDevices is None
-                assert self._realOfflineReason is None
-            else:
-                for d in self._realDevices:
-                    assert d._parent is None
-                    d._parent = self
-                assert isinstance(self._realOfflineReason, OfflineReason)
+            assert isinstance(self._realOfflineReason, OfflineReason)
 
     def _getMachine(self):
         if self._parent is None:
@@ -1026,27 +1019,26 @@ class Device(abc.ABC):
             pass
 
     @abc.abstractmethod
-    def _evaluate(self, deviceId, defaultOfflineReason):
+    def _evaluate(self, device_id, is_dumb, default_offline_reason):
         pass
 
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
-        self._readId = self._id
+        bDumb = self._bDumb or self._parent.is_dumb()
 
-        if self._bDumb:
-            self._realDumb = True
-            self._realOfflineReason = None
+        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, bDumb, self._defaultOfflineReason)
+
+        if self._id is not None:
+            assert self._realId == self._readId
+
+        if bDumb:
+            assert self._realDumb
+
+        if self._realDumb:
+            assert self._realOfflineReason is None
         else:
-            realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._defaultOfflineReason)
-            if self._readId is not None:
-                assert realId == self._readId
-            else:
-                self._realId = realId
-            if self._realDumb:
-                assert self._realOfflineReason is None
-            else:
-                assert isinstance(self._realOfflineReason, OfflineReason) and self._realOfflineReason not in [OfflineReason.REMOVED]
+            assert isinstance(self._realOfflineReason, OfflineReason) and self._realOfflineReason not in [OfflineReason.REMOVED]
 
     def _getMachine(self):
         if self._parent is None:
@@ -1068,18 +1060,18 @@ class Device(abc.ABC):
 
 class DumbComponent(Component):
 
-    def _evaluate(self, component_id, default_offline_reason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         return (
             None,   # realId
+            [],     # realDevices
             True,   # realDumb
-            None,   # realDevices
             None    # realOfflineReason
         )
 
 
 class DumbDevice(Device):
 
-    def _evaluate(self, device_id, default_offline_reason):
+    def _evaluate(self, device_id, is_dumb, default_offline_reason):
         return (
             None,   # realId
             True,   # realDumb
@@ -1089,23 +1081,30 @@ class DumbDevice(Device):
 
 class ParentManagedDevice(Device):
 
-    def __init__(self, *kargs, real_device_id=None, real_offline_reason=OfflineReason.UNKNOWN):
+    def __init__(self, *kargs, real_device_id=None, real_dumb=False, real_offline_reason=OfflineReason.UNKNOWN):
         super().__init__(*kargs)
         self._idFromParent = real_device_id
+        self._dumbFromparent = real_dumb
         self._offlineReasonFromParent = real_offline_reason
 
     def set_real_id(self, device_id):
+        assert self._idFromParent is None
         self._idFromParent = device_id
 
+    def set_real_dumb(self):
+        assert self._dumbFromParent is None
+        self._dumbFromParent = True
+        self._offlineReasonFromParent = None
+
     def set_real_offline_reason(self, offline_reason):
+        assert self._offlineReasonFromParent == OfflineReason.UNKNOWN
         self._offlineReasonFromParent = offline_reason
 
-    def _evaluate(self, deviceId, defaultOfflineReason):
-        assert deviceId is None
-        assert defaultOfflineReason == OfflineReason.UNKNOWN
-        if self._offlineReasonFromParent is not None:
-            assert self._idFromParent is None
-        return (self._idFromParent, False, self._offlineReasonFromParent)
+    def _evaluate(self, device_id, is_dumb, default_offline_reason):
+        assert device_id is None
+        assert not is_dumb
+        assert default_offline_reason == OfflineReason.UNKNOWN
+        return (self._idFromParent, self._dumbFromparent, self._offlineReasonFromParent)
 
 
 class ComponentDeviceFile:
@@ -1114,35 +1113,42 @@ class ComponentDeviceFile:
     Example:
         [component]
         {
-            "key_fields": ["vendor", "model"]
             "vendor": "xxx",
             "model": "yyy",
             "block": "zzz",
-            "is_peripheral": true,
-            "seat": "seat1",
-            "name": "The big fan on desk",
-            "is_dumb": true,
+            "id": "xxx",
         }
         {
-            "key_fields": ["component_type"]
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+        }
+        {
             "component_type": "printer",
-            "name": "Old printer",
+            "id": "xxx",
+        }
+        {
+            "component_type": "printer",
         }
 
         [device]
         {
-            "key_fields": ["device_type", "id"]
-            "device_type": "pump",
-            "id": "1",
-            "name": "Main pump",
-            "is_dumb": true,
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+            "id": "xxx",
         }
         {
-            "key_fields": ["device_type", "id"]
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+        }
+        {
             "device_type": "pump",
-            "id": "2",
-            "name": "Secondary pump",
-            "is_dumb": true,
+            "id": "xxx",
+        }
+        {
+            "device_type": "pump",
         }
 
         [component.device]

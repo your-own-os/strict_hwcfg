@@ -364,7 +364,7 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            ComponentDeviceConfigFile.write(self._components, self._devices)
+            ComponentDeviceConfigFile.write(self)
 
     def add_components(self, components, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)

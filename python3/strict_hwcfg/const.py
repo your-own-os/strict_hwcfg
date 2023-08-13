@@ -87,8 +87,8 @@ class DeviceType(enum.Enum):
 
     MALE_CONNECTOR_USB_2_0 = enum.auto()
     MALE_CONNECTOR_USB_3_0 = enum.auto()
-    FEMALE_CONNECTOR_USB_2_0 = enum.auto()          # we can have male_connector, female_connector and combo_connector
-    FEMALE_CONNECTOR_USB_3_0 = enum.auto()          # we think there's no standalone cable, cable must be part of a component, so that we can only focus on connector
+    FEMALE_CONNECTOR_USB_2_0 = "female_connector_usb_2_0"          # we can have male_connector, female_connector and combo_connector
+    FEMALE_CONNECTOR_USB_3_0 = "female_connector_usb_3_0"          # we think there's no standalone cable, cable must be part of a component, so that we can only focus on connector
 
     MALE_CONNECTOR_HDMI_1_4 = enum.auto()
     FEMALE_CONNECTOR_HDMI_2_0 = enum.auto()

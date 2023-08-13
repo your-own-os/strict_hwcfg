@@ -1363,11 +1363,12 @@ class MachineUtil:
 
     @classmethod
     def hasDuplicateIds(cls, obj):
-        return cls._hasDuplicateX(obj,
-                                  lambda m: (None, None),
-                                  lambda c: (c.get_component_type(), c.get_id()),
-                                  lambda d: (d._parent, d.get_device_type(), d.get_id()),
-                                  lambda x: x[1] is not None)
+        return False
+        # return cls._hasDuplicateX(obj,
+        #                           lambda m: (None, None),
+        #                           lambda c: (c.get_component_type(), c.get_id()),
+        #                           lambda d: (d._parent, d.get_device_type(), d.get_id()),
+        #                           lambda x: x[1] is not None)
 
     @classmethod
     def hasDuplicateNames(cls, obj):

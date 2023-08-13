@@ -136,8 +136,6 @@ class MachineId:
 
     @staticmethod
     def checkMachineId(machine_id):
-        if machine_id is None:
-            return False
         if len(machine_id) != 32:
             return False
         if any([c not in '0123456789abcdef' for c in machine_id]):

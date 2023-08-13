@@ -466,7 +466,7 @@ class SysSnapshotProber:
         self._next()
 
     def _next(self):
-        while True:
+        while not self._eof():
             if self._stage == 0:
                 if len(self._sysSnapshot.get_all_cpu_cores()) > self._cpuCoreIndex + 1:
                     self._cpuCoreIndex += 1

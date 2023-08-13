@@ -328,7 +328,8 @@ class Machine:
         assert self.__readyCheck(pre_ready_call)
 
         # pre-set check
-        assert MachineInfo.checkMachineName(name)
+        if name is not None:
+            assert MachineInfo.checkMachineName(name)
 
         # do set
         if name == self._name:

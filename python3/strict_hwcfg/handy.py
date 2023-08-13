@@ -436,11 +436,17 @@ class MachineInfo:
             bFound = False
             for i, line in enumerate(lines):
                 if line.startswith(key + '='):
-                    lines[i] = key + '=' + value + '\n'
                     bFound = True
                     break
-            if not bFound:
-                lines.append(key + '=' + value + '\n')
+
+            if value is not None:
+                if bFound:
+                    lines[i] = key + '=' + value + '\n'
+                else:
+                    lines.append(key + '=' + value + '\n')
+            else:
+                if bFound:
+                    lines.pop(i)
 
         with open('/etc/machine-info.tmp', 'w') as f:
             f.writelines(lines)

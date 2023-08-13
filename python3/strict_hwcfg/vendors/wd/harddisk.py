@@ -43,7 +43,7 @@ class TheComponent(Component):
                 ])
         if dev is None:
             # offline
-            return (False, devices, componentId, defaultOfflineReason)
+            return (componentId, False, devices, defaultOfflineReason)
 
         mainDevPath = Util.sysDevPathGetMain("sata-target", dev.udevDev["DEVPATH"])
 
@@ -53,7 +53,7 @@ class TheComponent(Component):
 
         sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
 
-        return (False, devices, dev.udevDev["ID_SERIAL"], None)
+        return (dev.udevDev["ID_SERIAL"], False, devices, None)
 
     def get_udev_device(self):
         return self._udevDev

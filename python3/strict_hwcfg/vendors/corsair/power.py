@@ -52,7 +52,7 @@ class TheComponent(Component):
 
         sysSnapshot.use_udev_device_tree(dev)
 
-        return (False, self._myDevices, None, None)
+        return (None, False, self._myDevices, None)
 
     def get_hwmon_udev_device(self):
         return self._myDevices[0].get_udev_device()

@@ -42,7 +42,7 @@ class TheComponent(Component):
                 ])
         if dev is None:
             # offline
-            return (False, devices, componentId, defaultOfflineReason)
+            return (componentId, False, devices, defaultOfflineReason)
 
         mainDevPath = Util.sysDevPathGetMain("pci-slot-r", dev.udevDev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
 
@@ -52,7 +52,7 @@ class TheComponent(Component):
 
         sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
 
-        return (False, devices, dev.udevDev["ID_SERIAL_SHORT"], None)       # online
+        return (dev.udevDev["ID_SERIAL_SHORT"], False, devices, None)       # online
 
     def get_udev_device(self):
         return self._udevDev

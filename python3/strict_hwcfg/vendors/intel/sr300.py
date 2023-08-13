@@ -44,11 +44,11 @@ class TheComponent(Component):
                 ])
         if dev is None:
             # offline
-            return (False, devices, componentId, defaultOfflineReason)
+            return (componentId, False, devices, defaultOfflineReason)
 
         self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
         assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
 
         sysSnapshot.use_udev_device_tree(dev)
 
-        return (False, devices, dev.udevDev["ID_SERIAL_SHORT"], None)
+        return (dev.udevDev["ID_SERIAL_SHORT"], False, devices, None)

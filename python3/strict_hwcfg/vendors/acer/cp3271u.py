@@ -36,4 +36,4 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0),
         ]
 
-        return (False, devices, None, None)                          # online
+        return (None, False, devices, None)                          # online

@@ -43,7 +43,7 @@ class TheComponent(Component):
                ])
         if dev is None:
             # offline
-            return (False, self._myDevices, componentId, defaultOfflineReason)
+            return (componentId, False, self._myDevices, defaultOfflineReason)
 
         componentId = "bluetooth-" + dev.mac_address
 
@@ -60,7 +60,7 @@ class TheComponent(Component):
             self._myDevices[2].set_offline_reason(None)
             break
 
-        return (False, self._myDevices, componentId, None)
+        return (componentId, False, self._myDevices, None)
 
     def get_touch_key_udev_device(self):
         return self._myDevices[2].get_udev_device()

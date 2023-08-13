@@ -54,7 +54,7 @@ class TheComponent(Component):
                 self._myDevices[3].set_real_id(self._getDeviceId(componentId, 3))
                 self._myDevices[4].set_real_id(self._getDeviceId(componentId, 4))
                 self._myDevices[5].set_real_id(self._getDeviceId(componentId, 5))
-            return (False, self._myDevices, componentId, defaultOfflineReason)
+            return (componentId, False, self._myDevices, defaultOfflineReason)
 
         componentId = dev.udevDev["DEVPATH"]
 
@@ -106,7 +106,7 @@ class TheComponent(Component):
         self._mainDevPath = os.path.dirname(componentId)
         sysSnapshot.use_udev_device_tree_by_devpath(self._mainDevPath)
 
-        return (False, self._myDevices, componentId, None)
+        return (componentId, False, self._myDevices, None)
 
     def get_main_devpath(self):
         return self._mainDevPath

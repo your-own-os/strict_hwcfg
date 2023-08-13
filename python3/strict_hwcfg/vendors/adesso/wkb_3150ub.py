@@ -46,7 +46,7 @@ class TheComponent(Component):
 
         sysSnapshot.use_udev_device_tree(dev)
 
-        return (False, devices, mainDevPath, None)
+        return (mainDevPath, False, devices, None)
 
     def get_udev_device(self):
         return self._udevDev

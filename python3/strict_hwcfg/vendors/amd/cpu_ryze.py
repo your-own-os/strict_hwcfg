@@ -47,7 +47,7 @@ class TheComponent(Component):
                 d._udevDev = dev.udevDev
             self._myDevices.append(d)
 
-        return (False, self._myDevices, None, None)
+        return (None, False, self._myDevices, None)
 
     def get_udev_device_for_cpu_core(self, i):
         return self._myDevices[i].get_udev_device()

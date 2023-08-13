@@ -1296,33 +1296,29 @@ class ComponentDeviceFile:
         buf += "[component]\n"
         for c in machine._components:
             item = dict()
-            item["key_fields"] = c.get_key_fields()
-            for kf in item["key_fields"]:
-                item[kf] = eval("c.get_%s()" % (kf))
-            if c.get_name() is not None:
-                item["name"] = c._get_name()
-            if c.is_peripheral():
-                item["is_peripheral"] = True
-            if c.has_set_dumb():
-                item["is_dumb"] = True
+            if c.get_vendor() is not None:
+                item["vendor"] = c.get_vendor()
+                item["model"] = c.get_model()
+            else:
+                item["component_type"] = c.get_component_type()
+            if c.get_id() is not None:
+                item["id"] = c.get_id()
             buf += json.dumps(item, indent=4)
             buf += "\n"
-
         buf += "\n"
 
         buf += "[device]\n"
         for c in machine._devices:
             item = dict()
-            item["key_fields"] = c.get_key_fields()
-            for kf in item["key_fields"]:
-                item[kf] = eval("c.get_%s()" % (kf))
-            if c.get_name() is not None:
-                item["name"] = c._get_name()
-            if c.has_set_dumb():
-                item["is_dumb"] = True
+            if c.get_vendor() is not None:
+                item["vendor"] = c.get_vendor()
+                item["model"] = c.get_model()
+            else:
+                item["device_type"] = c.get_device_type()
+            if c.get_id() is not None:
+                item["id"] = c.get_id()
             buf += json.dumps(item, indent=4)
             buf += "\n"
-
         buf += "\n"
 
         return (cls._FULLFN, buf)

@@ -680,7 +680,7 @@ class ComponentDeviceFile:
         if not os.path.exists(cls._FULLFN):
             return
 
-        def _checkComponent(item):
+        def __checkComponent(item):
             vendor = item.get("vendor", None)
             model = item.get("model", None)
             componentType = item.get("component_type", None)
@@ -706,7 +706,7 @@ class ComponentDeviceFile:
                 if not isinstance(item["default_offline_reason"], OfflineReason):
                     raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
 
-        def _checkDevice(item):
+        def __checkDevice(item):
             vendor = item.get("vendor", None)
             model = item.get("model", None)
             deviceType = item.get("device_type", None)
@@ -755,7 +755,7 @@ class ComponentDeviceFile:
                         raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
                     objStr += line + "\n"
                     item = json.loads(objStr)
-                    cls._checkComponent(item)
+                    __checkComponent(item)
                     cls._COMPONENTS.append(item)
                     continue
                 if objStr is not None:
@@ -773,7 +773,7 @@ class ComponentDeviceFile:
                         raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
                     objStr += line + "\n"
                     item = json.loads(objStr)
-                    cls._checkDevice(item)
+                    __checkDevice(item)
                     cls._DEVICES.append(item)
                     continue
                 if objStr is not None:
@@ -920,7 +920,6 @@ class SysSnapshotProber:
     def __init__(self, sysSnapshot):
         self._sysSnapshot = sysSnapshot
         self._exprDict = dict()
-        self._resetVariables()
 
     def add_expression(self, expression, func):
         assert expression not in self._exprDict
@@ -1006,7 +1005,6 @@ class ComponentMatcher:
     def __init__(self, machine):
         self._machine = machine
         self._exprDict = dict()
-        self._resetVariables()
 
     def add_expression(self, expression, func):
         assert expression not in self._exprDict
@@ -1042,7 +1040,6 @@ class DeviceMatcher:
     def __init__(self, machine):
         self._machine = machine
         self._exprDict = dict()
-        self._resetVariables()
 
     def add_expression(self, expression, func):
         assert expression not in self._exprDict

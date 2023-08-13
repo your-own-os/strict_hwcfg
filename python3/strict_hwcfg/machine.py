@@ -506,7 +506,7 @@ class Machine:
                     errCb("Invalid content for %s." % (fullfn))
 
     def __readyCheck(self, pre_ready_call):
-        return bool(pre_ready_call) == self._ready
+        return (not pre_ready_call) == self._ready
 
 
 class Component(abc.ABC):

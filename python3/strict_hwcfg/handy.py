@@ -45,10 +45,10 @@ class Handy:
         retList = []
 
         for item in items:
-            vendor = item.pop("vendor", None)
-            model = item.pop("model", None)
-            component_type = item.pop("component_type", None)
-            component_id = item.pop("id", None)
+            vendor = item.get("vendor", None)
+            model = item.get("model", None)
+            component_type = item.get("component_type", None)
+            component_id = item.get("id", None)
 
             if vendor is not None:
                 assert model is not None
@@ -73,10 +73,10 @@ class Handy:
 
     @staticmethod
     def findComponentsByItem(components, item):
-        vendor = item.pop("vendor", None)
-        model = item.pop("model", None)
-        component_type = item.pop("component_type", None)
-        component_id = item.pop("id", None)
+        vendor = item.get("vendor", None)
+        model = item.get("model", None)
+        component_type = item.get("component_type", None)
+        component_id = item.get("id", None)
 
         if vendor is not None:
             assert model is not None
@@ -107,10 +107,10 @@ class Handy:
         retList = []
 
         for item in items:
-            vendor = item.pop("vendor", None)
-            model = item.pop("model", None)
-            device_type = item.pop("device_type", None)
-            device_id = item.pop("id", None)
+            vendor = item.get("vendor", None)
+            model = item.get("model", None)
+            device_type = item.get("device_type", None)
+            device_id = item.get("id", None)
 
             if vendor is not None:
                 assert model is not None
@@ -135,10 +135,10 @@ class Handy:
 
     @staticmethod
     def findDevicesByItem(devices, item):
-        vendor = item.pop("vendor", None)
-        model = item.pop("model", None)
-        device_type = item.pop("device_type", None)
-        device_id = item.pop("id", None)
+        vendor = item.get("vendor", None)
+        model = item.get("model", None)
+        device_type = item.get("device_type", None)
+        device_id = item.get("id", None)
 
         if vendor is not None:
             assert model is not None

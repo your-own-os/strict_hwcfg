@@ -146,9 +146,13 @@ class MachineId:
 
     @staticmethod
     def saveMachineId(machine_id):
-        with open("/etc/machine-id.tmp", "w") as f:
-            f.write(machine_id + "\n")
-        os.rename('/etc/machine-id.tmp', '/etc/machine-id')
+        if machine_id is None:
+            if os.path.exists("/etc/machine-id"):
+                os.unlink("/etc/machine-id")
+        else:
+            with open("/etc/machine-id.tmp", "w") as f:
+                f.write(machine_id + "\n")
+            os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
 
 class Expression:

@@ -288,8 +288,12 @@ class Machine:
 
     def set_id(self, machine_id, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
-        assert MachineId.checkMachineId(machine_id)
 
+        # pre-set check
+        if machine_id is not None:
+            assert MachineId.checkMachineId(machine_id)
+
+        # do set
         if machine_id == self._id:
             return
         self._id = machine_id
@@ -301,6 +305,7 @@ class Machine:
     def generate_id(self, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
+        # do set
         for i in range(0, 3):
             machine_id = MachineId.generateMachineId()
             if machine_id != self._id:

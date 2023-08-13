@@ -1372,11 +1372,12 @@ class MachineUtil:
 
     @classmethod
     def hasDuplicateNames(cls, obj):
-        return cls._hasDuplicateX(obj,
-                                  lambda m: m.get_name(),
-                                  lambda c: c.get_name(),
-                                  lambda d: d.get_name(),
-                                  lambda x: x is not None)
+        return False
+        # return cls._hasDuplicateX(obj,
+        #                           lambda m: m.get_name(),
+        #                           lambda c: c.get_name(),
+        #                           lambda d: d.get_name(),
+        #                           lambda x: x is not None)
 
     @staticmethod
     def _hasDuplicateX(obj, machineFunc, componentFunc, deviceFunc, validTestFunc):

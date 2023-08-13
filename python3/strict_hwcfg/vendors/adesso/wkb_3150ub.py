@@ -40,7 +40,7 @@ class TheComponent(Component):
                     lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], component_id),
                 ])
         if dev is None:
-           return (component_id, devices, False, default_offline_reason)            # offline
+            return (component_id, devices, False, default_offline_reason)           # offline
 
         mainDevPath = Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"])
 

@@ -40,6 +40,58 @@ class Handy:
         pass
 
     @staticmethod
+    def findComponents(components, vendor, model, block, component_type, component_id):
+        if vendor is not None:
+            assert model is not None
+            assert component_type is None
+            keyFields = ["vendor", "model"]
+        else:
+            assert model is None
+            assert component_type is not None
+            keyFields = ["component_type"]
+
+        if component_id is not None:
+            keyFields.append("id")
+
+        objList = []
+        for c in components:
+            bGood = True
+            for key in keyFields:
+                if eval("c.get_%s()" % (key)) != eval("%s" % (key)):
+                    bGood = False
+                    break
+            if bGood:
+                objList.append(c)
+
+        return objList
+
+    @staticmethod
+    def findDevices(devices, vendor, model, block, device_type, device_id):
+        if vendor is not None:
+            assert model is not None
+            assert device_type is None
+            keyFields = ["vendor", "model"]
+        else:
+            assert model is None
+            assert device_type is not None
+            keyFields = ["device_type"]
+
+        if device_id is not None:
+            keyFields.append("id")
+
+        objList = []
+        for d in devices:
+            bGood = True
+            for key in keyFields:
+                if eval("d.get_%s()" % (key)) != eval("%s" % (key)):
+                    bGood = False
+                    break
+            if bGood:
+                objList.append(d)
+
+        return objList
+
+    @staticmethod
     def compareComponentOrDeviceByKeyFields(keyFields, componentOrDevice, dataDict):
         assert len(keyFields) > 0
         for key in keyFields:

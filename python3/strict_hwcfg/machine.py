@@ -1150,11 +1150,6 @@ class ComponentDeviceFile:
         {
             "device_type": "pump",
         }
-
-        [component.device]
-        vendor=="sony", model=="wh-1000xm3" : device_type="input" : is_dumb=true
-        vendor=="amd", model=="radeon7" : device_type="male_connector_hdmi_1_4" : name="Main Display Port"
-
     """
 
     _FULLFN = "/etc/udev/component-device.json"
@@ -1166,14 +1161,13 @@ class ComponentDeviceFile:
 
         components = []
         devices = []
-        componentDeviceExprList = []
 
         lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
         section = None
         objStr = None
         for i in range(0, len(lines)):
             line = lines[i]
-            if line in ["[component]", "[device]", "[component.device]"]:
+            if line in ["[component]", "[device]"]:
                 section = line
                 continue
             if line == "":
@@ -1216,111 +1210,84 @@ class ComponentDeviceFile:
                     objStr += line + "\n"
                 continue
 
-            if section == "[component.device]":
-                componentDeviceExprList.append(line)
-                continue
-
         machine.add_components(components)
         machine.add_devices(devices)
 
     @classmethod
     def _processComponent(cls, machine, item):
-        c2 = None
-        isNew = True
-        if True:
-            keyFields = item.pop("key_fields")
-            for c in machine._components:
-                if Handy.compareComponentOrDeviceByKeyFields(keyFields, c, item):
-                    c2 = c
-                    isNew = False
-                    break
-            if c2 is None:
-                vendor = item.pop("vendor", None)
-                model = item.pop("model", None)
-                componentType = item.pop("component_type", None)
-                if vendor is not None:
-                    if model is not None:
-                        if componentType is not None:
-                            raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
-                        vendorPluginObj = Handy.getVendorModule(vendor)
-                        c2 = vendorPluginObj.component_get(model, None)
-                    else:
-                        raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
-                else:
-                    if model is not None:
-                        raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
-                    else:
-                        if componentType is None:
-                            raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
-                        c2 = Component(None, None, None, componentType, None)
+        vendor = item.pop("vendor", None)
+        model = item.pop("model", None)
+        componentType = item.pop("component_type", None)
+        componentId = item.pop("id", None)
 
-        if "serial" in item:
-            c2.set_serial(item.pop("serial"))
-
-        if "seat" in item:
-            c2.set_seat(item.pop("seat"))
-
-        if "is_peripheral" in item:
-            c2.set_peripheral(item.pop("is_peripheral"))
-
-        if "name" in item:
-            c2.set_name(item.pop("name"))
-
-        if "is_dumb" in item:
-            c2.set_dumb(item.pop("is_dumb"))
-
-        if "default_offline_reason" in item:
-            c2.set_default_offline_reason(item.pop("default_offline_reason"))
-
-        if isNew:
-            return c2
+        if vendor is not None:
+            if model is not None:
+                if componentType is not None:
+                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                ret = Handy.findComponents(machine._components, vendor, model, None, None, componentId)
+                if len(ret) > 1:
+                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                elif len(ret) == 1:
+                    return None
+                elif len(ret) == 0:
+                    c = Handy.getVendorModule(vendor).component_get(model, None)
+                    c.set_id(componentId)
+                    return c
+            else:
+                raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
         else:
-            return None
+            if model is not None:
+                raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+            else:
+                if componentType is None:
+                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                ret = Handy.findComponents(machine._components, None, None, None, componentType, componentId)
+                if len(ret) > 1:
+                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                elif len(ret) == 1:
+                    return None
+                elif len(ret) == 0:
+                    c = Component(None, None, None, componentType)
+                    c.set_id(componentId)
+                    return c
 
     @classmethod
     def _processDevice(cls, machine, item):
-        d2 = None
-        isNew = True
-        if True:
-            keyFields = item.pop("key_fields")
-            for d in machine._devices:
-                if Handy.compareComponentOrDeviceByKeyFields(keyFields, d, item):
-                    d2 = d
-                    isNew = False
-                    break
-            if d2 is None:
-                vendor = item.pop("vendor", None)
-                model = item.pop("model", None)
-                deviceType = item.pop("device_type", None)
-                if vendor is not None:
-                    if model is not None:
-                        if deviceType is not None:
-                            raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
-                        vendorPluginObj = Handy.getVendorModule(vendor)
-                        d2 = vendorPluginObj.device_get(model, None)
-                    else:
-                        raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
-                else:
-                    if model is not None:
-                        raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
-                    else:
-                        if deviceType is None:
-                            raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
-                        d2 = Device(None, None, None, deviceType, None)
+        vendor = item.pop("vendor", None)
+        model = item.pop("model", None)
+        deviceType = item.pop("device_type", None)
+        deviceId = item.pop("id", None)
 
-        if "name" in item:
-            d2.set_name(item.pop("name"))
-
-        if "has_set_dumb" in item:
-            d2.set_dumb(item.pop("has_set_dumb"))
-
-        if "default_offline_reason" in item:
-            d2.set_default_offline_reason(item.pop("default_offline_reason"))
-
-        if isNew:
-            return d2
+        if vendor is not None:
+            if model is not None:
+                if deviceType is not None:
+                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                ret = Handy.findDevices(machine._devices, vendor, model, None, None, deviceId)
+                if len(ret) > 1:
+                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                elif len(ret) == 1:
+                    return None
+                elif len(ret) == 0:
+                    d = Handy.getVendorModule(vendor).device_get(model, None)
+                    d.set_id(deviceId)
+                    return d
+            else:
+                raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
         else:
-            return None
+            if model is not None:
+                raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+            else:
+                if deviceType is None:
+                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                ret = Handy.findDevices(machine._devices, None, None, None, deviceType, deviceId)
+                if len(ret) > 1:
+                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                elif len(ret) == 1:
+                    return None
+                elif len(ret) == 0:
+                    d = Device(None, None, None, deviceType)
+                    d.set_id(deviceId)
+                    return d
 
     @classmethod
     def generate(cls, machine):

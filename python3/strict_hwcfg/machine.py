@@ -73,7 +73,7 @@ class Machine:
             vendorPluginObj.supplement_components_and_devices(mObj)
 
         # supplement by component and device config file
-        ComponentDeviceConfigFile.supplement_components_and_devices(mObj)
+        ComponentDeviceFile.supplement_components_and_devices(mObj)
 
         # supplement machine_type
         machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
@@ -364,7 +364,7 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            ComponentDeviceConfigFile.write(self)
+            ComponentDeviceFile.write(self)
 
     def add_components(self, components, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -392,7 +392,7 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            ComponentDeviceConfigFile.write(self._components, self._devices)
+            ComponentDeviceFile.write(self._components, self._devices)
 
     def remove_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -406,7 +406,7 @@ class Machine:
 
         # FIXME: how to identify which file should be write
         if not pre_ready_call:
-            ComponentDeviceConfigFile.write(self._components, self._devices)
+            ComponentDeviceFile.write(self._components, self._devices)
 
     def add_device(self, device, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -427,7 +427,7 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            ComponentDeviceConfigFile.write(self._components, self._devices)
+            ComponentDeviceFile.write(self._components, self._devices)
 
     def add_devices(self, devices, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -452,7 +452,7 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            ComponentDeviceConfigFile.write(self._components, self._devices)
+            ComponentDeviceFile.write(self._components, self._devices)
 
     def remove_device(self, device, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -466,7 +466,7 @@ class Machine:
 
         # FIXME: how to identify which file should be write
         if not pre_ready_call:
-            ComponentDeviceConfigFile.write(self._components, self._devices)
+            ComponentDeviceFile.write(self._components, self._devices)
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready
@@ -1106,7 +1106,7 @@ class ParentManagedDevice(Device):
         return (False, self._idFromParent, self._offlineReasonFromParent)
 
 
-class ComponentDeviceConfigFile:
+class ComponentDeviceFile:
 
     """
     Example:

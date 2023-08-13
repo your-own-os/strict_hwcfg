@@ -1352,6 +1352,7 @@ class ComponentDeviceConfigFile:
 
         return (cls._FULLFN, buf)
 
+    @classmethod
     def write(cls, machine):
         fullfn, buf = cls.generate(machine)
         os.makedirs(os.path.dirname(fullfn))

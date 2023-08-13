@@ -589,9 +589,9 @@ class ComponentDeviceFile:
         elif len(ret) == 1:
             item = ret[0]
             if "is_dumb" in item:
-                component.set_dumb()
+                component.set_dumb(pre_ready_call=True)
             if "default_offline_reason" in item:
-                component.set_default_offline_reason(OfflineReason(item["default_offline_reason"]))
+                component.set_default_offline_reason(OfflineReason(item["default_offline_reason"]), pre_ready_call=True)
             return component
         elif len(ret) == 0:
             return component
@@ -608,9 +608,9 @@ class ComponentDeviceFile:
         elif len(ret) == 1:
             item = ret[0]
             if "is_dumb" in item:
-                device.set_dumb()
+                device.set_dumb(pre_ready_call=True)
             if "default_offline_reason" in item:
-                device.set_default_offline_reason(OfflineReason(item["default_offline_reason"]))
+                device.set_default_offline_reason(OfflineReason(item["default_offline_reason"]), pre_ready_call=True)
             return device
         elif len(ret) == 0:
             return device
@@ -636,9 +636,9 @@ class ComponentDeviceFile:
                     ret = Component(None, None, None, item["component_type"])
                 ret.set_id(item.get("component_id", None))
                 if "is_dumb" in item:
-                    ret.set_dumb()
+                    ret.set_dumb(pre_ready_call=True)
                 if "default_offline_reason" in item:
-                    ret.set_default_offline_reason(OfflineReason(item["default_offline_reason"]))
+                    ret.set_default_offline_reason(OfflineReason(item["default_offline_reason"]), pre_ready_call=True)
                 tlist.append(ret)
             else:
                 assert False
@@ -660,9 +660,9 @@ class ComponentDeviceFile:
                     ret = Device(None, None, None, item["device_type"])
                 ret.set_id(item.get("device_id", None))
                 if "is_dumb" in item:
-                    ret.set_dumb()
+                    ret.set_dumb(pre_ready_call=True)
                 if "default_offline_reason" in item:
-                    ret.set_default_offline_reason(OfflineReason(item["default_offline_reason"]))
+                    ret.set_default_offline_reason(OfflineReason(item["default_offline_reason"]), pre_ready_call=True)
                 tlist.append(ret)
             else:
                 assert False
@@ -726,11 +726,11 @@ class ComponentDeviceFile:
 
             if "is_dumb" in item:
                 if not item["is_dumb"]:
-                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
 
             if "default_offline_reason" in item:
                 if not isinstance(item["default_offline_reason"], OfflineReason):
-                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
 
         lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
         section = None

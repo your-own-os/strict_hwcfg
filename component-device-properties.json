@@ -1,0 +1,33 @@
+[component]
+{
+    "matcher": "component.get_vendor() == 'vivistand' and component.get_model() == 'table'",
+    "name": "My Computer Table"
+}
+{
+    "matcher": "component.get_vendor() == 'antec' and component.get_model() == 'p101s'",
+    "name": "My Computer"
+}
+{
+    "matcher": "component.get_vendor() == 'acer' and component.get_model() == 'cp3271u'",
+    "name": "My Monitor"
+}
+{
+    "matcher": "component.get_vendor() == 'adesso' and component.get_model() == 'wkb-3150ub'",
+    "name": "My Keyboard"
+}
+{
+    "matcher": "component.get_vendor() == 'logitec' and component.get_model() == 'm705'",
+    "name": "My Mouse"
+}
+{
+    "matcher": "component.get_vendor() == 'intel' and component.get_model() == 'sr300'",
+    "name": "My WebCam"
+}
+{
+    "matcher": "component.get_vendor() == 'sony' and component.get_model() == 'wh-1000xm3'",
+    "name": "My Headset"
+}
+{
+    "matcher": "component.get_vendor() == 'cannon' and component.get_model() == 'g5080'",
+    "name": "My Printer",
+}

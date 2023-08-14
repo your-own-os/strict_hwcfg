@@ -1,0 +1,34 @@
+[component]
+{
+    "vendor": "vivistand",
+    "model": "table",
+}
+{
+    "vendor": "antec",
+    "model": "p101s",
+}
+{
+    "vendor": "acer",
+    "model": "???",
+}
+{
+    "vendor": "adesso",
+    "model": "wkb-3150ub",
+}
+{
+    "vendor": "logitec",
+    "model": "m705",
+}
+{
+    "vendor": "intel",
+    "model": "sr300",
+}
+{
+    "vendor": "sony",
+    "model": "wh-1000xm3",
+}
+{
+    "vendor": "cannon",
+    "model": "g5080",
+    "default_offline_reason": "power_off"
+}

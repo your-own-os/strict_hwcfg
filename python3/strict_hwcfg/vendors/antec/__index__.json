@@ -10,7 +10,8 @@
                 "is_dumb": true,
                 "devices": [
                     {
-                        "device_type": "female_connector_usb_3_0"
+                        "device_type": "female_connector_usb_3_0",
+                        "id": 
 
                     }
                 ]

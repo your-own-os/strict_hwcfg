@@ -534,7 +534,7 @@ class SeatUdevRule:
         return "/etc/udev/rules.d/72-%s.rules" % (seatName)
 
 
-class ComponentDeviceFile:
+class ComponentsFile:
 
     """
     Example:
@@ -544,8 +544,6 @@ class ComponentDeviceFile:
             "model": "yyy",
             "block": "zzz",
             "id": "xxx",
-            "is_dumb": true,
-            "default_offline_reason": "xxx",
         }
         {
             "vendor": "xxx",
@@ -558,77 +556,17 @@ class ComponentDeviceFile:
         }
         {
             "component_type": "printer",
-        }
-
-        [device]
-        {
-            "vendor": "xxx",
-            "model": "yyy",
-            "block": "zzz",
-            "id": "xxx",
-        }
-        {
-            "vendor": "xxx",
-            "model": "yyy",
-            "block": "zzz",
-        }
-        {
-            "device_type": "pump",
-            "id": "xxx",
-        }
-        {
-            "device_type": "pump",
         }
     """
 
-    _FULLFN = "/etc/udev/component-device.json"
-    _COMPONENTS = None
-    _DEVICES = None
+    _FULLFN = "/etc/udev/components.json"
 
     @classmethod
-    def modify_component(cls, component):
+    def supplement_components(cls, machine):
         cls._read()
 
-        ret = Handy.findItemsByComponent(cls._COMPONENTS, component)
-        if len(ret) > 1:
-            raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
-        elif len(ret) == 1:
-            item = ret[0]
-            if "is_dumb" in item:
-                component.set_dumb(pre_ready_call=True)
-            if "default_offline_reason" in item:
-                component.set_default_offline_reason(OfflineReason(item["default_offline_reason"]), pre_ready_call=True)
-            return component
-        elif len(ret) == 0:
-            return component
-        else:
-            assert False
-
-    @classmethod
-    def modify_device(cls, device):
-        cls._read()
-
-        ret = Handy.findItemsByDevice(cls._DEVICES, device)
-        if len(ret) > 1:
-            raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
-        elif len(ret) == 1:
-            item = ret[0]
-            if "is_dumb" in item:
-                device.set_dumb(pre_ready_call=True)
-            if "default_offline_reason" in item:
-                device.set_default_offline_reason(OfflineReason(item["default_offline_reason"]), pre_ready_call=True)
-            return device
-        elif len(ret) == 0:
-            return device
-        else:
-            assert False
-
-    @classmethod
-    def supplement_components_and_devices(cls, machine):
-        cls._read()
-
-        tlist = []
-        for item in cls._COMPONENTS:
+        components = []
+        for item in components:
             ret = Handy.findComponentsByItem(machine._components, item)
             if len(ret) > 1:
                 raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
@@ -641,50 +579,21 @@ class ComponentDeviceFile:
                     from .machine import Component
                     ret = Component(None, None, None, item["component_type"])
                 ret.set_id(item.get("component_id", None))
-                if "is_dumb" in item:
-                    ret.set_dumb(pre_ready_call=True)
-                if "default_offline_reason" in item:
-                    ret.set_default_offline_reason(OfflineReason(item["default_offline_reason"]), pre_ready_call=True)
-                tlist.append(ret)
+                components.append(ret)
             else:
                 assert False
-        if len(tlist) > 0:
-            machine.add_components(tlist)
 
-        tlist = []
-        for item in cls._DEVICES:
-            ret = Handy.findDevicesByItem(machine._devices, item)
-            if len(ret) > 1:
-                raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
-            elif len(ret) == 1:
-                pass
-            elif len(ret) == 0:
-                if "vendor" in item:
-                    ret = Handy.getVendorModule(item["vendor"]).device_get(item["model"], None)
-                else:
-                    from .machine import Device
-                    ret = Device(None, None, None, item["device_type"])
-                ret.set_id(item.get("device_id", None))
-                if "is_dumb" in item:
-                    ret.set_dumb(pre_ready_call=True)
-                if "default_offline_reason" in item:
-                    ret.set_default_offline_reason(OfflineReason(item["default_offline_reason"]), pre_ready_call=True)
-                tlist.append(ret)
-            else:
-                assert False
-        if len(tlist) > 0:
-            machine.add_devices(tlist)
+        if len(components) > 0:
+            for c in components:
+                machine.add_component(ComponentDeviceConnectorPropertiesFile.modify_component(c))
 
     @classmethod
     def _read(cls):
-        if cls._COMPONENTS is not None:
-            return
-
-        cls._COMPONENTS = []
-        cls._DEVICES = []
+        components = []
+        devices = []
 
         if not os.path.exists(cls._FULLFN):
-            return
+            return (components, devices)
 
         def __checkComponent(item):
             vendor = item.get("vendor", None)
@@ -762,7 +671,7 @@ class ComponentDeviceFile:
                     objStr += line + "\n"
                     item = json.loads(objStr)
                     __checkComponent(item)
-                    cls._COMPONENTS.append(item)
+                    components.append(item)
                     continue
                 if objStr is not None:
                     objStr += line + "\n"
@@ -780,11 +689,13 @@ class ComponentDeviceFile:
                     objStr += line + "\n"
                     item = json.loads(objStr)
                     __checkDevice(item)
-                    cls._DEVICES.append(item)
+                    devices.append(item)
                     continue
                 if objStr is not None:
                     objStr += line + "\n"
                 continue
+
+        return (components, devices)
 
     @classmethod
     def generate(cls, machine):
@@ -828,7 +739,7 @@ class ComponentDeviceFile:
             f.write(buf)
 
 
-class ComponentDevicePropertiesFile:
+class ComponentDeviceConnectorPropertiesFile:
 
     """
     Example:
@@ -836,7 +747,9 @@ class ComponentDevicePropertiesFile:
         {
             "mactcher": "xxx",
             "serial": "xxx",
-            "name": "xxx"
+            "is_dumb": true,
+            "default_offline_reason": "xxx",
+            "name": "xxx",
             "is_peripheral": true,
         }
 
@@ -845,31 +758,74 @@ class ComponentDevicePropertiesFile:
             "mactcher": "xxx",
             "name": "xxx"
         }
+
+        [connector]
+        {
+            "mactcher": "xxx",
+            "name": "xxx",
+            "is_peripheral_connector": true
+        }
     """
 
-    _FULLFN = "/etc/udev/component-device-properties.json"
+    _FULLFN = "/etc/udev/component-device-connector-properties.json"
+    _MODIFY_COMPONENT_MATCHER = None
 
     @classmethod
-    def add_properties_to_components_and_devices(cls, machine):
-        if not os.path.exists(cls._FULLFN):
-            return
+    def modify_component(cls, component):
+        if cls._MODIFY_COMPONENT_MATCHER is None:
+            cls._MODIFY_COMPONENT_MATCHER = ModifyComponentMatcher()
+            for item in cls._read(True, False, False)["component"]:
+                cls._MODIFY_COMPONENT_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyComponent, item))
+
+        cls._MODIFY_COMPONENT_MATCHER.evaluate(component)
+        return component
+
+    @classmethod
+    def add_properties_to_components_devices_connectors(cls, machine):
+        tmap = cls._read(True, True, True)
 
         cMatcher = ComponentMatcher(machine)
+        for item in tmap["component"]:
+            cMatcher.add_expression(item["mactcher"], functools.partial(cls._processComponent, item))
+        cMatcher.evaluate()
+
         dMatcher = DeviceMatcher(machine)
+        for item in tmap["device"]:
+            cMatcher.add_expression(item["mactcher"], functools.partial(cls._processDevice, item))
+        dMatcher.evaluate()
+
+        xMatcher = ConnectorMatcher(machine)
+        for item in tmap["connector"]:
+            cMatcher.add_expression(item["mactcher"], functools.partial(cls._processConnector, item))
+        xMatcher.evaluate()
+
+    @classmethod
+    def _read(cls, bComponents, bDevices, bConnectors):
+        ret = {}
+        if bComponents:
+            ret["component"] = []
+        if bDevices:
+            ret["device"] = []
+        if bConnectors:
+            ret["connector"] = []
+
+        if not os.path.exists(cls._FULLFN):
+            return ret
 
         lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
+        sections = ["[%s]" % x for x in ret.keys()]
         section = None
         objStr = None
         for i in range(0, len(lines)):
             line = lines[i]
-            if line in ["[component]", "[device]"]:
-                section = line
+            if line in sections:
+                section = line[1:-1]
                 continue
             if line == "":
                 section = None
                 continue
 
-            if section == "[component]":
+            if section == "component":
                 if line == "{":
                     if objStr is not None:
                         raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
@@ -879,14 +835,13 @@ class ComponentDevicePropertiesFile:
                     if objStr is None:
                         raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
                     objStr += line + "\n"
-                    item = json.loads(objStr)
-                    cMatcher.add_expression(item["mactcher"], functools.partial(cls._processComponent, item))
+                    ret["component"].append(json.loads(objStr))
                     continue
                 if objStr is not None:
                     objStr += line + "\n"
                 continue
 
-            if section == "[device]":
+            if section == "device":
                 if line == "{":
                     if objStr is not None:
                         raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
@@ -896,29 +851,66 @@ class ComponentDevicePropertiesFile:
                     if objStr is None:
                         raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
                     objStr += line + "\n"
-                    item = json.loads(objStr)
-                    dMatcher.add_expression(item["mactcher"], functools.partial(cls._processDevice, item))
+                    ret["device"].append(json.loads(objStr))
                     continue
                 if objStr is not None:
                     objStr += line + "\n"
                 continue
 
-        cMatcher.evaluate()
-        dMatcher.evaluate()
+            if section == "connector":
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    objStr += line + "\n"
+                    ret["connector"].append(json.loads(objStr))
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
+                continue
 
-    @staticmethod
-    def _processComponent(item, component):
+        return ret
+
+    @classmethod
+    def _modifyComponent(cls, item, component):
+        if "is_dumb" in item:
+            if not item["is_dumb"]:
+                raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+            component.set_dumb(pre_ready_call=True)
+
+        if "default_offline_reason" in item:
+            if not isinstance(item["default_offline_reason"], OfflineReason):
+                raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+            component.set_default_offline_reason(item["default_offline_reason"], pre_ready_call=True)
+
+    @classmethod
+    def _processComponent(cls, item, component):
         if "serial" in item:
-            component.set_serial(item["serial"])
+            component.set_serial(item["serial"], pre_ready_call=True)
         if "name" in item:
-            component.set_name(item["name"])
+            component.set_name(item["name"], pre_ready_call=True)
         if "is_peripheral" in item:
-            component.set_peripheral(item["is_peripheral"])
+            if not item["is_peripheral"]:
+                raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+            component.set_peripheral(item["is_peripheral"], pre_ready_call=True)
 
     @staticmethod
     def _processDevice(item, device):
         if "name" in item:
-            device.set_name(item["name"])
+            device.set_name(item["name"], pre_ready_call=True)
+
+    @classmethod
+    def _processConnector(cls, item, connector):
+        if "name" in item:
+            connector.set_name(item["name"], pre_ready_call=True)
+        if "is_peripheral_connector" in item:
+            if not item["is_peripheral_connector"]:
+                raise ConfigError("invalid connector found in file %s" % (cls._FULLFN))
+            connector.set_peripheral(item["is_peripheral_connector"], pre_ready_call=True)
 
 
 class SysSnapshotProber:
@@ -1006,6 +998,32 @@ class SysSnapshotProber:
         return self._stage > 2
 
 
+class ModifyComponentMatcher:
+    
+    def __init__(self):
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self, component):
+        self._component = component
+        bOk = False
+        for expr, func in self._exprDict.items():
+            exprObj = Expression(expr)
+            if exprObj.evaluate(self._getVariables()):
+                assert not bOk
+                func(self._components)
+                bOk = True
+        del self._component
+
+    def _getVariables(self):
+        return [
+            ("component", self._component),
+        ]
+
+
 class ComponentMatcher:
 
     def __init__(self, machine):
@@ -1077,9 +1095,9 @@ class DeviceMatcher:
 
     def _resetVariables(self):
         if len(self._machine._components) > 0:
-            self._componentIndex = 0                # iterate component.device
+            self._componentIndex = 0                # iterating component.device
         else:
-            self._componentIndex = None             # iterate machine.device
+            self._componentIndex = None             # iterating machine.device
         self._index = -1
 
     def _next(self):
@@ -1099,6 +1117,74 @@ class DeviceMatcher:
                         continue
             else:
                 if self._index < len(self._machine._devices) - 1:
+                    self._index += 1
+                    break
+                else:
+                    self._index = None
+                    break
+
+    def _eof(self):
+        return self._index is None
+
+
+class ConnectorMatcher:
+
+    def __init__(self, machine):
+        self._machine = machine
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self):
+        for expr, func in self._exprDict.items():
+            exprObj = Expression(expr)
+            self._resetVariables()
+            while not self._eof():
+                if exprObj.evaluate(self._getVariables()):
+                    if self._componentIndex is not None:
+                        func(self._machine._components[self._componentIndex]._getConnectors()[self._index])
+                    else:
+                        func(self._machine._connectors[self._index])
+                self._next()
+
+    def _getVariables(self):
+        if self._componentIndex is not None:
+            return [
+                ("component", self._machine._components[self._componentIndex]),
+                ("connector", self._machine._components[self._componentIndex]._getConnectors()[self._index])
+            ]
+        else:
+            return [
+                ("component", None),
+                ("connector", self._machine._connectors[self._index])
+            ]
+
+    def _resetVariables(self):
+        if len(self._machine._components) > 0:
+            self._componentIndex = 0                # iterating component.connector
+        else:
+            self._componentIndex = None             # iterating machine.connector
+        self._index = -1
+
+    def _next(self):
+        while True:
+            if self._componentIndex is not None:
+                if self._index < len(self._machine._components[self._componentIndex]._getDevices()) - 1:
+                    self._index += 1
+                    break
+                else:
+                    if self._componentIndex < len(self._machine._components) - 1:
+                        self._componentIndex += 1
+                        self._index = -1
+                        continue
+                    else:
+                        self._componentIndex = None
+                        self._index = -1
+                        continue
+            else:
+                if self._index < len(self._machine._connectors) - 1:
                     self._index += 1
                     break
                 else:

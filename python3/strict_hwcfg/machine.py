@@ -27,7 +27,7 @@ import pathlib
 from .util import Util, MachineId
 from .const import MachineType, OfflineReason
 from .errors import ConfigError
-from .handy import Handy, SysSnapshot, MachineInfo, SeatUdevRule, ComponentDeviceFile, ComponentDevicePropertiesFile
+from .handy import Handy, SysSnapshot, MachineInfo, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 
 
 class Machine:
@@ -69,13 +69,13 @@ class Machine:
         # supplement components and devices
         for vendorName in Handy.getVendorNames():
             vendorPluginObj = Handy.getVendorModule(vendorName)
-            vendorPluginObj.supplement_components_and_devices(mObj)
+            vendorPluginObj.supplement_components(mObj)
 
         # supplement by component and device config file
-        ComponentDeviceFile.supplement_components_and_devices(mObj)
+        ComponentsFile.supplement_components(mObj)
 
-        # supplement by component and device properties file
-        ComponentDevicePropertiesFile.add_properties_to_components_and_devices(mObj)
+        # supplement by properties file for components, devices and connectors
+        ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)
 
         # supplement machine_type
         machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
@@ -124,9 +124,10 @@ class Machine:
         self._name = None
 
         # read:  self.get_system_components(), self.get_system_devices(), self.get_connectors(), self.get_peripherals()
-        # write: self.add_component(), self.remove_component(), self.add_device(), self.remove_device()
+        # write: self.add_component(), self.remove_component()
         self._components = []
         self._devices = []
+        self._connectors = []
 
         # this variable ensures that Machine object can only be created by Machine.get()
         self._ready = False
@@ -167,34 +168,24 @@ class Machine:
         return ret
 
     def get_system_devices(self, include_disabled=False):
-        assert self._ready
-
-        ret = []
-        for d in self._devices:
-            if not include_disabled and d.is_disabled():
-                continue
-            ret.append(d)
-        return ret
+        assert False
 
     def get_connectors(self, include_disabled=False):
         assert self._ready
 
-        # FIXME: should be only peripheral connectors
         ret = []
         for c in self._components:
             assert not c.is_removed()
+            if c.is_peripheral():
+                continue
             if not include_disabled and c.is_disabled():
                 continue
-            for d in c._getDevices():
-                if not d.device_type.is_connector():
+            for x in c._getConnectors():
+                if not x.is_peripheral_connector():
                     continue
-                ret.append(d)
-        for d in self._devices:
-            if not include_disabled and c.is_disabled():
-                continue
-            if not d.device_type.is_connector():
-                continue
-            ret.append(d)
+                if not include_disabled and x.is_disabled():
+                    continue
+                ret.append(x)
         return ret
 
     def get_peripherals(self, include_disabled=False, include_removed=False):
@@ -204,6 +195,7 @@ class Machine:
         for c in self._components:
             if not c.is_peripheral():
                 continue
+            # FIXME: add connect to pherial connectors
             if not include_disabled and c.is_disabled():
                 continue
             if not include_removed and c.is_removed():
@@ -372,35 +364,7 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            ComponentDeviceFile.write(self)
-
-    def add_components(self, components, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-        assert len(components) > 0
-
-        # pre-add check
-        for component in components:
-            assert isinstance(component, Component)
-            assert component._parent is None
-            # assert component.get_seat() is None or component.get_seat() in self._seats
-
-        # do add
-        for component in components:
-            self._components.append(component)
-            component._parent = self
-            component._callEvaluate()
-            for d in component._getDevices():
-                d._callEvaluate()
-
-        # post-add check
-        for component in components:
-            assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
-        assert not MachineUtil.hasDuplicateIds(self)
-        assert not MachineUtil.hasDuplicateNames(self)
-
-        # write config file
-        if not pre_ready_call:
-            ComponentDeviceFile.write(self._components, self._devices)
+            ComponentsFile.write(self)
 
     def remove_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -414,67 +378,7 @@ class Machine:
 
         # FIXME: how to identify which file should be write
         if not pre_ready_call:
-            ComponentDeviceFile.write(self._components, self._devices)
-
-    def add_device(self, device, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # pre-add check
-        assert isinstance(device, Device)
-        assert device._parent is None
-
-        # do add
-        self._device.append(device)
-        device._parent = self
-        device._callEvaluate()
-
-        # post-add check
-        assert device.is_dumb() or not device.is_online()                     # devices that are not dumb nor offline should be auto detected, not added
-        assert not MachineUtil.hasDuplicateIds(self)
-        assert not MachineUtil.hasDuplicateNames(self)
-
-        # write config file
-        if not pre_ready_call:
-            ComponentDeviceFile.write(self._components, self._devices)
-
-    def add_devices(self, devices, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-        assert len(devices) > 0
-
-        # pre-add check
-        for device in devices:
-            assert isinstance(device, Device)
-            assert device._parent is None
-
-        # do add
-        for device in devices:
-            self._device.append(device)
-            device._parent = self
-            device._callEvaluate()
-
-        # post-add check
-        for device in devices:
-            assert device.is_dumb() or not device.is_online()                     # devices that are not dumb nor offline should be auto detected, not added
-        assert not MachineUtil.hasDuplicateIds(self)
-        assert not MachineUtil.hasDuplicateNames(self)
-
-        # write config file
-        if not pre_ready_call:
-            ComponentDeviceFile.write(self._components, self._devices)
-
-    def remove_device(self, device, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # pre-remove check
-        assert device.is_dumb() or not device.is_online()                     # only dumb or offline device can be removed
-
-        # do remove
-        device._parent = None
-        self._devices.remove(device)
-
-        # FIXME: how to identify which file should be write
-        if not pre_ready_call:
-            ComponentDeviceFile.write(self._components, self._devices)
+            ComponentsFile.write(self._components, self._devices)
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready
@@ -512,6 +416,12 @@ class Machine:
                         f.write(buf)
                 else:
                     errCb("Invalid content for %s." % (fullfn))
+
+    def _addDevice(self, device):
+        assert False
+
+    def _addConnector(self, connector):
+        assert False
 
     def __readyCheck(self, pre_ready_call):
         return (not pre_ready_call) == self._ready
@@ -562,11 +472,12 @@ class Component(abc.ABC):
         # write: self.set_peripheral()
         self._bPeripheral = False
 
-        # read:  self.get_id(), self.get_devices(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        # read:  self.get_id(), self.get_devices(), self.get_connectors(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine
-        # write: self._realId, self._realDevices, self._realDumb, self._realOfflineReason are set by self._evaluate() when attached to machine
+        # write: self._realId, self._realDevices, self._realConnectors, self._realDumb, self._realOfflineReason are set by self._evaluate() when attached to machine
         self._realId = None
         self._realDevices = None
+        self._realConnectors = None
         self._realDumb = None
         self._realOfflineReason = None
 
@@ -615,6 +526,11 @@ class Component(abc.ABC):
         assert self._getMachine() is not None
 
         return [d for d in self._getDevices() if include_disabled or not d.is_disabled()]
+
+    def get_connectors(self, include_disabled=False):
+        assert self._getMachine() is not None
+
+        return [d for d in self._getConnectors() if include_disabled or not d.is_disabled()]
 
     def is_dumb(self):
         assert self._getMachine() is not None
@@ -739,12 +655,16 @@ class Component(abc.ABC):
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
-        self._realId, self._realDevices, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._bDumb, self._defaultOfflineReason)
+        self._realId, self._realDevices, self._realConnectors, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._bDumb, self._defaultOfflineReason)
 
         if self._id is not None:
             assert self._realId == self._readId
 
         for d in self._realDevices:
+            assert d._parent is None
+            d._parent = self
+
+        for d in self._realConnectors:
             assert d._parent is None
             d._parent = self
 
@@ -769,6 +689,12 @@ class Component(abc.ABC):
             return []
         else:
             return self._realDevices
+
+    def _getConnectors(self):
+        if self._realDumb:
+            return []
+        else:
+            return self._realConnectors
 
     def _readyCheck(self, pre_ready_call):
         m = self._getMachine()
@@ -1006,7 +932,7 @@ class Connector:
         # write: self.set_peripheral_connector()
         self._bPeripheral = False
 
-        # read:  self.is_disabled(), self.get_offline_reason()
+        # read:  self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine
         # write: self._realId, self._realOfflineReason are set by self._evaluate() when attached to machine
         self._realId = None

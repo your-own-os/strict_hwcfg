@@ -23,7 +23,7 @@
 
 import abc
 from .const import ComponentType, DeviceType
-from .handy import Handy, SysSnapshotProber, ComponentDeviceFile
+from .handy import Handy, SysSnapshotProber, ComponentDeviceConnectorPropertiesFile
 from .machine import DumbComponent, DumbDevice
 
 
@@ -182,19 +182,11 @@ class VendorPluginType1(VendorPlugin):
         # FIXME
         assert False
 
-    def supplement_components_and_devices(self, machine):
+    def supplement_components(self, machine):
         prober = SysSnapshotProber(machine._sysSnapshot)
         for k, data in self._products["components"].items():
             if "prober" not in data:
                 continue
             model, block = k
-            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(ComponentDeviceFile.modify_component(self.component_get(m, b)), pre_ready_call=True))
-        prober.evaluate()
-
-        prober = SysSnapshotProber(machine._sysSnapshot)
-        for k, data in self._products["devices"].items():
-            if "prober" not in data:
-                continue
-            model, block = k
-            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_device(ComponentDeviceFile.modify_device(self.device_get(m, b)), pre_ready_call=True))
+            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(ComponentDeviceConnectorPropertiesFile.modify_component(self.component_get(m, b)), pre_ready_call=True))
         prober.evaluate()

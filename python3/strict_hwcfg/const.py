@@ -86,6 +86,8 @@ class DeviceType(enum.Enum):
 
     INPUT = "input"
 
+class ConnectorType(enum.Enum):
+
     FEMALE_CONNECTOR_TRS_3_5_AUDIO = "female_connector_trs_3_5_audio"           # 3.5mm audio jack
     FEMALE_CONNECTOR_TRS_3_5_MICROPHONE = "female_connector_trs_3_5_microphone"
     FEMALE_CONNECTOR_TRS_3_5_COMBO = "female_connector_trs_3_5_combo"
@@ -118,9 +120,6 @@ class DeviceType(enum.Enum):
     FEMALE_CONNECTOR_BLUETOOTH_4_2 = "female_connector_bluetooth_4_2"
     FEMALE_CONNECTOR_BLUETOOTH_5_0 = "female_connector_bluetooth_5_0"
 
-    def is_connector(self):
-        return self.is_male_connector() or self.is_female_connector() or self.is_combo_connector()
-
     def is_male_connector(self):
         if self.value.startswith("male_connector_"):
             return True
@@ -136,11 +135,17 @@ class DeviceType(enum.Enum):
 
     @staticmethod
     def are_connectors_compatible(connector1, connector2, strict=False):
+        if connector1.value.startswith("male_connector_") and connector2.value.startswith("female_connector_"):
+            pass
+        elif connector1.value.startswith("female_connector_") and connector2.value.startswith("male_connector_"):
+            pass
+        else:
+            return False
+
         assert False
 
 
 class OfflineReason(enum.Enum):
-    UNKNOWN = "unknown"
     DISABLED_BY_HARDWARE = "disabled_by_hardware"
     DISABLED_BY_BIOS = "disabled_by_bios"
     DISABLED_BY_KERNEL_CONFIG = "disabled_by_kernel_config"
@@ -151,6 +156,7 @@ class OfflineReason(enum.Enum):
     SUSPENDED_BY_USERSPACE_CONFIG = "suspended_by_userspace_config"
     POWER_OFF = "power_off"
     REMOVED = "removed"
+    UNKNOWN = "unknown"
 
 
 class KernelConfigType(enum.Enum):

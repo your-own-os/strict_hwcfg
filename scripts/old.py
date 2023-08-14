@@ -352,3 +352,250 @@ class _UtilHwDict:
     def _getSensorInfo(ret):
         ret["sensor"] = dict()
 
+
+    def remove_device(self, device, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        # pre-remove check
+        assert device.is_dumb() or not device.is_online()                     # only dumb or offline device can be removed
+
+        # do remove
+        device._parent = None
+        self._devices.remove(device)
+
+        # FIXME: how to identify which file should be write
+        if not pre_ready_call:
+            ComponentDeviceFile.write(self._components, self._devices)
+
+
+
+
+    def _addDevice(self, device):
+        assert self.__readyCheck(True)
+
+        # pre-add check
+        assert isinstance(device, Device)
+        assert device._parent is None
+
+        # do add
+        self._device.append(device)
+        device._parent = self
+        device._callEvaluate()
+
+        # post-add check
+        assert device.is_dumb() or not device.is_online()                     # devices that are not dumb nor offline should be auto detected, not added
+        assert not MachineUtil.hasDuplicateIds(self)
+        assert not MachineUtil.hasDuplicateNames(self)
+
+    def _addDevices(self, devices):
+        assert self.__readyCheck(True)
+        assert len(devices) > 0
+
+        # pre-add check
+        for device in devices:
+            assert isinstance(device, Device)
+            assert device._parent is None
+
+        # do add
+        for device in devices:
+            self._device.append(device)
+            device._parent = self
+            device._callEvaluate()
+
+        # post-add check
+        for device in devices:
+            assert device.is_dumb() or not device.is_online()                     # devices that are not dumb nor offline should be auto detected, not added
+        assert not MachineUtil.hasDuplicateIds(self)
+        assert not MachineUtil.hasDuplicateNames(self)
+
+
+    def get_system_devices(self, include_disabled=False):
+        assert self._ready
+
+        ret = []
+        for d in self._devices:
+            if not include_disabled and d.is_disabled():
+                continue
+            ret.append(d)
+        return ret
+
+
+
+    def get_connectors(self, include_disabled=False):
+        assert self._ready
+
+        ret = []
+        for c in self._components:
+            assert not c.is_removed()
+            if not include_disabled and c.is_disabled():
+                continue
+            for d in c._getDevices():
+                if not d.device_type.is_connector():
+                    continue
+                ret.append(d)
+        for d in self._devices:
+            if not include_disabled and c.is_disabled():
+                continue
+            if not d.device_type.is_connector():
+                continue
+            ret.append(d)
+        return ret
+
+
+
+    @classmethod
+    def modify_device(cls, device):
+        cls._read()
+
+        ret = Handy.findItemsByDevice(cls._DEVICES, device)
+        if len(ret) > 1:
+            raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+        elif len(ret) == 1:
+            item = ret[0]
+            if "is_dumb" in item:
+                device.set_dumb(pre_ready_call=True)
+            if "default_offline_reason" in item:
+                device.set_default_offline_reason(OfflineReason(item["default_offline_reason"]), pre_ready_call=True)
+            return device
+        elif len(ret) == 0:
+            return device
+        else:
+            assert False
+
+    tlist = []
+    for item in cls._DEVICES:
+        ret = Handy.findDevicesByItem(machine._devices, item)
+        if len(ret) > 1:
+            raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+        elif len(ret) == 1:
+            pass
+        elif len(ret) == 0:
+            if "vendor" in item:
+                ret = Handy.getVendorModule(item["vendor"]).device_get(item["model"], None)
+            else:
+                from .machine import Device
+                ret = Device(None, None, None, item["device_type"])
+            ret.set_id(item.get("device_id", None))
+            if "is_dumb" in item:
+                ret.set_dumb(pre_ready_call=True)
+            if "default_offline_reason" in item:
+                ret.set_default_offline_reason(OfflineReason(item["default_offline_reason"]), pre_ready_call=True)
+            tlist.append(ret)
+        else:
+            assert False
+    if len(tlist) > 0:
+        machine._addDevices(tlist)
+
+    buf += "\n"
+
+    buf += "[device]\n"
+    for c in machine._devices:
+        item = dict()
+        if c.get_vendor() is not None:
+            item["vendor"] = c.get_vendor()
+            item["model"] = c.get_model()
+        else:
+            item["device_type"] = c.get_device_type()
+        if c.get_id() is not None:
+            item["id"] = c.get_id()
+        buf += json.dumps(item, indent=4)
+        buf += "\n"
+    buf += "\n"
+
+
+    if section == "[device]":
+        if line == "{":
+            if objStr is not None:
+                raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+            objStr = line + "\n"
+            continue
+        if line == "}":
+            if objStr is None:
+                raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+            objStr += line + "\n"
+            item = json.loads(objStr)
+            __checkDevice(item)
+            cls._DEVICES.append(item)
+            continue
+        if objStr is not None:
+            objStr += line + "\n"
+        continue
+
+
+
+    def __checkDevice(item):
+        vendor = item.get("vendor", None)
+        model = item.get("model", None)
+        deviceType = item.get("device_type", None)
+
+        if vendor is not None:
+            if model is not None:
+                if deviceType is not None:
+                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+            else:
+                raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+        else:
+            if model is not None:
+                raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+            else:
+                if deviceType is None:
+                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+
+        if "is_dumb" in item:
+            if not item["is_dumb"]:
+                raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+
+        if "default_offline_reason" in item:
+            if not isinstance(item["default_offline_reason"], OfflineReason):
+                raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+
+
+
+
+        devices = []
+        for item in cls._DEVICES:
+            ret = Handy.findDevicesByItem(machine._devices, item)
+            if len(ret) > 1:
+                raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+            elif len(ret) == 1:
+                pass
+            elif len(ret) == 0:
+                if "vendor" in item:
+                    ret = Handy.getVendorModule(item["vendor"]).device_get(item["model"], None)
+                else:
+                    from .machine import Device
+                    ret = Device(None, None, None, item["device_type"])
+                ret.set_id(item.get("device_id", None))
+                devices.append(ret)
+            else:
+                assert False
+
+
+
+    def add_components(self, components, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+        assert len(components) > 0
+
+        # pre-add check
+        for component in components:
+            assert isinstance(component, Component)
+            assert component._parent is None
+            # assert component.get_seat() is None or component.get_seat() in self._seats
+
+        # do add
+        for component in components:
+            self._components.append(component)
+            component._parent = self
+            component._callEvaluate()
+            for d in component._getDevices():
+                d._callEvaluate()
+
+        # post-add check
+        for component in components:
+            assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
+        assert not MachineUtil.hasDuplicateIds(self)
+        assert not MachineUtil.hasDuplicateNames(self)
+
+        # write config file
+        if not pre_ready_call:
+            ComponentsFile.write(self._components, self._devices)

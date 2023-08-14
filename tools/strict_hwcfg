@@ -32,12 +32,10 @@ def usage():
     print('   strict_hwcfg list-devices')
     print('   strict_hwcfg list-component-devices INDEX')
     print('   strict_hwcfg add-dumb-component [--id component-id] [--vendor VENDOR] [--model MODEL] [--type TYPE] [--name=NAME] [--is-peripheral=true|false]')
-    print('   strict_hwcfg add-dumb-device [--id device-id] [--vendor VENDOR] [--model MODEL] [--type TYPE] [--name=NAME] [--is-peripheral=true|false]')
     print('   strict_hwcfg set-component INDEX [--name=NAME] [--is-peripheral=true|false]')
     print('   strict_hwcfg set-device INDEX [--name=NAME]')
     print('   strict_hwcfg set-component-device INDEX [--name=NAME]')
     print('   strict_hwcfg del-component INDEX')
-    print('   strict_hwcfg del-device INDEX')
     print('   strict_hwcfg check')
     print('')
 
@@ -95,12 +93,6 @@ def doAddDumbComponent():
     machine = strict_hwcfg.Machine.get()
     c = strict_hwcfg.Component(None, None, None, strict_hwcfg.ComponentType())
     machine.add_component(c)
-
-
-def doAddDumbDevice():
-    machine = strict_hwcfg.Machine.get()
-    c = strict_hwcfg.Device(None, None, None, strict_hwcfg.DeviceType())
-    machine.add_device(c)
 
 
 def doSetComponent():

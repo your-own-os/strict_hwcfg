@@ -123,11 +123,14 @@ class Machine:
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_system_components(), self.get_system_devices(), self.get_connectors(), self.get_peripherals()
-        # write: self.add_component(), self.remove_component()
-        self._components = []
+        # read:  self.get_all_devices(), self.get_devices(), self.get_all_connectors(), self.get_connectors()
+        # write: 
         self._devices = []
         self._connectors = []
+
+        # read:  self.get_all_system_components(), self.get_system_components(), self.get_all_peripherals(), self.get_peripherals()
+        # write: self.add_component(), self.remove_component()
+        self._components = []
 
         # this variable ensures that Machine object can only be created by Machine.get()
         self._ready = False
@@ -154,26 +157,13 @@ class Machine:
     def get_name(self):
         return self._name
 
-    def get_all_system_components(self):
-        assert self._ready
-
-        ret = []
-        for c in self._components:
-            if c.is_peripheral():
-                continue
-            ret.append(c)
-        return ret
-
-    def get_system_components(self):
-        return [c for c in self.get_all_system_components() if not c.is_disabled()]
-
-    def get_all_system_devices(self):
+    def get_all_devices(self):
         assert self._ready
 
         return self._devices
 
-    def get_system_devices(self):
-        return [c for c in self.get_all_system_devices() if not c.is_disabled()]
+    def get_devices(self):
+        return [c for c in self.get_all_devices() if not c.is_disabled()]
 
     def get_all_connectors(self):
         assert self._ready
@@ -194,6 +184,19 @@ class Machine:
 
     def get_connectors(self):
         return [x for x in self.get_all_connectors() if not x.is_disabled()]
+
+    def get_all_system_components(self):
+        assert self._ready
+
+        ret = []
+        for c in self._components:
+            if c.is_peripheral():
+                continue
+            ret.append(c)
+        return ret
+
+    def get_system_components(self):
+        return [c for c in self.get_all_system_components() if not c.is_disabled()]
 
     def get_all_peripherals(self):
         assert self._ready
@@ -439,12 +442,6 @@ class Machine:
                 else:
                     errCb("Invalid content for %s." % (fullfn))
 
-    def _addDevice(self, device):
-        assert False
-
-    def _addConnector(self, connector):
-        assert False
-
     def __readyCheck(self, pre_ready_call):
         return (not pre_ready_call) == self._ready
 
@@ -548,6 +545,19 @@ class Component(abc.ABC):
         assert self._getMachine() is not None
 
         return self._realId
+
+    def get_all_devices(self):
+        assert self._getMachine() is not None
+
+        # FIXME
+        if self._realDumb:
+            return []
+        else:
+            return self._realDevices
+
+
+        return [d for d in self._getDevices() if include_disabled or not d.is_disabled()]
+
 
     def get_devices(self, include_disabled=False):
         assert self._getMachine() is not None

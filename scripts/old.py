@@ -409,7 +409,7 @@ class _UtilHwDict:
         assert not MachineUtil.hasDuplicateNames(self)
 
 
-    def get_system_devices(self, include_disabled=False):
+    def get_devices(self, include_disabled=False):
         assert self._ready
 
         ret = []

@@ -584,6 +584,18 @@ class Component(abc.ABC):
             else:
                 return self._realOfflineReason
 
+    def get_peer_machine_connectors(self):
+        assert self._getMachine() is not None
+
+        if self._realDumb:
+            assert False
+        else:
+            if self._realOfflineReason is None:
+                # FIXME
+                return None
+            else:
+                assert False
+
     def set_id(self, component_id, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
@@ -842,7 +854,7 @@ class Device(abc.ABC):
             pass
 
     @abc.abstractmethod
-    def _evaluate(self, device_id, is_dumb, default_offline_reason):
+    def _evaluate(self, device_id):
         pass
 
     def _callEvaluate(self):
@@ -904,12 +916,13 @@ class Connector:
         # write: self.set_peripheral_connector()
         self._bPeripheral = False
 
-        # read:  self.is_online(), self.is_disabled(), self.get_offline_reason()
+        # read:  self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
         #        Can do the above operation only when this device is attached to machine
         # write: self._realId, self._realDumb, self._realOfflineReason are set by self._evaluate() when attached to machine
         self._realId = None
         self._realDumb = None
         self._realOfflineReason = None
+        self._realPeerConnector = None
 
     @property
     def parent(self):
@@ -975,6 +988,14 @@ class Connector:
             else:
                 return self._realOfflineReason
 
+    def get_peer_connector(self):
+        assert self._getMachine() is not None
+        if isinstance(self._parent, Component):
+            assert self._parent.is_online()
+
+        # FIXME
+        assert False
+
     def set_id(self, device_id, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
@@ -999,13 +1020,13 @@ class Connector:
             pass
 
     @abc.abstractmethod
-    def _evaluate(self, device_id, is_dumb, default_offline_reason):
+    def _evaluate(self, device_id):
         pass
 
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
-        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id)
+        self._realId, self._realDumb, self._realOfflineReason, self._realPeerConnector = self._evaluate(self._id)
 
         if self._id is not None:
             assert self._realId == self._readId
@@ -1018,6 +1039,9 @@ class Connector:
         else:
             assert isinstance(self._realOfflineReason, OfflineReason)
             assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
+
+        if self._realOfflineReason is not None:
+            assert self._realPeerConnector is None
 
     def _getMachine(self):
         if self._parent is None:

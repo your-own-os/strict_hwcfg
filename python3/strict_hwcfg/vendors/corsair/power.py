@@ -28,10 +28,15 @@ from ...machine import Component, ParentManagedDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         self._myDevices = [
             HwmonDevice(None, None, None, DeviceType.HWMON),
         ]
+
+        if is_dumb:
+            for d in self._myDevices:
+                d.set_real_dumb()
+            return (component_id, self._myDevices, True, None)                              # dumb
 
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
@@ -39,8 +44,7 @@ class TheComponent(Component):
                     lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'HX1200i Power Supply',
                 ])
         if dev is None:
-            # offline
-            return (False, self._myDevices, componentId, defaultOfflineReason)
+            return (component_id, self._myDevices, False, default_offline_reason)           # offline
 
         assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
 
@@ -52,7 +56,7 @@ class TheComponent(Component):
 
         sysSnapshot.use_udev_device_tree(dev)
 
-        return (False, self._myDevices, None, None)
+        return (component_id, self._myDevices, False, None)                                 # online
 
     def get_hwmon_udev_device(self):
         return self._myDevices[0].get_udev_device()

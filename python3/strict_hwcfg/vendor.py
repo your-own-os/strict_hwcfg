@@ -23,7 +23,7 @@
 
 import abc
 from .const import ComponentType, DeviceType
-from .handy import Handy, SysSnapshotProber
+from .handy import Handy, SysSnapshotProber, ComponentDeviceFile
 from .machine import DumbComponent, DumbDevice
 
 
@@ -188,7 +188,7 @@ class VendorPluginType1(VendorPlugin):
             if "prober" not in data:
                 continue
             model, block = k
-            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(self.component_get(m, b)))
+            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(ComponentDeviceFile.modify_component(self.component_get(m, b)), pre_ready_call=True))
         prober.evaluate()
 
         prober = SysSnapshotProber(machine._sysSnapshot)
@@ -196,5 +196,5 @@ class VendorPluginType1(VendorPlugin):
             if "prober" not in data:
                 continue
             model, block = k
-            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_device(self.device_get(m, b)))
+            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_device(ComponentDeviceFile.modify_device(self.device_get(m, b)), pre_ready_call=True))
         prober.evaluate()

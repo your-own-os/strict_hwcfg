@@ -27,7 +27,7 @@ from ...machine import Component, DumbDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         devices = [
             DumbDevice(None, None, None, DeviceType.SCREEN),
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
@@ -36,4 +36,4 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0),
         ]
 
-        return (False, devices, None, None)                          # online
+        return (None, devices, is_dumb, None)

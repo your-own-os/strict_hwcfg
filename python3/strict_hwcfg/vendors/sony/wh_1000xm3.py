@@ -28,7 +28,7 @@ from ...machine import Component, ParentManagedDevice, DumbDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         self._myDevices = [
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
             Microphone(None, None, None, DeviceType.MICROPHONE),
@@ -36,14 +36,16 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
         ]
 
+        if is_dumb:
+            return (component_id, self._myDevices, True, None)                        # dumb
+
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.use_first_bluetooth_device([
                    lambda x: x.properties['Name'] == 'WH-1000XM3',
-                   lambda x: Util.compareAndNoneForAll("bluetooth-" + x.mac_address, componentId),
+                   lambda x: Util.compareAndNoneForAll("bluetooth-" + x.mac_address, component_id),
                ])
         if dev is None:
-            # offline
-            return (False, self._myDevices, componentId, defaultOfflineReason)
+            return (component_id, self._myDevices, False, default_offline_reason)     # offline
 
         componentId = "bluetooth-" + dev.mac_address
 
@@ -60,7 +62,7 @@ class TheComponent(Component):
             self._myDevices[2].set_offline_reason(None)
             break
 
-        return (False, self._myDevices, componentId, None)
+        return (componentId, self._myDevices, False, None)                            # online
 
     def get_touch_key_udev_device(self):
         return self._myDevices[2].get_udev_device()

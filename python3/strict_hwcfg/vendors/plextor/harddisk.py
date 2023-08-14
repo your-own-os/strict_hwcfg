@@ -28,21 +28,23 @@ from ...machine import Component, DumbDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         devices = [
             # E: DEVPATH=/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/hwmon0
             DumbDevice(None, None, None, DeviceType.SENSOR_TEMPERATURE),
         ]
 
+        if is_dumb:
+            return (component_id, devices, True, None)                                # dumb
+
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
                     lambda x: x.udevDev["ID_SERIAL"] == 'PLEXTOR_PX-512M9PeGN',
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], componentId),
+                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
                 ])
         if dev is None:
-            # offline
-            return (False, devices, componentId, defaultOfflineReason)
+            return (component_id, devices, False, default_offline_reason)             # offline
 
         mainDevPath = Util.sysDevPathGetMain("pci-slot-r", dev.udevDev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
 
@@ -52,7 +54,7 @@ class TheComponent(Component):
 
         sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
 
-        return (False, devices, dev.udevDev["ID_SERIAL_SHORT"], None)       # online
+        return (dev.udevDev["ID_SERIAL_SHORT"], devices, False, None)                 # online
 
     def get_udev_device(self):
         return self._udevDev

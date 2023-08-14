@@ -27,18 +27,20 @@ from ...machine import Component
 
 class TheComponent(Component):
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         devices = [
         ]
+
+        if is_dumb:
+            return (component_id, devices, True, None)                              # dumb
 
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], componentId),
+                    lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], component_id),
                 ])
         if dev is None:
-            # offline
-            return (False, devices, componentId, defaultOfflineReason)
+            return (component_id, devices, False, default_offline_reason)           # offline
 
         mainDevPath = Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"])
 
@@ -46,7 +48,7 @@ class TheComponent(Component):
 
         sysSnapshot.use_udev_device_tree(dev)
 
-        return (False, devices, mainDevPath, None)
+        return (mainDevPath, devices, False, None)                                  # online
 
     def get_udev_device(self):
         return self._udevDev

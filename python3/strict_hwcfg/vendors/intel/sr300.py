@@ -28,7 +28,7 @@ from ...machine import Component, ParentManagedDevice, DumbDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, componentId, defaultOfflineReason):
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         devices = [
             ParentManagedDevice(None, None, None, DeviceType.CAMERA),
             ParentManagedDevice(None, None, None, DeviceType.TREE_DIMENSION_SENSOR),
@@ -36,19 +36,23 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3),
         ]
 
+        if is_dumb:
+            for d in devices:
+                d.set_real_dumb()
+            return (component_id, devices, True, None)                              # dumb
+
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
                     lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'RealSense SR300',
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], componentId),
+                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
                 ])
         if dev is None:
-            # offline
-            return (False, devices, componentId, defaultOfflineReason)
+            return (component_id, devices, False, default_offline_reason)           # offline
 
         self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
         assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
 
         sysSnapshot.use_udev_device_tree(dev)
 
-        return (False, devices, dev.udevDev["ID_SERIAL_SHORT"], None)
+        return (dev.udevDev["ID_SERIAL_SHORT"], devices, False, None)               # online

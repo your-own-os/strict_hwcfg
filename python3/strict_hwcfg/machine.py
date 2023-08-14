@@ -922,7 +922,8 @@ class Device(abc.ABC):
 
         # do set
         if offline_reason is not None:
-            assert isinstance(offline_reason, OfflineReason) and offline_reason != OfflineReason.REMOVED
+            assert isinstance(offline_reason, OfflineReason)
+            assert offline_reason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
         self._defaultOfflineReason = offline_reason
 
     def set_name(self, name, pre_ready_call=False):
@@ -960,7 +961,8 @@ class Device(abc.ABC):
         if self._realDumb:
             assert self._realOfflineReason is None
         else:
-            assert isinstance(self._realOfflineReason, OfflineReason) and self._realOfflineReason not in [OfflineReason.REMOVED]
+            assert isinstance(self._realOfflineReason, OfflineReason)
+            assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
 
     def _getMachine(self):
         if self._parent is None:
@@ -1096,7 +1098,8 @@ class Connector:
 
         # do set
         if offline_reason is not None:
-            assert isinstance(offline_reason, OfflineReason) and offline_reason != OfflineReason.REMOVED
+            assert isinstance(offline_reason, OfflineReason)
+            assert offline_reason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
         self._defaultOfflineReason = offline_reason
 
     def set_name(self, name, pre_ready_call=False):
@@ -1134,7 +1137,8 @@ class Connector:
         if self._realDumb:
             assert self._realOfflineReason is None
         else:
-            assert isinstance(self._realOfflineReason, OfflineReason) and self._realOfflineReason not in [OfflineReason.REMOVED]
+            assert isinstance(self._realOfflineReason, OfflineReason)
+            assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
 
     def _getMachine(self):
         if self._parent is None:

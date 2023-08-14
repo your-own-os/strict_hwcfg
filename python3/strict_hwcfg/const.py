@@ -60,6 +60,8 @@ class ComponentType(enum.Enum):
 
 class DeviceType(enum.Enum):
 
+    PANEL_DOOR = "panel_door"
+
     POWER_BUTTON = "power_button"
     RESET_BUTTON = "reset_button"
 
@@ -83,6 +85,13 @@ class DeviceType(enum.Enum):
     SENSOR_TEMPERATURE = "sensor_temperature"
 
     INPUT = "input"
+
+    FEMALE_CONNECTOR_TRS_3_5_AUDIO = "female_connector_trs_3_5_audio"           # 3.5mm audio jack
+    FEMALE_CONNECTOR_TRS_3_5_MICROPHONE = "female_connector_trs_3_5_microphone"
+    FEMALE_CONNECTOR_TRS_3_5_COMBO = "female_connector_trs_3_5_combo"
+    MALE_CONNECTOR_TRS_3_5_AUDIO = "male_connector_trs_3_5_audio"
+    MALE_CONNECTOR_TRS_3_5_MICROPHONE = "male_connector_trs_3_5_microphone"
+    MALE_CONNECTOR_TRS_3_5_COMBO = "male_connector_trs_3_5_combo"
 
     MALE_CONNECTOR_PCI_2 = "male_connector_pci_2"
     MALE_CONNECTOR_PCI_3 = "male_connector_pci_3"

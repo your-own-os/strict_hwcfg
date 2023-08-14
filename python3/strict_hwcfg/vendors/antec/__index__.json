@@ -17,21 +17,48 @@
                         "id": "left_2"
                     },
                     {
-                        "device_type": "female_connector_usb_2_0",
-                        "id": "left_3"
-                    },
-                    {
-                        "device_type": "female_connector_usb_2_0",
+                        "device_type": "female_connector_trs_3_5_audio",
                         "id": "left_4"
                     },
                     {
-                        "device_type": "female_connector_usb_3_0",
+                        "device_type": "female_connector_trs_3_5_microphone",
                         "id": "left_5"
                     },
                     {
-                        "device_type": "female_connector_usb_3_0",
+                        "device_type": "female_connector_usb_2_0",
                         "id": "left_6"
                     },
+                    {
+                        "device_type": "female_connector_usb_2_0",
+                        "id": "left_7"
+                    },
+                    {
+                        "device_type": "female_connector_usb_3_0",
+                        "id": "left_8"
+                    },
+                    {
+                        "device_type": "female_connector_usb_3_0",
+                        "id": "left_9"
+                    },
+                    {
+                        "device_type": "fan",
+                        "id": "front_1"
+                    },
+                    {
+                        "device_type": "fan",
+                        "id": "front_2"
+                    },
+                    {
+                        "device_type": "fan",
+                        "id": "front_3"
+                    },
+                    {
+                        "device_type": "fan",
+                        "id": "rear"
+                    },
+                    {
+                        "device_type": "panel_door"
+                    }
                 ]
             }
         }

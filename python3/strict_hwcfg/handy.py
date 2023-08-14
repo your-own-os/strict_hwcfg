@@ -745,25 +745,26 @@ class ComponentDeviceConnectorPropertiesFile:
     Example:
         [component]
         {
-            "mactcher": "xxx",
+            "matcher": "xxx",
             "serial": "xxx",
             "is_dumb": true,
             "default_offline_reason": "xxx",
             "name": "xxx",
-            "is_peripheral": true,
+            "is_peripheral": true
         }
 
         [device]
         {
-            "mactcher": "xxx",
+            "matcher": "xxx",
             "name": "xxx"
         }
 
         [connector]
         {
-            "mactcher": "xxx",
+            "matcher": "xxx",
             "name": "xxx",
-            "is_peripheral_connector": true
+            "is_peripheral_connector": true,
+            "peer_connector_matcher": "xxx"
         }
     """
 

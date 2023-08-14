@@ -31,3 +31,29 @@
     "matcher": "component.get_vendor() == 'cannon' and component.get_model() == 'g5080'",
     "name": "My Printer",
 }
+
+[device]
+{
+    "matcher": "component.get_name() == 'My Computer' and device.get_device_type() == 'power_button'",
+    "name": "Power Button",
+}
+{
+    "matcher": "component.get_name() == 'My Computer' and device.get_device_type() == 'reset_button'",
+    "name": "Rest Button",
+}
+{
+    "matcher": "component.get_name() == 'My Computer' and device.get_id() == 'left_1'",
+    "name": "Chassis USB2 (Left)",
+}
+{
+    "matcher": "component.get_name() == 'My Computer' and device.get_id() == 'left_2'",
+    "name": "Chassis USB2 (Right)",
+}
+{
+    "matcher": "component.get_name() == 'My Computer' and device.get_id() == 'left_3'",
+    "name": "Chassis USB3 (Left)",
+}
+{
+    "matcher": "component.get_name() == 'My Computer' and device.get_id() == 'left_4'",
+    "name": "Chassis USB3 (Right)",
+}

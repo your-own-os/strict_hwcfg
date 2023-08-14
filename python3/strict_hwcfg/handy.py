@@ -762,9 +762,9 @@ class ComponentDeviceConnectorPropertiesFile:
         [connector]
         {
             "matcher": "xxx",
+            "peer_connector_matcher": "xxx",
             "name": "xxx",
-            "is_peripheral_connector": true,
-            "peer_connector_matcher": "xxx"
+            "is_peripheral_connector": true
         }
     """
 

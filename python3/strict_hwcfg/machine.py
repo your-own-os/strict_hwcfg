@@ -1147,6 +1147,14 @@ class ParentManagedDevice(Device):
 
 class MachineUtil:
 
+    # FIXME
+    def check_peer_connector_matcher():
+        pass
+
+    # FIXME
+    def checkPeripheralConnector():
+        pass
+
     @classmethod
     def hasDuplicateIds(cls, obj):
         return False

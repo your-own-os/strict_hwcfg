@@ -168,6 +168,8 @@ class Machine:
         return ret
 
     def get_system_devices(self, include_disabled=False):
+        assert self._ready
+
         assert False
 
     def get_connectors(self, include_disabled=False):
@@ -473,12 +475,17 @@ class Component(abc.ABC):
 
         # read:  self.get_id(), self.get_devices(), self.get_connectors(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason(), self.get_peer_machine_connector(), self.is_peripheral()
         #        Can do the above operation only when this component is attached to machine
-        # write: self._realId, self._realDevices, self._realConnectors, self._realDumb, self._realOfflineReason are set by self._evaluate() when attached to machine
+        # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
         self._realDevices = None
         self._realConnectors = None
         self._realDumb = None
         self._realOfflineReason = None
+
+        # read:  self.get_peer_machine_connector(), self.is_peripheral()
+        #        Can do the above operation only when machine is ready
+        # write: calculated when machine goes ready
+        pass
 
     @property
     def parent(self):
@@ -583,9 +590,8 @@ class Component(abc.ABC):
             else:
                 return self._realOfflineReason
 
-    # FIXME: when we are sure we have this value?
     def get_peer_machine_connector(self):
-        assert self._getMachine() is not None
+        assert self._readyCheck(False)
 
         if self._realDumb:
             assert False
@@ -596,9 +602,8 @@ class Component(abc.ABC):
             else:
                 assert False
 
-    # FIXME: when we are sure we have this value?
     def is_peripheral(self):
-        assert self._getMachine() is not None
+        assert self._readyCheck(False)
 
         if self._bPeripheral:
             return True
@@ -762,7 +767,7 @@ class Device(abc.ABC):
 
         # read:  self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine
-        # write: self._realDumb, self._realId, self._realOfflineReason are set by self._evaluate() when attached to machine
+        # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
         self._realDumb = None
         self._realOfflineReason = None
@@ -921,7 +926,7 @@ class Connector:
 
         # read:  self.has_set_id()
         # write: self.set_id()
-        #        Can do the above operation only when this device is NOT attached to machine
+        #        Can do the above operation only when this connector is NOT attached to machine
         self._id = None
 
         # read:  self.get_name()
@@ -933,12 +938,17 @@ class Connector:
         self._bPeripheral = False
 
         # read:  self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
-        #        Can do the above operation only when this device is attached to machine
+        #        Can do the above operation only when this connector is attached to machine
         # write: self._realId, self._realDumb, self._realOfflineReason are set by self._evaluate() when attached to machine
         self._realId = None
         self._realDumb = None
         self._realOfflineReason = None
         self._realPeerConnector = None
+
+        # read:  self.get_peer_connector()
+        #        Can do the above operation only when machine is ready
+        # write: calculated when machine goes ready
+        pass
 
     @property
     def parent(self):

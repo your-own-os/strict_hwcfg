@@ -111,6 +111,11 @@ class Machine:
         # write: self.set_id(), self.generate_id()
         self._id = None
 
+        # read:  self.get_all_devices(), self.get_devices(), self.get_all_connectors(), self.get_connectors()
+        # write: self.set_devices_and_connectors()
+        self._devices = []
+        self._connectors = []
+
         # read:  self.get_serial()
         # write: self.set_serial()
         self._serial = None
@@ -122,11 +127,6 @@ class Machine:
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
-
-        # read:  self.get_all_devices(), self.get_devices(), self.get_all_connectors(), self.get_connectors()
-        # write: 
-        self._devices = []
-        self._connectors = []
 
         # read:  self.get_all_system_components(), self.get_system_components(), self.get_all_peripherals(), self.get_peripherals()
         # write: self.add_component(), self.remove_component()
@@ -150,12 +150,6 @@ class Machine:
 
     def get_id(self):
         return self._id
-
-    def get_serial(self):
-        return self._serial
-
-    def get_name(self):
-        return self._name
 
     def get_all_devices(self):
         assert self._ready
@@ -184,6 +178,12 @@ class Machine:
 
     def get_connectors(self):
         return [x for x in self.get_all_connectors() if not x.is_disabled()]
+
+    def get_serial(self):
+        return self._serial
+
+    def get_name(self):
+        return self._name
 
     def get_all_system_components(self):
         assert self._ready
@@ -333,6 +333,19 @@ class Machine:
         # write config file
         if not pre_ready_call:
             MachineId.saveMachineId(self._id)
+
+    # FIXME: we can't change it at any moment for machine
+    def set_devices_and_connectors(self, devices, connectors, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        # do set
+        assert devices is not None and connectors is not None
+        self._devices = devices
+        self._connectors = connectors
+
+        # FIXME: write config file
+        if not pre_ready_call:
+            pass
 
     def set_serial(self, serial, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)

@@ -57,3 +57,11 @@
     "matcher": "component.get_name() == 'My Computer' and device.get_id() == 'left_4'",
     "name": "Chassis USB3 (Right)",
 }
+{
+    "matcher": "component.get_name() == 'My Monitor' and device.get_id() == 'left_1'",
+    "name": "Monitor USB3 (Left Edge, Top)",
+}
+{
+    "matcher": "component.get_name() == 'My Monitor' and device.get_id() == 'left_2'",
+    "name": "Monitor USB3 (Left Edge, Bottom)",
+}

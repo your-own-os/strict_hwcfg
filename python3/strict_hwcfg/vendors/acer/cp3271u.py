@@ -32,8 +32,8 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.SCREEN),
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
             DumbDevice(None, None, None, DeviceType.LIGHT_SENSOR),
-            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0),
-            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0),
+            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="left_1"),
+            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="left_2"),
         ]
 
         return (None, devices, is_dumb, None)

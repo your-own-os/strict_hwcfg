@@ -723,12 +723,10 @@ class Device(abc.ABC):
         self._deviceType = deviceType
         assert self._deviceType is not None
 
-        # read:  self.has_set_id(), self.has_set_dumb(), self.get_default_offline_reason()
-        # write: self.set_id(), self.set_dumb(), self.set_default_offline_reason()
+        # read:  self.has_set_id()
+        # write: self.set_id()
         #        Can do the above operation only when this device is NOT attached to machine
         self._id = None
-        self._bDumb = False
-        self._defaultOfflineReason = OfflineReason.UNKNOWN
 
         # read:  self.get_name()
         # write: self.set_name()
@@ -761,12 +759,6 @@ class Device(abc.ABC):
 
     def has_set_id(self):
         return self._id is not None
-
-    def has_set_dumb(self):
-        return self._bDumb
-
-    def get_default_offline_reason(self):
-        return self._defaultOfflineReason
 
     def get_name(self):
         return self._name
@@ -834,24 +826,6 @@ class Device(abc.ABC):
         assert self._id is None
         self._id = device_id
 
-    def set_dumb(self, pre_ready_call=False):
-        assert pre_ready_call
-        assert self._getMachine() is None
-
-        # do set
-        assert not self._bDumb
-        self._bDumb = True
-
-    def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
-        assert pre_ready_call
-        assert self._getMachine() is None
-
-        # do set
-        if offline_reason is not None:
-            assert isinstance(offline_reason, OfflineReason)
-            assert offline_reason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
-        self._defaultOfflineReason = offline_reason
-
     def set_name(self, name, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
 
@@ -874,14 +848,12 @@ class Device(abc.ABC):
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
-        bDumb = self._bDumb or self._parent.is_dumb()
-
-        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, bDumb, self._defaultOfflineReason)
+        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id)
 
         if self._id is not None:
             assert self._realId == self._readId
 
-        if bDumb:
+        if self._parent.is_dumb():
             assert self._realDumb
 
         if self._realDumb:
@@ -949,16 +921,16 @@ class Connector:
     def has_set_id(self):
         return self._id is not None
 
-    def get_default_offline_reason(self):
-        return self._defaultOfflineReason
-
     def get_name(self):
         return self._name
 
     def get_id(self):
         assert self._getMachine() is not None
 
-        return self._realId
+        if self._realDumb:
+            return None
+        else:
+            return self._realId
 
     def is_online(self):
         assert self._getMachine() is not None
@@ -1010,24 +982,6 @@ class Connector:
         assert self._id is None
         self._id = device_id
 
-    def set_dumb(self, pre_ready_call=False):
-        assert pre_ready_call
-        assert self._getMachine() is None
-
-        # do set
-        assert not self._bDumb
-        self._bDumb = True
-
-    def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
-        assert pre_ready_call
-        assert self._getMachine() is None
-
-        # do set
-        if offline_reason is not None:
-            assert isinstance(offline_reason, OfflineReason)
-            assert offline_reason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
-        self._defaultOfflineReason = offline_reason
-
     def set_name(self, name, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
 
@@ -1050,14 +1004,12 @@ class Connector:
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
-        bDumb = self._bDumb or self._parent.is_dumb()
-
-        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, bDumb, self._defaultOfflineReason)
+        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id)
 
         if self._id is not None:
             assert self._realId == self._readId
 
-        if bDumb:
+        if self._parent.is_dumb():
             assert self._realDumb
 
         if self._realDumb:
@@ -1084,13 +1036,13 @@ class Connector:
         return bool(pre_ready_call) == (m is not None and m._ready)
 
 
-
 class DumbComponent(Component):
 
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
         return (
             None,   # realId
             [],     # realDevices
+            [],     # realConnectors
             True,   # realDumb
             None    # realOfflineReason
         )
@@ -1098,7 +1050,17 @@ class DumbComponent(Component):
 
 class DumbDevice(Device):
 
-    def _evaluate(self, device_id, is_dumb, default_offline_reason):
+    def _evaluate(self, device_id):
+        return (
+            None,   # realId
+            True,   # realDumb
+            None    # realOfflineReason
+        )
+
+
+class DumbConnector(Connector):
+
+    def _evaluate(self, device_id):
         return (
             None,   # realId
             True,   # realDumb

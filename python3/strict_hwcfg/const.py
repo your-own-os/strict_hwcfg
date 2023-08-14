@@ -60,7 +60,11 @@ class ComponentType(enum.Enum):
 
 class DeviceType(enum.Enum):
 
+    POWER_BUTTON = "power_button"
+    RESET_BUTTON = "reset_button"
+
     CPU_CORE = "cpu_core"
+
     CAMERA = "camera"
     TREE_DIMENSION_SENSOR = "three_dimension_sensor"
     LOUDSPEAKER = "loudspeaker"

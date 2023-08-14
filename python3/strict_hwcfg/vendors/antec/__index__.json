@@ -7,13 +7,31 @@
             "": {
                 "model_name": "P101-S",
                 "component_type": "chassis",
-                "is_dumb": true,
                 "devices": [
                     {
+                        "device_type": "power_button",
+                        "id": "left_1"
+                    },
+                    {
+                        "device_type": "reset_button",
+                        "id": "left_2"
+                    },
+                    {
+                        "device_type": "female_connector_usb_2_0",
+                        "id": "left_3"
+                    },
+                    {
+                        "device_type": "female_connector_usb_2_0",
+                        "id": "left_4"
+                    },
+                    {
                         "device_type": "female_connector_usb_3_0",
-                        "id": 
-
-                    }
+                        "id": "left_5"
+                    },
+                    {
+                        "device_type": "female_connector_usb_3_0",
+                        "id": "left_6"
+                    },
                 ]
             }
         }

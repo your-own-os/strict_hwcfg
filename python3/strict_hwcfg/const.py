@@ -106,16 +106,20 @@ class DeviceType(enum.Enum):
     FEMALE_CONNECTOR_BLUETOOTH_5_0 = "female_connector_bluetooth_5_0"
 
     def is_connector(self):
-        assert False
+        return self.is_male_connector() or self.is_female_connector() or self.is_combo_connector()
 
     def is_male_connector(self):
-        assert False
+        if self.value.startswith("male_connector_"):
+            return True
+        return False
 
     def is_female_connector(self):
-        assert False
+        if self.value.startswith("female_connector_"):
+            return True
+        return False
 
     def is_combo_connector(self):
-        assert False
+        return False
 
     @staticmethod
     def are_connectors_compatible(connector1, connector2, strict=False):

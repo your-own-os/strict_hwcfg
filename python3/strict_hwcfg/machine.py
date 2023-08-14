@@ -195,7 +195,6 @@ class Machine:
         for c in self._components:
             if not c.is_peripheral():
                 continue
-            # FIXME: add connect to pherial connectors
             if not include_disabled and c.is_disabled():
                 continue
             if not include_removed and c.is_removed():
@@ -468,11 +467,11 @@ class Component(abc.ABC):
         # write: self.set_name()
         self._name = None
 
-        # read:  self.is_peripheral()
+        # read:  self.has_set_peripheral()
         # write: self.set_peripheral()
         self._bPeripheral = False
 
-        # read:  self.get_id(), self.get_devices(), self.get_connectors(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        # read:  self.get_id(), self.get_devices(), self.get_connectors(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason(), self.get_peer_machine_connector(), self.is_peripheral()
         #        Can do the above operation only when this component is attached to machine
         # write: self._realId, self._realDevices, self._realConnectors, self._realDumb, self._realOfflineReason are set by self._evaluate() when attached to machine
         self._realId = None
@@ -514,7 +513,7 @@ class Component(abc.ABC):
     def get_name(self):
         return self._name
 
-    def is_peripheral(self):
+    def has_set_peripheral(self):
         return self._bPeripheral
 
     def get_id(self):
@@ -596,6 +595,18 @@ class Component(abc.ABC):
             else:
                 assert False
 
+    def is_peripheral(self):
+        if self._bPeripheral:
+            return True
+
+        # FIXME
+        if not self._realDumb and self._realOfflineReason is None:
+            if self.get_peer_machine_connector() is not None:
+                if self.get_peer_machine_connector().is_peripheral_connector():
+                    return True
+
+        return False
+
     def set_id(self, component_id, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
@@ -604,11 +615,12 @@ class Component(abc.ABC):
         assert self._id is None
         self._id = component_id
 
-    def set_dumb(self, pre_ready_call=False):
+    def set_dumb(self, value, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
 
         # do set
+        assert value
         assert not self._bDumb
         self._bDumb = True
 

@@ -74,8 +74,8 @@ class Machine:
         # supplement by component and device config file
         ComponentDeviceFile.supplement_components_and_devices(mObj)
 
-        # supplement by component and device config file
-        ComponentDevicePropertiesFile.supplement_components_and_devices(mObj)
+        # supplement by component and device properties file
+        ComponentDevicePropertiesFile.add_properties_to_components_and_devices(mObj)
 
         # supplement machine_type
         machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)

@@ -80,28 +80,30 @@ class DeviceType(enum.Enum):
 
     INPUT = "input"
 
-    MALE_CONNECTOR_PCI_2 = enum.auto()
-    MALE_CONNECTOR_PCI_3 = enum.auto()
-    FEMALE_CONNECTOR_PCI_2 = enum.auto()
-    FEMALE_CONNECTOR_PCI_3 = enum.auto()
+    MALE_CONNECTOR_PCI_2 = "male_connector_pci_2"
+    MALE_CONNECTOR_PCI_3 = "male_connector_pci_3"
+    MALE_CONNECTOR_PCI_4 = "male_connector_pci_4"
+    FEMALE_CONNECTOR_PCI_2 = "female_connector_pci_2"
+    FEMALE_CONNECTOR_PCI_3 = "female_connector_pci_3"
+    FEMALE_CONNECTOR_PCI_4 = "female_connector_pci_4"
 
-    MALE_CONNECTOR_USB_2_0 = enum.auto()
-    MALE_CONNECTOR_USB_3_0 = enum.auto()
+    MALE_CONNECTOR_USB_2_0 = "male_connector_usb_2_0"
+    MALE_CONNECTOR_USB_3_0 = "male_connector_usb_3_0"
     FEMALE_CONNECTOR_USB_2_0 = "female_connector_usb_2_0"          # we can have male_connector, female_connector and combo_connector
     FEMALE_CONNECTOR_USB_3_0 = "female_connector_usb_3_0"          # we think there's no standalone cable, cable must be part of a component, so that we can only focus on connector
 
-    MALE_CONNECTOR_HDMI_1_4 = enum.auto()
-    FEMALE_CONNECTOR_HDMI_2_0 = enum.auto()
+    MALE_CONNECTOR_HDMI_1_4 = "male_connector_hdmi_1_4"
+    FEMALE_CONNECTOR_HDMI_2_0 = "male_connector_hdmi_2_0"
 
-    MALE_CONNECTOR_DP_1_4 = enum.auto()
-    MALE_CONNECTOR_DP_2_0 = enum.auto()
-    FEMALE_CONNECTOR_DP_1_4 = enum.auto()
-    FEMALE_CONNECTOR_DP_2_0 = enum.auto()
+    MALE_CONNECTOR_DP_1_4 = "male_connector_dp_1_4"
+    MALE_CONNECTOR_DP_2_0 = "male_connector_dp_2_0"
+    FEMALE_CONNECTOR_DP_1_4 = "female_connector_dp_1_4"
+    FEMALE_CONNECTOR_DP_2_0 = "female_connector_dp_2_0"
 
-    MALE_CONNECTOR_BLUETOOTH_4_2 = enum.auto()
-    MALE_CONNECTOR_BLUETOOTH_5 = enum.auto()
-    FEMALE_CONNECTOR_BLUETOOTH_4_2 = enum.auto()
-    FEMALE_CONNECTOR_BLUETOOTH_5 = enum.auto()
+    MALE_CONNECTOR_BLUETOOTH_4_2 = "male_connector_bluetooth_4_2"
+    MALE_CONNECTOR_BLUETOOTH_5_0 = "male_connector_bluetooth_5_0"
+    FEMALE_CONNECTOR_BLUETOOTH_4_2 = "female_connector_bluetooth_4_2"
+    FEMALE_CONNECTOR_BLUETOOTH_5_0 = "female_connector_bluetooth_5_0"
 
     def is_connector(self):
         assert False

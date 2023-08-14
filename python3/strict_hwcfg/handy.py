@@ -850,7 +850,7 @@ class ComponentDevicePropertiesFile:
     _FULLFN = "/etc/udev/component-device-properties.json"
 
     @classmethod
-    def supplement_components_and_devices(cls, machine):
+    def add_properties_to_components_and_devices(cls, machine):
         if not os.path.exists(cls._FULLFN):
             return
 

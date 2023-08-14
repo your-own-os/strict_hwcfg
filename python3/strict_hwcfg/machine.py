@@ -154,76 +154,97 @@ class Machine:
     def get_name(self):
         return self._name
 
-    def get_system_components(self, include_disabled=False):
+    def get_all_system_components(self):
         assert self._ready
 
         ret = []
         for c in self._components:
-            assert not c.is_removed()
             if c.is_peripheral():
-                continue
-            if not include_disabled and c.is_disabled():
                 continue
             ret.append(c)
         return ret
 
-    def get_system_devices(self, include_disabled=False):
+    def get_system_components(self):
+        return [c for c in self.get_all_system_components() if not c.is_disabled()]
+
+    def get_all_system_devices(self):
         assert self._ready
 
-        assert False
+        return self._devices
 
-    def get_connectors(self, include_disabled=False):
+    def get_system_devices(self):
+        return [c for c in self.get_all_system_devices() if not c.is_disabled()]
+
+    def get_all_connectors(self):
         assert self._ready
 
         ret = []
         for c in self._components:
-            assert not c.is_removed()
             if c.is_peripheral():
-                continue
-            if not include_disabled and c.is_disabled():
                 continue
             for x in c._getConnectors():
                 if not x.is_peripheral_connector():
                     continue
-                if not include_disabled and x.is_disabled():
-                    continue
                 ret.append(x)
+        for x in self._connectors:
+            if not x.is_peripheral_connector():
+                continue
+            ret.append(x)
         return ret
 
-    def get_peripherals(self, include_disabled=False, include_removed=False):
+    def get_connectors(self):
+        return [x for x in self.get_all_connectors() if not x.is_disabled()]
+
+    def get_all_peripherals(self):
         assert self._ready
 
         ret = []
         for c in self._components:
             if not c.is_peripheral():
                 continue
-            if not include_disabled and c.is_disabled():
-                continue
-            if not include_removed and c.is_removed():
-                continue
             ret.append(c)
         return ret
+
+    def get_peripherals(self):
+        return [x for x in self.get_all_peripherals() if not x.is_disabled() and not c.is_removed()]
 
     def set_ready(self):
         assert not self._ready
 
-        if self._usingModifiedManufacureInfo:
-            MachineInfo.saveToMachineInfo({
-                "HARDWARE_VENDOR": self._vendor,
-                "HARDWARE_MODEL": self._model,
-            })
+        # pre check
+        pass
 
-        if self._usingModifiedMachineType:
-            MachineInfo.saveChassisTypeToConfig(self._machineType)
+        # do go ready
+        if True:
+            # calculate connectors
+            pass
 
-        MachineId.saveMachineId(self._id)
+            # set flag
+            self._ready = True
 
-        if self._name is not None:
-            MachineInfo.saveToMachineInfo({
-                "PRETTY_HOSTNAME", self._name
-            })
+        # post check
+        if True:
+            for c in self._components:
+                if not c.is_peripheral():
+                    assert not c.is_removed()
 
-        self._ready = True
+        # save to file
+        if True:
+            if self._usingModifiedManufacureInfo:
+                MachineInfo.saveToMachineInfo({
+                    "HARDWARE_VENDOR": self._vendor,
+                    "HARDWARE_MODEL": self._model,
+                })
+
+            if self._usingModifiedMachineType:
+                MachineInfo.saveChassisTypeToConfig(self._machineType)
+
+            MachineId.saveMachineId(self._id)
+
+            if self._name is not None:
+                MachineInfo.saveToMachineInfo({
+                    "PRETTY_HOSTNAME", self._name
+                })
 
     def set_manufacture_info(self, vendor, model, block, via_config_file=True, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)

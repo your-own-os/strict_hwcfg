@@ -554,10 +554,6 @@ class Component(abc.ABC):
         # write: self.set_seat()
         self._seat = None
 
-        # read:  get_key_fields()
-        # write: set_key_fields()
-        self._keyFields = []
-
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
@@ -603,9 +599,6 @@ class Component(abc.ABC):
 
     def get_serial(self):
         return self._serial
-
-    def get_key_fields(self):
-        return self._keyFields
 
     def get_name(self):
         return self._name
@@ -712,45 +705,6 @@ class Component(abc.ABC):
             # FIXME: record to file
             pass
 
-    def set_key_fields(self, key_fields, pre_ready_call=False):
-        assert self._readyCheck(pre_ready_call)
-
-        # pre-set check
-        assert Util.isSublistWithOrder(key_fields, ["vendor", "model", "block", "comonent_type", "id", "serial", "seat"])
-
-        # do set
-        if key_fields == self._keyFields:
-            return
-        self._keyFields = key_fields
-
-        # post-set check
-        if self._vendorObj is not None:
-            if "vendor" in self._keyFields:
-                assert "model" in self._keyFields
-                assert "component_type" not in self._keyFields
-            else:
-                assert "model" not in self._keyFields
-                assert "block" not in self._keyFields
-                assert "serial" not in self._keyFields
-                assert "component_type" in self._keyFields
-        else:
-            assert "vendor" not in self._keyFields
-            assert "model" not in self._keyFields
-            assert "block" not in self._keyFields
-            assert "serial" not in self._keyFields
-            assert "component_type" in self._keyFields
-        if self._id is None:
-            assert "id" not in self._keyFields
-        if self._serial is None:
-            assert "serial" not in self._keyFields
-        if self._seat is None:
-            assert "seat" not in self._keyFields             # FIXME: maybe seat is None can be a match
-        # FIXME: how about connectors?
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
     def set_name(self, name, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
 
@@ -850,10 +804,6 @@ class Device(abc.ABC):
         self._bDumb = False
         self._defaultOfflineReason = OfflineReason.UNKNOWN
 
-        # read:  get_key_fields()
-        # write: set_key_fields()
-        self._keyFields = []
-
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
@@ -891,9 +841,6 @@ class Device(abc.ABC):
 
     def get_default_offline_reason(self):
         return self._defaultOfflineReason
-
-    def get_key_fields(self):
-        return self._keyFields
 
     def get_name(self):
         return self._name
@@ -977,39 +924,6 @@ class Device(abc.ABC):
         if offline_reason is not None:
             assert isinstance(offline_reason, OfflineReason) and offline_reason != OfflineReason.REMOVED
         self._defaultOfflineReason = offline_reason
-
-    def set_key_fields(self, key_fields, pre_ready_call=False):
-        assert self._readyCheck(pre_ready_call)
-
-        # pre-set check
-        assert Util.isSublistWithOrder(key_fields, ["vendor", "model", "block", "device_type", "id"])
-
-        # do set
-        if key_fields == self._keyFields:
-            return
-        self._keyFields = key_fields
-
-        # post-set check
-        if self._vendorObj is not None:
-            if "vendor" in self._keyFields:
-                assert "model" in self._keyFields
-                assert "device_type" not in self._keyFields
-            else:
-                assert "model" not in self._keyFields
-                assert "block" not in self._keyFields
-                assert "device_type" in self._keyFields
-        else:
-            assert "vendor" not in self._keyFields
-            assert "model" not in self._keyFields
-            assert "block" not in self._keyFields
-            assert "device_type" in self._keyFields
-        if self._id is None:
-            assert "id" not in self._keyFields
-        # FIXME: how about connectors?
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
 
     def set_name(self, name, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)

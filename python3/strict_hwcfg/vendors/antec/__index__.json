@@ -9,36 +9,32 @@
                 "component_type": "chassis",
                 "devices": [
                     {
-                        "device_type": "power_button",
+                        "device_type": "power_button"
+                    },
+                    {
+                        "device_type": "reset_button"
+                    },
+                    {
+                        "device_type": "female_connector_trs_3_5_audio"
+                    },
+                    {
+                        "device_type": "female_connector_trs_3_5_microphone"
+                    },
+                    {
+                        "device_type": "female_connector_usb_2_0",
                         "id": "left_1"
                     },
                     {
-                        "device_type": "reset_button",
+                        "device_type": "female_connector_usb_2_0",
                         "id": "left_2"
                     },
                     {
-                        "device_type": "female_connector_trs_3_5_audio",
+                        "device_type": "female_connector_usb_3_0",
+                        "id": "left_3"
+                    },
+                    {
+                        "device_type": "female_connector_usb_3_0",
                         "id": "left_4"
-                    },
-                    {
-                        "device_type": "female_connector_trs_3_5_microphone",
-                        "id": "left_5"
-                    },
-                    {
-                        "device_type": "female_connector_usb_2_0",
-                        "id": "left_6"
-                    },
-                    {
-                        "device_type": "female_connector_usb_2_0",
-                        "id": "left_7"
-                    },
-                    {
-                        "device_type": "female_connector_usb_3_0",
-                        "id": "left_8"
-                    },
-                    {
-                        "device_type": "female_connector_usb_3_0",
-                        "id": "left_9"
                     },
                     {
                         "device_type": "fan",

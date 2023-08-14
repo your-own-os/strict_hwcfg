@@ -1015,9 +1015,7 @@ class Connector:
                 return self._realOfflineReason
 
     def get_peer_connector(self):
-        assert self._getMachine() is not None
-        if isinstance(self._parent, Component):
-            assert self._parent.is_online()
+        assert self._readyCheck(False)
 
         # FIXME
         assert False

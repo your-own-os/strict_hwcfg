@@ -735,8 +735,8 @@ class Device(abc.ABC):
         # read:  self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine
         # write: self._realDumb, self._realId, self._realOfflineReason are set by self._evaluate() when attached to machine
-        self._realDumb = None
         self._realId = None
+        self._realDumb = None
         self._realOfflineReason = None
 
     @property
@@ -906,9 +906,9 @@ class Connector:
 
         # read:  self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine
-        # write: self._realDumb, self._realId, self._realOfflineReason are set by self._evaluate() when attached to machine
-        self._realDumb = None
+        # write: self._realId, self._realDumb, self._realOfflineReason are set by self._evaluate() when attached to machine
         self._realId = None
+        self._realDumb = None
         self._realOfflineReason = None
 
     @property

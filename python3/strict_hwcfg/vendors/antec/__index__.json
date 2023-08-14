@@ -42,22 +42,27 @@
                     },
                     {
                         "device_type": "fan",
-                        "id": "front_1"
+                        "id": "front_1",
+                        "is_dumb": true
                     },
                     {
                         "device_type": "fan",
-                        "id": "front_2"
+                        "id": "front_2",
+                        "is_dumb": true
                     },
                     {
                         "device_type": "fan",
-                        "id": "front_3"
+                        "id": "front_3",
+                        "is_dumb": true
                     },
                     {
                         "device_type": "fan",
-                        "id": "rear"
+                        "id": "rear",
+                        "is_dumb": true
                     },
                     {
-                        "device_type": "panel_door"
+                        "device_type": "panel_door",
+                        "is_dumb": true
                     }
                 ]
             }

@@ -691,7 +691,7 @@ class Component(abc.ABC):
         self._realId, self._realDevices, self._realConnectors, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._bDumb, self._defaultOfflineReason)
 
         if self._id is not None:
-            assert self._realId == self._readId
+            assert self._realId == self._id
 
         for d in self._realDevices:
             assert d._parent is None
@@ -765,7 +765,7 @@ class Device(abc.ABC):
         # write: self.set_name()
         self._name = None
 
-        # read:  self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
+        # read:  self.get_id(), self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
@@ -796,18 +796,15 @@ class Device(abc.ABC):
     def get_name(self):
         return self._name
 
+    def get_id(self):
+        assert self._getMachine() is not None
+
+        return self._realId
+
     def is_dumb(self):
         assert self._getMachine() is not None
 
         return self._realDumb
-
-    def get_id(self):
-        assert self._getMachine() is not None
-
-        if self._realDumb:
-            return None
-        else:
-            return self._realId
 
     def is_online(self):
         assert self._getMachine() is not None
@@ -884,7 +881,7 @@ class Device(abc.ABC):
         self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id)
 
         if self._id is not None:
-            assert self._realId == self._readId
+            assert self._realId == self._id
 
         if self._parent.is_dumb():
             assert self._realDumb
@@ -938,7 +935,7 @@ class Connector:
         # write: self.set_peripheral_connector()
         self._bPeripheral = False
 
-        # read:  self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
+        # read:  self.get_id(), self.get_peer_connector_matcher(), self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
         #        Can do the above operation only when this connector is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
@@ -965,18 +962,20 @@ class Connector:
     def get_name(self):
         return self._name
 
+    def get_id(self):
+        assert self._getMachine() is not None
+
+        return self._realId
+
+    def get_peer_connector_matcher(self):
+        assert self._getMachine() is not None
+
+        return self._realPeerConnectorMatcher
+
     def is_dumb(self):
         assert self._getMachine() is not None
 
         return self._realDumb
-
-    def get_id(self):
-        assert self._getMachine() is not None
-
-        if self._realDumb:
-            return None
-        else:
-            return self._realId
 
     def is_online(self):
         assert self._getMachine() is not None
@@ -1069,10 +1068,13 @@ class Connector:
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
-        self._realId, self._realDumb, self._realOfflineReason, self._realPeerConnectorMatcher = self._evaluate(self._id, self._peerConnectorMatcher)
+        self._realId, self._realPeerConnectorMatcher, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._peerConnectorMatcher)
 
         if self._id is not None:
-            assert self._realId == self._readId
+            assert self._realId == self._id
+
+        if self._peerConnectorMatcher is not None:
+            assert self._realPeerConnectorMatcher == self._peerConnectorMatcher
 
         if self._parent.is_dumb():
             assert self._realDumb

@@ -25,11 +25,13 @@
 }
 {
     "matcher": "component.get_vendor() == 'sony' and component.get_model() == 'wh-1000xm3'",
-    "name": "My Headset"
+    "name": "My Headset",
+    "is_peripheral": true
 }
 {
     "matcher": "component.get_vendor() == 'cannon' and component.get_model() == 'g5080'",
     "name": "My Printer",
+    "is_peripheral": true
 }
 
 [device]

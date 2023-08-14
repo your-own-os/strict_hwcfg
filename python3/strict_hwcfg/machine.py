@@ -626,7 +626,7 @@ class Component(abc.ABC):
         # do set
         assert value
         assert not self._bDumb
-        self._bDumb = True
+        self._bDumb = value
 
     def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
         assert pre_ready_call

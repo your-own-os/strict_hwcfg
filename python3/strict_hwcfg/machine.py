@@ -925,9 +925,10 @@ class Connector:
         assert self._connectorType is not None
 
         # read:  self.has_set_id()
-        # write: self.set_id()
+        # write: self.set_id(), self.set_peer_connector_matcher()
         #        Can do the above operation only when this connector is NOT attached to machine
         self._id = None
+        self._peerConnectorMatcher = None
 
         # read:  self.get_name()
         # write: self.set_name()
@@ -937,13 +938,13 @@ class Connector:
         # write: self.set_peripheral_connector()
         self._bPeripheral = False
 
-        # read:  self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
+        # read:  self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
         #        Can do the above operation only when this connector is attached to machine
-        # write: self._realId, self._realDumb, self._realOfflineReason are set by self._evaluate() when attached to machine
+        # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
         self._realDumb = None
         self._realOfflineReason = None
-        self._realPeerConnector = None
+        self._realPeerConnectorMatcher = None
 
         # read:  self.get_peer_connector()
         #        Can do the above operation only when machine is ready
@@ -963,6 +964,11 @@ class Connector:
 
     def get_name(self):
         return self._name
+
+    def is_dumb(self):
+        assert self._getMachine() is not None
+
+        return self._realDumb
 
     def get_id(self):
         assert self._getMachine() is not None
@@ -1028,6 +1034,19 @@ class Connector:
         assert self._id is None
         self._id = device_id
 
+    def set_peer_connector_matcher(self, peer_connector_matcher, pre_ready_call=False):
+        assert pre_ready_call
+        assert self._getMachine() is None
+
+        # do set
+        if peer_connector_matcher == self._peerConnectorMatcher:
+            return
+        self._peerConnectorMatcher = peer_connector_matcher
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
+
     def set_name(self, name, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
 
@@ -1050,7 +1069,7 @@ class Connector:
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
-        self._realId, self._realDumb, self._realOfflineReason, self._realPeerConnector = self._evaluate(self._id)
+        self._realId, self._realDumb, self._realOfflineReason, self._realPeerConnectorMatcher = self._evaluate(self._id, self._peerConnectorMatcher)
 
         if self._id is not None:
             assert self._realId == self._readId
@@ -1063,9 +1082,6 @@ class Connector:
         else:
             assert isinstance(self._realOfflineReason, OfflineReason)
             assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
-
-        if self._realOfflineReason is not None:
-            assert self._realPeerConnector is None
 
     def _getMachine(self):
         if self._parent is None:

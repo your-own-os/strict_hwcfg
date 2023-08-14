@@ -583,7 +583,8 @@ class Component(abc.ABC):
             else:
                 return self._realOfflineReason
 
-    def get_peer_machine_connectors(self):
+    # FIXME: when we are sure we have this value?
+    def get_peer_machine_connector(self):
         assert self._getMachine() is not None
 
         if self._realDumb:
@@ -595,7 +596,10 @@ class Component(abc.ABC):
             else:
                 assert False
 
+    # FIXME: when we are sure we have this value?
     def is_peripheral(self):
+        assert self._getMachine() is not None
+
         if self._bPeripheral:
             return True
 
@@ -688,9 +692,9 @@ class Component(abc.ABC):
             assert d._parent is None
             d._parent = self
 
-        for d in self._realConnectors:
-            assert d._parent is None
-            d._parent = self
+        for x in self._realConnectors:
+            assert x._parent is None
+            x._parent = self
 
         if self._bDumb:
             assert self._realDumb

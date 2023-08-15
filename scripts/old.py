@@ -528,3 +528,87 @@ class _UtilHwDict:
         # write config file
         if not pre_ready_call:
             ComponentsFile.write(self._components, self._devices)
+
+
+
+
+
+
+class MatchDeviceInComponent(Match):
+
+    def __init__(self, component):
+        self._component = component
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self):
+        for expr, func in self._exprDict.items():
+            exprObj = Expression(expr)
+            self._resetVariables()
+            while not self._eof():
+                if exprObj.evaluate(self._getVariables()):
+                    func(self._component.get_all_devices()[self._index])
+                self._next()
+
+    def _getVariables(self):
+        return [
+            ("device", self._component.get_all_devices()[self._index])
+        ]
+
+    def _resetVariables(self):
+        self._index = -1
+
+    def _next(self):
+        while True:
+            if self._index < len(self._component.get_all_devices()) - 1:
+                self._index += 1
+                break
+            else:
+                self._index = None
+                break
+
+    def _eof(self):
+        return self._index is None
+
+
+class MatchConnectorInComponent:
+
+    def __init__(self, component):
+        self._component = component
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self):
+        for expr, func in self._exprDict.items():
+            exprObj = Expression(expr)
+            self._resetVariables()
+            while not self._eof():
+                if exprObj.evaluate(self._getVariables()):
+                    func(self._component.get_all_connectors()[self._index])
+                self._next()
+
+    def _getVariables(self):
+        return [
+            ("connector", self._component.get_all_connectors()[self._index])
+        ]
+
+    def _resetVariables(self):
+        self._index = -1
+
+    def _next(self):
+        while True:
+            if self._index < len(self._component.get_all_connectors()) - 1:
+                self._index += 1
+                break
+            else:
+                self._index = None
+                break
+
+    def _eof(self):
+        return self._index is None

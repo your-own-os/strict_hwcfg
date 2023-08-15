@@ -771,8 +771,8 @@ class ComponentDeviceConnectorPropertiesFile:
     _FULLFN = "/etc/udev/component-device-connector-properties.json"
     _DATA_MAP = None
     _MODIFY_COMPONENT_MATCHER = None
-    _MODIFY_DEVICE_MATCHER = None
-    _MODIFY_CONNECTOR_MATCHER = None
+    _MODIFY_DEVICES_MATCHER = None
+    _MODIFY_CONNECTORS_MATCHER = None
 
     @classmethod
     def modify_component(cls, component):
@@ -781,35 +781,33 @@ class ComponentDeviceConnectorPropertiesFile:
         return component
 
     @classmethod
-    def modify_device(cls, device):
+    def modify_devices(cls, devices):
         cls._read()
-        cls._MODIFY_DEVICE_MATCHER.evaluate(device)
-        return device
+        cls._MODIFY_DEVICES_MATCHER.evaluate(devices)
 
     @classmethod
-    def modify_connector(cls, connector):
+    def modify_connectors(cls, connectors):
         cls._read()
-        cls._MODIFY_CONNECTOR_MATCHER.evaluate(connector)
-        return connector
+        cls._MODIFY_CONNECTORS_MATCHER.evaluate(connectors)
 
     @classmethod
     def add_properties_to_components_devices_connectors(cls, machine):
         cls._read()
 
-        cMatcher = MatchComponentInMachine(machine)
+        cMatcher = MatchComponentInMachine()
         for item in cls._DATA_MAP["component"]:
             cMatcher.add_expression(item["mactcher"], functools.partial(cls._processComponent, item))
-        cMatcher.evaluate()
+        cMatcher.evaluate(machine)
 
-        dMatcher = MatchDeviceInMachine(machine)
+        dMatcher = MatchDeviceInMachine()
         for item in cls._DATA_MAP["device"]:
             cMatcher.add_expression(item["mactcher"], functools.partial(cls._processDevice, item))
-        dMatcher.evaluate()
+        dMatcher.evaluate(machine)
 
-        xMatcher = MatchConnectorInMachine(machine)
+        xMatcher = MatchConnectorInMachine()
         for item in cls._DATA_MAP["connector"]:
             cMatcher.add_expression(item["mactcher"], functools.partial(cls._processConnector, item))
-        xMatcher.evaluate()
+        xMatcher.evaluate(machine)
 
     @classmethod
     def _read(cls):
@@ -889,13 +887,13 @@ class ComponentDeviceConnectorPropertiesFile:
         for item in ret["component"]:
             cls._MODIFY_COMPONENT_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyComponent, item))
 
-        cls._MODIFY_DEVICE_MATCHER = MatchDevice()
+        cls._MODIFY_DEVICES_MATCHER = MatchDevices()
         for item in ret["component"]:
-            cls._MODIFY_DEVICE_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyDevice, item))
+            cls._MODIFY_DEVICES_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyDevice, item))
 
-        cls._MODIFY_CONNECTOR_MATCHER = MatchConnector()
+        cls._MODIFY_CONNECTORS_MATCHER = MatchConnectors()
         for item in ret["component"]:
-            cls._MODIFY_CONNECTOR_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyConnector, item))
+            cls._MODIFY_CONNECTORS_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyConnector, item))
 
     @classmethod
     def _modifyComponent(cls, item, component):
@@ -1029,8 +1027,8 @@ class SysSnapshotProber:
         return self._stage > 2
 
 
-class MatchComponent:
-    
+class Match:
+
     def __init__(self):
         self._exprDict = dict()
 
@@ -1038,86 +1036,68 @@ class MatchComponent:
         assert expression not in self._exprDict
         self._exprDict[expression] = func
 
+
+class MatchComponent(Match):
+
     def evaluate(self, component):
-        self._component = component
         bOk = False
         for expr, func in self._exprDict.items():
-            exprObj = Expression(expr)
-            if exprObj.evaluate(self._getVariables()):
+            if Expression(expr).evaluate([("component", component)]):
                 assert not bOk
                 func(self._component)
                 bOk = True
-        del self._component
-
-    def _getVariables(self):
-        return [
-            ("component", self._component),
-        ]
 
 
-class MatchDevice:
-    
-    def __init__(self):
-        self._exprDict = dict()
-
-    def add_expression(self, expression, func):
-        assert expression not in self._exprDict
-        self._exprDict[expression] = func
+class MatchDevice(Match):
 
     def evaluate(self, device):
-        self._device = device
         bOk = False
         for expr, func in self._exprDict.items():
-            exprObj = Expression(expr)
-            if exprObj.evaluate(self._getVariables()):
+            if Expression(expr).evaluate([("device", device)]):
                 assert not bOk
-                func(self._device)
+                func(device)
                 bOk = True
-        del self._device
-
-    def _getVariables(self):
-        return [
-            ("device", self._device),
-        ]
 
 
-class MatchConnector:
-    
-    def __init__(self):
-        self._exprDict = dict()
-
-    def add_expression(self, expression, func):
-        assert expression not in self._exprDict
-        self._exprDict[expression] = func
+class MatchConnector(Match):
 
     def evaluate(self, connector):
-        self._connector = connector
         bOk = False
         for expr, func in self._exprDict.items():
-            exprObj = Expression(expr)
-            if exprObj.evaluate(self._getVariables()):
+            if Expression(expr).evaluate([("connector", connector)]):
                 assert not bOk
                 func(self._connector)
                 bOk = True
-        del self._connector
-
-    def _getVariables(self):
-        return [
-            ("connector", self._connector),
-        ]
 
 
-class MatchComponentInMachine:
+class MatchDevices(Match):
 
-    def __init__(self, machine):
+    def evaluate(self, devices):
+        for device in devices:
+            bOk = False
+            for expr, func in self._exprDict.items():
+                if Expression(expr).evaluate([("device", device)]):
+                    assert not bOk
+                    func(device)
+                    bOk = True
+
+
+class MatchConnectors(Match):
+
+    def evaluate(self, connectors):
+        for connector in connectors:
+            bOk = False
+            for expr, func in self._exprDict.items():
+                if Expression(expr).evaluate([("connector", connector)]):
+                    assert not bOk
+                    func(self._connector)
+                    bOk = True
+
+
+class MatchComponentInMachine(Match):
+
+    def evaluate(self, machine):
         self._machine = machine
-        self._exprDict = dict()
-
-    def add_expression(self, expression, func):
-        assert expression not in self._exprDict
-        self._exprDict[expression] = func
-
-    def evaluate(self):
         for expr, func in self._exprDict.items():
             exprObj = Expression(expr)
             self._resetVariables()
@@ -1125,6 +1105,7 @@ class MatchComponentInMachine:
                 if exprObj.evaluate(self._getVariables()):
                     func(self._machine._components[self._index])
                 self._next()
+        del self._machine
 
     def _getVariables(self):
         return [
@@ -1142,17 +1123,10 @@ class MatchComponentInMachine:
         return self._index >= self._machine._components
 
 
-class MatchDeviceInMachine:
+class MatchDeviceInMachine(Match):
 
-    def __init__(self, machine):
+    def evaluate(self, machine):
         self._machine = machine
-        self._exprDict = dict()
-
-    def add_expression(self, expression, func):
-        assert expression not in self._exprDict
-        self._exprDict[expression] = func
-
-    def evaluate(self):
         for expr, func in self._exprDict.items():
             exprObj = Expression(expr)
             self._resetVariables()
@@ -1163,6 +1137,7 @@ class MatchDeviceInMachine:
                     else:
                         func(self._machine._devices[self._index])
                 self._next()
+        del self._machine
 
     def _getVariables(self):
         if self._componentIndex is not None:
@@ -1210,17 +1185,10 @@ class MatchDeviceInMachine:
         return self._index is None
 
 
-class MatchConnectorInMachine:
+class MatchConnectorInMachine(Match):
 
-    def __init__(self, machine):
+    def evaluate(self, machine):
         self._machine = machine
-        self._exprDict = dict()
-
-    def add_expression(self, expression, func):
-        assert expression not in self._exprDict
-        self._exprDict[expression] = func
-
-    def evaluate(self):
         for expr, func in self._exprDict.items():
             exprObj = Expression(expr)
             self._resetVariables()
@@ -1231,6 +1199,7 @@ class MatchConnectorInMachine:
                     else:
                         func(self._machine._connectors[self._index])
                 self._next()
+        del self._machine
 
     def _getVariables(self):
         if self._componentIndex is not None:
@@ -1273,86 +1242,6 @@ class MatchConnectorInMachine:
                 else:
                     self._index = None
                     break
-
-    def _eof(self):
-        return self._index is None
-
-
-class MatchDeviceInComponent:
-
-    def __init__(self, component):
-        self._component = component
-        self._exprDict = dict()
-
-    def add_expression(self, expression, func):
-        assert expression not in self._exprDict
-        self._exprDict[expression] = func
-
-    def evaluate(self):
-        for expr, func in self._exprDict.items():
-            exprObj = Expression(expr)
-            self._resetVariables()
-            while not self._eof():
-                if exprObj.evaluate(self._getVariables()):
-                    func(self._component.get_all_devices()[self._index])
-                self._next()
-
-    def _getVariables(self):
-        return [
-            ("device", self._component.get_all_devices()[self._index])
-        ]
-
-    def _resetVariables(self):
-        self._index = -1
-
-    def _next(self):
-        while True:
-            if self._index < len(self._component.get_all_devices()) - 1:
-                self._index += 1
-                break
-            else:
-                self._index = None
-                break
-
-    def _eof(self):
-        return self._index is None
-
-
-class MatchConnectorInComponent:
-
-    def __init__(self, component):
-        self._component = component
-        self._exprDict = dict()
-
-    def add_expression(self, expression, func):
-        assert expression not in self._exprDict
-        self._exprDict[expression] = func
-
-    def evaluate(self):
-        for expr, func in self._exprDict.items():
-            exprObj = Expression(expr)
-            self._resetVariables()
-            while not self._eof():
-                if exprObj.evaluate(self._getVariables()):
-                    func(self._component.get_all_connectors()[self._index])
-                self._next()
-
-    def _getVariables(self):
-        return [
-            ("connector", self._component.get_all_connectors()[self._index])
-        ]
-
-    def _resetVariables(self):
-        self._index = -1
-
-    def _next(self):
-        while True:
-            if self._index < len(self._component.get_all_connectors()) - 1:
-                self._index += 1
-                break
-            else:
-                self._index = None
-                break
 
     def _eof(self):
         return self._index is None

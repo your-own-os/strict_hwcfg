@@ -483,8 +483,8 @@ class Component(abc.ABC):
         # write: No way to change "devices and connectors of this component"
         self._devices = deivices
         self._connectors = connectors
-        assert [isinstance(x, Device) and x._parent is None for x in self._devices]
-        assert [isinstance(x, Connector) and x._parent is None for x in self._connectors]
+        assert all([isinstance(x, Device) and x._parent is None for x in self._devices])
+        assert all([isinstance(x, Connector) and x._parent is None for x in self._connectors])
 
         # read:  self.has_set_id(), self.has_set_dumb(), self.get_default_offline_reason()
         # write: self.set_id(), self.set_dumb(), self.set_default_offline_reason()

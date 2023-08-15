@@ -769,112 +769,133 @@ class ComponentDeviceConnectorPropertiesFile:
     """
 
     _FULLFN = "/etc/udev/component-device-connector-properties.json"
+    _DATA_MAP = None
     _MODIFY_COMPONENT_MATCHER = None
+    _MODIFY_DEVICE_MATCHER = None
+    _MODIFY_CONNECTOR_MATCHER = None
 
     @classmethod
     def modify_component(cls, component):
-        if cls._MODIFY_COMPONENT_MATCHER is None:
-            cls._MODIFY_COMPONENT_MATCHER = ModifyComponentMatcher()
-            for item in cls._read(True, False, False)["component"]:
-                cls._MODIFY_COMPONENT_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyComponent, item))
-
+        cls._read()
         cls._MODIFY_COMPONENT_MATCHER.evaluate(component)
         return component
 
     @classmethod
-    def add_properties_to_components_devices_connectors(cls, machine):
-        tmap = cls._read(True, True, True)
+    def modify_device(cls, device):
+        cls._read()
+        cls._MODIFY_DEVICE_MATCHER.evaluate(device)
+        return device
 
-        cMatcher = ComponentMatcher(machine)
-        for item in tmap["component"]:
+    @classmethod
+    def modify_connector(cls, connector):
+        cls._read()
+        cls._MODIFY_CONNECTOR_MATCHER.evaluate(connector)
+        return connector
+
+    @classmethod
+    def add_properties_to_components_devices_connectors(cls, machine):
+        cls._read()
+
+        cMatcher = MatchComponentInMachine(machine)
+        for item in cls._DATA_MAP["component"]:
             cMatcher.add_expression(item["mactcher"], functools.partial(cls._processComponent, item))
         cMatcher.evaluate()
 
-        dMatcher = DeviceMatcher(machine)
-        for item in tmap["device"]:
+        dMatcher = MatchDeviceInMachine(machine)
+        for item in cls._DATA_MAP["device"]:
             cMatcher.add_expression(item["mactcher"], functools.partial(cls._processDevice, item))
         dMatcher.evaluate()
 
-        xMatcher = ConnectorMatcher(machine)
-        for item in tmap["connector"]:
+        xMatcher = MatchConnectorInMachine(machine)
+        for item in cls._DATA_MAP["connector"]:
             cMatcher.add_expression(item["mactcher"], functools.partial(cls._processConnector, item))
         xMatcher.evaluate()
 
     @classmethod
-    def _read(cls, bComponents, bDevices, bConnectors):
+    def _read(cls):
+        if cls._DATA_MAP is not None:
+            return
+
         ret = {}
-        if bComponents:
-            ret["component"] = []
-        if bDevices:
-            ret["device"] = []
-        if bConnectors:
-            ret["connector"] = []
+        ret["component"] = []
+        ret["device"] = []
+        ret["connector"] = []
 
-        if not os.path.exists(cls._FULLFN):
-            return ret
+        if os.path.exists(cls._FULLFN):
+            lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
+            sections = ["[%s]" % x for x in ret.keys()]
+            section = None
+            objStr = None
+            for i in range(0, len(lines)):
+                line = lines[i]
+                if line in sections:
+                    section = line[1:-1]
+                    continue
+                if line == "":
+                    section = None
+                    continue
 
-        lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
-        sections = ["[%s]" % x for x in ret.keys()]
-        section = None
-        objStr = None
-        for i in range(0, len(lines)):
-            line = lines[i]
-            if line in sections:
-                section = line[1:-1]
-                continue
-            if line == "":
-                section = None
-                continue
-
-            if section == "component":
-                if line == "{":
+                if section == "component":
+                    if line == "{":
+                        if objStr is not None:
+                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                        objStr = line + "\n"
+                        continue
+                    if line == "}":
+                        if objStr is None:
+                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                        objStr += line + "\n"
+                        ret["component"].append(json.loads(objStr))
+                        continue
                     if objStr is not None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                    objStr = line + "\n"
+                        objStr += line + "\n"
                     continue
-                if line == "}":
-                    if objStr is None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                    objStr += line + "\n"
-                    ret["component"].append(json.loads(objStr))
-                    continue
-                if objStr is not None:
-                    objStr += line + "\n"
-                continue
 
-            if section == "device":
-                if line == "{":
+                if section == "device":
+                    if line == "{":
+                        if objStr is not None:
+                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                        objStr = line + "\n"
+                        continue
+                    if line == "}":
+                        if objStr is None:
+                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                        objStr += line + "\n"
+                        ret["device"].append(json.loads(objStr))
+                        continue
                     if objStr is not None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                    objStr = line + "\n"
+                        objStr += line + "\n"
                     continue
-                if line == "}":
-                    if objStr is None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                    objStr += line + "\n"
-                    ret["device"].append(json.loads(objStr))
-                    continue
-                if objStr is not None:
-                    objStr += line + "\n"
-                continue
 
-            if section == "connector":
-                if line == "{":
+                if section == "connector":
+                    if line == "{":
+                        if objStr is not None:
+                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                        objStr = line + "\n"
+                        continue
+                    if line == "}":
+                        if objStr is None:
+                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                        objStr += line + "\n"
+                        ret["connector"].append(json.loads(objStr))
+                        continue
                     if objStr is not None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                    objStr = line + "\n"
+                        objStr += line + "\n"
                     continue
-                if line == "}":
-                    if objStr is None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                    objStr += line + "\n"
-                    ret["connector"].append(json.loads(objStr))
-                    continue
-                if objStr is not None:
-                    objStr += line + "\n"
-                continue
 
-        return ret
+        cls._DATA_MAP = ret
+
+        cls._MODIFY_COMPONENT_MATCHER = MatchComponent()
+        for item in ret["component"]:
+            cls._MODIFY_COMPONENT_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyComponent, item))
+
+        cls._MODIFY_DEVICE_MATCHER = MatchDevice()
+        for item in ret["component"]:
+            cls._MODIFY_DEVICE_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyDevice, item))
+
+        cls._MODIFY_CONNECTOR_MATCHER = MatchConnector()
+        for item in ret["component"]:
+            cls._MODIFY_CONNECTOR_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyConnector, item))
 
     @classmethod
     def _modifyComponent(cls, item, component):
@@ -887,6 +908,15 @@ class ComponentDeviceConnectorPropertiesFile:
             if not isinstance(item["default_offline_reason"], OfflineReason):
                 raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
             component.set_default_offline_reason(item["default_offline_reason"], pre_ready_call=True)
+
+    @classmethod
+    def _modifyDevice(cls, item, device):
+        pass
+
+    @classmethod
+    def _modifyConnector(cls, item, connector):
+        if "peer_connector_matcher" in item:
+            connector.set_peer_connector_matcher(item["peer_connector_matcher"], pre_ready_call=True)
 
     @classmethod
     def _processComponent(cls, item, component):
@@ -999,7 +1029,7 @@ class SysSnapshotProber:
         return self._stage > 2
 
 
-class ModifyComponentMatcher:
+class MatchComponent:
     
     def __init__(self):
         self._exprDict = dict()
@@ -1015,7 +1045,7 @@ class ModifyComponentMatcher:
             exprObj = Expression(expr)
             if exprObj.evaluate(self._getVariables()):
                 assert not bOk
-                func(self._components)
+                func(self._component)
                 bOk = True
         del self._component
 
@@ -1025,7 +1055,59 @@ class ModifyComponentMatcher:
         ]
 
 
-class ComponentMatcher:
+class MatchDevice:
+    
+    def __init__(self):
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self, device):
+        self._device = device
+        bOk = False
+        for expr, func in self._exprDict.items():
+            exprObj = Expression(expr)
+            if exprObj.evaluate(self._getVariables()):
+                assert not bOk
+                func(self._device)
+                bOk = True
+        del self._device
+
+    def _getVariables(self):
+        return [
+            ("device", self._device),
+        ]
+
+
+class MatchConnector:
+    
+    def __init__(self):
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self, connector):
+        self._connector = connector
+        bOk = False
+        for expr, func in self._exprDict.items():
+            exprObj = Expression(expr)
+            if exprObj.evaluate(self._getVariables()):
+                assert not bOk
+                func(self._connector)
+                bOk = True
+        del self._connector
+
+    def _getVariables(self):
+        return [
+            ("connector", self._connector),
+        ]
+
+
+class MatchComponentInMachine:
 
     def __init__(self, machine):
         self._machine = machine
@@ -1060,7 +1142,7 @@ class ComponentMatcher:
         return self._index >= self._machine._components
 
 
-class DeviceMatcher:
+class MatchDeviceInMachine:
 
     def __init__(self, machine):
         self._machine = machine
@@ -1128,7 +1210,7 @@ class DeviceMatcher:
         return self._index is None
 
 
-class ConnectorMatcher:
+class MatchConnectorInMachine:
 
     def __init__(self, machine):
         self._machine = machine
@@ -1191,6 +1273,86 @@ class ConnectorMatcher:
                 else:
                     self._index = None
                     break
+
+    def _eof(self):
+        return self._index is None
+
+
+class MatchDeviceInComponent:
+
+    def __init__(self, component):
+        self._component = component
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self):
+        for expr, func in self._exprDict.items():
+            exprObj = Expression(expr)
+            self._resetVariables()
+            while not self._eof():
+                if exprObj.evaluate(self._getVariables()):
+                    func(self._component.get_all_devices()[self._index])
+                self._next()
+
+    def _getVariables(self):
+        return [
+            ("device", self._component.get_all_devices()[self._index])
+        ]
+
+    def _resetVariables(self):
+        self._index = -1
+
+    def _next(self):
+        while True:
+            if self._index < len(self._component.get_all_devices()) - 1:
+                self._index += 1
+                break
+            else:
+                self._index = None
+                break
+
+    def _eof(self):
+        return self._index is None
+
+
+class MatchConnectorInComponent:
+
+    def __init__(self, component):
+        self._component = component
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self):
+        for expr, func in self._exprDict.items():
+            exprObj = Expression(expr)
+            self._resetVariables()
+            while not self._eof():
+                if exprObj.evaluate(self._getVariables()):
+                    func(self._component.get_all_connectors()[self._index])
+                self._next()
+
+    def _getVariables(self):
+        return [
+            ("connector", self._component.get_all_connectors()[self._index])
+        ]
+
+    def _resetVariables(self):
+        self._index = -1
+
+    def _next(self):
+        while True:
+            if self._index < len(self._component.get_all_connectors()) - 1:
+                self._index += 1
+                break
+            else:
+                self._index = None
+                break
 
     def _eof(self):
         return self._index is None

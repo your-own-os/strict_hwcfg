@@ -392,8 +392,6 @@ class Machine:
         self._components.append(component)
         component._parent = self
         component._callEvaluate()
-        for d in component._getDevices():
-            d._callEvaluate()
 
         # post-add check
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
@@ -461,7 +459,7 @@ class Machine:
 
 class Component(abc.ABC):
 
-    def __init__(self, vendorPluginObj, model, block, componentType):
+    def __init__(self, vendorPluginObj, model, block, componentType, deivices, connectors):
         # parent machine
         self._parent = None
 
@@ -480,6 +478,13 @@ class Component(abc.ABC):
         # write: No way to change "type of this component"
         self._componentType = componentType
         assert self._componentType is not None
+
+        # read:  self.get_all_devices(), self.get_devices(), self.get_all_connectors(), self.get_connectors()
+        # write: No way to change "devices and connectors of this component"
+        self._devices = deivices
+        self._connectors = connectors
+        assert [isinstance(x, Device) and x._parent is None for x in self._devices]
+        assert [isinstance(x, Connector) and x._parent is None for x in self._connectors]
 
         # read:  self.has_set_id(), self.has_set_dumb(), self.get_default_offline_reason()
         # write: self.set_id(), self.set_dumb(), self.set_default_offline_reason()
@@ -504,12 +509,10 @@ class Component(abc.ABC):
         # write: self.set_peripheral()
         self._bPeripheral = False
 
-        # read:  self.get_id(), self.get_devices(), self.get_connectors(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason(), self.get_peer_machine_connector(), self.is_peripheral()
+        # read:  self.get_id(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
-        self._realDevices = None
-        self._realConnectors = None
         self._realDumb = None
         self._realOfflineReason = None
 
@@ -536,6 +539,18 @@ class Component(abc.ABC):
     def get_component_type(self):
         return self._componentType
 
+    def get_all_devices(self):
+        return self._devices
+
+    def get_devices(self):
+        return [d for d in self.get_all_devices() if not d.is_disabled()]
+
+    def get_all_connectors(self):
+        return self._connectors
+
+    def get_connectors(self):
+        return [x for x in self.get_all_connectors() if not x.is_disabled()]
+
     def has_set_id(self):
         return self._id is not None
 
@@ -558,29 +573,6 @@ class Component(abc.ABC):
         assert self._getMachine() is not None
 
         return self._realId
-
-    def get_all_devices(self):
-        assert self._getMachine() is not None
-
-        # FIXME
-        if self._realDumb:
-            return []
-        else:
-            return self._realDevices
-
-
-        return [d for d in self._getDevices() if include_disabled or not d.is_disabled()]
-
-
-    def get_devices(self, include_disabled=False):
-        assert self._getMachine() is not None
-
-        return [d for d in self._getDevices() if include_disabled or not d.is_disabled()]
-
-    def get_connectors(self, include_disabled=False):
-        assert self._getMachine() is not None
-
-        return [d for d in self._getConnectors() if include_disabled or not d.is_disabled()]
 
     def is_dumb(self):
         assert self._getMachine() is not None
@@ -732,18 +724,15 @@ class Component(abc.ABC):
     def _callEvaluate(self):
         assert self._getMachine() is not None
 
-        self._realId, self._realDevices, self._realConnectors, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._bDumb, self._defaultOfflineReason)
+        for d in self._devices:
+            ComponentDeviceConnectorPropertiesFile.modify_device(d)
+        for x in self._connectors:
+            ComponentDeviceConnectorPropertiesFile.modify_connector(x)
+
+        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._devices, self._connectors, self._id, self._bDumb, self._defaultOfflineReason)
 
         if self._id is not None:
             assert self._realId == self._id
-
-        for d in self._realDevices:
-            assert d._parent is None
-            d._parent = self
-
-        for x in self._realConnectors:
-            assert x._parent is None
-            x._parent = self
 
         if self._bDumb:
             assert self._realDumb
@@ -752,6 +741,13 @@ class Component(abc.ABC):
             assert self._realOfflineReason is None
         else:
             assert isinstance(self._realOfflineReason, OfflineReason)
+
+        for d in self._devices:
+            d._parent = self
+            d._callEvaluate()
+        for x in self._connectors:
+            x._parent = self
+            x._callEvaluate()
 
     def _getMachine(self):
         if self._parent is None:

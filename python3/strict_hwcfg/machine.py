@@ -740,18 +740,18 @@ class Component(abc.ABC):
         ComponentDeviceConnectorPropertiesFile.modify_devices(self._devices)
         for d in self._devices:
             deviceId = d.get_id()
-            if deviceId is not None and "%CID" in deviceId:
+            if deviceId is not None and "%I" in deviceId:
                 assert self._realId is not None
-                d.set_id(deviceId.replace("%CID", self._realId), pre_ready_call=True)
+                d.set_id(deviceId.replace("%I", self._realId), pre_ready_call=True)
             d._parent = self
             d._callEvaluate()
 
         ComponentDeviceConnectorPropertiesFile.modify_connectors(self._connectors)
         for x in self._connectors:
             connectorId = x.get_id()
-            if connectorId is not None and "%CID" in connectorId:
+            if connectorId is not None and "%I" in connectorId:
                 assert self._realId is not None
-                x.set_id(connectorId.replace("%CID", self._realId), pre_ready_call=True)
+                x.set_id(connectorId.replace("%I", self._realId), pre_ready_call=True)
             x._parent = self
             x._callEvaluate()
 

@@ -729,7 +729,7 @@ class Component(abc.ABC):
         for x in self._connectors:
             ComponentDeviceConnectorPropertiesFile.modify_connector(x)
 
-        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._devices, self._connectors, self._id, self._bDumb, self._defaultOfflineReason)
+        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._bDumb, self._defaultOfflineReason)
 
         if self._id is not None:
             assert self._realId == self._id
@@ -743,9 +743,17 @@ class Component(abc.ABC):
             assert isinstance(self._realOfflineReason, OfflineReason)
 
         for d in self._devices:
+            deviceId = d.get_id()
+            if deviceId is not None and "%CID" in deviceId:
+                assert self._realId is not None
+                d.set_id(deviceId.replace("%CID", self._realId), pre_ready_call=True)
             d._parent = self
             d._callEvaluate()
         for x in self._connectors:
+            connectorId = x.get_id()
+            if connectorId is not None and "%CID" in connectorId:
+                assert self._realId is not None
+                x.set_id(connectorId.replace("%CID", self._realId), pre_ready_call=True)
             x._parent = self
             x._callEvaluate()
 

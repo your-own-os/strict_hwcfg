@@ -749,6 +749,7 @@ class Component(abc.ABC):
                 d.set_id(deviceId.replace("%CID", self._realId), pre_ready_call=True)
             d._parent = self
             d._callEvaluate()
+
         for x in self._connectors:
             connectorId = x.get_id()
             if connectorId is not None and "%CID" in connectorId:

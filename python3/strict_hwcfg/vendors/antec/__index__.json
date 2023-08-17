@@ -7,63 +7,7 @@
             "": {
                 "model_name": "P101-S",
                 "component_type": "chassis",
-                "devices": [
-                    {
-                        "device_type": "power_button"
-                    },
-                    {
-                        "device_type": "reset_button",
-                        "is_dumb": true
-                    },
-                    {
-                        "device_type": "fan",
-                        "id": "front_1",
-                        "is_dumb": true
-                    },
-                    {
-                        "device_type": "fan",
-                        "id": "front_2",
-                        "is_dumb": true
-                    },
-                    {
-                        "device_type": "fan",
-                        "id": "front_3",
-                        "is_dumb": true
-                    },
-                    {
-                        "device_type": "fan",
-                        "id": "rear",
-                        "is_dumb": true
-                    },
-                    {
-                        "device_type": "panel_door",
-                        "is_dumb": true
-                    }
-                ],
-                "connectors": [
-                    {
-                        "device_type": "female_connector_trs_3_5_audio"
-                    },
-                    {
-                        "device_type": "female_connector_trs_3_5_microphone"
-                    },
-                    {
-                        "device_type": "female_connector_usb_2_0",
-                        "id": "left_1"
-                    },
-                    {
-                        "device_type": "female_connector_usb_2_0",
-                        "id": "left_2"
-                    },
-                    {
-                        "device_type": "female_connector_usb_3_0",
-                        "id": "left_3"
-                    },
-                    {
-                        "device_type": "female_connector_usb_3_0",
-                        "id": "left_4"
-                    }
-                ]
+                "module": "p101s"
             }
         }
     }

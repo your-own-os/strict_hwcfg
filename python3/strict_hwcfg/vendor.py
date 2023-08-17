@@ -130,6 +130,8 @@ class VendorPluginType1(VendorPlugin):
 
         componentType = ComponentType(data["component_type"])
 
+
+
         componentClass = None
         if "module" in data:
             try:

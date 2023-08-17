@@ -1,0 +1,97 @@
+#!/usr/bin/python3
+
+# Copyright (c) 2020-2021 Fpemud <fpemud@sina.com>
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+
+from ...types import DeviceType
+from ...machine import Component, ParentManagedDevice
+
+
+class TheComponent(Component):
+
+    def __init__(self, *kargs):
+        devices = [
+            PowerButton(),
+            DumbDevice(None, None, None, DeviceType.RESET_BUTTON),
+            DumbDevice(None, None, None, DeviceType.FAN, real_id="front_1_from_top"),
+            DumbDevice(None, None, None, DeviceType.FAN, real_id="front_2_from_top"),
+            DumbDevice(None, None, None, DeviceType.FAN, real_id="front_3_from_top"),
+            DumbDevice(None, None, None, DeviceType.FAN, real_id="rear"),
+            DumbDevice(None, None, None, DeviceType.PANEL_COVER, real_id="front_door"),
+        ]
+        connectors = [
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_TRS_3_5_AUDIO),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_TRS_3_5_MICROPHONE),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="panel_1_from_left"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="panel_2_from_left"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_3_from_left"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_4_from_left"),
+        ]
+
+        super().__init__(*kargs, devices, connectors)
+
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+        return (component_id, is_dumb, default_offline_reason)
+
+    def get_power_button(self):
+        return self._devices[0]
+
+
+class PowerButton(Device):
+
+    def __init__(self):
+        super().__init__(None, None, None, DeviceType.POWER_BUTTON)
+
+    def get_udev_input_device(self):
+        return self._udevInputDev
+
+    def get_udev_event_device(self):
+        return self._udevEventDev
+
+    def get_udev_wakeup_device(self):
+        return self._udevWakeupDev
+
+    def _evaluate(self, device_id):
+        if self._parent.is_dumb():
+            return (device_id, True, None)          # dumb
+
+        sysSnapshot = self._getMachine()._sysSnapshot
+
+        self._udevInputDev = sysSnapshot.get_first_udev_device([
+                                    lambda x: x.udevDev["SUBSYSTEM"] == 'input',
+                                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
+                                    lambda x: "input" in os.path.basename(x.udevDev["DEVPATH"]),
+                                ])
+
+        self._udevEventDev = sysSnapshot.get_first_udev_device([
+                                    lambda x: x.udevDev["SUBSYSTEM"] == 'input',
+                                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
+                                    lambda x: "event" in os.path.basename(x.udevDev["DEVPATH"]),
+                                ])
+
+        self._udevWakeupDev = sysSnapshot.get_first_udev_device([
+                                    lambda x: x.udevDev["SUBSYSTEM"] == 'wakeup',
+                                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
+                                ])
+
+        sysSnapshot.use_udev_devices([lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"]])
+
+        return (device_id, False, None)             # online

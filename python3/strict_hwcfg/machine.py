@@ -614,7 +614,7 @@ class Component(abc.ABC):
         assert self._parent is None
         self._parent = parent
 
-        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._bDumb, self._defaultOfflineReason)
+        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._bDumb, self._defaultOfflineReason if not self._bDumb else None)
 
         if self._id is not None:
             assert self._realId == self._id
@@ -800,7 +800,7 @@ class Device(abc.ABC):
             pass
 
     @abc.abstractmethod
-    def _evaluate(self, device_id):
+    def _evaluate(self, device_id, is_dumb):
         pass
 
     def _callEvaluate(self, parent):
@@ -1031,38 +1031,6 @@ class Connector:
     def _readyCheck(self, pre_ready_call):
         m = self._getMachine()
         return bool(pre_ready_call) == (m is not None and m._ready)
-
-
-class DumbComponent(Component):
-
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
-        return (
-            None,   # realId
-            [],     # realDevices
-            [],     # realConnectors
-            True,   # realDumb
-            None    # realOfflineReason
-        )
-
-
-class DumbDevice(Device):
-
-    def _evaluate(self, device_id):
-        return (
-            None,   # realId
-            True,   # realDumb
-            None    # realOfflineReason
-        )
-
-
-class DumbConnector(Connector):
-
-    def _evaluate(self, device_id):
-        return (
-            None,   # realId
-            True,   # realDumb
-            None    # realOfflineReason
-        )
 
 
 class ParentManagedDevice(Device):

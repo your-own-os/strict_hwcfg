@@ -60,7 +60,7 @@ class ComponentType(enum.Enum):
 
 class DeviceType(enum.Enum):
 
-    PANEL_DOOR = "panel_door"
+    PANEL_COVER = "panel_cover"
 
     POWER_BUTTON = "power_button"
     RESET_BUTTON = "reset_button"

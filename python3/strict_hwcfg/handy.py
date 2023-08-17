@@ -35,6 +35,14 @@ from .match import MatchMachine, MatchComponent, MatchDevice, MatchConnector
 class Handy:
 
     @staticmethod
+    def getComponent(self, vendor, model, block):
+        return Handy.getVendorModule(vendor).component_get(model, block)
+
+    @staticmethod
+    def getDevice(self, vendor, model, block):
+        return Handy.getVendorModule(vendor).device_get(model, block)
+
+    @staticmethod
     def doNothing(msg):
         pass
 
@@ -731,3 +739,47 @@ class ComponentDeviceConnectorPropertiesFile:
             if not item["is_peripheral_connector"]:
                 raise ConfigError("invalid connector found in file %s" % (cls._FULLFN))
             connector.set_peripheral(item["is_peripheral_connector"], pre_ready_call=True)
+
+
+class DumbComponent(Component):
+
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+        return (
+            None,   # realId
+            True,   # realDumb
+            None    # realOfflineReason
+        )
+
+
+class DumbDevice(Device):
+
+    def __init__(self, *kargs, real_id=None):
+        super().__init__(*kargs)
+        self.__realId = real_id
+
+    def _evaluate(self, device_id):
+        if device_id is None:
+            device_id = self.__realId
+
+        return (
+            device_id,   # realId
+            True,        # realDumb
+            None         # realOfflineReason
+        )
+
+
+class DumbConnector(Connector):
+
+    def __init__(self, *kargs, real_id=None):
+        super().__init__(*kargs)
+        self.__realId = real_id
+
+    def _evaluate(self, connector_id):
+        if connector_id is None:
+            connector_id = self.__realId
+
+        return (
+            connector_id,   # realId
+            True,           # realDumb
+            None            # realOfflineReason
+        )

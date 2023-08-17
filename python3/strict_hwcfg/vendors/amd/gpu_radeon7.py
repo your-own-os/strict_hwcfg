@@ -29,20 +29,23 @@ from ...machine import Component, ParentManagedDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
-        self._myDevices = [
+    def __init__(self, *kargs):
+        devices = [
             RenderChip(None, None, None, DeviceType.RENDER_CHIP),
             SoundChip(None, None, None, DeviceType.SOUND_CHIP),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_DP_1_4),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
         ]
+        connectors = [
+            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_DP_1_4, my_id="DP-1"),
+            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_DP_1_4, my_id="DP-1"),
+            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_DP_1_4, my_id="DP-1"),
+            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0, my_id="HDMI-A-1"),
+        ]
+        super().__init__(*kargs, devices, connectors)
 
+
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         if is_dumb:
-            for d in self._myDevices:
-                d.set_real_dumb()
-            return (component_id, self._myDevices, True, None)                              # dumb
+            return (component_id, True, None)                              # dumb
 
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
@@ -139,7 +142,7 @@ class TheComponent(Component):
             assert False
 
 
-class RenderChip(ParentManagedDevice):
+class RenderChip(Device):
 
     def __init__(self, *kargs):
         super().__init__(*kargs)
@@ -149,7 +152,7 @@ class RenderChip(ParentManagedDevice):
         return self._udevDev
 
 
-class SoundChip(ParentManagedDevice):
+class SoundChip(Device):
 
     def __init__(self, *kargs):
         super().__init__(*kargs)
@@ -159,11 +162,27 @@ class SoundChip(ParentManagedDevice):
         return self._udevDev
 
 
-class Connector(ParentManagedDevice):
+class Connector(Device):
 
-    def __init__(self, *kargs):
+    def __init__(self, *kargs, my_id=None):
         super().__init__(*kargs)
-        self._udevDev = None
+        self.__realId = "%%I/drm/card0/card0-" + my_id
 
     def get_udev_device(self):
-        return self._udevDev
+        return self.__udevDev
+
+    def _evaluate(self, device_id):
+        if device_id is None:
+            device_id = self.__realId
+
+        if self._parent.is_dumb():
+            return (device_id, True, None)                                                    # dumb
+
+        dev = self._getMachine()._sysSnapshot.use_first_udev_device([
+                lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (device_id),
+            ])
+        if dev is None:
+            return (device_id, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # offline
+
+        self.__udevDev = dev.udevDev
+        return (device_id, True, None)                                                        # online

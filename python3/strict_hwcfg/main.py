@@ -41,18 +41,17 @@ def get_vendor(vendor_id):
 
 
 def get_machine():
-    mObj = Machine(SysSnapshot())
+    machineInfoDict = MachineInfo.readFromMachineInfo()
 
     # get machine object
-    machineInfoDict = MachineInfo.readFromMachineInfo()
-    vendorPluginObj = None
+    mObj = None
     if True:
         # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
         vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
         model = machineInfoDict.get("HARDWARE_MODEL", None)
+        serial = None
         if vendor is not None:
             if model is not None:
-                mObj.set_manufacture_info(vendor, model, None, pre_ready_call=True)
                 vendorPluginObj = Handy.getVendorModule(vendor)
             else:
                 raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
@@ -61,17 +60,22 @@ def get_machine():
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
             else:
                 # use machine_detect() to get vendor and model
+                vendorPluginObj = None
                 for vendorName in Handy.getVendorNames():
                     tVendorPluginObj = Handy.getVendorModule(vendorName)
                     ret = tVendorPluginObj.machine_detect()
                     if ret is not None:
-                        mObj.set_manufacture_info(ret[0], ret[1], None, via_config_file=False, pre_ready_call=True)
-                        mObj.set_serial(ret[2], pre_ready_call=True)
+                        vendor, model, serial = ret
                         vendorPluginObj = tVendorPluginObj
                         break
 
         if vendorPluginObj is not None:
-            vendorPluginObj.fill_machine(mObj, model, None)
+            mObj = vendorPluginObj.get_machine(SysSnapshot(), model, None)
+        else:
+            mObj = Machine(SysSnapshot())
+
+        if serial is not None:
+            mObj.set_serial(serial, pre_ready_call=True)
 
     # supplement components and devices
     for vendorName in Handy.getVendorNames():

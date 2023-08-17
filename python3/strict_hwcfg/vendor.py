@@ -71,7 +71,7 @@ class VendorPlugin:
         pass
 
     @abc.abstractmethod
-    def fill_machine(self, machine, model, block):
+    def get_machine(self, sys_snapshot, model, block):
         pass
 
     @abc.abstractmethod
@@ -166,7 +166,7 @@ class VendorPluginType1(VendorPlugin):
 
         return deviceClass(self, model, block, deviceType)
 
-    def fill_machine(self, machine, model, block):
+    def get_machine(self, sys_snapshot, machine, model, block):
         # FIXME
         assert False
 

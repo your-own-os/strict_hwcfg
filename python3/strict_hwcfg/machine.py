@@ -25,9 +25,8 @@ import os
 import abc
 import pathlib
 from .util import Util, MachineId
-from .const import MachineType, OfflineReason
-from .errors import ConfigError
-from .handy import Handy, SysSnapshot, MachineInfo, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
+from .const import MachineType, ComponentType, DeviceType, OfflineReason
+from .handy import SysSnapshot, MachineInfo, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 
 
 class Machine:
@@ -52,7 +51,8 @@ class Machine:
         # read:  self.get_machine_type()
         # write: No way to change "type of this machine"
         self._machineType = machineType
-        assert self._machineType is not None
+        if self._machineType is not None:
+            assert isinstance(self._machineType, MachineType)
 
         # read:  self.get_all_devices(), self.get_devices(), self.get_all_connectors(), self.get_connectors()
         # write: No way to change "devices and connectors of this machine"
@@ -169,6 +169,24 @@ class Machine:
 
         # do go ready
         if True:
+            ComponentDeviceConnectorPropertiesFile.modify_devices(self._devices)
+            for d in self._devices:
+                deviceId = d.get_id()
+                if deviceId is not None and "%I" in deviceId:
+                    assert self._id is not None
+                    d.set_id(deviceId.replace("%I", self._id), pre_ready_call=True)
+                d._parent = self
+                d._callEvaluate()
+
+            ComponentDeviceConnectorPropertiesFile.modify_connectors(self._connectors)
+            for x in self._connectors:
+                connectorId = x.get_id()
+                if connectorId is not None and "%I" in connectorId:
+                    assert self._id is not None
+                    x.set_id(connectorId.replace("%I", self._id), pre_ready_call=True)
+                x._parent = self
+                x._callEvaluate()
+
             # calculate connectors
             pass
 
@@ -191,7 +209,8 @@ class Machine:
                 })
 
     def set_id(self, machine_id, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
+        assert pre_ready_call
+        assert not self._ready
 
         # pre-set check
         if machine_id is not None:
@@ -207,7 +226,8 @@ class Machine:
             MachineId.saveMachineId(self._id)
 
     def generate_id(self, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
+        assert pre_ready_call
+        assert not self._ready
 
         # do set
         for i in range(0, 3):
@@ -351,7 +371,7 @@ class Component(abc.ABC):
         # read:  self.get_component_type()
         # write: No way to change "type of this component"
         self._componentType = componentType
-        assert self._componentType is not None
+        assert isinstance(self._componentType, ComponentType)
 
         # read:  self.get_all_devices(), self.get_devices(), self.get_all_connectors(), self.get_connectors()
         # write: No way to change "devices and connectors of this component"
@@ -674,7 +694,7 @@ class Device(abc.ABC):
         # read:  self.get_device_type()
         # write: No way to change "type of this device"
         self._deviceType = deviceType
-        assert self._deviceType is not None
+        assert isinstance(self._deviceType, DeviceType)
 
         # read:  self.has_set_id()
         # write: self.set_id()

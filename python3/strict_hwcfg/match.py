@@ -24,30 +24,6 @@
 from .util import Expression
 
 
-class MatchDevices(Match):
-
-    def evaluate(self, devices):
-        for device in devices:
-            bOk = False
-            for expr, func in self._exprDict.items():
-                if Expression(expr).evaluate([("device", device)]):
-                    assert not bOk
-                    func(device)
-                    bOk = True
-
-
-class MatchConnectors(Match):
-
-    def evaluate(self, connectors):
-        for connector in connectors:
-            bOk = False
-            for expr, func in self._exprDict.items():
-                if Expression(expr).evaluate([("connector", connector)]):
-                    assert not bOk
-                    func(self._connector)
-                    bOk = True
-
-
 class MatchMachine:
 
     def __init__(self):

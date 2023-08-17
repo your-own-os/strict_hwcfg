@@ -170,12 +170,10 @@ class Machine:
         # make ready
         if True:
             for d in self._devices:
-                Handy.modifyId(self._id, d, pre_ready_call=True)
                 ComponentDeviceConnectorPropertiesFile.modify_device(d)
                 d._callEvaluate(self)
 
             for x in self._connectors:
-                Handy.modifyId(self._id, x, pre_ready_call=True)
                 ComponentDeviceConnectorPropertiesFile.modify_connector(x)
                 x._callEvaluate(self)
 
@@ -610,6 +608,9 @@ class Component(abc.ABC):
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
         pass
 
+    def _after_devices_connectors_evaluated(self):
+        pass
+
     def _callEvaluate(self, parent):
         assert self._parent is None
         self._parent = parent
@@ -628,14 +629,14 @@ class Component(abc.ABC):
             assert isinstance(self._realOfflineReason, OfflineReason)
 
         for d in self._devices:
-            Handy.modifyId(self._realId, d, pre_ready_call=True)
             ComponentDeviceConnectorPropertiesFile.modify_device(d)
             d._callEvaluate(self)
 
         for x in self._connectors:
-            Handy.modifyId(self._realId, x, pre_ready_call=True)
             ComponentDeviceConnectorPropertiesFile.modify_connector(x)
             x._callEvaluate(self)
+
+        self._after_devices_connectors_evaluated()
 
     def _getMachine(self):
         if self._parent is None:

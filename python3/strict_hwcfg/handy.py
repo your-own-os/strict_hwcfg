@@ -47,13 +47,6 @@ class Handy:
         pass
 
     @staticmethod
-    def modifyId(self, componentId, instance, pre_ready_call=True):
-        xId = instance.get_id()
-        if xId is not None and "%I" in xId:
-            assert self._id is not None
-            instance.set_id(xId.replace("%I", componentId), pre_ready_call=pre_ready_call)
-
-    @staticmethod
     def findItemsByComponent(items, component):
         retList = []
 

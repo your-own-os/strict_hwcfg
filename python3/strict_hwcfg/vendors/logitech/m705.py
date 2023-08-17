@@ -22,7 +22,7 @@
 
 
 from ...util import Util
-from ...const import DeviceType
+from ...types import DeviceType
 from ...machine import Component, DumbDevice
 
 

@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from ...const import DeviceType
+from ...types import DeviceType
 from ...machine import Component, ParentManagedDevice
 
 

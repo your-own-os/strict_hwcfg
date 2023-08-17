@@ -25,7 +25,7 @@ import os
 import abc
 import pathlib
 from .util import Util, MachineId
-from .const import MachineType, ComponentType, DeviceType, OfflineReason
+from .types import MachineType, ComponentType, DeviceType, OfflineReason
 from .handy import SysSnapshot, MachineInfo, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 
 

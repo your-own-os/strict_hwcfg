@@ -22,7 +22,7 @@
 
 
 from ...util import Util
-from ...const import DeviceType, OfflineReason
+from ...types import DeviceType, OfflineReason
 from ...machine import Component, ParentManagedDevice, DumbDevice
 
 

@@ -35,32 +35,21 @@ class TheComponent(Component):
         else:
             assert False
 
-        devices = []
+        self.__myDevices = []
         for i in range(0, coreNumber):
             d = CpuCore(None, None, None, DeviceType.CPU_CORE)
             d.set_real_id(str(i))
-            devices.append(d)
+            self.__myDevices.append(d)
 
         connectors = []
 
-        super().__init__(*kargs, devices, connectors)
+        super().__init__(*kargs, self.__myDevices, connectors)
 
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
-        if self.get_model() == "ryzen-2990wx":
-            coreNumber = 32
-        else:
-            assert False
-
-        self._myDevices = []
-        for i in range(0, coreNumber):
-            d = CpuCore(None, None, None, DeviceType.CPU_CORE)
-            d.set_real_id(str(i))
-            self._myDevices.append(d)
-
         if is_dumb:
             for d in self._myDevices:
                 d.set_real_dumb()
-            return (component_id, self._myDevices, True, None)      # dumb
+            return (component_id, True, None)      # dumb
 
         sysSnapshot = self._getMachine()._sysSnapshot
         for d in self._myDevices:
@@ -71,7 +60,7 @@ class TheComponent(Component):
                 d.set_real_offline_reason(None)
                 d._udevDev = dev.udevDev
 
-        return (None, self._myDevices, False, None)                 # online
+        return (None, False, None)                 # online
 
     def get_udev_device_for_cpu_core(self, i):
         return self._myDevices[i].get_udev_device()

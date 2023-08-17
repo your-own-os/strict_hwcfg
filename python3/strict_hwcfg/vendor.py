@@ -138,10 +138,9 @@ class VendorPluginType1(VendorPlugin):
                 componentClass = eval("TheComponent")
             except ModuleNotFoundError:
                 assert False
+            return componentClass(self, model, block, componentType)
         else:
-            componentClass = DumbComponent
-
-        return componentClass(self, model, block, componentType)
+            return DumbComponent()
 
     def device_get(self, model, block):
         dataDict = self._products["devices"]

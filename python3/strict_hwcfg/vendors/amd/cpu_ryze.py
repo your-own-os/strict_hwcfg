@@ -27,6 +27,24 @@ from ...machine import Component, ParentManagedDevice
 
 class TheComponent(Component):
 
+    def __init__(self, *kargs):
+        model, block, componentType = kargs
+
+        if model == "ryzen-2990wx":
+            coreNumber = 32
+        else:
+            assert False
+
+        devices = []
+        for i in range(0, coreNumber):
+            d = CpuCore(None, None, None, DeviceType.CPU_CORE)
+            d.set_real_id(str(i))
+            devices.append(d)
+
+        connectors = []
+
+        super().__init__(*kargs, devices, connectors)
+
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
         if self.get_model() == "ryzen-2990wx":
             coreNumber = 32

@@ -22,17 +22,23 @@
 
 
 from ...util import Util
-from ...machine import Component
+from ...types import DeviceType
+from ...machine import Component, DumbDevice
 
 
 class TheComponent(Component):
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def __init__(self, *kargs):
         devices = [
         ]
+        connectors = [
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3_0),
+        ]
+        super().__init__(*kargs, devices, connectors)
 
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         if is_dumb:
-            return (component_id, devices, True, None)                              # dumb
+            return (component_id, True, None)                              # dumb
 
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
@@ -40,7 +46,7 @@ class TheComponent(Component):
                     lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], component_id),
                 ])
         if dev is None:
-            return (component_id, devices, False, default_offline_reason)           # offline
+            return (component_id, False, default_offline_reason)           # offline
 
         mainDevPath = Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"])
 
@@ -48,7 +54,7 @@ class TheComponent(Component):
 
         sysSnapshot.use_udev_device_tree(dev)
 
-        return (mainDevPath, devices, False, None)                                  # online
+        return (mainDevPath, False, None)                                  # online
 
     def get_udev_device(self):
         return self._udevDev

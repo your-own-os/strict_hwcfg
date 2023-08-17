@@ -593,6 +593,10 @@ class Component(abc.ABC):
     def set_peripheral(self, value, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
 
+        # pre-set check
+        if value:
+            assert len(self._connectors) > 0
+
         # do set
         if value == self._bPeripheral:
             return

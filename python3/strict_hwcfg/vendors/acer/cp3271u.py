@@ -27,13 +27,18 @@ from ...machine import Component, DumbDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def __init__(self, *kargs):
         devices = [
             DumbDevice(None, None, None, DeviceType.SCREEN),
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
             DumbDevice(None, None, None, DeviceType.LIGHT_SENSOR),
+        ]
+        connectors = [
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_HDMI_2_0, real_id="left_1"),
             DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="left_1"),
             DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="left_2"),
         ]
+        super().__init__(*kargs, devices, connectors)
 
-        return (None, devices, is_dumb, None)
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+        return (component_id, is_dumb, default_offline_reason)

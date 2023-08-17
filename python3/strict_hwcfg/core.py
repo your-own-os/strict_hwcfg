@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .const import MachineType
+from .types import MachineType
 from .errors import ConfigError
 from .handy import Handy, SysSnapshot, MachineInfo, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 from .machine import Machine

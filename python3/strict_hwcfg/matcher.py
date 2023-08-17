@@ -21,48 +21,7 @@
 # THE SOFTWARE.
 
 
-
-class Match:
-
-    def __init__(self):
-        self._exprDict = dict()
-
-    def add_expression(self, expression, func):
-        assert expression not in self._exprDict
-        self._exprDict[expression] = func
-
-
-class MatchComponent(Match):
-
-    def evaluate(self, component):
-        bOk = False
-        for expr, func in self._exprDict.items():
-            if Expression(expr).evaluate([("component", component)]):
-                assert not bOk
-                func(self._component)
-                bOk = True
-
-
-class MatchDevice(Match):
-
-    def evaluate(self, device):
-        bOk = False
-        for expr, func in self._exprDict.items():
-            if Expression(expr).evaluate([("device", device)]):
-                assert not bOk
-                func(device)
-                bOk = True
-
-
-class MatchConnector(Match):
-
-    def evaluate(self, connector):
-        bOk = False
-        for expr, func in self._exprDict.items():
-            if Expression(expr).evaluate([("connector", connector)]):
-                assert not bOk
-                func(self._connector)
-                bOk = True
+from .util import Expression
 
 
 class MatchDevices(Match):
@@ -89,71 +48,97 @@ class MatchConnectors(Match):
                     bOk = True
 
 
-class MatchComponentInMachine(Match):
+class MatchMachine:
+
+    def __init__(self):
+        self._exprDict = {
+            "component": dict(),
+            "device": dict(),
+            "connector": dict(),
+        }
+
+    def add_expression(self, category, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[category][expression] = func
 
     def evaluate(self, machine):
         self._machine = machine
-        for expr, func in self._exprDict.items():
+        self._componentIndex = None
+        self._index = None
+
+        # components
+        for expr, func in self._exprDict["component"].items():
             exprObj = Expression(expr)
-            self._resetVariables()
-            while not self._eof():
-                if exprObj.evaluate(self._getVariables()):
+            self._index = 0
+            while self._index < self._machine._components:
+                vars = [
+                    ("component", self._machine._components[self._index]),
+                ]
+                if exprObj.evaluate(vars):
                     func(self._machine._components[self._index])
-                self._next()
-        del self._machine
+                self._index += 1
 
-    def _getVariables(self):
-        return [
-            ("component", self._machine._components[self._index]),
-        ]
-
-    def _resetVariables(self):
-        self._index = -1
-        self._next()
-
-    def _next(self):
-        self._index += 1
-
-    def _eof(self):
-        return self._index >= self._machine._components
-
-
-class MatchDeviceInMachine(Match):
-
-    def evaluate(self, machine):
-        self._machine = machine
-        for expr, func in self._exprDict.items():
+        # devices
+        for expr, func in self._exprDict["device"].items():
             exprObj = Expression(expr)
-            self._resetVariables()
-            while not self._eof():
-                if exprObj.evaluate(self._getVariables()):
+
+            if len(self._machine._components) > 0:
+                self._componentIndex = 0                # iterating component.device
+            else:
+                self._componentIndex = None             # iterating machine.device
+            self._index = -1
+
+            while self._index is not None:
+                if self._componentIndex is not None:
+                    vars = [
+                        ("component", self._machine._components[self._componentIndex]),
+                        ("device", self._machine._components[self._componentIndex]._getDevices()[self._index])
+                    ]
+                else:
+                    vars = [
+                        ("component", None),
+                        ("device", self._machine._devices[self._index])
+                    ]
+                if exprObj.evaluate(vars):
                     if self._componentIndex is not None:
                         func(self._machine._components[self._componentIndex]._getDevices()[self._index])
                     else:
                         func(self._machine._devices[self._index])
+                self._nextDevice()
+
+        # connectors
+        for expr, func in self._exprDict["connectors"].items():
+            exprObj = Expression(expr)
+
+            if len(self._machine._components) > 0:
+                self._componentIndex = 0                # iterating component.connector
+            else:
+                self._componentIndex = None             # iterating machine.connector
+            self._index = -1
+
+            while self._index is not None:
+                if self._componentIndex is not None:
+                    vars = [
+                        ("component", self._machine._components[self._componentIndex]),
+                        ("connector", self._machine._components[self._componentIndex]._getConnectors()[self._index])
+                    ]
+                else:
+                    vars = [
+                        ("component", None),
+                        ("connector", self._machine._connectors[self._index])
+                    ]
+                if exprObj.evaluate(vars):
+                    if self._componentIndex is not None:
+                        func(self._machine._components[self._componentIndex]._getConnectors()[self._index])
+                    else:
+                        func(self._machine._connectors[self._index])
                 self._next()
+
+        del self._componentIndex
+        del self._index
         del self._machine
 
-    def _getVariables(self):
-        if self._componentIndex is not None:
-            return [
-                ("component", self._machine._components[self._componentIndex]),
-                ("device", self._machine._components[self._componentIndex]._getDevices()[self._index])
-            ]
-        else:
-            return [
-                ("component", None),
-                ("device", self._machine._devices[self._index])
-            ]
-
-    def _resetVariables(self):
-        if len(self._machine._components) > 0:
-            self._componentIndex = 0                # iterating component.device
-        else:
-            self._componentIndex = None             # iterating machine.device
-        self._index = -1
-
-    def _next(self):
+    def _nextDevice(self):
         while True:
             if self._componentIndex is not None:
                 if self._index < len(self._machine._components[self._componentIndex]._getDevices()) - 1:
@@ -176,46 +161,7 @@ class MatchDeviceInMachine(Match):
                     self._index = None
                     break
 
-    def _eof(self):
-        return self._index is None
-
-
-class MatchConnectorInMachine(Match):
-
-    def evaluate(self, machine):
-        self._machine = machine
-        for expr, func in self._exprDict.items():
-            exprObj = Expression(expr)
-            self._resetVariables()
-            while not self._eof():
-                if exprObj.evaluate(self._getVariables()):
-                    if self._componentIndex is not None:
-                        func(self._machine._components[self._componentIndex]._getConnectors()[self._index])
-                    else:
-                        func(self._machine._connectors[self._index])
-                self._next()
-        del self._machine
-
-    def _getVariables(self):
-        if self._componentIndex is not None:
-            return [
-                ("component", self._machine._components[self._componentIndex]),
-                ("connector", self._machine._components[self._componentIndex]._getConnectors()[self._index])
-            ]
-        else:
-            return [
-                ("component", None),
-                ("connector", self._machine._connectors[self._index])
-            ]
-
-    def _resetVariables(self):
-        if len(self._machine._components) > 0:
-            self._componentIndex = 0                # iterating component.connector
-        else:
-            self._componentIndex = None             # iterating machine.connector
-        self._index = -1
-
-    def _next(self):
+    def _nextConnector(self):
         while True:
             if self._componentIndex is not None:
                 if self._index < len(self._machine._components[self._componentIndex]._getDevices()) - 1:
@@ -238,5 +184,56 @@ class MatchConnectorInMachine(Match):
                     self._index = None
                     break
 
-    def _eof(self):
-        return self._index is None
+
+class MatchComponent:
+
+    def __init__(self):
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self, component):
+        bOk = False
+        for expr, func in self._exprDict.items():
+            if Expression(expr).evaluate([("component", component)]):
+                assert not bOk
+                func(self._component)
+                bOk = True
+
+
+class MatchDevice:
+
+    def __init__(self):
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self, device):
+        bOk = False
+        for expr, func in self._exprDict.items():
+            if Expression(expr).evaluate([("device", device)]):
+                assert not bOk
+                func(device)
+                bOk = True
+
+
+class MatchConnector:
+
+    def __init__(self):
+        self._exprDict = dict()
+
+    def add_expression(self, expression, func):
+        assert expression not in self._exprDict
+        self._exprDict[expression] = func
+
+    def evaluate(self, connector):
+        bOk = False
+        for expr, func in self._exprDict.items():
+            if Expression(expr).evaluate([("connector", connector)]):
+                assert not bOk
+                func(self._connector)
+                bOk = True

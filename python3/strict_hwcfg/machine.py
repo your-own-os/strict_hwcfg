@@ -169,8 +169,8 @@ class Machine:
 
         # do go ready
         if True:
-            ComponentDeviceConnectorPropertiesFile.modify_devices(self._devices)
             for d in self._devices:
+                ComponentDeviceConnectorPropertiesFile.modify_device(d)
                 deviceId = d.get_id()
                 if deviceId is not None and "%I" in deviceId:
                     assert self._id is not None
@@ -178,8 +178,8 @@ class Machine:
                 d._parent = self
                 d._callEvaluate()
 
-            ComponentDeviceConnectorPropertiesFile.modify_connectors(self._connectors)
             for x in self._connectors:
+                ComponentDeviceConnectorPropertiesFile.modify_connector(x)
                 connectorId = x.get_id()
                 if connectorId is not None and "%I" in connectorId:
                     assert self._id is not None
@@ -631,8 +631,8 @@ class Component(abc.ABC):
         else:
             assert isinstance(self._realOfflineReason, OfflineReason)
 
-        ComponentDeviceConnectorPropertiesFile.modify_devices(self._devices)
         for d in self._devices:
+            ComponentDeviceConnectorPropertiesFile.modify_device(d)
             deviceId = d.get_id()
             if deviceId is not None and "%I" in deviceId:
                 assert self._realId is not None
@@ -640,8 +640,8 @@ class Component(abc.ABC):
             d._parent = self
             d._callEvaluate()
 
-        ComponentDeviceConnectorPropertiesFile.modify_connectors(self._connectors)
         for x in self._connectors:
+            ComponentDeviceConnectorPropertiesFile.modify_connector(x)
             connectorId = x.get_id()
             if connectorId is not None and "%I" in connectorId:
                 assert self._realId is not None

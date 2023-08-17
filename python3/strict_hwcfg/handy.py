@@ -29,6 +29,7 @@ import functools
 import subprocess
 from .types import MachineType, OfflineReason
 from .errors import ConfigError
+from .matcher import MatchMachine, MatchComponent, MatchDevice, MatchConnector
 
 
 class Handy:
@@ -557,44 +558,52 @@ class ComponentDeviceConnectorPropertiesFile:
 
     _FULLFN = "/etc/udev/component-device-connector-properties.json"
     _DATA_MAP = None
-    _MODIFY_COMPONENT_MATCHER = None
-    _MODIFY_DEVICES_MATCHER = None
-    _MODIFY_CONNECTORS_MATCHER = None
 
     @classmethod
     def modify_component(cls, component):
         cls._read()
-        cls._MODIFY_COMPONENT_MATCHER.evaluate(component)
+
+        m = MatchComponent()
+        for item in cls._DATA_MAP["component"]:
+            m.add_expression(item["mactcher"], functools.partial(cls._modifyComponent, item))
+        m.evaluate(component)
+
         return component
 
     @classmethod
-    def modify_devices(cls, devices):
+    def modify_device(cls, device):
         cls._read()
-        cls._MODIFY_DEVICES_MATCHER.evaluate(devices)
+
+        m = MatchDevice()
+        for item in cls._DATA_MAP["device"]:
+            m.add_expression(item["mactcher"], functools.partial(cls._modifyDevice, item))
+        m.evaluate(device)
+
+        return device
 
     @classmethod
-    def modify_connectors(cls, connectors):
+    def modify_connector(cls, connector):
         cls._read()
-        cls._MODIFY_CONNECTORS_MATCHER.evaluate(connectors)
+
+        m = MatchConnector()
+        for item in cls._DATA_MAP["connector"]:
+            m.add_expression(item["mactcher"], functools.partial(cls._modifyConnector, item))
+        m.evaluate(connector)
+
+        return connector
 
     @classmethod
     def add_properties_to_components_devices_connectors(cls, machine):
         cls._read()
 
-        cMatcher = MatchComponentInMachine()
+        m = MatchMachine()
         for item in cls._DATA_MAP["component"]:
-            cMatcher.add_expression(item["mactcher"], functools.partial(cls._processComponent, item))
-        cMatcher.evaluate(machine)
-
-        dMatcher = MatchDeviceInMachine()
+            m.add_expression("component", item["mactcher"], functools.partial(cls._addPropertiesForComponent, item))
         for item in cls._DATA_MAP["device"]:
-            cMatcher.add_expression(item["mactcher"], functools.partial(cls._processDevice, item))
-        dMatcher.evaluate(machine)
-
-        xMatcher = MatchConnectorInMachine()
+            m.add_expression("device", item["mactcher"], functools.partial(cls._addPropertiesForDevice, item))
         for item in cls._DATA_MAP["connector"]:
-            cMatcher.add_expression(item["mactcher"], functools.partial(cls._processConnector, item))
-        xMatcher.evaluate(machine)
+            m.add_expression("connector", item["mactcher"], functools.partial(cls._addPropertiesForConnector, item))
+        m.evaluate(machine)
 
     @classmethod
     def _read(cls):
@@ -670,18 +679,6 @@ class ComponentDeviceConnectorPropertiesFile:
 
         cls._DATA_MAP = ret
 
-        cls._MODIFY_COMPONENT_MATCHER = MatchComponent()
-        for item in ret["component"]:
-            cls._MODIFY_COMPONENT_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyComponent, item))
-
-        cls._MODIFY_DEVICES_MATCHER = MatchDevices()
-        for item in ret["component"]:
-            cls._MODIFY_DEVICES_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyDevice, item))
-
-        cls._MODIFY_CONNECTORS_MATCHER = MatchConnectors()
-        for item in ret["component"]:
-            cls._MODIFY_CONNECTORS_MATCHER.add_expression(item["mactcher"], functools.partial(cls._modifyConnector, item))
-
     @classmethod
     def _modifyComponent(cls, item, component):
         if "is_dumb" in item:
@@ -704,7 +701,7 @@ class ComponentDeviceConnectorPropertiesFile:
             connector.set_peer_connector_matcher(item["peer_connector_matcher"], pre_ready_call=True)
 
     @classmethod
-    def _processComponent(cls, item, component):
+    def _addPropertiesForComponent(cls, item, component):
         if "serial" in item:
             component.set_serial(item["serial"], pre_ready_call=True)
         if "name" in item:
@@ -715,12 +712,12 @@ class ComponentDeviceConnectorPropertiesFile:
             component.set_peripheral(item["is_peripheral"], pre_ready_call=True)
 
     @staticmethod
-    def _processDevice(item, device):
+    def _addPropertiesForDevice(item, device):
         if "name" in item:
             device.set_name(item["name"], pre_ready_call=True)
 
     @classmethod
-    def _processConnector(cls, item, connector):
+    def _addPropertiesForConnector(cls, item, connector):
         if "name" in item:
             connector.set_name(item["name"], pre_ready_call=True)
         if "is_peripheral_connector" in item:

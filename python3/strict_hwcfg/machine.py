@@ -170,13 +170,13 @@ class Machine:
         # make ready
         if True:
             for d in self._devices:
-                ComponentDeviceConnectorPropertiesFile.modify_device(d)
                 Handy.modifyId(self._id, d, pre_ready_call=True)
+                ComponentDeviceConnectorPropertiesFile.modify_device(d)
                 d._callEvaluate(self)
 
             for x in self._connectors:
-                ComponentDeviceConnectorPropertiesFile.modify_connector(x)
                 Handy.modifyId(self._id, x, pre_ready_call=True)
+                ComponentDeviceConnectorPropertiesFile.modify_connector(x)
                 x._callEvaluate(self)
 
             # calculate connectors
@@ -624,13 +624,13 @@ class Component(abc.ABC):
             assert isinstance(self._realOfflineReason, OfflineReason)
 
         for d in self._devices:
-            ComponentDeviceConnectorPropertiesFile.modify_device(d)
             Handy.modifyId(self._realId, d, pre_ready_call=True)
+            ComponentDeviceConnectorPropertiesFile.modify_device(d)
             d._callEvaluate(self)
 
         for x in self._connectors:
-            ComponentDeviceConnectorPropertiesFile.modify_connector(x)
             Handy.modifyId(self._realId, x, pre_ready_call=True)
+            ComponentDeviceConnectorPropertiesFile.modify_connector(x)
             x._callEvaluate(self)
 
     def _getMachine(self):

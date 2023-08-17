@@ -26,7 +26,7 @@ import abc
 import pathlib
 from .util import Util, MachineId
 from .types import MachineType, ComponentType, DeviceType, OfflineReason
-from .handy import SysSnapshot, MachineInfo, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
+from .handy import Handy, SysSnapshot, MachineInfo, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 
 
 class Machine:
@@ -171,19 +171,13 @@ class Machine:
         if True:
             for d in self._devices:
                 ComponentDeviceConnectorPropertiesFile.modify_device(d)
-                deviceId = d.get_id()
-                if deviceId is not None and "%I" in deviceId:
-                    assert self._id is not None
-                    d.set_id(deviceId.replace("%I", self._id), pre_ready_call=True)
+                Handy.modifyId(self._id, d, pre_ready_call=True)
                 d._parent = self
                 d._callEvaluate()
 
             for x in self._connectors:
                 ComponentDeviceConnectorPropertiesFile.modify_connector(x)
-                connectorId = x.get_id()
-                if connectorId is not None and "%I" in connectorId:
-                    assert self._id is not None
-                    x.set_id(connectorId.replace("%I", self._id), pre_ready_call=True)
+                Handy.modifyId(self._id, x, pre_ready_call=True)
                 x._parent = self
                 x._callEvaluate()
 
@@ -633,19 +627,13 @@ class Component(abc.ABC):
 
         for d in self._devices:
             ComponentDeviceConnectorPropertiesFile.modify_device(d)
-            deviceId = d.get_id()
-            if deviceId is not None and "%I" in deviceId:
-                assert self._realId is not None
-                d.set_id(deviceId.replace("%I", self._realId), pre_ready_call=True)
+            Handy.modifyId(self._realId, d, pre_ready_call=True)
             d._parent = self
             d._callEvaluate()
 
         for x in self._connectors:
             ComponentDeviceConnectorPropertiesFile.modify_connector(x)
-            connectorId = x.get_id()
-            if connectorId is not None and "%I" in connectorId:
-                assert self._realId is not None
-                x.set_id(connectorId.replace("%I", self._realId), pre_ready_call=True)
+            Handy.modifyId(self._realId, x, pre_ready_call=True)
             x._parent = self
             x._callEvaluate()
 

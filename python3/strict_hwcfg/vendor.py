@@ -44,18 +44,6 @@ class Vendor:
         return self._i.get_all_products()
 
 
-def get_all_vendors():
-    ret = []
-    for vendorModName in Handy.getVendorModuleNames():
-        vendorPluginObj = Handy.getVendorModule(vendorModName)
-        ret.append(Vendor(vendorPluginObj))
-    return ret
-
-
-def get_vendor(vendor_id):
-    return Vendor(Handy.getVendorModule(vendor_id))
-
-
 class VendorPlugin:
 
     @abc.abstractmethod

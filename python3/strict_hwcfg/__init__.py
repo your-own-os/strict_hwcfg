@@ -39,13 +39,18 @@ from .const import MachineType
 from .const import ComponentType
 from .const import DeviceType
 
+from .errors import ConfigError
+from .errors import CheckError
+
 from .machine import Machine
 from .machine import Component
 from .machine import Device
+from .machine import Connector
 
 from .vendor import Vendor
-from .vendor import get_all_vendors
-from .vendor import get_vendor
 
-from .errors import ConfigError
-from .errors import CheckError
+from .main import get_all_vendors
+from .main import get_vendor
+from .main import get_machine
+from .main import set_machine_manufacture_info
+from .main import set_machine_type

@@ -612,3 +612,74 @@ class MatchConnectorInComponent:
 
     def _eof(self):
         return self._index is None
+    
+
+
+
+
+    def set_manufacture_info(self, vendor, model, block, via_config_file=True, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+        if not via_config_file:
+            assert pre_ready_call
+
+        # pre-set check
+        assert vendor is not None and model is not None
+        if self._usingModifiedManufacureInfo:               # we only support self._usingModifiedManufacureInfo False -> True
+            assert via_config_file
+
+        # do set
+        if not via_config_file:
+            if vendor == self._vendor and model == self._model and block == self._block:
+                return
+        self._vendor = vendor
+        self._model = model
+        self._block = block
+        self._usingModifiedManufacureInfo = via_config_file
+
+        # post-set check
+        if self._vendor is not None:
+            assert self._vendor in Handy.getVendorNames()
+            assert self._model is not None
+        else:
+            assert self._model is None
+            assert self._block is None
+
+        # write config file
+        if via_config_file and not pre_ready_call:
+            MachineInfo.saveToMachineInfo({
+                "HARDWARE_VENDOR": self._vendor,
+                "HARDWARE_MODEL": self._model,
+            })
+
+    def set_machine_type(self, machine_type, via_config_file=True, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+        if not via_config_file:
+            assert pre_ready_call
+
+        # pre-set check
+        assert isinstance(machine_type, MachineType)
+        if self._usingModifiedMachineType:                  # we only support self._usingModifiedManufacureInfo False -> True
+            assert via_config_file
+
+        # do set
+        if not via_config_file:
+            if machine_type == self._machineType:
+                return
+        self._machineType = machine_type
+
+        # write config file
+        if via_config_file and not pre_ready_call:
+            MachineInfo.saveChassisTypeToConfig(machine_type)
+
+    # FIXME: we can't change it at any moment for machine
+    def set_devices_and_connectors(self, devices, connectors, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        # do set
+        assert devices is not None and connectors is not None
+        self._devices = devices
+        self._connectors = connectors
+
+        # FIXME: write config file
+        if not pre_ready_call:
+            pass

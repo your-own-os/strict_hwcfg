@@ -29,7 +29,7 @@ import functools
 import subprocess
 from .types import MachineType, OfflineReason
 from .errors import ConfigError
-from .matcher import MatchMachine, MatchComponent, MatchDevice, MatchConnector
+from .match import MatchMachine, MatchComponent, MatchDevice, MatchConnector
 
 
 class Handy:

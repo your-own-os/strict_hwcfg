@@ -35,9 +35,9 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from .const import MachineType
-from .const import ComponentType
-from .const import DeviceType
+from .types import MachineType
+from .types import ComponentType
+from .types import DeviceType
 
 from .errors import ConfigError
 from .errors import CheckError
@@ -49,8 +49,8 @@ from .machine import Connector
 
 from .vendor import Vendor
 
-from .main import get_all_vendors
-from .main import get_vendor
-from .main import get_machine
-from .main import set_machine_manufacture_info
-from .main import set_machine_type
+from .core import get_all_vendors
+from .core import get_vendor
+from .core import get_machine
+from .core import set_machine_manufacture_info
+from .core import set_machine_type

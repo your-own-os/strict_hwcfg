@@ -22,7 +22,7 @@
 
 
 import abc
-from .const import ComponentType, DeviceType
+from .types import ComponentType, DeviceType
 from .handy import Handy, SysSnapshotProber, ComponentDeviceConnectorPropertiesFile
 from .machine import DumbComponent, DumbDevice
 

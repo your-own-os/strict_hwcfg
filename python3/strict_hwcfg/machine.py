@@ -172,14 +172,12 @@ class Machine:
             for d in self._devices:
                 ComponentDeviceConnectorPropertiesFile.modify_device(d)
                 Handy.modifyId(self._id, d, pre_ready_call=True)
-                d._parent = self
-                d._callEvaluate()
+                d._callEvaluate(self)
 
             for x in self._connectors:
                 ComponentDeviceConnectorPropertiesFile.modify_connector(x)
                 Handy.modifyId(self._id, x, pre_ready_call=True)
-                x._parent = self
-                x._callEvaluate()
+                x._callEvaluate(self)
 
             # calculate connectors
             pass
@@ -278,8 +276,7 @@ class Machine:
 
         # do add
         self._components.append(component)
-        component._parent = self
-        component._callEvaluate()
+        component._callEvaluate(self)
 
         # post-add check
         assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
@@ -609,8 +606,9 @@ class Component(abc.ABC):
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
         pass
 
-    def _callEvaluate(self):
-        assert self._getMachine() is not None
+    def _callEvaluate(self, parent):
+        assert self._parent is None
+        self._parent = parent
 
         self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._bDumb, self._defaultOfflineReason)
 
@@ -628,14 +626,12 @@ class Component(abc.ABC):
         for d in self._devices:
             ComponentDeviceConnectorPropertiesFile.modify_device(d)
             Handy.modifyId(self._realId, d, pre_ready_call=True)
-            d._parent = self
-            d._callEvaluate()
+            d._callEvaluate(self)
 
         for x in self._connectors:
             ComponentDeviceConnectorPropertiesFile.modify_connector(x)
             Handy.modifyId(self._realId, x, pre_ready_call=True)
-            x._parent = self
-            x._callEvaluate()
+            x._callEvaluate(self)
 
     def _getMachine(self):
         if self._parent is None:
@@ -803,8 +799,9 @@ class Device(abc.ABC):
     def _evaluate(self, device_id):
         pass
 
-    def _callEvaluate(self):
-        assert self._getMachine() is not None
+    def _callEvaluate(self, parent):
+        assert self._parent is None
+        self._parent = parent
 
         self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id)
 
@@ -993,8 +990,9 @@ class Connector:
     def _evaluate(self, device_id):
         pass
 
-    def _callEvaluate(self):
-        assert self._getMachine() is not None
+    def _callEvaluate(self, parent):
+        assert self._parent is None
+        self._parent = parent
 
         self._realId, self._realPeerConnectorMatcher, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._peerConnectorMatcher)
 

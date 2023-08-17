@@ -45,7 +45,6 @@ class TheComponent(Component):
             DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_3_from_left"),
             DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_4_from_left"),
         ]
-
         super().__init__(*kargs, devices, connectors)
 
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
@@ -71,27 +70,35 @@ class PowerButton(Device):
 
     def _evaluate(self, device_id):
         if self._parent.is_dumb():
-            return (device_id, True, None)          # dumb
+            # dumb
+            return (device_id, True, None)
 
         sysSnapshot = self._getMachine()._sysSnapshot
 
-        self._udevInputDev = sysSnapshot.get_first_udev_device([
-                                    lambda x: x.udevDev["SUBSYSTEM"] == 'input',
-                                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
-                                    lambda x: "input" in os.path.basename(x.udevDev["DEVPATH"]),
-                                ])
+        dev = sysSnapshot.get_first_udev_device([
+                    lambda x: x.udevDev["SUBSYSTEM"] == 'input',
+                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
+                    lambda x: "input" in os.path.basename(x.udevDev["DEVPATH"]),
+                ])
+        if dev is not None:
+            self._udevInputDev = dev.udevDev
 
-        self._udevEventDev = sysSnapshot.get_first_udev_device([
-                                    lambda x: x.udevDev["SUBSYSTEM"] == 'input',
-                                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
-                                    lambda x: "event" in os.path.basename(x.udevDev["DEVPATH"]),
-                                ])
+        dev = sysSnapshot.get_first_udev_device([
+                    lambda x: x.udevDev["SUBSYSTEM"] == 'input',
+                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
+                    lambda x: "event" in os.path.basename(x.udevDev["DEVPATH"]),
+                ])
+        if dev is not None:
+            self._udevEventDev = dev.udevDev
 
-        self._udevWakeupDev = sysSnapshot.get_first_udev_device([
-                                    lambda x: x.udevDev["SUBSYSTEM"] == 'wakeup',
-                                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
-                                ])
+        dev = sysSnapshot.get_first_udev_device([
+                    lambda x: x.udevDev["SUBSYSTEM"] == 'wakeup',
+                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
+                ])
+        if dev is not None:
+            self._udevWakeupDev = dev.udevDev
 
         sysSnapshot.use_udev_devices([lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"]])
 
-        return (device_id, False, None)             # online
+        # always online
+        return (device_id, False, None)

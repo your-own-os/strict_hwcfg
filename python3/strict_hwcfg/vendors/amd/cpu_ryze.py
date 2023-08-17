@@ -35,42 +35,44 @@ class TheComponent(Component):
         else:
             assert False
 
-        self.__myDevices = []
+        devices = []
         for i in range(0, coreNumber):
-            d = CpuCore(None, None, None, DeviceType.CPU_CORE)
-            d.set_real_id(str(i))
-            self.__myDevices.append(d)
+            d = CpuCore(None, None, None, DeviceType.CPU_CORE, real_id=str(i))
+            devices.append(d)
 
         connectors = []
 
-        super().__init__(*kargs, self.__myDevices, connectors)
+        super().__init__(*kargs, devices, connectors)
 
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
-        if is_dumb:
-            for d in self._myDevices:
-                d.set_real_dumb()
-            return (component_id, True, None)      # dumb
+        return (component_id, is_dumb, default_offline_reason)
 
-        sysSnapshot = self._getMachine()._sysSnapshot
-        for d in self._myDevices:
-            dev = sysSnapshot.use_first_udev_device([
-                    lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (d._idFromParent),
-                ])
-            if dev is not None:
-                d.set_real_offline_reason(None)
-                d._udevDev = dev.udevDev
-
-        return (None, False, None)                 # online
-
-    def get_udev_device_for_cpu_core(self, i):
-        return self._myDevices[i].get_udev_device()
+    def get_cpu_core(self, i):
+        return self._devices[i]
 
 
-class CpuCore(ParentManagedDevice):
+class CpuCore:
 
-    def __init__(self, *kargs):
+    def __init__(self, *kargs, real_id=None):
         super().__init__(*kargs)
-        self._udevDev = None
+        self.__realId = real_id
+        self.__udevDev = None
 
     def get_udev_device(self):
-        return self._udevDev
+        return self.__udevDev
+
+    def _evaluate(self, device_id):
+        if device_id is None:
+            device_id = self.__realId
+
+        if self._parent.is_dumb():
+            return (device_id, True, None)                                                    # dumb
+
+        dev = self._getMachine()._sysSnapshot.use_first_udev_device([
+                lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (device_id),
+            ])
+        if dev is None:
+            return (device_id, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # offline
+
+        self.__udevDev = dev.udevDev
+        return (device_id, True, None)                                                        # online

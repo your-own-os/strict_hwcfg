@@ -167,7 +167,7 @@ class Machine:
         # pre check
         pass
 
-        # do go ready
+        # make ready
         if True:
             for d in self._devices:
                 ComponentDeviceConnectorPropertiesFile.modify_device(d)

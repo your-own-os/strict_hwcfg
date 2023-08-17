@@ -28,33 +28,36 @@ from ...machine import Component, DumbDevice
 
 class TheComponent(Component):
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def __init__(self, *kargs):
         devices = [
             # E: DEVPATH=/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/hwmon0
             DumbDevice(None, None, None, DeviceType.SENSOR_TEMPERATURE),
         ]
+        connectors = [
+        ]
+        super().__init__(*kargs, devices, connectors)
 
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         if is_dumb:
-            return (component_id, devices, True, None)                                # dumb
+            return (component_id, True, None)                              # dumb
 
-        sysSnapshot = self._getMachine()._sysSnapshot
-        dev = sysSnapshot.get_first_udev_device([
+        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
                     lambda x: x.udevDev["ID_SERIAL"] == 'PLEXTOR_PX-512M9PeGN',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
                 ])
         if dev is None:
-            return (component_id, devices, False, default_offline_reason)             # offline
+            return (component_id, False, default_offline_reason)           # offline
 
         mainDevPath = Util.sysDevPathGetMain("pci-slot-r", dev.udevDev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
 
         self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
 
-        self._udevDev = sysSnapshot.get_udev_device_by_devpath(mainDevPath).udevDev
+        self.__udevDev = self._getMachine()._sysSnapshot.get_udev_device_by_devpath(mainDevPath).udevDev
 
-        sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
+        self._getMachine()._sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
 
-        return (dev.udevDev["ID_SERIAL_SHORT"], devices, False, None)                 # online
+        return (dev.udevDev["ID_SERIAL_SHORT"], False, None)               # online
 
     def get_udev_device(self):
-        return self._udevDev
+        return self.__udevDev

@@ -1034,34 +1034,6 @@ class Connector:
         return bool(pre_ready_call) == (m is not None and m._ready)
 
 
-class ParentManagedDevice(Device):
-
-    def __init__(self, *kargs, real_device_id=None, real_dumb=False, real_offline_reason=OfflineReason.UNKNOWN):
-        super().__init__(*kargs)
-        self._idFromParent = real_device_id
-        self._dumbFromparent = real_dumb
-        self._offlineReasonFromParent = real_offline_reason
-
-    def set_real_id(self, device_id):
-        assert self._idFromParent is None
-        self._idFromParent = device_id
-
-    def set_real_dumb(self):
-        assert self._dumbFromParent is None
-        self._dumbFromParent = True
-        self._offlineReasonFromParent = None
-
-    def set_real_offline_reason(self, offline_reason):
-        assert self._offlineReasonFromParent == OfflineReason.UNKNOWN
-        self._offlineReasonFromParent = offline_reason
-
-    def _evaluate(self, device_id, is_dumb, default_offline_reason):
-        assert device_id is None
-        assert not is_dumb
-        assert default_offline_reason == OfflineReason.UNKNOWN
-        return (self._idFromParent, self._dumbFromparent, self._offlineReasonFromParent)
-
-
 class MachineUtil:
 
     # FIXME

@@ -57,4 +57,5 @@ class TheComponent(Component):
         return (mainDevPath, False, None)                                  # online
 
     def get_udev_device(self):
-        return self._udevDev
+        return self.__udevDev
+

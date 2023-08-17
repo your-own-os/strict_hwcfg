@@ -23,36 +23,38 @@
 
 from ...util import Util
 from ...types import DeviceType
-from ...machine import Component, ParentManagedDevice, DumbDevice
+from ...machine import Component, DumbDevice, DumbConnector
 
 
 class TheComponent(Component):
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def __init__(self, *kargs):
         devices = [
-            ParentManagedDevice(None, None, None, DeviceType.CAMERA),
-            ParentManagedDevice(None, None, None, DeviceType.TREE_DIMENSION_SENSOR),
+            DumbDevice(None, None, None, DeviceType.CAMERA),
+            DumbDevice(None, None, None, DeviceType.TREE_DIMENSION_SENSOR),
             DumbDevice(None, None, None, DeviceType.MICROPHONE),
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3),
         ]
+        connectors = [
+            DumbConnector(None, None, None, ConnectorType.MALE_CONNECTOR_USB_3),
+        ]
+        super().__init__(*kargs, devices, connectors)
 
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         if is_dumb:
-            for d in devices:
-                d.set_real_dumb()
-            return (component_id, devices, True, None)                              # dumb
+            return (component_id, True, None)                              # dumb
 
-        sysSnapshot = self._getMachine()._sysSnapshot
-        dev = sysSnapshot.get_first_udev_device([
+        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
                     lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'RealSense SR300',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
                 ])
         if dev is None:
-            return (component_id, devices, False, default_offline_reason)           # offline
+            return (component_id, False, default_offline_reason)           # offline
 
         self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
         assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
 
         sysSnapshot.use_udev_device_tree(dev)
 
-        return (dev.udevDev["ID_SERIAL_SHORT"], devices, False, None)               # online
+        return (dev.udevDev["ID_SERIAL_SHORT"], False, None)               # online

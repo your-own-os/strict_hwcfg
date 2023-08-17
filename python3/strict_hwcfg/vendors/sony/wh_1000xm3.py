@@ -23,63 +23,72 @@
 
 from ...util import Util
 from ...types import DeviceType, OfflineReason
-from ...machine import Component, ParentManagedDevice, DumbDevice
+from ...machine import Component, DumbDevice, DumbConnector
 
 
 class TheComponent(Component):
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
-        self._myDevices = [
+    def __init__(self, *kargs):
+        devices = [
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
-            Microphone(None, None, None, DeviceType.MICROPHONE),
-            TouchKey(None, None, None, DeviceType.INPUT),
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
+            Microphone(),
+            TouchKey(),
         ]
+        connectors = [
+            DumbConnector(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
+        ]
+        super().__init__(*kargs, devices, connectors)
 
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         if is_dumb:
-            return (component_id, self._myDevices, True, None)                        # dumb
+            return (component_id, True, None)                              # dumb
 
-        sysSnapshot = self._getMachine()._sysSnapshot
-        dev = sysSnapshot.use_first_bluetooth_device([
+        dev = self._getMachine()._sysSnapshot.use_first_bluetooth_device([
                    lambda x: x.properties['Name'] == 'WH-1000XM3',
                    lambda x: Util.compareAndNoneForAll("bluetooth-" + x.mac_address, component_id),
                ])
         if dev is None:
-            return (component_id, self._myDevices, False, default_offline_reason)     # offline
+            return (component_id, False, default_offline_reason)           # offline
 
-        componentId = "bluetooth-" + dev.mac_address
+        return ("bluetooth-" + dev.mac_address, False, None)               # online
 
-        while True:
-            dev = sysSnapshot.use_first_udev_device([
-                      lambda x: x.udevDev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
-                      lambda x: x.udevDev["HID_PHYS"] == componentId
-                  ])
-            if dev is None:
-                # touch key device is offline
-                break
-
-            self._myDevices[2]._udevDev = dev.udevDev
-            self._myDevices[2].set_offline_reason(None)
-            break
-
-        return (componentId, self._myDevices, False, None)                            # online
-
-    def get_touch_key_udev_device(self):
-        return self._myDevices[2].get_udev_device()
+    def get_touch_key(self):
+        return self._devices[2]
 
 
-class Microphone(ParentManagedDevice):
+class Microphone(Device):
 
-    def __init__(self, *kargs):
-        super().__init__(*kargs)
-        self.set_real_offline_reason(OfflineReason.DISABLED_BY_USERSPACE_CONFIG)
+    def __init__(self):
+        super().__init__(None, None, None, DeviceType.MICROPHONE)
+
+    def _evaluate(self, device_id):
+        if self._parent.is_dumb():
+            return (device_id, True, None)                                           # dumb
+
+        return (device_id, False, OfflineReason.DISABLED_BY_USERSPACE_CONFIG)        # offline
 
 
-class TouchKey(ParentManagedDevice):
+class TouchKey(Device):
 
-    def __init__(self, *kargs):
-        super().__init__(*kargs)
-        self._udevDev = None
+    def __init__(self):
+        super().__init__(None, None, None, DeviceType.INPUT)
+
+    def _evaluate(self, device_id):
+        if self._parent.is_dumb():
+            return (device_id, True, None)                                           # dumb
+
+        if not self._parent.is_online():
+            return (device_id, False, OfflineReason.UNKNOWN)                         # parent is offline
+
+        dev = self._getMachine()._sysSnapshot.use_first_udev_device([
+                    lambda x: x.udevDev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
+                    lambda x: x.udevDev["HID_PHYS"] == component_id
+                ])
+        if dev is None:
+            return (device_id, False, OfflineReason.UNKNOWN)                         # i am offline
+
+        self.__udevDev = dev.udevDev
+        return (device_id, False, None)                                              # online
 
     def get_udev_device(self):
-        return self._udevDev
+        return self.__udevDev

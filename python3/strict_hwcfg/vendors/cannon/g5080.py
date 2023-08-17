@@ -22,26 +22,20 @@
 
 
 from ...types import DeviceType
-from ...machine import Component, DumbDevice
+from ...machine import Component, DumbConnector
 
 
 class TheComponent(Component):
 
-    def __init__(self, context):
-        super().__init__(context.vendor, context.model, context.block, context.component_type)
+    def __init__(self, *kargs):
+        devices = [
+        ]
+        connectors = [
+            DumbConnector(None, None, None, ConnectorType.WIFI),
+            DumbConnector(None, None, None, ConnectorType.MALE_CONNECTOR_USB_3),
+        ]
+        super().__init__(*kargs, devices, connectors)
 
     def _evaluate(self):
         # check wifi, usb
-        pass
-
-    def _getDumb(self):
-        return False
-
-    def _getDevices(self):
-        return [
-            DumbDevice(None, None, None, DeviceType.WIFI),
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3),
-        ]
-
-    def _getOnline(self):
         pass

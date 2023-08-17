@@ -55,9 +55,7 @@ class TheComponent(Component):
             return (component_id, False, default_offline_reason)           # offline
 
         component_id = dev.udevDev["DEVPATH"]
-
         self.__mainDevPath = os.path.dirname(component_id)
-
         return (component_id, False, None)                                 # online
 
     def _after_devices_connectors_evaluated(self):
@@ -80,9 +78,6 @@ class RenderChip(Device):
     def __init__(self):
         super().__init__(None, None, None, DeviceType.RENDER_CHIP)
 
-    def get_udev_device(self):
-        return self.__udevDev
-
     def _evaluate(self, device_id):
         if self._parent.is_dumb():
             return (device_id, True, None)                                                    # dumb
@@ -99,14 +94,14 @@ class RenderChip(Device):
         self.__udevDev = dev.udevDev
         return (device_id, False, None)                                                       # online
 
+    def get_udev_device(self):
+        return self.__udevDev
+
 
 class SoundChip(Device):
 
     def __init__(self):
         super().__init__(None, None, None, DeviceType.SOUND_CHIP)
-
-    def get_udev_device(self):
-        return self.__udevDev
 
     def _evaluate(self, device_id):
         if self._parent.is_dumb():
@@ -125,15 +120,15 @@ class SoundChip(Device):
         self.__udevDev = dev.udevDev
         return (device_id, False, None)                                                       # online
 
+    def get_udev_device(self):
+        return self.__udevDev
+
 
 class Connector(Device):
 
     def __init__(self, *kargs, real_id=None):
         super().__init__(*kargs)
         self.__realId = real_id
-
-    def get_udev_device(self):
-        return self.__udevDev
 
     def _evaluate(self, device_id):
         if device_id is None:
@@ -153,3 +148,6 @@ class Connector(Device):
 
         self.__udevDev = dev.udevDev
         return (device_id, False, None)                                                       # online
+
+    def get_udev_device(self):
+        return self.__udevDev

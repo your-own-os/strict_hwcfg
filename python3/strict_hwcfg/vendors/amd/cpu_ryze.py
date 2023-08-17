@@ -58,9 +58,6 @@ class CpuCore:
         self.__realId = real_id
         self.__udevDev = None
 
-    def get_udev_device(self):
-        return self.__udevDev
-
     def _evaluate(self, device_id):
         if device_id is None:
             device_id = self.__realId
@@ -76,3 +73,6 @@ class CpuCore:
 
         self.__udevDev = dev.udevDev
         return (device_id, True, None)                                                        # online
+
+    def get_udev_device(self):
+        return self.__udevDev

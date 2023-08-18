@@ -22,7 +22,7 @@
 
 
 from ...util import Util
-from ...types import DeviceType, OfflineReason
+from ...types import DeviceType, ConnectorType, OfflineReason
 from ...machine import Component, Device, DumbDevice, DumbConnector
 
 
@@ -35,7 +35,7 @@ class TheComponent(Component):
             TouchKey(),
         ]
         connectors = [
-            DumbConnector(None, None, None, DeviceType.MALE_CONNECTOR_BLUETOOTH_4_2),
+            DumbConnector(None, None, None, ConnectorType.MALE_CONNECTOR_BLUETOOTH_4_2),
         ]
         super().__init__(*kargs, devices, connectors)
 

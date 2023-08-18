@@ -34,6 +34,8 @@ class TheComponent(Component):
             PowerSwitch(),
             DumbDevice(None, None, None, DeviceType.RESET_SWITCH),
             DumbDevice(None, None, None, DeviceType.WIFI_CHIP),
+            DumbDevice(None, None, None, DeviceType.USB_CHIP_2_0),
+            DumbDevice(None, None, None, DeviceType.USB_CHIP_3_0),
         ]
         connectors = [
             DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="1"),

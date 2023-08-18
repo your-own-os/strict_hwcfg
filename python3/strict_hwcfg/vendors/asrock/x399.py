@@ -74,7 +74,6 @@ class TheComponent(Component):
                     lambda x: Util.compareAndNoneForAll(x.udevDev["DEVPATH"], component_id),
                 ])
         if dev is None:
-
             return (component_id, False, default_offline_reason)           # offline
 
         return (component_id, False, None)                                 # online

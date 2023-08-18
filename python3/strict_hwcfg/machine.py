@@ -680,7 +680,7 @@ class Device(abc.ABC):
             assert self._model is None
             assert self._block is None
 
-        # read:  self.get_device_type()
+        # read:  self.get_type()
         # write: No way to change "type of this device"
         self._deviceType = deviceType
         assert isinstance(self._deviceType, DeviceType)
@@ -716,7 +716,7 @@ class Device(abc.ABC):
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
-    def get_device_type(self):
+    def get_type(self):
         return self._deviceType
 
     def has_set_id(self):
@@ -1100,7 +1100,7 @@ class MachineUtil:
         # return cls._hasDuplicateX(obj,
         #                           lambda m: (None, None),
         #                           lambda c: (c.get_type(), c.get_id()),
-        #                           lambda d: (d._parent, d.get_device_type(), d.get_id()),
+        #                           lambda d: (d._parent, d.get_type(), d.get_id()),
         #                           lambda x: x[1] is not None)
 
     @classmethod

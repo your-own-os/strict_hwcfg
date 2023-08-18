@@ -518,7 +518,7 @@ class ComponentsFile:
                 item["vendor"] = c.get_vendor()
                 item["model"] = c.get_model()
             else:
-                item["device_type"] = c.get_device_type()
+                item["device_type"] = c.get_type()
             if c.get_id() is not None:
                 item["id"] = c.get_id()
             buf += json.dumps(item, indent=4)

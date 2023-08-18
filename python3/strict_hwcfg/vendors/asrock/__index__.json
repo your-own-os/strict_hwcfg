@@ -1,5 +1,14 @@
 {
     "vendor_id": "asrock",
     "vendor_name": "Asrock",
-    "vendor_type": "type1"
+    "vendor_type": "type1",
+    "products": {
+        "x399": {
+            "": {
+                "model_name": "X399 Professional Gaming",
+                "component_type": "mother_board",
+                "module": "x399"
+            }
+        }
+    }
 }

@@ -43,22 +43,27 @@ class ComponentType(enum.Enum):
     GRAPHICS_CARD = "graphics_card"
     COMPUTING_CARD = "computing_card"
     SOUND_CARD = "sound_card"
-    FIXED_DISK = "fixed_disk"
+    BLUETOOTH_DONGLE = "bluetooth_dongle"
+    HARDDISK = "harddisk"
+    HARDDISK_BRACKET = "harddisk_bracket"
+    FAN = "fan"
+    PUMP = "pump"
+
+    MONITOR = "monitor"
     WEBCAM = "webcam"
+
+    KEYBOARD = "keyboard"
+    MOUSE = "mouse"
+    TRACKBALL = "trackball"
+
     LOUDSPEAKER = "loudspeaker"
     HEADSET = "headset"
     MICROPHONE = "microphone"
-    MONITOR = "monitor"
-    DESKTOP_KEYBOARD = "desktop_keyboard"
-    MOUSE = "mouse"
-    TRACKBALL = "trackball"
-    FAN = "fan"
-    PUMP = "pump"
-    PRINTER = "printer"
-    TABLE = "table"
-    BLUETOOTH_DONGLE = "bluetooth_dongle"
-    HARDDISK_BRACKET = "harddisk_bracket"
+
     USB_HUB = "usb_hub"
+    PRINTER = "printer"
+
+    TABLE = "table"
 
 
 class DeviceType(enum.Enum):

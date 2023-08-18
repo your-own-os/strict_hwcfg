@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from ...types import DeviceType
+from ...types import DeviceType, ConnectorType
 from ...machine import Component, DumbDevice
 
 
@@ -35,15 +35,15 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
         ]
         connectors = [
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3_0),
-            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="left_above"),
-            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="left_below"),
-            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="back_inside"),
-            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="back_outside"),
+            DumbDevice(None, None, None, ConnectorType.MALE_CONNECTOR_USB_3_0),
+            DumbDevice(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="left_above"),
+            DumbDevice(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="left_below"),
+            DumbDevice(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="back_inside"),
+            DumbDevice(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="back_outside"),
 
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_HDMI_2_0, real_id="main_hdmi"),
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_HDMI_2_0, real_id="secondary_hdmi"),
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_DP_1_4),
+            DumbDevice(None, None, None, ConnectorType.MALE_CONNECTOR_HDMI_2_0, real_id="main_hdmi"),
+            DumbDevice(None, None, None, ConnectorType.MALE_CONNECTOR_HDMI_2_0, real_id="secondary_hdmi"),
+            DumbDevice(None, None, None, ConnectorType.MALE_CONNECTOR_DP_1_4),
         ]
         super().__init__(*kargs, devices, connectors)
 

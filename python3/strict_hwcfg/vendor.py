@@ -45,7 +45,7 @@ class Vendor:
         return self._i.get_all_products()
 
 
-class VendorPlugin:
+class VendorPlugin(abc.ABC):
 
     @abc.abstractmethod
     def get_id(self):
@@ -76,7 +76,7 @@ class VendorPlugin:
         pass
 
     @abc.abstractmethod
-    def supplement_components_and_devices(self, machine):
+    def supplement_components(self, machine):
         pass
 
 

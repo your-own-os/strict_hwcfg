@@ -535,6 +535,8 @@ class Component(abc.ABC):
 
         return False
 
+    # FIXME: connect to peripheral interface, but is not is_peripheral
+    # it is not recorded in config files, can disappear if disconnected
     def is_transient_peripheral(self):
         assert self.is_peripheral()
 

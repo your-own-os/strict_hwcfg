@@ -145,9 +145,12 @@ class MachineId:
     @staticmethod
     def saveMachineId(machine_id):
         if machine_id is None:
-            if os.path.exists("/etc/machine-id"):
-                os.unlink("/etc/machine-id")
+            if not os.path.exists("/etc/machine-id"):
+                return
+            os.unlink("/etc/machine-id")
         else:
+            if os.path.exists("/etc/machine-id") and machine_id == pathlib.Path("/etc/machine-id").read_text().strip("\n"):
+                return
             with open("/etc/machine-id.tmp", "w") as f:
                 f.write(machine_id + "\n")
             os.rename('/etc/machine-id.tmp', '/etc/machine-id')

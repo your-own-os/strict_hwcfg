@@ -31,8 +31,8 @@ class TheComponent(Component):
         devices = [
         ]
         connectors = [
-            DumbConnector(None, None, None, ConnectorType.WIFI),
-            DumbConnector(None, None, None, ConnectorType.MALE_CONNECTOR_USB_3),
+            DumbConnector(ConnectorType.WIFI),
+            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3),
         ]
         super().__init__(*kargs, devices, connectors)
 

@@ -32,11 +32,11 @@ class TheComponent(Component):
         devices = [
         ]
         connectors = [
-            DumbConnector(None, None, None, ConnectorType.MALE_CONNECTOR_USB_3_0),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="1_from_host_cable"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="2_from_host_cable"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="3_from_host_cable"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="4_from_host_cable"),
+            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="1_from_host_cable"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="2_from_host_cable"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="3_from_host_cable"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="4_from_host_cable"),
         ]
         super().__init__(*kargs, devices, connectors)
 

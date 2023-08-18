@@ -39,15 +39,15 @@ class TheComponent(Component):
         ]
 
         connectors = [
-            DumbConnector(None, None, None, ConnectorType.MALE_CONNECTOR_POWER_SWITH),
-            DumbConnector(None, None, None, ConnectorType.MALE_CONNECTOR_RESET_SWITH),
+            DumbConnector(ConnectorType.MALE_CONNECTOR_POWER_SWITH),
+            DumbConnector(ConnectorType.MALE_CONNECTOR_RESET_SWITH),
 
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_TRS_3_5_AUDIO),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_TRS_3_5_MICROPHONE),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="panel_1_from_left"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="panel_2_from_left"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_3_from_left"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_4_from_left"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_TRS_3_5_AUDIO),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_TRS_3_5_MICROPHONE),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="panel_1_from_left"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="panel_2_from_left"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_3_from_left"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_4_from_left"),
         ]
 
         connectors[0].set_peer_connector_matcher("component.get_type() == 'mother_board' and connector.get_type() == 'female_connector_power_switch'")

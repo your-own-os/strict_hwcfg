@@ -43,28 +43,28 @@ class TheComponent(Component):
             UsbHostController(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
         ]
         connectors = [
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="1"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="2"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="3"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="4"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="5"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="6"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="1"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="2"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="3"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="4"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="5"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="6"),
 
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="1"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="2"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="3"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="4"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="5"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="6"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="1"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="2"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="3"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="4"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="5"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="6"),
 
-            DumbConnector(None, None, None, ConnectorType.ETHERNET_PORT_GE, real_id="1"),
-            DumbConnector(None, None, None, ConnectorType.ETHERNET_PORT_GE, real_id="2"),
-            DumbConnector(None, None, None, ConnectorType.ETHERNET_PORT_HGE, real_id="3"),
+            DumbConnector(ConnectorType.ETHERNET_PORT_GE, real_id="1"),
+            DumbConnector(ConnectorType.ETHERNET_PORT_GE, real_id="2"),
+            DumbConnector(ConnectorType.ETHERNET_PORT_HGE, real_id="3"),
 
-            DumbConnector(None, None, None, ConnectorType.WIFI_ATTENNA),
+            DumbConnector(ConnectorType.WIFI_ATTENNA),
 
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="keyboard_mouse_1"),
-            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="keyboard_mouse_2"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="keyboard_mouse_1"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="keyboard_mouse_2"),
         ]
         super().__init__(*kargs, devices, connectors)
 

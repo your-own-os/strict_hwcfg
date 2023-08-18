@@ -35,7 +35,7 @@ class TheComponent(Component):
             TouchKey(),
         ]
         connectors = [
-            DumbConnector(None, None, None, ConnectorType.MALE_CONNECTOR_BLUETOOTH_4_2),
+            DumbConnector(ConnectorType.MALE_CONNECTOR_BLUETOOTH_4_2),
         ]
         super().__init__(*kargs, devices, connectors)
 

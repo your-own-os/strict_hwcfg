@@ -73,7 +73,7 @@ def get_machine():
         if vendorPluginObj is not None:
             mObj = vendorPluginObj.get_machine(SysSnapshot(), model, None)
         else:
-            mObj = Machine(SysSnapshot(), None, None, None, [], [])
+            mObj = Machine(SysSnapshot(), None, None, None, None, [], [])
 
         if serial is not None:
             mObj.set_serial(serial, pre_ready_call=True)

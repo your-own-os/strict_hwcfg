@@ -9,14 +9,13 @@
                 "component_type": "harddisk_bracket",
                 "connectors": [
                     {
-                        "connector_type": "male_connector_sata_3",
+                        "connector_type": "male_connector_sata_3"
                     },
                     {
-                        "connector_type": "female_connector_sata_3",
+                        "connector_type": "female_connector_sata_3"
                     }
                 ]
             }
         }
     }
-
 }

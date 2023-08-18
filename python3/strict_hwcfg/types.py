@@ -139,6 +139,15 @@ class ConnectorType(enum.Enum):
     FEMALE_CONNECTOR_BLUETOOTH_4_2 = "female_connector_bluetooth_4_2"
     FEMALE_CONNECTOR_BLUETOOTH_5_0 = "female_connector_bluetooth_5_0"
 
+    ETHERNET_PORT_TE = "ethernet_port_te"           # 10M ethernet
+    ETHERNET_PORT_FE = "ethernet_port_fe"           # 100M ethernet
+    ETHERNET_PORT_GE = "ethernet_port_ge"           # 1000M ethernet
+    ETHERNET_PORT_TGE = "ethernet_port_tge"         # 10000M ethernet
+    ETHERNET_PORT_FGE = "ethernet_port_fge"         # 40000M ethernet
+    ETHERNET_PORT_HGE = "ethernet_port_hge"         # 100000M ethernet
+
+    WIFI_ATTENNA = "wifi_attenna"                   # not very sure
+
     def is_male_connector(self):
         if self.value.startswith("male_connector_"):
             return True

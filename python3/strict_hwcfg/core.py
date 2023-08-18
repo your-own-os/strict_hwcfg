@@ -82,6 +82,7 @@ def get_machine():
     # supplement components and devices
     for vendorName in Handy.getVendorNames():
         vendorPluginObj = Handy.getVendorModule(vendorName)
+        print(vendorName)
         vendorPluginObj.supplement_components(mObj)
 
     # supplement by component and device config file

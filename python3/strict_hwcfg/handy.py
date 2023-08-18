@@ -359,36 +359,36 @@ class ComponentsFile:
 
     @classmethod
     def supplement_components(cls, machine):
-        cls._read()
+        components, devices = cls._read()
 
-        components = []
         for item in components:
             ret = Handy.findComponentsByItem(machine._components, item)
+
             if len(ret) > 1:
                 raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
-            elif len(ret) == 1:
+
+            if len(ret) == 1:
                 if "component_id" in item:
                     ret[0].set_persist_when_offline(PersistWhenOffline.PERSIST_WITH_ID)
                 else:
                     ret[0].set_persist_when_offline(PersistWhenOffline.PERSIST_WITHOUT_ID)
-            elif len(ret) == 0:
+                continue
+
+            if len(ret) == 0:
                 if "vendor" in item:
-                    ret = Handy.getVendorModule(item["vendor"]).component_get(item["model"], None)
+                    c = Handy.getVendorModule(item["vendor"]).component_get(item["model"], None)
                 else:
                     from .machine import Component
-                    ret = Component(None, None, None, item["component_type"])
+                    c = Component(None, None, None, item["component_type"])
                 if "component_id" in item:
-                    ret.set_id(item.get("component_id", None))
-                    ret.set_persist_when_offline(PersistWhenOffline.PERSIST_WITH_ID)
+                    c.set_id(item.get("component_id", None))
+                    c.set_persist_when_offline(PersistWhenOffline.PERSIST_WITH_ID)
                 else:
-                    ret.set_persist_when_offline(PersistWhenOffline.PERSIST_WITHOUT_ID)
-                components.append(ret)
-            else:
-                assert False
-
-        if len(components) > 0:
-            for c in components:
+                    c.set_persist_when_offline(PersistWhenOffline.PERSIST_WITHOUT_ID)
                 machine.add_component(ComponentDeviceConnectorPropertiesFile.modify_component(c))
+                continue
+
+            assert False
 
     @classmethod
     def _read(cls):

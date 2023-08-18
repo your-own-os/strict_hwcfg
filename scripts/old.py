@@ -350,3 +350,19 @@ class ConnectorCategory(enum.Enum):
     BLUETOOTH = "bluetooth"
     WIFI = "wifi"
     ETHERNET = "ethernet"
+
+
+class Machine(PluginComponent):
+
+    def get_all_peripherals(self):
+        assert self._ready
+
+        ret = []
+        for c in self._components:
+            if not c.is_peripheral():
+                continue
+            ret.append(c)
+        return ret
+
+    def get_peripherals(self):
+        return [x for x in self.get_all_peripherals() if not x.is_disabled() and not c.is_removed()]

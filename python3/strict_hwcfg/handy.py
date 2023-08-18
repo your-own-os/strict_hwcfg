@@ -546,7 +546,6 @@ class ComponentDeviceConnectorPropertiesFile:
             "is_dumb": true,
             "default_offline_reason": "xxx",
             "name": "xxx",
-            "is_peripheral": true
         }
         {
             "match_device": "xxx",
@@ -556,7 +555,6 @@ class ComponentDeviceConnectorPropertiesFile:
             "match_connector": "xxx",
             "peer_connector_matcher": "xxx",
             "name": "xxx",
-            "is_peripheral_connector": true
         }
     """
 
@@ -691,10 +689,6 @@ class ComponentDeviceConnectorPropertiesFile:
             component.set_serial(item["serial"], pre_ready_call=True)
         if "name" in item:
             component.set_name(item["name"], pre_ready_call=True)
-        if "is_peripheral" in item:
-            if not item["is_peripheral"]:
-                raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
-            component.set_peripheral(item["is_peripheral"], pre_ready_call=True)
 
     @staticmethod
     def _addPropertiesForDevice(item, device):
@@ -705,7 +699,3 @@ class ComponentDeviceConnectorPropertiesFile:
     def _addPropertiesForConnector(cls, item, connector):
         if "name" in item:
             connector.set_name(item["name"], pre_ready_call=True)
-        if "is_peripheral_connector" in item:
-            if not item["is_peripheral_connector"]:
-                raise ConfigError("invalid connector found in file %s" % (cls._FULLFN))
-            connector.set_peripheral(item["is_peripheral_connector"], pre_ready_call=True)

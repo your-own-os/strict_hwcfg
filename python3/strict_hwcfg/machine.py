@@ -25,7 +25,7 @@ import os
 import abc
 import pathlib
 from .util import Util, MachineId
-from .types import MachineType, ComponentType, DeviceType, OfflineReason
+from .types import MachineType, ComponentType, DeviceType, PersistWhenOffline, OfflineReason
 from .handy import Handy, SysSnapshot, MachineInfo, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 
 
@@ -54,7 +54,7 @@ class Machine:
         if self._machineType is not None:
             assert isinstance(self._machineType, MachineType)
 
-        # read:  self.get_all_devices(), self.get_devices(), self.get_all_connectors(), self.get_connectors()
+        # read:  self.get_devices(), self.get_connectors()
         # write: No way to change "devices and connectors of this machine"
         self._devices = deivices
         self._connectors = connectors
@@ -78,7 +78,7 @@ class Machine:
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_all_system_components(), self.get_system_components(), self.get_all_peripherals(), self.get_peripherals()
+        # read:  self.get_components()
         # write: self.add_component(), self.remove_component()
         self._components = []
 
@@ -101,33 +101,13 @@ class Machine:
     def get_id(self):
         return self._id
 
-    def get_all_devices(self):
+    def get_devices(self):
         assert self._ready
-
         return self._devices
 
-    def get_devices(self):
-        return [c for c in self.get_all_devices() if not c.is_disabled()]
-
-    def get_all_connectors(self):
-        assert self._ready
-
-        ret = []
-        for c in self._components:
-            if c.is_peripheral():
-                continue
-            for x in c._getConnectors():
-                if not x.is_peripheral_connector():
-                    continue
-                ret.append(x)
-        for x in self._connectors:
-            if not x.is_peripheral_connector():
-                continue
-            ret.append(x)
-        return ret
-
     def get_connectors(self):
-        return [x for x in self.get_all_connectors() if not x.is_disabled()]
+        assert self._ready
+        return self._connectors
 
     def get_serial(self):
         return self._serial
@@ -135,31 +115,9 @@ class Machine:
     def get_name(self):
         return self._name
 
-    def get_all_system_components(self):
+    def get_components(self):
         assert self._ready
-
-        ret = []
-        for c in self._components:
-            if c.is_peripheral():
-                continue
-            ret.append(c)
-        return ret
-
-    def get_system_components(self):
-        return [c for c in self.get_all_system_components() if not c.is_disabled()]
-
-    def get_all_peripherals(self):
-        assert self._ready
-
-        ret = []
-        for c in self._components:
-            if not c.is_peripheral():
-                continue
-            ret.append(c)
-        return ret
-
-    def get_peripherals(self):
-        return [x for x in self.get_all_peripherals() if not x.is_disabled() and not c.is_removed()]
+        return self._components
 
     def set_ready(self):
         assert not self._ready
@@ -184,10 +142,7 @@ class Machine:
             self._ready = True
 
         # post check
-        if True:
-            for c in self._components:
-                if not c.is_peripheral():
-                    assert not c.is_removed()
+        pass
 
         # save to file
         if True:
@@ -362,7 +317,7 @@ class Component(abc.ABC):
         self._componentType = componentType
         assert isinstance(self._componentType, ComponentType)
 
-        # read:  self.get_all_devices(), self.get_devices(), self.get_all_connectors(), self.get_connectors()
+        # read:  self.get_devices(), self.get_connectors()
         # write: No way to change "devices and connectors of this component"
         self._devices = deivices
         self._connectors = connectors
@@ -388,9 +343,9 @@ class Component(abc.ABC):
         # write: self.set_name()
         self._name = None
 
-        # read:  self.has_set_peripheral()
-        # write: self.set_peripheral()
-        self._bPeripheral = False
+        # read:  self.get_persist_when_offline()
+        # write: self.set_persist_when_offline()
+        self._persistWhenOffline = PersistWhenOffline.DISABLED
 
         # read:  self.get_id(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine
@@ -399,7 +354,7 @@ class Component(abc.ABC):
         self._realDumb = None
         self._realOfflineReason = None
 
-        # read:  self.get_peer_machine_connector(), self.is_peripheral(), self.is_transient_peripheral()
+        # read:  self.get_peer_machine_connector()
         #        Can do the above operation only when machine is ready
         # write: calculated when machine goes ready
         pass
@@ -422,17 +377,11 @@ class Component(abc.ABC):
     def get_type(self):
         return self._componentType
 
-    def get_all_devices(self):
+    def get_devices(self):
         return self._devices
 
-    def get_devices(self):
-        return [d for d in self.get_all_devices() if not d.is_disabled()]
-
-    def get_all_connectors(self):
-        return self._connectors
-
     def get_connectors(self):
-        return [x for x in self.get_all_connectors() if not x.is_disabled()]
+        return self._connectors
 
     def has_set_id(self):
         return self._id is not None
@@ -449,8 +398,8 @@ class Component(abc.ABC):
     def get_name(self):
         return self._name
 
-    def has_set_peripheral(self):
-        return self._bPeripheral
+    def get_persist_when_offline(self):
+        return self._persistWhenOffline
 
     def get_id(self):
         assert self._getMachine() is not None
@@ -521,27 +470,6 @@ class Component(abc.ABC):
             else:
                 assert False
 
-    def is_peripheral(self):
-        assert self._readyCheck(False)
-
-        if self._bPeripheral:
-            return True
-
-        # FIXME
-        if not self._realDumb and self._realOfflineReason is None:
-            if self.get_peer_machine_connector() is not None:
-                if self.get_peer_machine_connector().is_peripheral_connector():
-                    return True
-
-        return False
-
-    # FIXME: connect to peripheral interface, but is not is_peripheral
-    # it is not recorded in config files, can disappear if disconnected
-    def is_transient_peripheral(self):
-        assert self.is_peripheral()
-
-        return not self.has_set_peripheral()
-
     def set_id(self, component_id, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
@@ -595,17 +523,14 @@ class Component(abc.ABC):
             # FIXME: record to file
             pass
 
-    def set_peripheral(self, value, pre_ready_call=False):
+    def set_persist_when_offline(self, value, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
 
-        # pre-set check
-        if value:
-            assert len(self._connectors) > 0
-
         # do set
-        if value == self._bPeripheral:
+        assert isinstance(value, PersistWhenOffline)
+        if value == self._persistWhenOffline:
             return
-        self._bPeripheral = value
+        self._persistWhenOffline = value
 
         if not pre_ready_call:
             # FIXME: record to file
@@ -652,18 +577,6 @@ class Component(abc.ABC):
             return self._parent
         else:
             assert False
-
-    def _getDevices(self):
-        if self._realDumb:
-            return []
-        else:
-            return self._realDevices
-
-    def _getConnectors(self):
-        if self._realDumb:
-            return []
-        else:
-            return self._realConnectors
 
     def _readyCheck(self, pre_ready_call):
         m = self._getMachine()
@@ -867,10 +780,6 @@ class Connector:
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
-
-        # read:  self.is_peripheral_connector()
-        # write: self.set_peripheral_connector()
-        self._bPeripheral = False
 
         # read:  self.get_id(), self.get_peer_connector_matcher(), self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
         #        Can do the above operation only when this connector is attached to machine
@@ -1095,10 +1004,6 @@ class MachineUtil:
 
     # FIXME
     def check_peer_connector_matcher():
-        pass
-
-    # FIXME
-    def checkPeripheralConnector():
         pass
 
     @classmethod

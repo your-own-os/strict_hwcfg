@@ -179,6 +179,12 @@ class ConnectorType(enum.Enum):
         assert False
 
 
+class PersistWhenOffline(enum.Enum):
+    DISABLED = "disabled"
+    PERSIST_WITH_ID = "persist_with_id"
+    PERSIST_WITHOUT_ID = "persist_without_id"
+
+
 class OfflineReason(enum.Enum):
     DISABLED_BY_HARDWARE = "disabled_by_hardware"
     DISABLED_BY_BIOS = "disabled_by_bios"

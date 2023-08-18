@@ -54,3 +54,9 @@ from .core import get_vendor
 from .core import get_machine
 from .core import set_machine_manufacture_info
 from .core import set_machine_type
+from .plugin import register_plugin_class
+
+from .plugin import PluginMachine
+from .plugin import PluginComponent
+from .plugin import PluginDevice
+from .plugin import PluginConnector

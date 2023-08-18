@@ -541,23 +541,19 @@ class ComponentDeviceConnectorPropertiesFile:
     Example:
         [component]
         {
-            "matcher": "xxx",
+            "match-component": "xxx",
             "serial": "xxx",
             "is_dumb": true,
             "default_offline_reason": "xxx",
             "name": "xxx",
             "is_peripheral": true
         }
-
-        [device]
         {
-            "matcher": "xxx",
+            "match-device": "xxx",
             "name": "xxx"
         }
-
-        [connector]
         {
-            "matcher": "xxx",
+            "match-connector": "xxx",
             "peer_connector_matcher": "xxx",
             "name": "xxx",
             "is_peripheral_connector": true
@@ -618,74 +614,55 @@ class ComponentDeviceConnectorPropertiesFile:
         if cls._DATA_MAP is not None:
             return
 
-        ret = {}
-        ret["component"] = []
-        ret["device"] = []
-        ret["connector"] = []
+        cls._DATA_MAP = {
+            "component": [],
+            "device": [],
+            "connector": []
+        }
 
-        if os.path.exists(cls._FULLFN):
-            lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
-            sections = ["[%s]" % x for x in ret.keys()]
-            section = None
-            objStr = None
-            for i in range(0, len(lines)):
-                line = lines[i]
-                if line in sections:
-                    section = line[1:-1]
-                    continue
-                if line == "":
-                    section = None
-                    continue
+        if not os.path.exists(cls._FULLFN):
+            return
 
-                if section == "component":
-                    if line == "{":
-                        if objStr is not None:
-                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                        objStr = line + "\n"
-                        continue
-                    if line == "}":
-                        if objStr is None:
-                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                        objStr += line + "\n"
-                        ret["component"].append(json.loads(objStr))
-                        continue
-                    if objStr is not None:
-                        objStr += line + "\n"
-                    continue
+        lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
+        objStr = None
+        for i in range(0, len(lines)):
+            line = lines[i].strip()
 
-                if section == "device":
-                    if line == "{":
-                        if objStr is not None:
-                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                        objStr = line + "\n"
-                        continue
-                    if line == "}":
-                        if objStr is None:
-                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                        objStr += line + "\n"
-                        ret["device"].append(json.loads(objStr))
-                        continue
-                    if objStr is not None:
-                        objStr += line + "\n"
-                    continue
+            if line == "{":
+                if objStr is not None:
+                    raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                objStr = line + "\n"
+                continue
 
-                if section == "connector":
-                    if line == "{":
-                        if objStr is not None:
-                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                        objStr = line + "\n"
-                        continue
-                    if line == "}":
-                        if objStr is None:
-                            raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
-                        objStr += line + "\n"
-                        ret["connector"].append(json.loads(objStr))
-                        continue
-                    if objStr is not None:
-                        objStr += line + "\n"
-                    continue
+            if line == "}":
+                if objStr is None:
+                    raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                objStr += line + "\n"
+                obj = json.loads(objStr)
+                if "match-component" in obj:
+                    obj["match"] = obj.pop("match-component")
+                    cls._DATA_MAP["component"].append(obj)
+                elif "match-device" in obj:
+                    obj["match"] = obj.pop("match-device")
+                    cls._DATA_MAP["device"].append(obj)
+                elif "match-connector" in obj:
+                    obj["match"] = obj.pop("match-connector")
+                    cls._DATA_MAP["connector"].append(obj)
+                else:
+                    raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                objStr = None
+                continue
 
-        cls._DATA_MAP = ret
+            if objStr is None:
+                if line == "" or line.startswith("#"):
+                    continue
+                else:
+                    raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+
+            objStr += line + "\n"
+
+        if objStr is not None:
+            raise ConfigError("invalid content in file %s" % (cls._FULLFN))
 
     @classmethod
     def _modifyComponent(cls, item, component):

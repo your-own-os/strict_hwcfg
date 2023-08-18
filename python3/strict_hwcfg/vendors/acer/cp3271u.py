@@ -32,11 +32,18 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.SCREEN),
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
             DumbDevice(None, None, None, DeviceType.LIGHT_SENSOR),
+            DumbDevice(None, None, None, DeviceType.USB_CHIP_3_0),
         ]
         connectors = [
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_HDMI_2_0, real_id="left_1"),
-            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="left_1"),
-            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="left_2"),
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3_0),
+            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="left_above"),
+            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="left_below"),
+            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="back_inside"),
+            DumbDevice(None, None, None, DeviceType.FEMALE_CONNECTOR_USB_3_0, real_id="back_outside"),
+
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_HDMI_2_0, real_id="main_hdmi"),
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_HDMI_2_0, real_id="secondary_hdmi"),
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_DP_1_4),
         ]
         super().__init__(*kargs, devices, connectors)
 

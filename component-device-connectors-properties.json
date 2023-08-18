@@ -70,13 +70,13 @@
     "is_peripheral_connector": true
 }
 {
-    "matcher": "component.get_name() == 'Monitor' and connector.get_id() == 'left_1'",
-    "name": "Monitor USB3 (Left Edge, Top)",
+    "matcher": "component.get_name() == 'Monitor' and connector.get_id() == 'left_above'",
+    "name": "Monitor USB3 (Left Edge, Above)",
     "is_peripheral_connector": true
 }
 {
-    "matcher": "component.get_name() == 'Monitor' and connector.get_id() == 'left_2'",
-    "name": "Monitor USB3 (Left Edge, Bottom)",
+    "matcher": "component.get_name() == 'Monitor' and connector.get_id() == 'left_below'",
+    "name": "Monitor USB3 (Left Edge, Below)",
     "is_peripheral_connector": true
 }
 {

@@ -2,7 +2,9 @@
     "vendor_id": "logitech",
     "vendor_name": "Logitech",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "m705": {
             "": {
                 "model_name": "Logitech M705",
@@ -11,6 +13,7 @@
                 "prober": "udevDev['HID_NAME'] == 'Logitech M705'"
             }
         }
+    },
+    "devices": {
     }
-
 }

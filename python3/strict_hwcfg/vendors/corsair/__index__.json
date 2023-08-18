@@ -2,7 +2,9 @@
     "vendor_id": "corsair",
     "vendor_name": "Corsair",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "hx1200i": {
             "": {
                 "model_name": "HX1200i",
@@ -11,5 +13,7 @@
                 "prober": "udevDev['ID_VENDOR_FROM_DATABASE'] == 'Corsair' and udevDev['ID_MODEL_FROM_DATABASE'] == 'HX1200i Power Supply'"
             }
         }
+    },
+    "devices": {
     }
 }

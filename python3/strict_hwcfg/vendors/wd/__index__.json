@@ -2,7 +2,9 @@
     "vendor_id": "wd",
     "vendor_name": "Western Digital",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "hc550": {
             "": {
                 "model_name": "HC550",
@@ -11,5 +13,7 @@
                 "prober": "udevDev['ID_MODEL'] == 'WDC_WUH721816ALE6L4'"
             }
         }
+    },
+    "devices": {
     }
 }

@@ -2,7 +2,9 @@
     "vendor_id": "orico",
     "vendor_name": "ORICO",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "hdd_bracket": {
             "": {
                 "model_name": "HDD Bracket",
@@ -17,5 +19,7 @@
                 ]
             }
         }
+    },
+    "devices": {
     }
 }

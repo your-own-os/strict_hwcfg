@@ -2,7 +2,9 @@
     "vendor_id": "plextor",
     "vendor_name": "PLEXTOR",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "px-512m9pegn": {
             "": {
                 "model_name": "PX-512M9PeGN",
@@ -11,6 +13,7 @@
                 "prober": "udevDev['ID_SERIAL'] == 'PLEXTOR_PX-512M9PeGN'"
             }
         }
+    },
+    "devices": {
     }
-
 }

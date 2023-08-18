@@ -2,7 +2,9 @@
     "vendor_id": "intel",
     "vendor_name": "Intel",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "sr300": {
             "": {
                 "model_name": "SR300",
@@ -10,6 +12,7 @@
                 "module": "sr300"
             }
         }
+    },
+    "devices": {
     }
-
 }

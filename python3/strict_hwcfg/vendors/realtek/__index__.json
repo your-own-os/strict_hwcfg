@@ -2,7 +2,9 @@
     "vendor_id": "realtek",
     "vendor_name": "Realtek",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "bluetooth": {
             "": {
                 "model_name": "Bluetooth",
@@ -19,5 +21,7 @@
                 "prober": "udevDev['ID_MODEL_FROM_DATABASE'] == 'RTS5411 Hub'"
             }
         }
+    },
+    "devices": {
     }
 }

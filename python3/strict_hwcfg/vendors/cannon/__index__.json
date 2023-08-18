@@ -2,7 +2,9 @@
     "vendor_id": "cannon",
     "vendor_name": "Cannon",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "g5080": {
             "": {
                 "model_name": "G5080",
@@ -10,6 +12,7 @@
                 "module": "g5080"
             }
         }
+    },
+    "devices": {
     }
-
 }

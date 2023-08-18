@@ -2,7 +2,9 @@
     "vendor_id": "adesso",
     "vendor_name": "Adesso",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "wkb-3150ub": {
             "": {
                 "model_name": "WKB-3150UB",
@@ -11,5 +13,7 @@
                 "prober": "udevDev['HID_NAME'] == 'MOSART Semi. 2.4G Keyboard Mouse'"
             }
         }
+    },
+    "devices": {
     }
 }

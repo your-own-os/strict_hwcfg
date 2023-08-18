@@ -2,7 +2,9 @@
     "vendor_id": "asrock",
     "vendor_name": "Asrock",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "x399": {
             "": {
                 "model_name": "X399 Professional Gaming",
@@ -10,5 +12,7 @@
                 "module": "x399"
             }
         }
+    },
+    "devices": {
     }
 }

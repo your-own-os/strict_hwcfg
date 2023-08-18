@@ -2,7 +2,9 @@
     "vendor_id": "vivistand",
     "vendor_name": "vivistand",
     "vendor_type": "type1",
-    "products": {
+    "machines": {
+    },
+    "components": {
         "table": {
             "": {
                 "model_name": "Vivistand Table",
@@ -10,6 +12,7 @@
                 "module": "table"
             }
         }
+    },
+    "devices": {
     }
-
 }

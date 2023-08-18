@@ -367,14 +367,21 @@ class ComponentsFile:
             if len(ret) > 1:
                 raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
             elif len(ret) == 1:
-                pass
+                if "component_id" in item:
+                    ret[0].set_persist_when_offline(PersistWhenOffline.PERSIST_WITH_ID)
+                else:
+                    ret[0].set_persist_when_offline(PersistWhenOffline.PERSIST_WITHOUT_ID)
             elif len(ret) == 0:
                 if "vendor" in item:
                     ret = Handy.getVendorModule(item["vendor"]).component_get(item["model"], None)
                 else:
                     from .machine import Component
                     ret = Component(None, None, None, item["component_type"])
-                ret.set_id(item.get("component_id", None))
+                if "component_id" in item:
+                    ret.set_id(item.get("component_id", None))
+                    ret.set_persist_when_offline(PersistWhenOffline.PERSIST_WITH_ID)
+                else:
+                    ret.set_persist_when_offline(PersistWhenOffline.PERSIST_WITHOUT_ID)
                 components.append(ret)
             else:
                 assert False

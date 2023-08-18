@@ -147,8 +147,8 @@ class VendorPluginType1(VendorPlugin):
             connectors = data.pop("connectors", [])
             ret = DumbComponent(None, None, None, componentType, devices, connectors)
 
-        if "match" in data:
-            del data["match"]
+        if "prober" in data:
+            del data["prober"]
         assert len(data) == 0
         return ret
 

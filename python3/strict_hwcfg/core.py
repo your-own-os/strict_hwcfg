@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+from .util import MachineId
 from .types import MachineType
 from .errors import ConfigError
 from .handy import Handy, MachineInfo, ComponentsFile, ComponentDeviceConnectorPropertiesFile
@@ -93,6 +94,9 @@ def get_machine():
     machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
     if machineType is None:
         mObj.set_machine_type(machineType, pre_ready_call=True)
+
+    # supplement id
+    mObj.set_id(MachineId.readMachineId(), pre_ready_call=True)
 
     # supplement name
     mObj.set_name(machineInfoDict.get("PRETTY_HOSTNAME", None), pre_ready_call=True)

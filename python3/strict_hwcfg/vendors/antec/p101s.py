@@ -56,57 +56,7 @@ class TheComponent(Component):
         super().__init__(*kargs, devices, connectors)
 
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
-        return (component_id, is_dumb, default_offline_reason)
+        return (component_id, True, None)
 
     def get_power_button(self):
         return self._devices[0]
-
-
-class PowerButton(Device):
-
-    def __init__(self):
-        super().__init__(None, None, None, DeviceType.POWER_BUTTON)
-
-    def get_udev_input_device(self):
-        return self._udevInputDev
-
-    def get_udev_event_device(self):
-        return self._udevEventDev
-
-    def get_udev_wakeup_device(self):
-        return self._udevWakeupDev
-
-    def _evaluate(self, device_id):
-        if self._parent.is_dumb():
-            # dumb
-            return (device_id, True, None)
-
-        sysSnapshot = self._getMachine()._sysSnapshot
-
-        dev = sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["SUBSYSTEM"] == 'input',
-                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
-                    lambda x: "input" in os.path.basename(x.udevDev["DEVPATH"]),
-                ])
-        if dev is not None:
-            self._udevInputDev = dev.udevDev
-
-        dev = sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["SUBSYSTEM"] == 'input',
-                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
-                    lambda x: "event" in os.path.basename(x.udevDev["DEVPATH"]),
-                ])
-        if dev is not None:
-            self._udevEventDev = dev.udevDev
-
-        dev = sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["SUBSYSTEM"] == 'wakeup',
-                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
-                ])
-        if dev is not None:
-            self._udevWakeupDev = dev.udevDev
-
-        sysSnapshot.use_udev_devices([lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"]])
-
-        # always online
-        return (device_id, False, None)

@@ -34,9 +34,9 @@ class TheComponent(Component):
             PowerSwitch(),
             DumbDevice(None, None, None, DeviceType.RESET_SWITCH),
             DumbDevice(None, None, None, DeviceType.WIFI_CHIP),
-            DumbDevice(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
-            DumbDevice(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
-            DumbDevice(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_1),
+            UsbHostController(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_1),
+            UsbHostController(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
+            UsbHostController(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
         ]
         connectors = [
             DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="1"),
@@ -79,20 +79,15 @@ class TheComponent(Component):
 
         return (component_id, False, None)                                 # online
 
+    def get_power_switch(self):
+        return self._devices[0]
+
+
 
 class PowerSwitch(Device):
 
     def __init__(self):
         super().__init__(None, None, None, DeviceType.POWER_BUTTON)
-
-    def get_udev_input_device(self):
-        return self._udevInputDev
-
-    def get_udev_event_device(self):
-        return self._udevEventDev
-
-    def get_udev_wakeup_device(self):
-        return self._udevWakeupDev
 
     def _evaluate(self, device_id):
         if self._parent.is_dumb():
@@ -107,7 +102,7 @@ class PowerSwitch(Device):
                     lambda x: "input" in os.path.basename(x.udevDev["DEVPATH"]),
                 ])
         if dev is not None:
-            self._udevInputDev = dev.udevDev
+            self.__udevInputDev = dev.udevDev
 
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["SUBSYSTEM"] == 'input',
@@ -115,16 +110,34 @@ class PowerSwitch(Device):
                     lambda x: "event" in os.path.basename(x.udevDev["DEVPATH"]),
                 ])
         if dev is not None:
-            self._udevEventDev = dev.udevDev
+            self.__udevEventDev = dev.udevDev
 
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["SUBSYSTEM"] == 'wakeup',
                     lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
                 ])
         if dev is not None:
-            self._udevWakeupDev = dev.udevDev
+            self.__udevWakeupDev = dev.udevDev
 
         sysSnapshot.use_udev_devices([lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"]])
 
         # always online
         return (device_id, False, None)
+
+    def get_udev_input_device(self):
+        return self.__udevInputDev
+
+    def get_udev_event_device(self):
+        return self.__udevEventDev
+
+    def get_udev_wakeup_device(self):
+        return self.__udevWakeupDev
+
+
+class UsbHostController(Device):
+
+    def get_udev_device(self):
+        return self.__udevDev
+
+    def _evaluate(self, device_id):
+

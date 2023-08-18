@@ -23,7 +23,8 @@
 
 from .types import MachineType
 from .errors import ConfigError
-from .handy import Handy, SysSnapshot, MachineInfo, ComponentsFile, ComponentDeviceConnectorPropertiesFile
+from .handy import Handy, MachineInfo, ComponentsFile, ComponentDeviceConnectorPropertiesFile
+from .snapshot import SysSnapshot
 from .machine import Machine
 from .vendor import Vendor
 

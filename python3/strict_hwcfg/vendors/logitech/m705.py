@@ -22,8 +22,8 @@
 
 
 from ...util import Util
-from ...types import DeviceType
-from ...machine import Component, DumbDevice
+from ...types import DeviceType, ConnectorType
+from ...machine import Component, DumbDevice, DumbConnector
 
 
 class TheComponent(Component):
@@ -41,11 +41,11 @@ class TheComponent(Component):
         if is_dumb:
             return (component_id, True, None)                              # dumb
 
-        item = self._getMachine()._sysSnapshot.use_first_udev_device([
+        dev = self._getMachine()._sysSnapshot.use_first_udev_device([
                     lambda x: x.udevDev["HID_NAME"] == 'Logitech M705',
                     lambda x: Util.compareWithNone(x.udevDev["HID_PHYS"], component_id),
                 ])
         if dev is None:
             return (component_id, False, default_offline_reason)           # offline
 
-        return (item.udevDev["HID_PHYS"], False, None)                     # online
+        return (dev.udevDev["HID_PHYS"], False, None)                      # online

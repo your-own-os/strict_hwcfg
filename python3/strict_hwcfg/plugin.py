@@ -21,7 +21,6 @@
 # THE SOFTWARE.
 
 
-
 def register_plugin_class(category, class_object):
     assert isinstance(class_object, eval("Plugin%s" % (category.capitalize())))
     global _CLASS_MAP

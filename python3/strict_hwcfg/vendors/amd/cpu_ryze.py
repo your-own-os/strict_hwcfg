@@ -21,8 +21,8 @@
 # THE SOFTWARE.
 
 
-from ...types import DeviceType
-from ...machine import Component, ParentManagedDevice
+from ...types import DeviceType, OfflineReason
+from ...machine import Component
 
 
 class TheComponent(Component):

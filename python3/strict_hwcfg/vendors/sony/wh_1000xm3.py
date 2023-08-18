@@ -23,7 +23,7 @@
 
 from ...util import Util
 from ...types import DeviceType, OfflineReason
-from ...machine import Component, DumbDevice, DumbConnector
+from ...machine import Component, Device, DumbDevice, DumbConnector
 
 
 class TheComponent(Component):
@@ -82,7 +82,7 @@ class TouchKey(Device):
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
                     lambda x: x.udevDev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
-                    lambda x: x.udevDev["HID_PHYS"] == component_id
+                    lambda x: x.udevDev["HID_PHYS"] == self._parent.get_id(),
                 ])
         if dev is None:
             return (device_id, False, OfflineReason.UNKNOWN)                         # i am offline

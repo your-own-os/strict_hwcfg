@@ -26,7 +26,7 @@ import abc
 import pathlib
 from .util import Util, MachineId
 from .types import MachineType, ComponentType, DeviceType, PersistWhenOffline, OfflineReason
-from .handy import Handy, SysSnapshot, MachineInfo, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
+from .handy import SysSnapshot, MachineInfo, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 
 
 class Machine:

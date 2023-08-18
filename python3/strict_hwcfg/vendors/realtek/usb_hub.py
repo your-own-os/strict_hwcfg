@@ -23,7 +23,7 @@
 
 from ...util import Util
 from ...types import DeviceType
-from ...machine import Component, DumbDevice, DumbConnector
+from ...machine import Component, DumbConnector
 
 
 class TheComponent(Component):

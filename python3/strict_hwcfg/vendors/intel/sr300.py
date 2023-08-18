@@ -22,7 +22,7 @@
 
 
 from ...util import Util
-from ...types import DeviceType
+from ...types import DeviceType, ConnectorType
 from ...machine import Component, DumbDevice, DumbConnector
 
 
@@ -55,6 +55,6 @@ class TheComponent(Component):
         self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
         assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
 
-        sysSnapshot.use_udev_device_tree(dev)
+        self._getMachine()._sysSnapshot.use_udev_device_tree(dev)
 
         return (dev.udevDev["ID_SERIAL_SHORT"], False, None)               # online

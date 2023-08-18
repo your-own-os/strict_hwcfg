@@ -58,4 +58,3 @@ class TheComponent(Component):
 
     def get_udev_device(self):
         return self.__udevDev
-

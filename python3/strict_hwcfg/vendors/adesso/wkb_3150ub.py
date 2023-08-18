@@ -23,7 +23,7 @@
 
 from ...util import Util
 from ...types import DeviceType, ConnectorType
-from ...machine import Component, DumbDevice
+from ...machine import Component, DumbConnector
 
 
 class TheComponent(Component):
@@ -32,7 +32,7 @@ class TheComponent(Component):
         devices = [
         ]
         connectors = [
-            DumbDevice(None, None, None, ConnectorType.MALE_CONNECTOR_USB_3_0),
+            DumbConnector(None, None, None, ConnectorType.MALE_CONNECTOR_USB_3_0),
         ]
         super().__init__(*kargs, devices, connectors)
 

@@ -23,26 +23,42 @@
 
 import os
 from ...util import Util
-from ...types import DeviceType
-from ...machine import Component, ParentManagedDevice
+from ...types import DeviceType, ConnectorType
+from ...machine import Component, DumbDevice, DumbConnector
 
 
 class TheComponent(Component):
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
-        self._myDevices = [
-            RenderChip(None, None, None, DeviceType.RENDER_CHIP),
-            SoundChip(None, None, None, DeviceType.SOUND_CHIP),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_DP_1_4),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0),
+    def __init__(self, *kargs):
+        devices = [
+            PowerSwitch(),
+            DumbDevice(None, None, None, DeviceType.RESET_SWITCH),
+            DumbDevice(None, None, None, DeviceType.WIFI_CHIP),
         ]
+        connectors = [
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="1"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="2"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="3"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="4"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="5"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="6"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="1"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="2"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="3"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="4"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="5"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="6"),
 
+
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="panel_2_from_left"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_3_from_left"),
+            DumbConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_4_from_left"),
+        ]
+        super().__init__(*kargs, devices, connectors)
+
+    def _evaluate(self, component_id, is_dumb, default_offline_reason):
         if is_dumb:
-            for d in self._myDevices:
-                d.set_real_dumb()
-            return (component_id, self._myDevices, True, None)                              # dumb
+            return (component_id, True, None)                              # dumb
 
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([

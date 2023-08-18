@@ -56,51 +56,54 @@ class ComponentType(enum.Enum):
     PUMP = "pump"
     PRINTER = "printer"
     TABLE = "table"
-    BLUETOOTH_ADAPTER = "bluetooth_adapter"
+    BLUETOOTH_DONGLE = "bluetooth_dongle"
 
 
 class DeviceType(enum.Enum):
 
     PANEL_COVER = "panel_cover"
 
+    POWER_SWITCH = "power_switch"
     POWER_BUTTON = "power_button"
+    RESET_SWITCH = "reset_switch"
     RESET_BUTTON = "reset_button"
 
     CPU_CORE = "cpu_core"
 
+    KEYBOARD = "keyboard"
+
     CAMERA = "camera"
     TREE_DIMENSION_SENSOR = "three_dimension_sensor"
+
     LOUDSPEAKER = "loudspeaker"
     MICROPHONE = "microphone"
+
     RENDER_CHIP = "render_chip"
     SOUND_CHIP = "sound_chip"
-    LIGHT_SENSOR = "light_sensor"
-    SCREEN = "screen"
+    WIFI_CHIP = "wifi_chip"
+    BLUETOOTH_CHIP = "bluetooth_chip"
 
-    KEYBOARD = "keyboard"
+    SCREEN = "screen"
 
     POINTER = "pointer"
     BATTERY = "battery"
 
     HWMON = "hwmon"
     SENSOR_TEMPERATURE = "sensor_temperature"
+    LIGHT_SENSOR = "light_sensor"
 
     INPUT = "input"
-
-    BLUETOOTH_HCI = "bluetooth_hci"
-    WIFI_HCI = "wifi_hci"                       # FIXME: exists?
-    ZIGBEE_HCI = "zigbee_hci"                   # FIXME: exists?
 
     RFKILL = "rfkill"
 
 class ConnectorType(enum.Enum):
 
-    FEMALE_CONNECTOR_TRS_3_5_AUDIO = "female_connector_trs_3_5_audio"           # 3.5mm audio jack
-    FEMALE_CONNECTOR_TRS_3_5_MICROPHONE = "female_connector_trs_3_5_microphone"
-    FEMALE_CONNECTOR_TRS_3_5_COMBO = "female_connector_trs_3_5_combo"
     MALE_CONNECTOR_TRS_3_5_AUDIO = "male_connector_trs_3_5_audio"
     MALE_CONNECTOR_TRS_3_5_MICROPHONE = "male_connector_trs_3_5_microphone"
     MALE_CONNECTOR_TRS_3_5_COMBO = "male_connector_trs_3_5_combo"
+    FEMALE_CONNECTOR_TRS_3_5_AUDIO = "female_connector_trs_3_5_audio"           # 3.5mm audio jack
+    FEMALE_CONNECTOR_TRS_3_5_MICROPHONE = "female_connector_trs_3_5_microphone"
+    FEMALE_CONNECTOR_TRS_3_5_COMBO = "female_connector_trs_3_5_combo"
 
     MALE_CONNECTOR_PCI_2 = "male_connector_pci_2"
     MALE_CONNECTOR_PCI_3 = "male_connector_pci_3"
@@ -108,6 +111,9 @@ class ConnectorType(enum.Enum):
     FEMALE_CONNECTOR_PCI_2 = "female_connector_pci_2"
     FEMALE_CONNECTOR_PCI_3 = "female_connector_pci_3"
     FEMALE_CONNECTOR_PCI_4 = "female_connector_pci_4"
+
+    MALE_CONNECTOR_SATA_3 = "male_connector_sata_3"
+    FEMALE_CONNECTOR_SATA_3 = "female_connector_sata_3"
 
     MALE_CONNECTOR_USB_2_0 = "male_connector_usb_2_0"
     MALE_CONNECTOR_USB_3_0 = "male_connector_usb_3_0"

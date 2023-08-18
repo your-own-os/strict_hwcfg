@@ -846,7 +846,7 @@ class Connector:
         # parent machine or parent component
         self._parent = None
 
-        # read:  self.get_type()
+        # read:  self.get_type(), self.is_male_connector(), self.is_female_connector()
         # write: No way to change "type of this connector"
         self._connectorType = connectorType
         assert self._connectorType is not None
@@ -885,6 +885,12 @@ class Connector:
 
     def get_type(self):
         return self._connectorType
+
+    def is_male_connector(self):
+        return self._connectorType.is_male_connector()
+
+    def is_female_connector(self):
+        return self._connectorType.is_female_connector()
 
     def has_set_id(self):
         return self._id is not None

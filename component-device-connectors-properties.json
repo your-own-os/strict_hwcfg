@@ -1,36 +1,40 @@
 [component]
 {
     "matcher": "component.get_type() == 'table'",
-    "name": "My Computer Table"
+    "name": "Computer Table"
 }
 {
     "matcher": "component.get_type() == 'chassis'",
-    "name": "My Computer"
+    "name": "Computer"
+}
+{
+    "matcher": "component.get_type() == 'harddisk_bracket'",
+    "name": "External HDD outlet"
 }
 {
     "matcher": "component.get_type() == 'monitor'",
-    "name": "My Monitor"
+    "name": "Monitor"
 }
 {
     "matcher": "component.get_vendor() == 'adesso' and component.get_model() == 'wkb-3150ub'",
-    "name": "My Keyboard"
+    "name": "Keyboard"
 }
 {
     "matcher": "component.get_vendor() == 'logitec' and component.get_model() == 'm705'",
-    "name": "My Mouse"
+    "name": "Mouse"
 }
 {
     "matcher": "component.get_vendor() == 'intel' and component.get_model() == 'sr300'",
-    "name": "My WebCam"
+    "name": "WebCam"
 }
 {
     "matcher": "component.get_vendor() == 'sony' and component.get_model() == 'wh-1000xm3'",
-    "name": "My Headset",
+    "name": "Headset",
     "is_peripheral": true
 }
 {
     "matcher": "component.get_vendor() == 'cannon' and component.get_model() == 'g5080'",
-    "name": "My Printer",
+    "name": "Printer",
     "is_peripheral": true
 }
 
@@ -76,10 +80,10 @@
     "is_peripheral_connector": true
 }
 {
-    "matcher": "component.get_type() == 'harddisk_bracket' and connector.get_type() == 'male_connector_sata_3'",
-    "peer_connector_matcher": "component.get_type() == 'mother_board' and connector.get_type() == 'female_connector_sata_3' and connector.get_id() == '6'"
+    "matcher": "component.get_type() == 'harddisk_bracket' and connector.is_female_connector()",
+    "is_peripheral_connector": true
 }
 {
-    "matcher": "component.get_type() == 'harddisk_bracket' and connector.get_type() == 'female_connector_sata_3'",
-    "is_peripheral_connector": true
+    "matcher": "component.get_type() == 'harddisk_bracket' and connector.is_male_connector()",
+    "peer_connector_matcher": "component.get_type() == 'mother_board' and connector.get_type() == 'female_connector_sata_3' and connector.get_id() == '6'"
 }

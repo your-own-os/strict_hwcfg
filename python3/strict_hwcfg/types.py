@@ -96,6 +96,7 @@ class DeviceType(enum.Enum):
 
     RFKILL = "rfkill"
 
+
 class ConnectorType(enum.Enum):
 
     MALE_CONNECTOR_POWER_SWITH = "male_connector_power_switch"

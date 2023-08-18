@@ -42,6 +42,7 @@ class TheComponent(Component):
 
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
+                    lambda x: x.udevDev['SUBSYSTEM'] == 'hid',
                     lambda x: x.udevDev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], component_id),
                 ])

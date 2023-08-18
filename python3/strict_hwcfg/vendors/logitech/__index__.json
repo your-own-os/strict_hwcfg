@@ -10,7 +10,7 @@
                 "model_name": "Logitech M705",
                 "component_type": "mouse",
                 "module": "m705",
-                "prober": "udevDev['HID_NAME'] == 'Logitech M705'"
+                "prober": "udevDev['SUBSYSTEM'] == 'hid' and udevDev['HID_NAME'] == 'Logitech M705'"
             }
         }
     },

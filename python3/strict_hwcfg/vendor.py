@@ -123,26 +123,29 @@ class VendorPluginType1(VendorPlugin):
     def component_get(self, model, block):
         dataDict = self._products["components"]
 
-        k = (model, block)
-        if k not in dataDict:
+        if (model, block) not in dataDict:
             return None
-        data = dataDict[k]
+        data = dataDict[(model, block)].copy()
 
-        componentType = ComponentType(data["component_type"])
+        componentType = ComponentType(data.pop("component_type"))
 
-
-
-        componentClass = None
         if "module" in data:
             try:
-                pythonModule = data["module"]
+                pythonModule = data.pop("module")
                 exec("from .vendors.%s.%s import TheComponent" % (self._id, pythonModule))
                 componentClass = eval("TheComponent")
+                ret = componentClass(self, model, block, componentType)
             except ModuleNotFoundError:
                 assert False
-            return componentClass(self, model, block, componentType)
         else:
-            return DumbComponent()
+            devices = data.pop("devices", [])
+            connectors = data.pop("connectors", [])
+            ret = DumbComponent(None, None, None, componentType, devices, connectors)
+
+        if "match" in data:
+            del data["match"]
+        assert len(data) == 0
+        return ret
 
     def device_get(self, model, block):
         dataDict = self._products["devices"]

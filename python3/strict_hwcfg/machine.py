@@ -48,7 +48,7 @@ class Machine:
             assert self._model is None
             assert self._block is None
 
-        # read:  self.get_machine_type()
+        # read:  self.get_type()
         # write: No way to change "type of this machine"
         self._machineType = machineType
         if self._machineType is not None:
@@ -95,7 +95,7 @@ class Machine:
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
-    def get_machine_type(self):
+    def get_type(self):
         return self._machineType
 
     def get_id(self):
@@ -357,7 +357,7 @@ class Component(abc.ABC):
             assert self._model is None
             assert self._block is None
 
-        # read:  self.get_component_type()
+        # read:  self.get_type()
         # write: No way to change "type of this component"
         self._componentType = componentType
         assert isinstance(self._componentType, ComponentType)
@@ -419,7 +419,7 @@ class Component(abc.ABC):
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
-    def get_component_type(self):
+    def get_type(self):
         return self._componentType
 
     def get_all_devices(self):
@@ -846,7 +846,7 @@ class Connector:
         # parent machine or parent component
         self._parent = None
 
-        # read:  self.get_connector_type()
+        # read:  self.get_type()
         # write: No way to change "type of this connector"
         self._connectorType = connectorType
         assert self._connectorType is not None
@@ -883,7 +883,7 @@ class Connector:
         assert self._parent is not None
         return self._parent
 
-    def get_connector_type(self):
+    def get_type(self):
         return self._connectorType
 
     def has_set_id(self):
@@ -1093,7 +1093,7 @@ class MachineUtil:
         return False
         # return cls._hasDuplicateX(obj,
         #                           lambda m: (None, None),
-        #                           lambda c: (c.get_component_type(), c.get_id()),
+        #                           lambda c: (c.get_type(), c.get_id()),
         #                           lambda d: (d._parent, d.get_device_type(), d.get_id()),
         #                           lambda x: x[1] is not None)
 

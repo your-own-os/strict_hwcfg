@@ -46,7 +46,7 @@ def die(msg):
 
 
 def doListComponents():
-    machine = strict_hwcfg.Machine.get()
+    machine = strict_hwcfg.get_machine()
 
     print("Index          Component Id           Name             Peripheral")
     pList = machine.get_system_components() + machine.get_peripherals()
@@ -67,7 +67,7 @@ def doListComponents():
 
 
 def doListDevices():
-    machine = strict_hwcfg.Machine.get()
+    machine = strict_hwcfg.get_machine()
 
     print("Index          Device Id              Name")
     pList = machine.get_system_components() + machine.get_peripherals()
@@ -90,7 +90,7 @@ def doListComponentDevices():
 
 
 def doAddDumbComponent():
-    machine = strict_hwcfg.Machine.get()
+    machine = strict_hwcfg.get_machine()
     c = strict_hwcfg.Component(None, None, None, strict_hwcfg.ComponentType())
     machine.add_component(c)
 

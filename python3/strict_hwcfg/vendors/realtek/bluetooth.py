@@ -30,7 +30,7 @@ class TheComponent(Component):
 
     def __init__(self, *kargs):
         devices = [
-            DumbDevice(None, None, None, DeviceType.BLUETOOTH_CHIP),
+            DumbDevice(None, None, None, DeviceType.BLUETOOTH_HOST_CONTROLLER),
             DumbDevice(None, None, None, DeviceType.RFKILL),
         ]
         connectors = [

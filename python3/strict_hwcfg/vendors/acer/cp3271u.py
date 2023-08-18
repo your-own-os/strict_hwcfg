@@ -32,7 +32,7 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.SCREEN),
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
             DumbDevice(None, None, None, DeviceType.LIGHT_SENSOR),
-            DumbDevice(None, None, None, DeviceType.USB_CHIP_3_0),
+            DumbDevice(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
         ]
         connectors = [
             DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3_0),

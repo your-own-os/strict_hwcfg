@@ -58,6 +58,7 @@ class ComponentType(enum.Enum):
     TABLE = "table"
     BLUETOOTH_DONGLE = "bluetooth_dongle"
     HARDDISK_BRACKET = "harddisk_bracket"
+    USB_HUB = "usb_hub"
 
 
 class DeviceType(enum.Enum):
@@ -82,9 +83,10 @@ class DeviceType(enum.Enum):
     RENDER_CHIP = "render_chip"
     SOUND_CHIP = "sound_chip"
     WIFI_CHIP = "wifi_chip"
-    USB_CHIP_2_0 = "usb_chip_2_0"
-    USB_CHIP_3_0 = "usb_chip_3_0"
-    BLUETOOTH_CHIP = "bluetooth_chip"
+    USB_HOST_CONTROLLER_2_0 = "usb_host_controller_2_0"
+    USB_HOST_CONTROLLER_3_0 = "usb_host_controller_3_0"
+    USB_HOST_CONTROLLER_3_1 = "usb_host_controller_3_1"
+    BLUETOOTH_HOST_CONTROLLER = "bluetooth_host_controller"
 
     SCREEN = "screen"
 

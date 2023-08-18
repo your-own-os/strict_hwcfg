@@ -176,10 +176,11 @@ class VendorPluginType1(VendorPlugin):
         assert False
 
     def supplement_components(self, machine):
-        prober = SysSnapshotProber(machine._sysSnapshot)
+        prober = SysSnapshotProber()
         for k, data in self._products["components"].items():
             if "prober" not in data:
                 continue
             model, block = k
+            print(k)
             prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(ComponentDeviceConnectorPropertiesFile.modify_component(self.component_get(m, b)), pre_ready_call=True))
-        prober.evaluate()
+        prober.evaluate(machine._sysSnapshot)

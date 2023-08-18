@@ -240,15 +240,15 @@ class SysSnapshot:
 
 class SysSnapshotProber:
 
-    def __init__(self, sysSnapshot):
-        self._sysSnapshot = sysSnapshot
+    def __init__(self):
         self._exprDict = dict()
 
     def add_expression(self, expression, func):
         assert expression not in self._exprDict
         self._exprDict[expression] = func
 
-    def evaluate(self):
+    def evaluate(self, sysSnapshot):
+        self._sysSnapshot = sysSnapshot
         for expr, func in self._exprDict.items():
             exprObj = Expression(expr)
             self._resetVariables()
@@ -256,6 +256,7 @@ class SysSnapshotProber:
                 if exprObj.evaluate(self._getVariables()):
                     func()
                 self._next()
+        del self._sysSnapshot
 
     def _getVariables(self):
         if self._stage == 0:

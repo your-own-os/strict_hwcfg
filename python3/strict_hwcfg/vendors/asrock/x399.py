@@ -34,6 +34,10 @@ class TheComponent(Component):
             PowerSwitch(),
             DumbDevice(None, None, None, DeviceType.RESET_SWITCH),
             DumbDevice(None, None, None, DeviceType.WIFI_CHIP),
+            DumbDevice(None, None, None, DeviceType.SOUND_CHIP),
+            EthernetController(None, None, None, DeviceType.NETWORK_CONTROLLER, real_id="1"),
+            EthernetController(None, None, None, DeviceType.NETWORK_CONTROLLER, real_id="2"),
+            EthernetController(None, None, None, DeviceType.NETWORK_CONTROLLER, real_id="3"),
             UsbHostController(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_1),
             UsbHostController(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
             UsbHostController(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
@@ -137,6 +141,30 @@ class PowerSwitch(Device):
         return self.__udevWakeupDev
 
 
+class EthernetController(Device):
+
+    def _evaluate(self, device_id):
+        if self._parent.is_dumb():
+            return (device_id, True, None)                          # dumb
+
+        if not self._parent.is_online():
+            return (device_id, False, OfflineReason.UNKONWN)        # parent is offline
+
+        dev = self._getMachine()._sysSnapshot.use_first_udev_device([
+                    lambda x: x.udevDev["ID_PCI_CLASS_FROM_DATABASE"] == 'Network controller',
+                    lambda x: usbVer in x.udevDev["ID_MODEL_FROM_DATABASE"],
+                    lambda x: Util.compareAndNoneForAll(x.udevDev['DEVPATH'], device_id),
+                ])
+        if dev is None:
+            return (device_id, False, OfflineReason.UNKNOWN)        # i am offline
+
+        device_id = dev.udevDev["DEVPATH"]
+        self.__udevDev = dev.udevDev
+        return (device_id, False, None)                             # online
+
+
+
+
 class UsbHostController(Device):
 
     def _evaluate(self, device_id):
@@ -168,3 +196,35 @@ class UsbHostController(Device):
     def get_udev_device(self):
         return self.__udevDev
 
+
+
+
+P: /devices/pci0000:00/0000:00:01.1/0000:01:00.2/0000:02:04.0/0000:04:00.0
+M: 0000:04:00.0
+R: 0
+U: pci
+V: igb
+E: DEVPATH=/devices/pci0000:00/0000:00:01.1/0000:01:00.2/0000:02:04.0/0000:04:00.0
+E: SUBSYSTEM=pci
+E: DRIVER=igb
+E: PCI_CLASS=20000
+E: PCI_ID=8086:1539
+E: PCI_SUBSYS_ID=1849:1539
+E: PCI_SLOT_NAME=0000:04:00.0
+E: MODALIAS=pci:v00008086d00001539sv00001849sd00001539bc02sc00i00
+E: USEC_INITIALIZED=11780026
+E: ID_PCI_CLASS_FROM_DATABASE=Network controller
+E: ID_PCI_SUBCLASS_FROM_DATABASE=Ethernet controller
+E: ID_VENDOR_FROM_DATABASE=Intel Corporation
+E: ID_MODEL_FROM_DATABASE=I211 Gigabit Network Connection
+
+
+P:         /devices/pci0000:00/0000:00:01.1/0000:01:00.2/0000:02:06.0/0000:06:00.0/net/enp6s0
+E: DEVPATH=/devices/pci0000:00/0000:00:01.1/0000:01:00.2/0000:02:04.0/0000:04:00.0/net/enp4s0
+E: DEVPATH=/devices/pci0000:00/0000:00:01.1/0000:01:00.2/0000:02:00.0/0000:03:00.0/net/enp3s0
+
+
+E: DEVPATH=/devices/pci0000:00/0000:00:01.1/0000:01:00.2/0000:02:00.0/0000:03:00.0
+E: DEVPATH=/devices/pci0000:00/0000:00:01.1/0000:01:00.2/0000:02:06.0/0000:06:00.0
+E: DEVPATH=/devices/pci0000:00/0000:00:01.1/0000:01:00.2/0000:02:04.0/0000:04:00.0
+E: DEVPATH=/devices/pci0000:00/0000:00:01.1/0000:01:00.2/0000:02:00.0/0000:03:00.0

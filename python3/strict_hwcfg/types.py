@@ -82,6 +82,7 @@ class DeviceType(enum.Enum):
 
     RENDER_CHIP = "render_chip"
     SOUND_CHIP = "sound_chip"
+    NETWORK_CONTROLLER = "network_controller"
     WIFI_CHIP = "wifi_chip"
     USB_HOST_CONTROLLER_2_0 = "usb_host_controller_2_0"
     USB_HOST_CONTROLLER_3_0 = "usb_host_controller_3_0"

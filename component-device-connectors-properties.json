@@ -1,14 +1,14 @@
 [component]
 {
-    "matcher": "component.get_vendor() == 'vivistand' and component.get_model() == 'table'",
+    "matcher": "component.get_component_type() == 'table'",
     "name": "My Computer Table"
 }
 {
-    "matcher": "component.get_vendor() == 'antec' and component.get_model() == 'p101s'",
+    "matcher": "component.get_component_type() == 'chassis'",
     "name": "My Computer"
 }
 {
-    "matcher": "component.get_vendor() == 'acer' and component.get_model() == 'cp3271u'",
+    "matcher": "component.get_component_type() == 'monitor'",
     "name": "My Monitor"
 }
 {
@@ -74,4 +74,8 @@
     "matcher": "component.get_name() == 'My Monitor' and connector.get_id() == 'left_2'",
     "name": "Monitor USB3 (Left Edge, Bottom)",
     "is_peripheral_connector": true
+}
+{
+    "matcher": "component.get_component_type() == 'harddisk_bracket' and connector.get_connector_type() == 'male_connector_sata_3'",
+    "peer_connector_matcher": "component.get_component_type() == 'mother_board' and connector.get_connector_type() == 'female_connector_sata_3' and connector.get_id() == '6'"
 }

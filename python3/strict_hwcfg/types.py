@@ -57,6 +57,7 @@ class ComponentType(enum.Enum):
     PRINTER = "printer"
     TABLE = "table"
     BLUETOOTH_DONGLE = "bluetooth_dongle"
+    HARDDISK_BRACKET = "harddisk_bracket"
 
 
 class DeviceType(enum.Enum):

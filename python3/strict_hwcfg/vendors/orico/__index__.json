@@ -1,0 +1,22 @@
+{
+    "vendor_id": "orico",
+    "vendor_name": "ORICO",
+    "vendor_type": "type1",
+    "products": {
+        "hdd_bracket": {
+            "": {
+                "model_name": "HDD Bracket",
+                "component_type": "harddisk_bracket",
+                "connectors": [
+                    {
+                        "connector_type": "male_connector_sata_3",
+                    },
+                    {
+                        "connector_type": "female_connector_sata_3",
+                    }
+                ]
+            }
+        }
+    }
+
+}

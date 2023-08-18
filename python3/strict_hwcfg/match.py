@@ -83,7 +83,7 @@ class MatchMachine:
                 self._nextDevice()
 
         # connectors
-        for expr, func in self._exprDict["connectors"].items():
+        for expr, func in self._exprDict["connector"].items():
             exprObj = Expression(expr)
 
             if len(self._machine._components) > 0:

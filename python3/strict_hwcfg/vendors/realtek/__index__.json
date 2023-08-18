@@ -1,0 +1,15 @@
+{
+    "vendor_id": "realtek",
+    "vendor_name": "Realtek",
+    "vendor_type": "type1",
+    "products": {
+        "bluetooth": {
+            "": {
+                "model_name": "Bluetooth",
+                "component_type": "bluetooth_adapter",
+                "module": "bluetooth",
+                "prober": "udevDev['ID_MODEL'] == 'Bluetooth_Radio' and udevDev['ID_VENDOR_FROM_DATABASE'] == 'Realtek Semiconductor Corp.'"
+            }
+        }
+    }
+}

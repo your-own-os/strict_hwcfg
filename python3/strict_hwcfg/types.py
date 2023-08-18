@@ -56,6 +56,7 @@ class ComponentType(enum.Enum):
     PUMP = "pump"
     PRINTER = "printer"
     TABLE = "table"
+    BLUETOOTH_ADAPTER = "bluetooth_adapter"
 
 
 class DeviceType(enum.Enum):
@@ -85,6 +86,12 @@ class DeviceType(enum.Enum):
     SENSOR_TEMPERATURE = "sensor_temperature"
 
     INPUT = "input"
+
+    BLUETOOTH_HCI = "bluetooth_hci"
+    WIFI_HCI = "wifi_hci"                       # FIXME: exists?
+    ZIGBEE_HCI = "zigbee_hci"                   # FIXME: exists?
+
+    RFKILL = "rfkill"
 
 class ConnectorType(enum.Enum):
 

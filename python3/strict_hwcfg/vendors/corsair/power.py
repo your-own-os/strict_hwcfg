@@ -22,8 +22,8 @@
 
 
 from ...util import Util
-from ...types import DeviceType
-from ...machine import Component, ParentManagedDevice
+from ...types import DeviceType, OfflineReason
+from ...machine import Component, Device
 
 
 class TheComponent(Component):

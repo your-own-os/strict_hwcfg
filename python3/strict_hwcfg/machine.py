@@ -399,7 +399,7 @@ class Component(abc.ABC):
         self._realDumb = None
         self._realOfflineReason = None
 
-        # read:  self.get_peer_machine_connector(), self.is_peripheral()
+        # read:  self.get_peer_machine_connector(), self.is_peripheral(), self.is_transient_peripheral()
         #        Can do the above operation only when machine is ready
         # write: calculated when machine goes ready
         pass
@@ -534,6 +534,11 @@ class Component(abc.ABC):
                     return True
 
         return False
+
+    def is_transient_peripheral(self):
+        assert self.is_peripheral()
+
+        return not self.has_set_peripheral()
 
     def set_id(self, component_id, pre_ready_call=False):
         assert pre_ready_call

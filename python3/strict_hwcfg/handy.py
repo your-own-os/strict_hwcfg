@@ -27,7 +27,7 @@ import json
 import pathlib
 import functools
 import subprocess
-from .types import MachineType, OfflineReason
+from .types import MachineType, PersistWhenOffline, OfflineReason
 from .errors import ConfigError
 from .match import MatchMachine, MatchComponent, MatchDevice, MatchConnector
 

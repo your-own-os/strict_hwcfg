@@ -541,7 +541,7 @@ class ComponentDeviceConnectorPropertiesFile:
     Example:
         [component]
         {
-            "match-component": "xxx",
+            "match_component": "xxx",
             "serial": "xxx",
             "is_dumb": true,
             "default_offline_reason": "xxx",
@@ -549,11 +549,11 @@ class ComponentDeviceConnectorPropertiesFile:
             "is_peripheral": true
         }
         {
-            "match-device": "xxx",
+            "match_device": "xxx",
             "name": "xxx"
         }
         {
-            "match-connector": "xxx",
+            "match_connector": "xxx",
             "peer_connector_matcher": "xxx",
             "name": "xxx",
             "is_peripheral_connector": true
@@ -639,14 +639,14 @@ class ComponentDeviceConnectorPropertiesFile:
                     raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
                 objStr += line + "\n"
                 obj = json.loads(objStr)
-                if "match-component" in obj:
-                    obj["match"] = obj.pop("match-component")
+                if "match_component" in obj:
+                    obj["match"] = obj.pop("match_component")
                     cls._DATA_MAP["component"].append(obj)
-                elif "match-device" in obj:
-                    obj["match"] = obj.pop("match-device")
+                elif "match_device" in obj:
+                    obj["match"] = obj.pop("match_device")
                     cls._DATA_MAP["device"].append(obj)
-                elif "match-connector" in obj:
-                    obj["match"] = obj.pop("match-connector")
+                elif "match_connector" in obj:
+                    obj["match"] = obj.pop("match_connector")
                     cls._DATA_MAP["connector"].append(obj)
                 else:
                     raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))

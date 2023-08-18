@@ -1,115 +1,115 @@
 # give names
 {
-    "match-component": "component.get_type() == 'table'",
+    "match_component": "component.get_type() == 'table'",
     "name": "Computer Table"
 }
 {
-    "match-component": "component.get_type() == 'chassis'",
+    "match_component": "component.get_type() == 'chassis'",
     "name": "Computer"
 }
 {
-    "match-component": "component.get_type() == 'harddisk_bracket'",
+    "match_component": "component.get_type() == 'harddisk_bracket'",
     "name": "External HDD Bay"
 }
 {
-    "match-component": "component.get_type() == 'monitor'",
+    "match_component": "component.get_type() == 'monitor'",
     "name": "Monitor"
 }
 {
-    "match-component": "component.get_vendor() == 'adesso' and component.get_model() == 'wkb-3150ub'",
+    "match_component": "component.get_vendor() == 'adesso' and component.get_model() == 'wkb-3150ub'",
     "name": "Keyboard"
 }
 {
-    "match-component": "component.get_vendor() == 'logitec' and component.get_model() == 'm705'",
+    "match_component": "component.get_vendor() == 'logitec' and component.get_model() == 'm705'",
     "name": "Mouse"
 }
 {
-    "match-component": "component.get_type() == 'webcam'",
+    "match_component": "component.get_type() == 'webcam'",
     "name": "WebCam"
 }
 {
-    "match-component": "component.get_type() == 'headset'",
+    "match_component": "component.get_type() == 'headset'",
     "name": "Headset",
 }
 {
-    "match-component": "component.get_type() == 'printer'",
+    "match_component": "component.get_type() == 'printer'",
     "name": "Printer",
 }
 {
-    "match-device": "component.get_name() == 'Computer' and device.get_type() == 'power_button'",
+    "match_device": "component.get_name() == 'Computer' and device.get_type() == 'power_button'",
     "name": "Power Button",
 }
 {
-    "match-device": "component.get_name() == 'Computer' and device.get_type() == 'reset_button'",
+    "match_device": "component.get_name() == 'Computer' and device.get_type() == 'reset_button'",
     "name": "Rest Button",
 }
 {
-    "match-connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_1'",
+    "match_connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_1'",
     "name": "Chassis USB 2.0 Port (Left)",
 }
 {
-    "match-connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_2'",
+    "match_connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_2'",
     "name": "Chassis USB 2.0 Port (Right)",
 }
 {
-    "match-connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_3'",
+    "match_connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_3'",
     "name": "Chassis USB 3.0 Port (Left)",
 }
 {
-    "match-connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_4'",
+    "match_connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_4'",
     "name": "Chassis USB 3.0 Port (Right)",
 }
 {
-    "match-connector": "component.get_name() == 'Monitor' and connector.get_id() == 'left_above'",
+    "match_connector": "component.get_name() == 'Monitor' and connector.get_id() == 'left_above'",
     "name": "Monitor USB 3.0 Port (Above)",
 }
 {
-    "match-connector": "component.get_name() == 'Monitor' and connector.get_id() == 'left_below'",
+    "match_connector": "component.get_name() == 'Monitor' and connector.get_id() == 'left_below'",
     "name": "Monitor USB 3.0 Port (Below)",
 }
 
 # peripheral components
 {
-    "match-component": "component.get_type() == 'headset'",
+    "match_component": "component.get_type() == 'headset'",
     "is_peripheral": true
 }
 {
-    "match-component": "component.get_type() == 'printer'",
+    "match_component": "component.get_type() == 'printer'",
     "is_peripheral": true
 }
 
 # interfaces for peripheral component
 {
-    "match-connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_1'",
+    "match_connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_1'",
     "is_peripheral_connector": true
 }
 {
-    "match-connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_2'",
+    "match_connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_2'",
     "is_peripheral_connector": true
 }
 {
-    "match-connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_3'",
+    "match_connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_3'",
     "is_peripheral_connector": true
 }
 {
-    "match-connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_4'",
+    "match_connector": "component.get_name() == 'Computer' and connector.get_id() == 'left_4'",
     "is_peripheral_connector": true
 }
 {
-    "match-connector": "component.get_name() == 'Monitor' and connector.get_id() == 'left_above'",
+    "match_connector": "component.get_name() == 'Monitor' and connector.get_id() == 'left_above'",
     "is_peripheral_connector": true
 }
 {
-    "match-connector": "component.get_name() == 'Monitor' and connector.get_id() == 'left_below'",
+    "match_connector": "component.get_name() == 'Monitor' and connector.get_id() == 'left_below'",
     "is_peripheral_connector": true
 }
 {
-    "match-connector": "component.get_type() == 'harddisk_bracket' and connector.is_female_connector()",
+    "match_connector": "component.get_type() == 'harddisk_bracket' and connector.is_female_connector()",
     "is_peripheral_connector": true
 }
 
 # connection between components
 {
-    "match-connector": "component.get_type() == 'harddisk_bracket' and connector.is_male_connector()",
+    "match_connector": "component.get_type() == 'harddisk_bracket' and connector.is_male_connector()",
     "peer_connector_matcher": "component.get_type() == 'mother_board' and connector.get_type() == 'female_connector_sata_3' and connector.get_id() == '6'"
 }

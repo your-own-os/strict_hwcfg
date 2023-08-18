@@ -128,6 +128,10 @@ class VendorPluginType1(VendorPlugin):
             return None
         data = dataDict[(model, block)].copy()
 
+        # FIXME
+        if "model_name" in data:
+            del data["model_name"]
+
         componentType = ComponentType(data.pop("component_type"))
 
         if "module" in data:

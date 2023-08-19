@@ -53,4 +53,10 @@ class TheComponent(Component):
 
         # this product has no serial number
         # so we have to use DEVPATH as component_id
-        return (dev.udevDev['DEVPATH'], False, None)                       # online
+        component_id = dev.udevDev['DEVPATH']
+
+        self._getMachine()._sysSnapshot.use_udev_devices([
+                   lambda x: x.udevDev['DEVPATH'] == os.path.join(component_id, os.path.basename(component_id) + ":1.0"),
+            ])
+
+        return (component_id, False, None)                                 # online

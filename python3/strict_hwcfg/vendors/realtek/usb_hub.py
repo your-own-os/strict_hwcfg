@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+import os
 from ...util import Util
 from ...types import DeviceType, ConnectorType
 from ...machine import Component, DumbConnector

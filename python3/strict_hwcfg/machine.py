@@ -928,7 +928,7 @@ class Connector:
             pass
 
     @abc.abstractmethod
-    def _evaluate(self, device_id):
+    def _evaluate(self, device_id, peer_connector_matcher):
         pass
 
     def _callEvaluate(self, parent):

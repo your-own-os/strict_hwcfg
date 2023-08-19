@@ -22,7 +22,7 @@
 
 
 from ...types import DeviceType, OfflineReason
-from ...machine import Component
+from ...machine import Component, Device
 
 
 class TheComponent(Component):
@@ -51,7 +51,7 @@ class TheComponent(Component):
         return self._devices[i]
 
 
-class CpuCore:
+class CpuCore(Device):
 
     def __init__(self, *kargs, real_id=None):
         super().__init__(*kargs)

@@ -74,7 +74,7 @@ class HwmonDevice(Device):
             return (device_id, False, OfflineReason.UNKONWN)                                  # parent is offline
 
         dev = None
-        for d in self._getMachine()._sysSnapshot.get_sub_udev_devices(self.__mainDev):
+        for d in self._getMachine()._sysSnapshot.get_sub_udev_devices(self._parent.__mainDev):
             if d.udevDev["SUBSYSTEM"] == "hwmon":
                 dev = d
                 break

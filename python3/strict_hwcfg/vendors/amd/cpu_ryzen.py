@@ -30,7 +30,7 @@ class TheComponent(Component):
     def __init__(self, *kargs):
         model = kargs[1]
         if model == "ryzen-2990wx":
-            coreNumber = 32
+            coreNumber = 64
         else:
             assert False
 

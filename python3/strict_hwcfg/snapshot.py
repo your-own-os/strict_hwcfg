@@ -301,7 +301,6 @@ class SysSnapshotProber:
                 if len(self._sysSnapshot.get_all_cpu_cores()) > self._cpuCoreIndex + 1:
                     self._cpuCoreIndex += 1
                     if not self._sysSnapshot.get_all_cpu_cores()[self._cpuCoreIndex].used:
-                        print("debug" + str(self._cpuCoreIndex))
                         break
                 else:
                     self._cpuCoreIndex = None

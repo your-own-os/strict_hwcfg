@@ -1004,12 +1004,13 @@ class DumbConnector(Connector):
         super().__init__(*kargs)
         self.__realId = real_id
 
-    def _evaluate(self, connector_id):
+    def _evaluate(self, connector_id, peer_connector_matcher):
         if connector_id is None:
             connector_id = self.__realId
 
         return (
             connector_id,   # realId
+            None,           # peerConnectorMatcher
             True,           # realDumb
             None            # realOfflineReason
         )

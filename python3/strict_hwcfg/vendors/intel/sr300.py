@@ -45,7 +45,7 @@ class TheComponent(Component):
             return (component_id, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["DEVTYPE"] == 'disk',
+                    lambda x: x.udevDev.get("DEVTYPE", "") == 'disk',
                     lambda x: x.udevDev.get("ID_MODEL_FROM_DATABASE", "") == 'RealSense SR300',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
                 ])

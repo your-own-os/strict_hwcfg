@@ -328,6 +328,10 @@ class Component(abc.ABC):
         self._bDumb = False
         self._defaultOfflineReason = OfflineReason.REMOVED
 
+        # read:  self.get_persist_when_offline()
+        # write: self.set_persist_when_offline()
+        self._persistWhenOffline = PersistWhenOffline.DISABLED
+
         # read:  self.get_serial()
         # write: self.set_serial()
         self._serial = None
@@ -339,10 +343,6 @@ class Component(abc.ABC):
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
-
-        # read:  self.get_persist_when_offline()
-        # write: self.set_persist_when_offline()
-        self._persistWhenOffline = PersistWhenOffline.DISABLED
 
         # read:  self.get_id(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine
@@ -389,14 +389,14 @@ class Component(abc.ABC):
     def get_default_offline_reason(self):
         return self._defaultOfflineReason
 
+    def get_persist_when_offline(self):
+        return self._persistWhenOffline
+
     def get_serial(self):
         return self._serial
 
     def get_name(self):
         return self._name
-
-    def get_persist_when_offline(self):
-        return self._persistWhenOffline
 
     def get_id(self):
         assert self._getMachine() is not None
@@ -475,6 +475,11 @@ class Component(abc.ABC):
         assert self._id is None
         self._id = component_id
 
+        # save to config file
+        if not pre_ready_call:
+            if self._persistWhenOffline == PersistWhenOffline.PERSIST_WITH_ID:
+                ComponentsFile.write(self._getMachine())
+
     def set_dumb(self, value, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
@@ -484,6 +489,10 @@ class Component(abc.ABC):
         assert not self._bDumb
         self._bDumb = value
 
+        # save to config file
+        if not pre_ready_call:
+            pass                    # FIXME
+
     def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
@@ -491,6 +500,23 @@ class Component(abc.ABC):
         # do set
         assert isinstance(offline_reason, OfflineReason)
         self._defaultOfflineReason = offline_reason
+
+        # save to config file
+        if not pre_ready_call:
+            pass                    # FIXME
+
+    def set_persist_when_offline(self, value, pre_ready_call=False):
+        assert self._readyCheck(pre_ready_call)
+
+        # do set
+        assert isinstance(value, PersistWhenOffline)
+        if value == self._persistWhenOffline:
+            return
+        self._persistWhenOffline = value
+
+        # save to config file
+        if not pre_ready_call:
+            ComponentsFile.write(self._getMachine())
 
     def set_serial(self, serial, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
@@ -501,6 +527,7 @@ class Component(abc.ABC):
             return
         self._serial = serial
 
+        # save to config file
         if not pre_ready_call:
             # FIXME: record to file
             pass
@@ -516,19 +543,7 @@ class Component(abc.ABC):
         # post-set check
         assert not MachineUtil.hasDuplicateNames(self)
 
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
-    def set_persist_when_offline(self, value, pre_ready_call=False):
-        assert self._readyCheck(pre_ready_call)
-
-        # do set
-        assert isinstance(value, PersistWhenOffline)
-        if value == self._persistWhenOffline:
-            return
-        self._persistWhenOffline = value
-
+        # save to config file
         if not pre_ready_call:
             # FIXME: record to file
             pass

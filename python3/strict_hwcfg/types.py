@@ -199,8 +199,8 @@ class OfflineReason(enum.Enum):
     SUSPENDED_BY_HARDWARE = "suspended_by_hardware"
     SUSPENDED_BY_BIOS = "suspended_by_bios"
     SUSPENDED_BY_USERSPACE_CONFIG = "suspended_by_userspace_config"
-    POWER_OFF = "power_off"
     REMOVED = "removed"
+    POWER_OFF = "power_off"
     UNKNOWN = "unknown"
 
 

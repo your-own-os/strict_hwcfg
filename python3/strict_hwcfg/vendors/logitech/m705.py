@@ -33,7 +33,7 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.BATTERY),
         ]
         connectors = [
-            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3),
+            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
         ]
         super().__init__(*kargs, devices, connectors)
 

@@ -33,10 +33,10 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.CAMERA),
             DumbDevice(None, None, None, DeviceType.TREE_DIMENSION_SENSOR),
             DumbDevice(None, None, None, DeviceType.MICROPHONE),
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3),
+            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3_0),
         ]
         connectors = [
-            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3),
+            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
         ]
         super().__init__(*kargs, devices, connectors)
 

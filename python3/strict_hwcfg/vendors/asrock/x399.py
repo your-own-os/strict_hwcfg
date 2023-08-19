@@ -100,7 +100,7 @@ class PowerSwitch(Device):
             return (device_id, True, None)                          # dumb
 
         if not self._parent.is_online():
-            return (device_id, False, OfflineReason.UNKONWN)        # parent is offline
+            return (device_id, False, OfflineReason.UNKNOWN)        # parent is offline
 
         sysSnapshot = self._getMachine()._sysSnapshot
 
@@ -148,7 +148,7 @@ class UsbHostController(Device):
             return (device_id, True, None)                          # dumb
 
         if not self._parent.is_online():
-            return (device_id, False, OfflineReason.UNKONWN)        # parent is offline
+            return (device_id, False, OfflineReason.UNKNOWN)        # parent is offline
 
         if self.get_type() == DeviceType.USB_HOST_CONTROLLER_3_1:
             usbVer = "3.1"

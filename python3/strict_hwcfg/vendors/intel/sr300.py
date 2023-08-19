@@ -33,7 +33,6 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.CAMERA),
             DumbDevice(None, None, None, DeviceType.TREE_DIMENSION_SENSOR),
             DumbDevice(None, None, None, DeviceType.MICROPHONE),
-            DumbDevice(None, None, None, DeviceType.MALE_CONNECTOR_USB_3_0),
         ]
         connectors = [
             DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
@@ -45,7 +44,7 @@ class TheComponent(Component):
             return (component_id, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev.get("DEVTYPE", "") == 'disk',
+                    lambda x: x.udevDev.get("DEVTYPE", "") == 'usb_device',
                     lambda x: x.udevDev.get("ID_MODEL_FROM_DATABASE", "") == 'RealSense SR300',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
                 ])
@@ -58,3 +57,12 @@ class TheComponent(Component):
         self._getMachine()._sysSnapshot.use_udev_device_tree(dev)
 
         return (dev.udevDev["ID_SERIAL_SHORT"], False, None)               # online
+
+    def get_camera_device(self):
+        return self._devices[0]
+
+    def get_3d_camera_device(self):
+        return self._devices[1]
+
+    def get_microphone_device(self):
+        return self._devices[2]

@@ -82,7 +82,7 @@ class DeviceType(enum.Enum):
     KEYBOARD = "keyboard"
 
     CAMERA = "camera"
-    TREE_DIMENSION_SENSOR = "three_dimension_sensor"
+    TREE_DIMENSION_SENSOR = "3d_sensor"
 
     LOUDSPEAKER = "loudspeaker"
     MICROPHONE = "microphone"

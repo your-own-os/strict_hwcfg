@@ -61,7 +61,7 @@ class TheComponent(Component):
     def get_camera_device(self):
         return self._devices[0]
 
-    def get_3d_camera_device(self):
+    def get_3d_sensor_device(self):
         return self._devices[1]
 
     def get_microphone_device(self):

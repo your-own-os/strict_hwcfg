@@ -24,7 +24,7 @@
 import os
 from ...util import Util
 from ...types import DeviceType, ConnectorType, OfflineReason
-from ...machine import Component, Device
+from ...machine import Component, Device, Connector
 
 
 class TheComponent(Component):

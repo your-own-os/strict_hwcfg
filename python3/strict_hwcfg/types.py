@@ -46,6 +46,8 @@ class ComponentType(enum.Enum):
     BLUETOOTH_DONGLE = "bluetooth_dongle"
     HARDDISK = "harddisk"
     HARDDISK_BRACKET = "harddisk_bracket"
+
+    POWER = "power"
     FAN = "fan"
     PUMP = "pump"
 

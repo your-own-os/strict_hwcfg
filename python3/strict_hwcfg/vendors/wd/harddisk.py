@@ -28,7 +28,8 @@ from ...machine import Component
 class TheComponent(Component):
 
     _MODEL_MAP = {
-        "hc550": ["WUH721816ALE6L4", "WDC_WUH721816ALE6L4"],
+        "hc550-16t": "WDC_WUH721816ALE6L4",
+        "hc550-18t": "WDC_WUH721818ALE6L4",
     }
 
     def __init__(self, *kargs):
@@ -46,7 +47,7 @@ class TheComponent(Component):
 
         dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev.get("DEVTYPE", "") == 'disk',
-                    lambda x: x.udevDev.get("ID_MODEL", "") in self._MODEL_MAP[self.get_model()],
+                    lambda x: x.udevDev.get("ID_MODEL", "") == self._MODEL_MAP[self.get_model()],
                     lambda x: "ID_SERIAL" in x.udevDev and Util.compareAndNoneForAll(x.udevDev["ID_SERIAL"], component_id),
                 ])
         if dev is None:

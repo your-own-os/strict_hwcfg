@@ -34,6 +34,7 @@ class SysSnapshot:
         def __init__(self, index):
             self.index = index
             self.properties = dict()
+            self.used = False
 
     class UdevDevice:
         def __init__(self, udevDev):
@@ -299,7 +300,8 @@ class SysSnapshotProber:
             if self._stage == 0:
                 if len(self._sysSnapshot.get_all_cpu_cores()) > self._cpuCoreIndex + 1:
                     self._cpuCoreIndex += 1
-                    break
+                    if not self._sysSnapshot.get_all_cpu_cores()[self._cpuCoreIndex].used:
+                        break
                 else:
                     self._cpuCoreIndex = None
                     self._stage += 1

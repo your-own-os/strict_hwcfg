@@ -33,10 +33,9 @@ from .snapshot import SysSnapshot
 class Machine:
 
     def __init__(self, sysSnapshot, vendorPluginObj, model, block, machineType, deivices, connectors):
-        assert isinstance(sysSnapshot, SysSnapshot)
-
         # hardware snapshot
         self._sysSnapshot = sysSnapshot
+        assert isinstance(self._sysSnapshot, SysSnapshot)
 
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this machine"
@@ -75,13 +74,13 @@ class Machine:
         # write: self.add_seat(), self.remove_seat()
         self._seats = []
 
-        # read:  self.get_name()
-        # write: self.set_name()
-        self._name = None
-
         # read:  self.get_components()
         # write: self.add_component(), self.remove_component()
         self._components = []
+
+        # read:  self.get_name()
+        # write: self.set_name()
+        self._name = None
 
         # this variable ensures that Machine object can only be created by Machine.get()
         self._ready = False
@@ -113,12 +112,12 @@ class Machine:
     def get_serial(self):
         return self._serial
 
-    def get_name(self):
-        return self._name
-
     def get_components(self):
         assert self._ready
         return self._components
+
+    def get_name(self):
+        return self._name
 
     def set_ready(self):
         assert not self._ready
@@ -199,27 +198,6 @@ class Machine:
             # FIXME: record to file
             pass
 
-    def set_name(self, name, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # pre-set check
-        if name is not None:
-            assert MachineInfo.checkMachineName(name)
-
-        # do set
-        if name == self._name:
-            return
-        self._name = name
-
-        # post-set check
-        assert not MachineUtil.hasDuplicateNames(self)
-
-        # write config file
-        if not pre_ready_call:
-            MachineInfo.saveToMachineInfo({
-                "PRETTY_HOSTNAME", name
-            })
-
     def add_component(self, component, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
@@ -254,6 +232,27 @@ class Machine:
         # FIXME: how to identify which file should be write
         if not pre_ready_call:
             ComponentsFile.write(self._components, self._devices)
+
+    def set_name(self, name, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        # pre-set check
+        if name is not None:
+            assert MachineInfo.checkMachineName(name)
+
+        # do set
+        if name == self._name:
+            return
+        self._name = name
+
+        # post-set check
+        assert not MachineUtil.hasDuplicateNames(self)
+
+        # write config file
+        if not pre_ready_call:
+            MachineInfo.saveToMachineInfo({
+                "PRETTY_HOSTNAME", name
+            })
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready

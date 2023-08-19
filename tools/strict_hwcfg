@@ -105,9 +105,10 @@ def machineListConnectors():
 def machineListComponents():
     machine = strict_hwcfg.get_machine()
 
-    print("Index          Component Id           Name           Status")
+    print("Index          Component Type         Component Id                               Name           Status")
     for i, c in enumerate(machine.get_components()):
         strIndex = str(i)
+        strType = c.get_type().value
         strId = c.get_id() if c.get_id() is not None else ""
         strName = c.get_name() if c.get_name() is not None else ""
 
@@ -121,8 +122,10 @@ def machineListComponents():
         buf = ""
         buf += strIndex
         buf += " " * (15 - len(strIndex))
+        buf += strType
+        buf += " " * (23 - len(strType))
         buf += strId
-        buf += " " * (23 - len(strId))
+        buf += " " * (43 - len(strId))
         buf += strName
         buf += " " * (15 - len(strName))
         buf += strStatus

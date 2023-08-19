@@ -28,8 +28,7 @@ from ...machine import Component, Device
 class TheComponent(Component):
 
     def __init__(self, *kargs):
-        model, block, componentType = kargs
-
+        model = kargs[1]
         if model == "ryzen-2990wx":
             coreNumber = 32
         else:

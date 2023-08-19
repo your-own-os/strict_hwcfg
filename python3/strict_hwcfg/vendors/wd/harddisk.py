@@ -22,7 +22,9 @@
 
 
 from ...util import Util
+from ...types import ConnectorType
 from ...machine import Component
+
 
 
 class TheComponent(Component):
@@ -36,6 +38,7 @@ class TheComponent(Component):
         devices = [
         ]
         connectors = [
+            DumbConnector(ConnectorType.MALE_CONNECTOR_SATA_3)
         ]
         super().__init__(*kargs, devices, connectors)
 

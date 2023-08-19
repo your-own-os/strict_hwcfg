@@ -10,7 +10,7 @@
                 "model_name": "PX-512M9PeGN",
                 "component_type": "harddisk",
                 "module": "harddisk",
-                "prober": "udevDev.get('ID_SERIAL', '') == 'PLEXTOR_PX-512M9PeGN'"
+                "prober": "udevDev.get('ID_SERIAL', '').startswith('PLEXTOR_PX-512M9PeGN_')"
             }
         }
     },

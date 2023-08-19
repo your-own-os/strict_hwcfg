@@ -22,11 +22,15 @@
 
 
 from ...util import Util
-from ...types import DeviceType
+from ...types import DeviceType, ConnectorType
 from ...machine import Component, DumbDevice
 
 
 class TheComponent(Component):
+
+    _MODEL_MAP = {
+        "px-512m9pegn": "PLEXTOR_PX-512M9PeGN",
+    }
 
     def __init__(self, *kargs):
         devices = [
@@ -34,6 +38,7 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.SENSOR_TEMPERATURE),
         ]
         connectors = [
+            DumbConnector(ConnectorType.MALE_CONNECTOR_PCI_3)
         ]
         super().__init__(*kargs, devices, connectors)
 
@@ -41,22 +46,22 @@ class TheComponent(Component):
         if is_dumb:
             return (component_id, True, None)                              # dumb
 
-        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
+        sysSnapshot = self._getMachine()._sysSnapshot
+
+        dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev.get("DEVTYPE", "") == 'disk',
-                    lambda x: x.udevDev.get("ID_SERIAL", "") == 'PLEXTOR_PX-512M9PeGN',
+                    lambda x: x.udevDev.get("ID_SERIAL", "").startswith(self._MODEL_MAP[self.get_model()] + "_"),
                     lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
                 ])
         if dev is None:
             return (component_id, False, default_offline_reason)           # offline
 
-        mainDevPath = Util.sysDevPathGetMain("pci-slot-r", dev.udevDev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
-
         self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
 
-        self.__udevDev = self._getMachine()._sysSnapshot.get_udev_device_by_devpath(mainDevPath).udevDev
+        mainDevPath = Util.sysDevPathGetMain("pci-slot-r", dev.udevDev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
+        sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
 
-        self._getMachine()._sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
-
+        self.__udevDev = dev.udevDev
         return (dev.udevDev["ID_SERIAL_SHORT"], False, None)               # online
 
     def get_udev_device(self):

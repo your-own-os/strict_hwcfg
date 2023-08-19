@@ -9,7 +9,8 @@
             "": {
                 "model_name": "X399 Professional Gaming",
                 "component_type": "mother_board",
-                "module": "x399"
+                "module": "x399",
+                "prober": "udevDev.get('ID_MODEL', '') == 'X399 Professional Gaming'"
             }
         }
     },

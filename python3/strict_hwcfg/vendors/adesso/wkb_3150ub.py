@@ -40,8 +40,7 @@ class TheComponent(Component):
         if is_dumb:
             return (component_id, True, None)                              # dumb
 
-        sysSnapshot = self._getMachine()._sysSnapshot
-        dev = sysSnapshot.get_first_udev_device([
+        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev['SUBSYSTEM'] == 'hid',
                     lambda x: x.udevDev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], component_id),
@@ -51,9 +50,9 @@ class TheComponent(Component):
 
         mainDevPath = Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"])
 
-        dev = sysSnapshot.get_udev_device_by_devpath(mainDevPath)
+        dev = self._getMachine()._sysSnapshot.get_udev_device_by_devpath(mainDevPath)
 
-        sysSnapshot.use_udev_device_tree(dev)
+        self._getMachine()._sysSnapshot.use_udev_device_tree(dev)
 
         return (mainDevPath, False, None)                                  # online
 

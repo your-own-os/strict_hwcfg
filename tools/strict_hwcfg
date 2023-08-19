@@ -62,6 +62,7 @@ def machineListDevices():
         strName = d.get_name() if d.get_name() is not None else ""
         strStatus = "Disabled" if d.is_disabled() else ""
 
+        buf = ""
         buf += strIndex
         buf += " " * (15 - len(strIndex))
         buf += strId
@@ -90,6 +91,7 @@ def machineListConnectors():
         strName = x.get_name() if x.get_name() is not None else ""
         strStatus = "Disabled" if d.is_disabled() else ""
 
+        buf = ""
         buf += strIndex
         buf += " " * (15 - len(strIndex))
         buf += strId
@@ -116,6 +118,7 @@ def machineListComponents():
         else:
             strStatus = ""
 
+        buf = ""
         buf += strIndex
         buf += " " * (15 - len(strIndex))
         buf += strId

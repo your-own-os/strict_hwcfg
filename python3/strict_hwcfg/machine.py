@@ -570,7 +570,8 @@ class Component(abc.ABC):
         if self._realDumb:
             assert self._realOfflineReason is None
         else:
-            assert isinstance(self._realOfflineReason, OfflineReason)
+            if self._realOfflineReason is not None:
+                assert isinstance(self._realOfflineReason, OfflineReason)
 
         for d in self._devices:
             ComponentDeviceConnectorPropertiesFile.modify_device(d)
@@ -751,8 +752,9 @@ class Device(abc.ABC):
         if self._realDumb:
             assert self._realOfflineReason is None
         else:
-            assert isinstance(self._realOfflineReason, OfflineReason)
-            assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
+            if self._realOfflineReason is not None:
+                assert isinstance(self._realOfflineReason, OfflineReason)
+                assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
 
     def _getMachine(self):
         if self._parent is None:
@@ -947,8 +949,9 @@ class Connector:
         if self._realDumb:
             assert self._realOfflineReason is None
         else:
-            assert isinstance(self._realOfflineReason, OfflineReason)
-            assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
+            if self._realOfflineReason is not None:
+                assert isinstance(self._realOfflineReason, OfflineReason)
+                assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
 
     def _getMachine(self):
         if self._parent is None:

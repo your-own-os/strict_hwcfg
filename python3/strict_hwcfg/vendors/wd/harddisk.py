@@ -57,11 +57,14 @@ class TheComponent(Component):
 
         self.set_serial(dev.udevDev["ID_SERIAL"])
 
-        mainDevPath = Util.sysDevPathGetMain("sata-target", dev.udevDev["DEVPATH"])
-        sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
+        self.__mainDevPath = Util.sysDevPathGetMain("sata-target", dev.udevDev["DEVPATH"])
+        sysSnapshot.use_udev_device_tree_by_devpath(self.__mainDevPath)
 
         self.__udevDev = dev.udevDev
         return (dev.udevDev["ID_SERIAL"], False, None)                       # online
+
+    def get_main_devpath(self):
+        return self.__mainDevPath
 
     def get_udev_device(self):
         return self.__udevDev

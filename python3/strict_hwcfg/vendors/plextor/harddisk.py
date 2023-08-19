@@ -58,11 +58,15 @@ class TheComponent(Component):
 
         self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
 
-        mainDevPath = Util.sysDevPathGetMain("pci-slot-r", dev.udevDev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
-        sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
+        print(dev.udevDev["DEVPATH"])
+        self.__mainDevPath = Util.sysDevPathGetMain("pci-slot-r", dev.udevDev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
+        sysSnapshot.use_udev_device_tree_by_devpath(self.__mainDevPath)
 
         self.__udevDev = dev.udevDev
         return (dev.udevDev["ID_SERIAL_SHORT"], False, None)               # online
+
+    def get_main_devpath(self):
+        return self.__mainDevPath
 
     def get_udev_device(self):
         return self.__udevDev

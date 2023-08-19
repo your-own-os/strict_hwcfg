@@ -28,7 +28,7 @@ from ...machine import Component
 class TheComponent(Component):
 
     _MODEL_MAP = {
-        "hc550": "WDC_WUH721816ALE6L4"
+        "hc550": ["WUH721816ALE6L4", "WDC_WUH721816ALE6L4"],
     }
 
     def __init__(self, *kargs):
@@ -42,22 +42,22 @@ class TheComponent(Component):
         if is_dumb:
             return (component_id, True, None)                                # dumb
 
-        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
+        sysSnapshot = self._getMachine()._sysSnapshot
+
+        dev = sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev.get("DEVTYPE", "") == 'disk',
-                    lambda x: x.udevDev.get("ID_MODEL", "") == self._MODEL_MAP[self.get_model()],
+                    lambda x: x.udevDev.get("ID_MODEL", "") in self._MODEL_MAP[self.get_model()],
                     lambda x: "ID_SERIAL" in x.udevDev and Util.compareAndNoneForAll(x.udevDev["ID_SERIAL"], component_id),
                 ])
         if dev is None:
             return (component_id, False, default_offline_reason)             # offline
 
-        mainDevPath = Util.sysDevPathGetMain("sata-target", dev.udevDev["DEVPATH"])
-
         self.set_serial(dev.udevDev["ID_SERIAL"])
 
-        self.__udevDev = self._getMachine()._sysSnapshot.get_udev_device_by_devpath(mainDevPath).udevDev
+        mainDevPath = Util.sysDevPathGetMain("sata-target", dev.udevDev["DEVPATH"])
+        sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
 
-        self._getMachine()._sysSnapshot.use_udev_device_tree_by_devpath(mainDevPath)
-
+        self.__udevDev = dev.udevDev
         return (dev.udevDev["ID_SERIAL"], False, None)                       # online
 
     def get_udev_device(self):

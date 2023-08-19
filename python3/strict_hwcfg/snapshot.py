@@ -116,6 +116,7 @@ class SysSnapshot:
         return self._cpuCores[index]
 
     def use_cpu_core(self, index):
+        assert not self._cpuCores[index].used
         self._cpuCores[index].used = True
         return self._cpuCores[index]
 

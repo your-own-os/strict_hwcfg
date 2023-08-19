@@ -76,7 +76,7 @@ class CpuCore(Device):
             return (device_id, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # offline
 
         self.__udevDev = dev.udevDev
-        return (device_id, True, None)                                                        # online
+        return (device_id, False, None)                                                       # online
 
     def get_udev_device(self):
         return self.__udevDev

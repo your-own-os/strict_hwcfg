@@ -35,10 +35,10 @@ class TheComponent(Component):
             SoundChip(),
         ]
         connectors = [
-            MyConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
-            MyConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
-            MyConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
-            MyConnector(None, None, None, ConnectorType.FEMALE_CONNECTOR_HDMI_2_0, real_id="HDMI-A-1"),
+            MyConnector(ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
+            MyConnector(ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
+            MyConnector(ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
+            MyConnector(ConnectorType.FEMALE_CONNECTOR_HDMI_2_0, real_id="HDMI-A-1"),
         ]
         super().__init__(*kargs, devices, connectors)
 

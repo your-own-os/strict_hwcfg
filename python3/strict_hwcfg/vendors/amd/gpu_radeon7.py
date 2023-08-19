@@ -23,7 +23,7 @@
 
 import os
 from ...util import Util
-from ...types import DeviceType, OfflineReason
+from ...types import DeviceType, ConnectorType, OfflineReason
 from ...machine import Component, Device
 
 
@@ -35,10 +35,10 @@ class TheComponent(Component):
             SoundChip(),
         ]
         connectors = [
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
-            Connector(None, None, None, DeviceType.FEMALE_CONNECTOR_HDMI_2_0, real_id="HDMI-A-1"),
+            Connector(None, None, None, ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
+            Connector(None, None, None, ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
+            Connector(None, None, None, ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
+            Connector(None, None, None, ConnectorType.FEMALE_CONNECTOR_HDMI_2_0, real_id="HDMI-A-1"),
         ]
         super().__init__(*kargs, devices, connectors)
 

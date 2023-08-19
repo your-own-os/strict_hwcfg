@@ -30,7 +30,7 @@ class TheComponent(Component):
 
     def __init__(self, *kargs):
         devices = [
-            HwmonDevice(None, None, None, DeviceType.HWMON),
+            HwmonDevice(),
         ]
         connectors = [
         ]

@@ -44,9 +44,9 @@ class TheComponent(Component):
             return (component_id, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                   lambda x: x.udevDev['ID_MODEL'] == 'Bluetooth_Radio',
-                   lambda x: x.udevDev['ID_VENDOR_FROM_DATABASE'] == 'Realtek Semiconductor Corp.',
-                   lambda x: Util.compareAndNoneForAll(x.udevDev['ID_USB_SERIAL_SHORT'], component_id),
+                   lambda x: x.udevDev.get('ID_MODEL', '') == 'Bluetooth_Radio',
+                   lambda x: x.udevDev.get('ID_VENDOR_FROM_DATABASE', '') == 'Realtek Semiconductor Corp.',
+                   lambda x: 'ID_USB_SERIAL_SHORT' in x.udevDev and Util.compareAndNoneForAll(x.udevDev['ID_USB_SERIAL_SHORT'], component_id),
                ])
         if dev is None:
             return (component_id, False, default_offline_reason)           # offline

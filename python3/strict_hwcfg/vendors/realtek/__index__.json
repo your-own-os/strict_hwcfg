@@ -10,7 +10,7 @@
                 "model_name": "Bluetooth",
                 "component_type": "bluetooth_adapter",
                 "module": "bluetooth",
-                "prober": "udevDev['ID_MODEL'] == 'Bluetooth_Radio' and udevDev['ID_VENDOR_FROM_DATABASE'] == 'Realtek Semiconductor Corp.'"
+                "prober": "udevDev.get('ID_MODEL', '') == 'Bluetooth_Radio' and udevDev.get('ID_VENDOR_FROM_DATABASE', '') == 'Realtek Semiconductor Corp.'"
             }
         },
         "usb_hub": {

@@ -44,8 +44,8 @@ class TheComponent(Component):
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
-                    lambda x: x.udevDev["ID_MODEL"] == self._MODEL_MAP[self.get_model()],
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL"], component_id),
+                    lambda x: x.udevDev.get("ID_MODEL", "") == self._MODEL_MAP[self.get_model()],
+                    lambda x: "ID_SERIAL" in x.udevDev and Util.compareAndNoneForAll(x.udevDev["ID_SERIAL"], component_id),
                 ])
         if dev is None:
             return (component_id, False, default_offline_reason)             # offline

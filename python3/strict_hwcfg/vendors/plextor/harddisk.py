@@ -43,7 +43,7 @@ class TheComponent(Component):
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVTYPE"] == 'disk',
-                    lambda x: x.udevDev["ID_SERIAL"] == 'PLEXTOR_PX-512M9PeGN',
+                    lambda x: x.udevDev.get("ID_SERIAL", "") == 'PLEXTOR_PX-512M9PeGN',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
                 ])
         if dev is None:

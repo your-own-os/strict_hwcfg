@@ -44,6 +44,11 @@ class TheComponent(Component):
         super().__init__(*kargs, devices, connectors)
 
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
+        assert not is_dumb
+
+        for i in range(0, len(self._devices)):
+            self._getMachine()._sysSnapshot.use_cpu_core(i)
+
         return (component_id, is_dumb, default_offline_reason)
 
     def get_cpu_core(self, i):

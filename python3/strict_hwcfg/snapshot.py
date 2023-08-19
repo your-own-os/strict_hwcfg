@@ -111,6 +111,13 @@ class SysSnapshot:
     def get_all_cpu_cores(self):
         return self._cpuCores
 
+    def get_cpu_core(self, index):
+        return self._cpuCores[index]
+
+    def use_cpu_core(self, index):
+        self._cpuCores[index].used = True
+        return self._cpuCores[index]
+
     def get_all_udev_devices(self):
         return self._udevDevices
 

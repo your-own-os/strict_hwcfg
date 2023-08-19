@@ -48,14 +48,14 @@ class TheComponent(Component):
             return (component_id, False, default_offline_reason)           # offline
 
         assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
-        self.__mainDev = dev
+        self._mainDev = dev
         return (component_id, False, None)                                 # online
 
     def _after_devices_connectors_evaluated(self):
         if self.is_dumb() or not self.is_online():
             return
-        self._getMachine()._sysSnapshot.use_udev_device_tree(self.__mainDev)
-        del self.__mainDev
+        self._getMachine()._sysSnapshot.use_udev_device_tree(self._mainDev)
+        del self._mainDev
 
     def get_hwmon_device(self):
         return self._devices[0]
@@ -74,7 +74,7 @@ class HwmonDevice(Device):
             return (device_id, False, OfflineReason.UNKONWN)                                  # parent is offline
 
         dev = None
-        for d in self._getMachine()._sysSnapshot.get_sub_udev_devices(self._parent.__mainDev):
+        for d in self._getMachine()._sysSnapshot.get_sub_udev_devices(self._parent._mainDev):
             if d.udevDev["SUBSYSTEM"] == "hwmon":
                 dev = d
                 break

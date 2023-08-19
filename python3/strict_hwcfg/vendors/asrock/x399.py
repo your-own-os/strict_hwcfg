@@ -69,19 +69,8 @@ class TheComponent(Component):
         super().__init__(*kargs, devices, connectors)
 
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
-        if is_dumb:
-            return (component_id, True, None)                              # dumb
-
-        sysSnapshot = self._getMachine()._sysSnapshot
-        dev = sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
-                    lambda x: x.udevDev.get("ID_MODEL_FROM_DATABASE", "") == 'Vega 20 [Radeon VII]',
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["DEVPATH"], component_id),
-                ])
-        if dev is None:
-            return (component_id, False, default_offline_reason)           # offline
-
-        return (component_id, False, None)                                 # online
+        assert not is_dumb
+        return (component_id, is_dumb, None)
 
     def get_power_switch(self):
         return self._devices[0]

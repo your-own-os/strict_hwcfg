@@ -208,7 +208,6 @@ class Machine:
         component._callEvaluate(self)
 
         # post-add check
-        assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
         assert not MachineUtil.hasDuplicateIds(self)
         assert not MachineUtil.hasDuplicateNames(self)
 

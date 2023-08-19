@@ -47,8 +47,8 @@ class TheComponent(Component):
             return (component_id, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["ID_PCI_CLASS_FROM_DATABASE"] == 'Display controller',
-                    lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'Vega 20 [Radeon VII]',
+                    lambda x: x.udevDev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
+                    lambda x: x.udevDev.get("ID_MODEL_FROM_DATABASE", "") == 'Vega 20 [Radeon VII]',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["DEVPATH"], component_id),
                 ])
         if dev is None:

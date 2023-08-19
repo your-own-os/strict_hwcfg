@@ -74,8 +74,8 @@ class TheComponent(Component):
 
         sysSnapshot = self._getMachine()._sysSnapshot
         dev = sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["ID_PCI_CLASS_FROM_DATABASE"] == 'Display controller',
-                    lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'Vega 20 [Radeon VII]',
+                    lambda x: x.udevDev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
+                    lambda x: x.udevDev.get("ID_MODEL_FROM_DATABASE", "") == 'Vega 20 [Radeon VII]',
                     lambda x: Util.compareAndNoneForAll(x.udevDev["DEVPATH"], component_id),
                 ])
         if dev is None:
@@ -158,8 +158,8 @@ class UsbHostController(Device):
             assert False
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                    lambda x: x.udevDev["ID_PCI_SUBCLASS_FROM_DATABASE"] == 'USB controller',
-                    lambda x: usbVer in x.udevDev["ID_MODEL_FROM_DATABASE"],
+                    lambda x: x.udevDev.get("ID_PCI_SUBCLASS_FROM_DATABASE", "") == 'USB controller',
+                    lambda x: usbVer in x.udevDev.get("ID_MODEL_FROM_DATABASE", ""),
                     lambda x: Util.compareAndNoneForAll(x.udevDev['DEVPATH'], device_id),
                 ])
         if dev is None:

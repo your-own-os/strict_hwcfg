@@ -45,7 +45,7 @@ class TheComponent(Component):
             return (component_id, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                   lambda x: x.udevDev['ID_MODEL_FROM_DATABASE'] == 'RTS5411 Hub',
+                   lambda x: x.udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'RTS5411 Hub',
                    lambda x: Util.compareAndNoneForAll(x.udevDev['DEVPATH'], component_id),
                ])
         if dev is None:

@@ -18,7 +18,7 @@
                 "model_name": "USB Hub",
                 "component_type": "usb_hub",
                 "module": "hsb_hub",
-                "prober": "udevDev['ID_MODEL_FROM_DATABASE'] == 'RTS5411 Hub'"
+                "prober": "udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'RTS5411 Hub'"
             }
         }
     },

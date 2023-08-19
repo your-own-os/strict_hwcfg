@@ -18,7 +18,7 @@
                 "model_name": "Radeon 7",
                 "component_type": "graphics_card",
                 "module": "gpu_radeon7",
-                "prober": "udevDev['ID_MODEL_FROM_DATABASE'] == 'Vega 20 [Radeon VII]'"
+                "prober": "udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'Vega 20 [Radeon VII]'"
             }
         }
     },

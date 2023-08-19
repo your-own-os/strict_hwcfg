@@ -41,8 +41,8 @@ class TheComponent(Component):
             return (component_id, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["ID_VENDOR_FROM_DATABASE"] == 'Corsair',
-                    lambda x: x.udevDev["ID_MODEL_FROM_DATABASE"] == 'HX1200i Power Supply',
+                    lambda x: x.udevDev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
+                    lambda x: x.udevDev.get("ID_MODEL_FROM_DATABASE", "") == 'HX1200i Power Supply',
                 ])
         if dev is None:
             return (component_id, False, default_offline_reason)           # offline

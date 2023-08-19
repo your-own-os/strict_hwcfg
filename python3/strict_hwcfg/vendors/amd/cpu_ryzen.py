@@ -49,7 +49,7 @@ class TheComponent(Component):
         for i in range(0, len(self._devices)):
             self._getMachine()._sysSnapshot.use_cpu_core(i)
 
-        return (component_id, is_dumb, default_offline_reason)
+        return (component_id, is_dumb, None)
 
     def get_cpu_core(self, i):
         return self._devices[i]

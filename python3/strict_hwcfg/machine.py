@@ -37,6 +37,9 @@ class Machine:
         self._sysSnapshot = sysSnapshot
         assert isinstance(self._sysSnapshot, SysSnapshot)
 
+        # ready state
+        self._ready = False
+
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this machine"
         self._vendorObj = vendorPluginObj
@@ -82,9 +85,6 @@ class Machine:
         # write: self.set_name()
         self._name = None
 
-        # this variable ensures that Machine object can only be created by Machine.get()
-        self._ready = False
-
     def get_vendor(self):
         return self._vendorObj.get_id()
 
@@ -102,18 +102,15 @@ class Machine:
         return self._id
 
     def get_devices(self):
-        assert self._ready
         return self._devices
 
     def get_connectors(self):
-        assert self._ready
         return self._connectors
 
     def get_serial(self):
         return self._serial
 
     def get_components(self):
-        assert self._ready
         return self._components
 
     def get_name(self):

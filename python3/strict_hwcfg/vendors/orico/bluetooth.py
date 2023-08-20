@@ -26,6 +26,7 @@ from ...types import DeviceType, ConnectorType
 from ...machine import Component, DumbDevice, DumbConnector
 
 
+# FIXME: should change to realtek bluetooth chip device
 class TheComponent(Component):
 
     def __init__(self, *kargs):

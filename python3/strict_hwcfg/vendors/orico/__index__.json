@@ -21,7 +21,9 @@
         },
         "bta-508": {
             "model_name": "BTA 508",
-            "component_type": "bluetooth-dongle"
+            "component_type": "bluetooth_dongle",
+            "module": "bluetooth",
+            "prober": "udevDev.get('ID_MODEL', '') == 'Bluetooth_Radio' and udevDev.get('ID_VENDOR_FROM_DATABASE', '') == 'Realtek Semiconductor Corp.'"
         }
     },
     "devices": {

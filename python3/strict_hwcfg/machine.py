@@ -1041,14 +1041,16 @@ class DumbComponent(Component):
 
 class DumbDevice(Device):
 
-    def __init__(self, *kargs, real_id=None):
+    def __init__(self, *kargs, real_id=None, real_location=None):
         super().__init__(*kargs)
         self.__realId = real_id
+        self.__realLocation = real_location
 
     def _evaluate(self, device_id, location):
         if device_id is None:
             device_id = self.__realId
-
+        if location is None:
+            location = self.__realLocation
         return (
             device_id,   # realId
             location,    # realLocation
@@ -1059,14 +1061,16 @@ class DumbDevice(Device):
 
 class DumbConnector(Connector):
 
-    def __init__(self, *kargs, real_id=None):
+    def __init__(self, *kargs, real_id=None, real_location=None):
         super().__init__(*kargs)
         self.__realId = real_id
+        self.__realLocation = real_location
 
     def _evaluate(self, connector_id, location, peer_connector_matcher):
         if connector_id is None:
             connector_id = self.__realId
-
+        if location is None:
+            location = self.__realLocation
         return (
             connector_id,   # realId
             location,       # realLocation

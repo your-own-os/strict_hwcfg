@@ -18,6 +18,10 @@
                     }
                 ]
             }
+        },
+        "bta-508": {
+            "model_name": "BTA 508",
+            "component_type": "bluetooth-dongle"
         }
     },
     "devices": {

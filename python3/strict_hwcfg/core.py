@@ -126,3 +126,8 @@ def set_machine_type(machine_type):
     assert isinstance(machine_type, MachineType)
 
     MachineInfo.saveChassisTypeToConfig(machine_type)
+
+
+def set_machine_location(location):
+    # FIXME
+    assert False

@@ -69,9 +69,10 @@ class Machine:
         #        Can do the above operation only when this machine is NOT ready
         self._id = None
 
-        # read:  self.get_serial()
-        # write: self.set_serial()
-        self._serial = None
+        # read:  self.get_location()
+        # write: self.set_location()
+        #        Can do the above operation only when this machine is NOT ready
+        self._location = None
 
         # read:  self.get_seats()
         # write: self.add_seat(), self.remove_seat()
@@ -80,6 +81,10 @@ class Machine:
         # read:  self.get_components()
         # write: self.add_component(), self.remove_component()
         self._components = []
+
+        # read:  self.get_serial()
+        # write: self.set_serial()
+        self._serial = None
 
         # read:  self.get_name()
         # write: self.set_name()
@@ -101,17 +106,20 @@ class Machine:
     def get_id(self):
         return self._id
 
+    def get_location(self):
+        return self._location
+
     def get_devices(self):
         return self._devices
 
     def get_connectors(self):
         return self._connectors
 
-    def get_serial(self):
-        return self._serial
-
     def get_components(self):
         return self._components
+
+    def get_serial(self):
+        return self._serial
 
     def get_name(self):
         return self._name
@@ -183,13 +191,14 @@ class Machine:
         if not pre_ready_call:
             MachineId.saveMachineId(self._id)
 
-    def set_serial(self, serial, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
+    def set_location(self, location, pre_ready_call=False):
+        assert pre_ready_call
+        assert not self._ready
 
         # do set
-        if serial == self._serial:
+        if location == self._location:
             return
-        self._serial = serial
+        self._location = location
 
         if not pre_ready_call:
             # FIXME: record to file
@@ -228,6 +237,18 @@ class Machine:
         # FIXME: how to identify which file should be write
         if not pre_ready_call:
             ComponentsFile.write(self._components, self._devices)
+
+    def set_serial(self, serial, pre_ready_call=False):
+        assert self.__readyCheck(pre_ready_call)
+
+        # do set
+        if serial == self._serial:
+            return
+        self._serial = serial
+
+        if not pre_ready_call:
+            # FIXME: record to file
+            pass
 
     def set_name(self, name, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
@@ -321,9 +342,10 @@ class Component(abc.ABC):
         assert all([isinstance(x, Connector) and x._parent is None for x in self._connectors])
 
         # read:  self.has_set_id(), self.has_set_dumb(), self.get_default_offline_reason()
-        # write: self.set_id(), self.set_dumb(), self.set_default_offline_reason()
+        # write: self.set_id(), self.set_location(), self.set_dumb(), self.set_default_offline_reason()
         #        Can do the above operation only when this component is NOT attached to machine
         self._id = None
+        self._location = None
         self._bDumb = False
         self._defaultOfflineReason = OfflineReason.REMOVED
 
@@ -331,22 +353,23 @@ class Component(abc.ABC):
         # write: self.set_persist_when_offline()
         self._persistWhenOffline = PersistWhenOffline.DISABLED
 
-        # read:  self.get_serial()
-        # write: self.set_serial()
-        self._serial = None
-
         # read:  self.get_seat()
         # write: self.set_seat()
         self._seat = None
+
+        # read:  self.get_serial()
+        # write: self.set_serial()
+        self._serial = None
 
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_id(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        # read:  self.get_id(), self.get_location(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
+        self._realLocation = None
         self._realDumb = None
         self._realOfflineReason = None
 
@@ -401,6 +424,11 @@ class Component(abc.ABC):
         assert self._getMachine() is not None
 
         return self._realId
+
+    def get_location(self):
+        assert self._getMachine() is not None
+
+        return self._realLocation
 
     def is_dumb(self):
         assert self._getMachine() is not None
@@ -474,10 +502,13 @@ class Component(abc.ABC):
         assert self._id is None
         self._id = component_id
 
-        # save to config file
-        if not pre_ready_call:
-            if self._persistWhenOffline == PersistWhenOffline.PERSIST_WITH_ID:
-                ComponentsFile.write(self._getMachine())
+    def set_location(self, location, pre_ready_call=False):
+        assert pre_ready_call
+        assert self._getMachine() is None
+
+        # do set
+        assert self._location is None
+        self._location = location
 
     def set_dumb(self, value, pre_ready_call=False):
         assert pre_ready_call
@@ -488,10 +519,6 @@ class Component(abc.ABC):
         assert not self._bDumb
         self._bDumb = value
 
-        # save to config file
-        if not pre_ready_call:
-            pass                    # FIXME
-
     def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
@@ -499,10 +526,6 @@ class Component(abc.ABC):
         # do set
         assert isinstance(offline_reason, OfflineReason)
         self._defaultOfflineReason = offline_reason
-
-        # save to config file
-        if not pre_ready_call:
-            pass                    # FIXME
 
     def set_persist_when_offline(self, value, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
@@ -548,7 +571,7 @@ class Component(abc.ABC):
             pass
 
     @abc.abstractmethod
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         pass
 
     def _after_devices_connectors_evaluated(self):
@@ -558,10 +581,13 @@ class Component(abc.ABC):
         assert self._parent is None
         self._parent = parent
 
-        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._bDumb, self._defaultOfflineReason if not self._bDumb else None)
+        self._realId, self._realLocation, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._location, self._bDumb, self._defaultOfflineReason if not self._bDumb else None)
 
         if self._id is not None:
             assert self._realId == self._id
+
+        if self._location is not None:
+            assert self._realLocation == self._location
 
         if self._bDumb:
             assert self._realDumb
@@ -618,18 +644,20 @@ class Device(abc.ABC):
         assert isinstance(self._deviceType, DeviceType)
 
         # read:  self.has_set_id()
-        # write: self.set_id()
+        # write: self.set_id(), self.set_location()
         #        Can do the above operation only when this device is NOT attached to machine
         self._id = None
+        self._location = None
 
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_id(), self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
+        # read:  self.get_id(), self.get_location(), self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
+        self._realLocation = None
         self._realDumb = None
         self._realOfflineReason = None
 
@@ -662,6 +690,11 @@ class Device(abc.ABC):
 
         return self._realId
 
+    def get_location(self):
+        assert self._getMachine() is not None
+
+        return self._realLocation
+    
     def is_dumb(self):
         assert self._getMachine() is not None
 
@@ -717,6 +750,14 @@ class Device(abc.ABC):
         assert self._id is None
         self._id = device_id
 
+    def set_location(self, location, pre_ready_call=False):
+        assert pre_ready_call
+        assert self._getMachine() is None
+
+        # do set
+        assert self._location is None
+        self._location = location
+
     def set_name(self, name, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
 
@@ -733,17 +774,20 @@ class Device(abc.ABC):
             pass
 
     @abc.abstractmethod
-    def _evaluate(self, device_id, is_dumb):
+    def _evaluate(self, device_id, location, is_dumb):
         pass
 
     def _callEvaluate(self, parent):
         assert self._parent is None
         self._parent = parent
 
-        self._realId, self._realDumb, self._realOfflineReason = self._evaluate(self._id)
+        self._realId, self._realLocation, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._location)
 
         if self._id is not None:
             assert self._realId == self._id
+
+        if self._location is not None:
+            assert self._realLocation == self._location
 
         if self._parent.is_dumb():
             assert self._realDumb
@@ -785,22 +829,24 @@ class Connector:
         assert self._connectorType is not None
 
         # read:  self.has_set_id()
-        # write: self.set_id(), self.set_peer_connector_matcher()
+        # write: self.set_id(), self.set_location(), self.set_peer_connector_matcher()
         #        Can do the above operation only when this connector is NOT attached to machine
         self._id = None
+        self._location = None
         self._peerConnectorMatcher = None
 
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_id(), self.get_peer_connector_matcher(), self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
+        # read:  self.get_id(), self.get_location(), self.get_peer_connector_matcher(), self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
         #        Can do the above operation only when this connector is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
+        self._realLocation = None
+        self._realPeerConnectorMatcher = None
         self._realDumb = None
         self._realOfflineReason = None
-        self._realPeerConnectorMatcher = None
 
         # read:  self.get_peer_connector()
         #        Can do the above operation only when machine is ready
@@ -831,6 +877,11 @@ class Connector:
         assert self._getMachine() is not None
 
         return self._realId
+
+    def get_location(self):
+        assert self._getMachine() is not None
+
+        return self._realLocation
 
     def get_peer_connector_matcher(self):
         assert self._getMachine() is not None
@@ -898,6 +949,14 @@ class Connector:
         assert self._id is None
         self._id = device_id
 
+    def set_id(self, location, pre_ready_call=False):
+        assert pre_ready_call
+        assert self._getMachine() is None
+
+        # do set
+        assert self._location is None
+        self._location = location
+
     def set_peer_connector_matcher(self, peer_connector_matcher, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
@@ -906,10 +965,6 @@ class Connector:
         if peer_connector_matcher == self._peerConnectorMatcher:
             return
         self._peerConnectorMatcher = peer_connector_matcher
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
 
     def set_name(self, name, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
@@ -934,10 +989,13 @@ class Connector:
         assert self._parent is None
         self._parent = parent
 
-        self._realId, self._realPeerConnectorMatcher, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._peerConnectorMatcher)
+        self._realId, self._realLocation, self._realPeerConnectorMatcher, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._location, self._peerConnectorMatcher)
 
         if self._id is not None:
             assert self._realId == self._id
+
+        if self._location is not None:
+            assert self._realLocation == self._location
 
         if self._peerConnectorMatcher is not None:
             assert self._realPeerConnectorMatcher == self._peerConnectorMatcher
@@ -972,11 +1030,12 @@ class Connector:
 
 class DumbComponent(Component):
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         return (
-            None,   # realId
-            True,   # realDumb
-            None    # realOfflineReason
+            component_id,   # realId
+            location,       # realLocation
+            True,           # realDumb
+            None            # realOfflineReason
         )
 
 
@@ -986,12 +1045,13 @@ class DumbDevice(Device):
         super().__init__(*kargs)
         self.__realId = real_id
 
-    def _evaluate(self, device_id):
+    def _evaluate(self, device_id, location):
         if device_id is None:
             device_id = self.__realId
 
         return (
             device_id,   # realId
+            location,    # realLocation
             True,        # realDumb
             None         # realOfflineReason
         )
@@ -1003,12 +1063,13 @@ class DumbConnector(Connector):
         super().__init__(*kargs)
         self.__realId = real_id
 
-    def _evaluate(self, connector_id, peer_connector_matcher):
+    def _evaluate(self, connector_id, location, peer_connector_matcher):
         if connector_id is None:
             connector_id = self.__realId
 
         return (
             connector_id,   # realId
+            location,       # realLocation
             None,           # peerConnectorMatcher
             True,           # realDumb
             None            # realOfflineReason
@@ -1032,6 +1093,15 @@ class MachineUtil:
 
     @classmethod
     def hasDuplicateNames(cls, obj):
+        return False
+        # return cls._hasDuplicateX(obj,
+        #                           lambda m: m.get_name(),
+        #                           lambda c: c.get_name(),
+        #                           lambda d: d.get_name(),
+        #                           lambda x: x is not None)
+
+    @classmethod
+    def hasDuplicateLocations(cls, obj):
         return False
         # return cls._hasDuplicateX(obj,
         #                           lambda m: m.get_name(),

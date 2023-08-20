@@ -1,0 +1,19 @@
+{
+    "vendor_id": "issc",
+    "vendor_name": "Integrated System Solution Corporation",
+    "vendor_type": "type1",
+    "machines": {
+    },
+    "components": {
+        "bt100": {
+            "": {
+                "model_name": "KY-BT100",
+                "component_type": "bluetooth_dongle",
+                "module": "bluetooth",
+                "prober": "udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'KY-BT100 Bluetooth Adapter'"
+            }
+        },
+    },
+    "devices": {
+    }
+}

@@ -147,8 +147,10 @@ class ConnectorType(enum.Enum):
     FEMALE_CONNECTOR_DP_1_4 = "female_connector_dp_1_4"
     FEMALE_CONNECTOR_DP_2_0 = "female_connector_dp_2_0"
 
+    MALE_CONNECTOR_BLUETOOTH_2_0 = "male_connector_bluetooth_2_0"
     MALE_CONNECTOR_BLUETOOTH_4_2 = "male_connector_bluetooth_4_2"
     MALE_CONNECTOR_BLUETOOTH_5_0 = "male_connector_bluetooth_5_0"
+    FEMALE_CONNECTOR_BLUETOOTH_2_0 = "female_connector_bluetooth_2_0"
     FEMALE_CONNECTOR_BLUETOOTH_4_2 = "female_connector_bluetooth_4_2"
     FEMALE_CONNECTOR_BLUETOOTH_5_0 = "female_connector_bluetooth_5_0"
 

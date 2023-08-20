@@ -34,8 +34,8 @@ class TheComponent(Component):
             DumbDevice(None, None, None, DeviceType.RFKILL),
         ]
         connectors = [
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_BLUETOOTH_4_2),
-            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_BLUETOOTH_5_0),
+            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_2_0),
         ]
         super().__init__(*kargs, devices, connectors)
 

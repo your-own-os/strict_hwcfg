@@ -694,7 +694,7 @@ class Device(abc.ABC):
         assert self._getMachine() is not None
 
         return self._realLocation
-    
+
     def is_dumb(self):
         assert self._getMachine() is not None
 
@@ -949,7 +949,7 @@ class Connector:
         assert self._id is None
         self._id = device_id
 
-    def set_id(self, location, pre_ready_call=False):
+    def set_location(self, location, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
 

@@ -22,9 +22,10 @@
 
 
 import enum
+from .util import OrderedEnum
 
 
-class MachineType(enum.Enum):
+class MachineType(OrderedEnum):
 
     COMPUTER = enum.auto()
     LAPTOP = enum.auto()
@@ -35,7 +36,7 @@ class MachineType(enum.Enum):
     CONTAINER = enum.auto()
 
 
-class ComponentType(enum.Enum):
+class ComponentType(OrderedEnum):
 
     CPU = "cpu"
 
@@ -73,7 +74,7 @@ class ComponentType(enum.Enum):
     TABLE = "table"
 
 
-class DeviceType(enum.Enum):
+class DeviceType(OrderedEnum):
 
     PANEL_COVER = "panel_cover"
 
@@ -115,7 +116,7 @@ class DeviceType(enum.Enum):
     RFKILL = "rfkill"
 
 
-class ConnectorType(enum.Enum):
+class ConnectorType(OrderedEnum):
 
     MALE_CONNECTOR_POWER_SWITH = "male_connector_power_switch"
     MALE_CONNECTOR_RESET_SWITH = "male_connector_reset_switch"

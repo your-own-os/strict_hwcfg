@@ -23,7 +23,9 @@
 
 import os
 import re
+import enum
 import pathlib
+import functools
 import subprocess
 
 
@@ -154,6 +156,21 @@ class MachineId:
             with open("/etc/machine-id.tmp", "w") as f:
                 f.write(machine_id + "\n")
             os.rename('/etc/machine-id.tmp', '/etc/machine-id')
+
+
+@functools.total_ordering
+class OrderedEnum(enum.Enum):
+
+    @classmethod
+    @functools.lru_cache(None)
+    def _member_list(cls):
+        return list(cls)
+
+    def __lt__(self, other):
+        if self.__class__ is other.__class__:
+            member_list = self.__class__._member_list()
+            return member_list.index(self) < member_list.index(other)
+        return NotImplemented
 
 
 class Expression:

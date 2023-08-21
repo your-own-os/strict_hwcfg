@@ -41,16 +41,16 @@ class TheComponent(Component):
         ]
         super().__init__(*kargs, devices, connectors)
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         if is_dumb:
-            return (component_id, True, None)                              # dumb
+            return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
                    lambda x: x.udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'RTS5411 Hub',
                    lambda x: Util.compareAndNoneForAll(x.udevDev['DEVPATH'], component_id),
                ])
         if dev is None:
-            return (component_id, False, default_offline_reason)           # offline
+            return (component_id, location, False, default_offline_reason)           # offline
 
         # this product has no serial number
         # so we have to use DEVPATH as component_id
@@ -60,4 +60,4 @@ class TheComponent(Component):
                    lambda x: x.udevDev['DEVPATH'] == os.path.join(component_id, os.path.basename(component_id) + ":1.0"),
             ])
 
-        return (component_id, False, None)                                 # online
+        return (component_id, location, False, None)                                 # online

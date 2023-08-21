@@ -41,16 +41,16 @@ class TheComponent(Component):
 
     def _evaluate(self, component_id, is_dumb, default_offline_reason):
         if is_dumb:
-            return (component_id, True, None)                              # dumb
+            return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_bluetooth_device([
                    lambda x: x.properties['Name'] == 'WH-1000XM3',
-                   lambda x: Util.compareAndNoneForAll("bluetooth-" + x.mac_address, component_id),
+                   lambda x: Util.compareAndNoneForAll(x.mac_address, component_id),
                ])
         if dev is None:
-            return (component_id, False, default_offline_reason)           # offline
+            return (component_id, location, False, default_offline_reason)           # offline
 
-        return ("bluetooth-" + dev.mac_address, False, None)               # online
+        return (dev.mac_address, location, False, None)               # online
 
     def get_touch_key(self):
         return self._devices[2]
@@ -61,11 +61,11 @@ class Microphone(Device):
     def __init__(self):
         super().__init__(None, None, None, DeviceType.MICROPHONE)
 
-    def _evaluate(self, device_id):
+    def _evaluate(self, device_id, location):
         if self._parent.is_dumb():
-            return (device_id, True, None)                                           # dumb
+            return (device_id, location, True, None)                                           # dumb
 
-        return (device_id, False, OfflineReason.DISABLED_BY_USERSPACE_CONFIG)        # offline
+        return (device_id, location, False, OfflineReason.DISABLED_BY_USERSPACE_CONFIG)        # offline
 
 
 class TouchKey(Device):
@@ -73,12 +73,12 @@ class TouchKey(Device):
     def __init__(self):
         super().__init__(None, None, None, DeviceType.INPUT)
 
-    def _evaluate(self, device_id):
+    def _evaluate(self, device_id, location):
         if self._parent.is_dumb():
-            return (device_id, True, None)                                           # dumb
+            return (device_id, location, True, None)                                           # dumb
 
         if not self._parent.is_online():
-            return (device_id, False, OfflineReason.UNKNOWN)                         # parent is offline
+            return (device_id, location, False, OfflineReason.UNKNOWN)                         # parent is offline
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
                     lambda x: x.udevDev['SUBSYSTEM'] == 'hid',
@@ -86,10 +86,10 @@ class TouchKey(Device):
                     lambda x: x.udevDev["HID_PHYS"] == self._parent.get_id(),
                 ])
         if dev is None:
-            return (device_id, False, OfflineReason.UNKNOWN)                         # i am offline
+            return (device_id, location, False, OfflineReason.UNKNOWN)                         # i am offline
 
         self.__udevDev = dev.udevDev
-        return (device_id, False, None)                                              # online
+        return (device_id, location, False, None)                                              # online
 
     def get_udev_device(self):
         return self.__udevDev

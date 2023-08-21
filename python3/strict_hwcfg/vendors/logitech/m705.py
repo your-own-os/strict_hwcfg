@@ -37,9 +37,9 @@ class TheComponent(Component):
         ]
         super().__init__(*kargs, devices, connectors)
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         if is_dumb:
-            return (component_id, True, None)                              # dumb
+            return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
                     lambda x: x.udevDev['SUBSYSTEM'] == 'hid',
@@ -47,6 +47,6 @@ class TheComponent(Component):
                     lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], component_id),
                 ])
         if dev is None:
-            return (component_id, False, default_offline_reason)           # offline
+            return (component_id, location, False, default_offline_reason)           # offline
 
-        return (dev.udevDev["HID_PHYS"], False, None)                      # online
+        return (dev.udevDev["HID_PHYS"], location, False, None)                      # online

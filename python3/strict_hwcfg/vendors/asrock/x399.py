@@ -68,9 +68,9 @@ class TheComponent(Component):
         ]
         super().__init__(*kargs, devices, connectors)
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         assert not is_dumb
-        return (component_id, is_dumb, None)
+        return (component_id, location, is_dumb, None)
 
     def get_power_switch(self):
         return self._devices[0]
@@ -84,12 +84,12 @@ class PowerSwitch(Device):
     def __init__(self):
         super().__init__(None, None, None, DeviceType.POWER_BUTTON)
 
-    def _evaluate(self, device_id):
+    def _evaluate(self, device_id, location):
         if self._parent.is_dumb():
-            return (device_id, True, None)                          # dumb
+            return (device_id, location, True, None)                          # dumb
 
         if not self._parent.is_online():
-            return (device_id, False, OfflineReason.UNKNOWN)        # parent is offline
+            return (device_id, location, False, OfflineReason.UNKNOWN)        # parent is offline
 
         sysSnapshot = self._getMachine()._sysSnapshot
 
@@ -118,7 +118,7 @@ class PowerSwitch(Device):
 
         sysSnapshot.use_udev_devices([lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"]])
 
-        return (device_id, False, None)                             # i am always online
+        return (device_id, location, False, None)                             # i am always online
 
     def get_udev_input_device(self):
         return self.__udevInputDev
@@ -132,12 +132,12 @@ class PowerSwitch(Device):
 
 class UsbHostController(Device):
 
-    def _evaluate(self, device_id):
+    def _evaluate(self, device_id, location):
         if self._parent.is_dumb():
-            return (device_id, True, None)                          # dumb
+            return (device_id, location, True, None)                          # dumb
 
         if not self._parent.is_online():
-            return (device_id, False, OfflineReason.UNKNOWN)        # parent is offline
+            return (device_id, location, False, OfflineReason.UNKNOWN)        # parent is offline
 
         if self.get_type() == DeviceType.USB_HOST_CONTROLLER_3_1:
             usbVer = "3.1"
@@ -152,11 +152,11 @@ class UsbHostController(Device):
                     lambda x: Util.compareAndNoneForAll(x.udevDev['DEVPATH'], device_id),
                 ])
         if dev is None:
-            return (device_id, False, OfflineReason.UNKNOWN)        # i am offline
+            return (device_id, location, False, OfflineReason.UNKNOWN)        # i am offline
 
         device_id = dev.udevDev["DEVPATH"]
         self.__udevDev = dev.udevDev
-        return (device_id, False, None)                             # online
+        return (device_id, location, False, None)                             # online
 
     def get_udev_device(self):
         return self.__udevDev

@@ -47,5 +47,5 @@ class TheComponent(Component):
         ]
         super().__init__(*kargs, devices, connectors)
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
-        return (component_id, is_dumb, default_offline_reason)
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
+        return (component_id, location, is_dumb, default_offline_reason)

@@ -39,9 +39,9 @@ class TheComponent(Component):
         ]
         super().__init__(*kargs, devices, connectors)
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         if is_dumb:
-            return (component_id, True, None)                              # dumb
+            return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev.get("DEVTYPE", "") == 'usb_device',
@@ -49,14 +49,14 @@ class TheComponent(Component):
                     lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
                 ])
         if dev is None:
-            return (component_id, False, default_offline_reason)           # offline
+            return (component_id, location, False, default_offline_reason)           # offline
 
         self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
         assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
 
         self._getMachine()._sysSnapshot.use_udev_device_tree(dev)
 
-        return (dev.udevDev["ID_SERIAL_SHORT"], False, None)               # online
+        return (dev.udevDev["ID_SERIAL_SHORT"], location, False, None)               # online
 
     def get_camera_device(self):
         return self._devices[0]

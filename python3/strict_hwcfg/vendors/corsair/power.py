@@ -36,20 +36,20 @@ class TheComponent(Component):
         ]
         super().__init__(*kargs, devices, connectors)
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         if is_dumb:
-            return (component_id, True, None)                              # dumb
+            return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
                     lambda x: x.udevDev.get("ID_MODEL_FROM_DATABASE", "") == 'HX1200i Power Supply',
                 ])
         if dev is None:
-            return (component_id, False, default_offline_reason)           # offline
+            return (component_id, location, False, default_offline_reason)           # offline
 
         assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
         self._mainDev = dev
-        return (component_id, False, None)                                 # online
+        return (component_id, location, False, None)                                 # online
 
     def _after_devices_connectors_evaluated(self):
         if self.is_dumb() or not self.is_online():
@@ -66,12 +66,12 @@ class HwmonDevice(Device):
     def __init__(self):
         super().__init__(None, None, None, DeviceType.HWMON)
 
-    def _evaluate(self, device_id):
+    def _evaluate(self, device_id, location):
         if self._parent.is_dumb():
-            return (device_id, True, None)                                                    # dumb
+            return (device_id, location, True, None)                                                    # dumb
 
         if not self._parent.is_online():
-            return (device_id, False, OfflineReason.UNKONWN)                                  # parent is offline
+            return (device_id, location, False, OfflineReason.UNKONWN)                                  # parent is offline
 
         dev = None
         for d in self._getMachine()._sysSnapshot.get_sub_udev_devices(self._parent._mainDev):
@@ -79,10 +79,10 @@ class HwmonDevice(Device):
                 dev = d
                 break
         if dev is None:
-            return (device_id, False, OfflineReason.UNKONWN)                                  # i am offline
+            return (device_id, location, False, OfflineReason.UNKONWN)                                  # i am offline
 
         self.__udevDev = dev.udevDev
-        return (device_id, False, None)                                                       # online
+        return (device_id, location, False, None)                                                       # online
 
     def get_udev_device(self):
         return self.__udevDev

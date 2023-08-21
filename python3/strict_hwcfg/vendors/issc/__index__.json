@@ -12,7 +12,7 @@
                 "module": "bluetooth",
                 "prober": "udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'KY-BT100 Bluetooth Adapter'"
             }
-        },
+        }
     },
     "devices": {
     }

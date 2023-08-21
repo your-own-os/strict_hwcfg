@@ -43,13 +43,13 @@ class TheComponent(Component):
 
         super().__init__(*kargs, devices, connectors)
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         assert not is_dumb
 
         for i in range(0, len(self._devices)):
             self._getMachine()._sysSnapshot.use_cpu_core(i)
 
-        return (component_id, is_dumb, None)
+        return (component_id, location, is_dumb, None)
 
     def get_cpu_core(self, i):
         return self._devices[i]
@@ -62,21 +62,21 @@ class CpuCore(Device):
         self.__realId = real_id
         self.__udevDev = None
 
-    def _evaluate(self, device_id):
+    def _evaluate(self, device_id, location):
         if device_id is None:
             device_id = self.__realId
 
         if self._parent.is_dumb():
-            return (device_id, True, None)                                                    # dumb
+            return (device_id, location, True, None)                                                    # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
                 lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (device_id),
             ])
         if dev is None:
-            return (device_id, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # offline
+            return (device_id, location, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # offline
 
         self.__udevDev = dev.udevDev
-        return (device_id, False, None)                                                       # online
+        return (device_id, location, False, None)                                                       # online
 
     def get_udev_device(self):
         return self.__udevDev

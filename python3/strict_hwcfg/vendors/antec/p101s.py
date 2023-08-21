@@ -55,8 +55,8 @@ class TheComponent(Component):
 
         super().__init__(*kargs, devices, connectors)
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
-        return (component_id, True, None)
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
+        return (component_id, location, True, None)
 
     def get_power_button(self):
         return self._devices[0]

@@ -39,17 +39,17 @@ class TheComponent(Component):
         ]
         super().__init__(*kargs, devices, connectors)
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         assert component_id is None
 
         if is_dumb:
-            return (component_id, True, None)                              # dumb
+            return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
                    lambda x: x.udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'KY-BT100 Bluetooth Adapter',
                ])
         if dev is None:
-            return (component_id, False, default_offline_reason)           # offline
+            return (component_id, location, False, default_offline_reason)           # offline
 
         self._getMachine()._sysSnapshot.use_sub_udev_devices(dev)
-        return (None, False, None)                                         # online
+        return (component_id, location, False, None)                                 # online

@@ -42,9 +42,9 @@ class TheComponent(Component):
         ]
         super().__init__(*kargs, devices, connectors)
 
-    def _evaluate(self, component_id, is_dumb, default_offline_reason):
+    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         if is_dumb:
-            return (component_id, True, None)                              # dumb
+            return (component_id, location, True, None)                              # dumb
 
         sysSnapshot = self._getMachine()._sysSnapshot
 
@@ -54,7 +54,7 @@ class TheComponent(Component):
                     lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
                 ])
         if dev is None:
-            return (component_id, False, default_offline_reason)           # offline
+            return (component_id, location, False, default_offline_reason)           # offline
 
         self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
 
@@ -62,7 +62,7 @@ class TheComponent(Component):
         sysSnapshot.use_udev_device_tree_by_devpath(self.__mainDevPath)
 
         self.__udevDev = dev.udevDev
-        return (dev.udevDev["ID_SERIAL_SHORT"], False, None)               # online
+        return (dev.udevDev["ID_SERIAL_SHORT"], location, False, None)               # online
 
     def get_main_devpath(self):
         return self.__mainDevPath

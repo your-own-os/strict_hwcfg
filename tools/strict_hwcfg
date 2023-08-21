@@ -56,7 +56,8 @@ def machineListDevices():
     machine = strict_hwcfg.get_machine()
 
     print("Index          Device Id              Name           Status")
-    for i, d in enumerate(machine.get_devices()):
+    tlist = sorted(machine.get_devices(), key=lambda x: x.get_device_type())
+    for i, d in enumerate(tlist):
         strIndex = str(i)
         strId = d.get_id() if d.get_id() is not None else ""
         strName = d.get_name() if d.get_name() is not None else ""
@@ -85,7 +86,8 @@ def machineListConnectors():
     machine = strict_hwcfg.get_machine()
 
     print("Index          Connector Id           Name           Status")
-    for i, x in enumerate(machine.get_connectors()):
+    tlist = sorted(machine.get_connectors(), key=lambda x: x.get_connector_type())
+    for i, x in enumerate(tlist):
         strIndex = str(i)
         strId = x.get_id() if x.get_id() is not None else ""
         strName = x.get_name() if x.get_name() is not None else ""
@@ -106,7 +108,8 @@ def machineListComponents():
     machine = strict_hwcfg.get_machine()
 
     print("Index          Component Type         Component Id                               Name           Status")
-    for i, c in enumerate(machine.get_components()):
+    tlist = sorted(machine.get_components(), key=lambda x: x.get_component_type())
+    for i, c in enumerate(tlist):
         strIndex = str(i)
         strType = c.get_type().value
         strId = c.get_id() if c.get_id() is not None else ""

@@ -37,15 +37,20 @@ class MachineType(enum.Enum):
 
 class ComponentType(enum.Enum):
 
-    MOTHER_BOARD = "mother_board"
     CPU = "cpu"
+
     MEMORY = "memory"
+
+    MOTHER_BOARD = "mother_board"
+
     GRAPHICS_CARD = "graphics_card"
-    COMPUTING_CARD = "computing_card"
     SOUND_CARD = "sound_card"
-    BLUETOOTH_DONGLE = "bluetooth_dongle"
+    COMPUTING_CARD = "computing_card"
+
     HARDDISK = "harddisk"
     HARDDISK_BRACKET = "harddisk_bracket"
+
+    BLUETOOTH_DONGLE = "bluetooth_dongle"
 
     POWER = "power"
     FAN = "fan"

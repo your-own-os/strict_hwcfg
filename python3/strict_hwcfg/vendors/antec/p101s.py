@@ -31,11 +31,11 @@ class TheComponent(Component):
         devices = [
             DumbDevice(None, None, None, DeviceType.POWER_BUTTON),
             DumbDevice(None, None, None, DeviceType.RESET_BUTTON),
-            DumbDevice(None, None, None, DeviceType.FAN, real_id="front_1_from_top"),
-            DumbDevice(None, None, None, DeviceType.FAN, real_id="front_2_from_top"),
-            DumbDevice(None, None, None, DeviceType.FAN, real_id="front_3_from_top"),
-            DumbDevice(None, None, None, DeviceType.FAN, real_id="rear"),
-            DumbDevice(None, None, None, DeviceType.PANEL_COVER, real_id="front_door"),
+            DumbDevice(None, None, None, DeviceType.FAN, location="front_1_from_top"),
+            DumbDevice(None, None, None, DeviceType.FAN, location="front_2_from_top"),
+            DumbDevice(None, None, None, DeviceType.FAN, location="front_3_from_top"),
+            DumbDevice(None, None, None, DeviceType.FAN, location="rear"),
+            DumbDevice(None, None, None, DeviceType.PANEL_COVER, location="front_door"),
         ]
 
         connectors = [
@@ -44,10 +44,10 @@ class TheComponent(Component):
 
             DumbConnector(ConnectorType.FEMALE_CONNECTOR_TRS_3_5_AUDIO),
             DumbConnector(ConnectorType.FEMALE_CONNECTOR_TRS_3_5_MICROPHONE),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="panel_1_from_left"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="panel_2_from_left"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_3_from_left"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="panel_4_from_left"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_2_0, location="panel_1_from_left"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_2_0, location="panel_2_from_left"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="panel_3_from_left"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="panel_4_from_left"),
         ]
 
         connectors[0].set_peer_connector_matcher("component.get_type() == 'mother_board' and connector.get_type() == 'female_connector_power_switch'")

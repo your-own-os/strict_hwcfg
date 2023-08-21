@@ -130,24 +130,24 @@ class MyConnector(Connector):
         super().__init__(*kargs)
         self.__realId = real_id
 
-    def _evaluate(self, device_id, peer_connector_matcher):
+    def _evaluate(self, device_id, location, peer_connector_matcher):
         if device_id is None:
             device_id = self.__realId
 
         if self._parent.is_dumb():
-            return (device_id, None, True, None)                                              # dumb
+            return (device_id, location, None, True, None)                                              # dumb
 
         if not self._parent.is_online():
-            return (device_id, None, False, OfflineReason.UNKONWN)                            # parent is offline
+            return (device_id, location, None, False, OfflineReason.UNKONWN)                            # parent is offline
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
                     lambda x: x.udevDev["DEVPATH"] == self._parent.get_id() + "/drm/card0/card0-" + device_id,
                 ])
         if dev is None:
-            return (device_id, None, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)      # i am offline
+            return (device_id, location, None, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)      # i am offline
 
         self.__udevDev = dev.udevDev
-        return (device_id, None, False, None)                                                 # online
+        return (device_id, location, None, False, None)                                                 # online
 
     def get_udev_device(self):
         return self.__udevDev

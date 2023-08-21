@@ -36,10 +36,10 @@ class TheComponent(Component):
         ]
         connectors = [
             DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="left_above"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="left_below"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="back_inside"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, real_id="back_outside"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="left_above"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="left_below"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="back_inside"),
+            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="back_outside"),
 
             DumbConnector(ConnectorType.MALE_CONNECTOR_HDMI_2_0, real_id="main_hdmi"),
             DumbConnector(ConnectorType.MALE_CONNECTOR_HDMI_2_0, real_id="secondary_hdmi"),

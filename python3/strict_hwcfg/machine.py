@@ -341,9 +341,10 @@ class Component(abc.ABC):
         assert all([isinstance(x, Device) and x._parent is None for x in self._devices])
         assert all([isinstance(x, Connector) and x._parent is None for x in self._connectors])
 
-        # read:  self.has_set_id(), self.has_set_dumb(), self.get_default_offline_reason()
+        # read:  self.get_hint()
         # write: self.set_id(), self.set_location(), self.set_dumb(), self.set_default_offline_reason()
         #        Can do the above operation only when this component is NOT attached to machine
+        self._hint = None
         self._id = None
         self._location = None
         self._bDumb = False
@@ -402,14 +403,8 @@ class Component(abc.ABC):
     def get_connectors(self):
         return self._connectors
 
-    def has_set_id(self):
-        return self._id is not None
-
-    def has_set_dumb(self):
-        return self._bDumb
-
-    def get_default_offline_reason(self):
-        return self._defaultOfflineReason
+    def get_hint(self):
+        assert self._hint
 
     def get_persist_when_offline(self):
         return self._persistWhenOffline
@@ -643,9 +638,10 @@ class Device(abc.ABC):
         self._deviceType = deviceType
         assert isinstance(self._deviceType, DeviceType)
 
-        # read:  self.has_set_id()
+        # read:  self.get_hint()
         # write: self.set_id(), self.set_location()
         #        Can do the above operation only when this device is NOT attached to machine
+        self._hint = None
         self._id = None
         self._location = None
 
@@ -679,8 +675,8 @@ class Device(abc.ABC):
     def get_type(self):
         return self._deviceType
 
-    def has_set_id(self):
-        return self._id is not None
+    def get_hint(self):
+        assert self._hint
 
     def get_name(self):
         return self._name
@@ -828,9 +824,10 @@ class Connector:
         self._connectorType = connectorType
         assert self._connectorType is not None
 
-        # read:  self.has_set_id()
+        # read:  self.get_hint()
         # write: self.set_id(), self.set_location(), self.set_peer_connector_matcher()
         #        Can do the above operation only when this connector is NOT attached to machine
+        self._hint = None
         self._id = None
         self._location = None
         self._peerConnectorMatcher = None
@@ -867,8 +864,8 @@ class Connector:
     def is_female_connector(self):
         return self._connectorType.is_female_connector()
 
-    def has_set_id(self):
-        return self._id is not None
+    def get_hint(self):
+        assert self._hint
 
     def get_name(self):
         return self._name

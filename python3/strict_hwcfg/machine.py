@@ -348,8 +348,7 @@ class Component(abc.ABC):
         #                    location:str
         #                    is_online:bool
         #                    offline_reason:enum
-        #        Inner hints: parent_is_on_line:bool
-        #                     parent_offline_reason:enum
+        #        Inner hints: 
         self._hint = dict()
 
         # read:  self.get_seat()
@@ -487,6 +486,7 @@ class Component(abc.ABC):
     def set_hint(self, key, value):
         assert self._getMachine() is None
 
+        assert value is not None
         self._hint[key] = value
 
     def set_serial(self, serial, pre_ready_call=False):
@@ -530,21 +530,18 @@ class Component(abc.ABC):
         assert self._parent is None
         self._parent = parent
 
-        self._realId, self._realLocation, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._location, self._bDumb, self._defaultOfflineReason if not self._bDumb else None)
+        self._realId, self._realLocation, self._realDumb, self._realOfflineReason = self._evaluate(self._hint)
 
-        if self._id is not None:
-            assert self._realId == self._id
+        if "id" in self._hint:
+            assert self._realId == self._hint["id"]
 
-        if self._location is not None:
-            assert self._realLocation == self._location
+        if "location" in self._hint:
+            assert self._realLocation == self._hint["location"]
 
-        if self._bDumb:
-            assert self._realDumb
-
-        if self._realDumb:
-            assert self._realOfflineReason is None
-        else:
-            if self._realOfflineReason is not None:
+        if "is_online" in self._hint:
+            if self._hint["is_online"]:
+                assert self._realOfflineReason is None
+            else:
                 assert isinstance(self._realOfflineReason, OfflineReason)
 
         for d in self._devices:
@@ -699,6 +696,7 @@ class Device(abc.ABC):
     def set_hint(self, key, value):
         assert self._getMachine() is None
 
+        assert value is not None
         self._hint[key] = value
 
     def set_name(self, name, pre_ready_call=False):
@@ -724,21 +722,31 @@ class Device(abc.ABC):
         assert self._parent is None
         self._parent = parent
 
-        self._realId, self._realLocation, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._location)
-
-        if self._id is not None:
-            assert self._realId == self._id
-
-        if self._location is not None:
-            assert self._realLocation == self._location
-
-        if self._parent.is_dumb():
-            assert self._realDumb
-
-        if self._realDumb:
-            assert self._realOfflineReason is None
+        if isinstance(parent, Machine):
+            pass
+        elif isinstance(parent, Component):
+            assert "parent_is_online" not in self._hint
+            assert "parent_offline_reason" not in self._hint
+            if self._parent.is_online():
+                self._hint["parent_is_online"] = True
+            else:
+                self._hint["parent_is_online"] = False
+                self._hint["parent_offline_reason"] = self._parent.get_offline_reason()
         else:
-            if self._realOfflineReason is not None:
+            assert False
+
+        self._realId, self._realLocation, self._realDumb, self._realOfflineReason = self._evaluate(self._hint)
+
+        if "id" in self._hint:
+            assert self._realId == self._hint["id"]
+
+        if "location" in self._hint:
+            assert self._realLocation == self._hint["location"]
+
+        if "is_online" in self._hint:
+            if self._hint["is_online"]:
+                assert self._realOfflineReason is None
+            else:
                 assert isinstance(self._realOfflineReason, OfflineReason)
                 assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
 
@@ -892,6 +900,7 @@ class Connector:
     def set_hint(self, key, value):
         assert self._getMachine() is None
 
+        assert value is not None
         self._hint[key] = value
 
     def set_location(self, location, pre_ready_call=False):
@@ -934,24 +943,34 @@ class Connector:
         assert self._parent is None
         self._parent = parent
 
-        self._realId, self._realLocation, self._realPeerConnectorMatcher, self._realDumb, self._realOfflineReason = self._evaluate(self._id, self._location, self._peerConnectorMatcher)
-
-        if self._id is not None:
-            assert self._realId == self._id
-
-        if self._location is not None:
-            assert self._realLocation == self._location
-
-        if self._peerConnectorMatcher is not None:
-            assert self._realPeerConnectorMatcher == self._peerConnectorMatcher
-
-        if self._parent.is_dumb():
-            assert self._realDumb
-
-        if self._realDumb:
-            assert self._realOfflineReason is None
+        if isinstance(parent, Machine):
+            pass
+        elif isinstance(parent, Component):
+            assert "parent_is_online" not in self._hint
+            assert "parent_offline_reason" not in self._hint
+            if self._parent.is_online():
+                self._hint["parent_is_online"] = True
+            else:
+                self._hint["parent_is_online"] = False
+                self._hint["parent_offline_reason"] = self._parent.get_offline_reason()
         else:
-            if self._realOfflineReason is not None:
+            assert False
+
+        self._realId, self._realLocation, self._realPeerConnectorMatcher, self._realDumb, self._realOfflineReason = self._evaluate(self._hint)
+
+        if "id" in self._hint:
+            assert self._realId == self._hint["id"]
+
+        if "location" in self._hint:
+            assert self._realLocation == self._hint["location"]
+
+        if "peer_connector_matcher" in self._hint:
+            assert self._realPeerConnectorMatcher == self._hint["peer_connector_matcher"]
+
+        if "is_online" in self._hint:
+            if self._hint["is_online"]:
+                assert self._realOfflineReason is None
+            else:
                 assert isinstance(self._realOfflineReason, OfflineReason)
                 assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
 
@@ -975,12 +994,11 @@ class Connector:
 
 class DumbComponent(Component):
 
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
+    def _evaluate(self, hint):
         return (
-            component_id,   # realId
-            location,       # realLocation
-            True,           # realDumb
-            None            # realOfflineReason
+            hint.get("id", None),             # realId
+            hint.get("location", None),       # realLocation
+            None                              # realOfflineReason
         )
 
 
@@ -991,15 +1009,12 @@ class DumbDevice(Device):
         self.__realId = real_id
         self.__realLocation = real_location
 
-    def _evaluate(self, device_id, location):
-        if device_id is None:
-            device_id = self.__realId
-        if location is None:
-            location = self.__realLocation
+    def _evaluate(self, hint):
+        device_id = hint.get("id", self.__realId)
+        location = hint.get("location", self.__realLocation)
         return (
             device_id,   # realId
             location,    # realLocation
-            True,        # realDumb
             None         # realOfflineReason
         )
 
@@ -1011,16 +1026,13 @@ class DumbConnector(Connector):
         self.__realId = real_id
         self.__realLocation = real_location
 
-    def _evaluate(self, connector_id, location, peer_connector_matcher):
-        if connector_id is None:
-            connector_id = self.__realId
-        if location is None:
-            location = self.__realLocation
+    def _evaluate(self, hint):
+        connector_id = hint.get("id", self.__realId)
+        location = hint.get("location", self.__realLocation)
         return (
             connector_id,   # realId
             location,       # realLocation
             None,           # peerConnectorMatcher
-            True,           # realDumb
             None            # realOfflineReason
         )
 

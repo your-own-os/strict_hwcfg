@@ -228,7 +228,7 @@ class Machine:
         assert self.__readyCheck(pre_ready_call)
 
         # pre-remove check
-        assert component.is_dumb() or not component.is_online()               # only dumb or offline component can be removed
+        assert not component.is_online()               # only offline component can be removed
 
         # do remove
         component._parent = None
@@ -363,12 +363,11 @@ class Component(abc.ABC):
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_id(), self.get_location(), self.is_dumb(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        # read:  self.get_id(), self.get_location(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
         self._realLocation = None
-        self._realDumb = None
         self._realOfflineReason = None
 
         # read:  self.get_peer_machine_connector()
@@ -419,69 +418,46 @@ class Component(abc.ABC):
 
         return self._realLocation
 
-    def is_dumb(self):
-        assert self._getMachine() is not None
-
-        return self._realDumb
-
     def is_online(self):
         assert self._getMachine() is not None
 
-        if self._realDumb:
-            return True
-        else:
-            return (self._realOfflineReason is None)
+        return (self._realOfflineReason is None)
 
     def is_disabled(self):
         assert self._getMachine() is not None
 
-        if self._realDumb:
+        if self._realOfflineReason is None:
             return False
         else:
-            if self._realOfflineReason is None:
-                return False
-            else:
-                return self._realOfflineReason in [
-                    OfflineReason.DISABLED_BY_HARDWARE,
-                    OfflineReason.DISABLED_BY_BIOS,
-                    OfflineReason.DISABLED_BY_KERNEL_CONFIG,
-                    OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
-                    OfflineReason.DISABLED_BY_USERSPACE_CONFIG
-                ]
+            return self._realOfflineReason in [
+                OfflineReason.DISABLED_BY_HARDWARE,
+                OfflineReason.DISABLED_BY_BIOS,
+                OfflineReason.DISABLED_BY_KERNEL_CONFIG,
+                OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
+                OfflineReason.DISABLED_BY_USERSPACE_CONFIG
+            ]
 
     def is_removed(self):
         assert self._getMachine() is not None
 
-        if self._realDumb:
+        if self._realOfflineReason is None:
             return False
         else:
-            if self._realOfflineReason is None:
-                return False
-            else:
-                return self._realOfflineReason == OfflineReason.REMOVED
+            return self._realOfflineReason == OfflineReason.REMOVED
 
     def get_offline_reason(self):
         assert self._getMachine() is not None
 
-        if self._realDumb:
+        if self._realOfflineReason is None:
             assert False
         else:
-            if self._realOfflineReason is None:
-                assert False
-            else:
-                return self._realOfflineReason
+            return self._realOfflineReason
 
     def get_peer_machine_connector(self):
         assert self._readyCheck(False)
 
-        if self._realDumb:
-            assert False
-        else:
-            if self._realOfflineReason is None:
-                # FIXME
-                return None
-            else:
-                assert False
+        # FIXME
+        return None
 
     def set_hint(self, key, value):
         assert self._getMachine() is None
@@ -530,7 +506,7 @@ class Component(abc.ABC):
         assert self._parent is None
         self._parent = parent
 
-        self._realId, self._realLocation, self._realDumb, self._realOfflineReason = self._evaluate(self._hint)
+        self._realId, self._realLocation, self._realOfflineReason = self._evaluate(self._hint)
 
         if "id" in self._hint:
             assert self._realId == self._hint["id"]
@@ -604,12 +580,11 @@ class Device(abc.ABC):
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_id(), self.get_location(), self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason()
+        # read:  self.get_id(), self.get_location(), self.is_online(), self.is_disabled(), self.get_offline_reason()
         #        Can do the above operation only when this device is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
         self._realLocation = None
-        self._realDumb = None
         self._realOfflineReason = None
 
     @property
@@ -646,52 +621,32 @@ class Device(abc.ABC):
 
         return self._realLocation
 
-    def is_dumb(self):
-        assert self._getMachine() is not None
-
-        return self._realDumb
-
     def is_online(self):
         assert self._getMachine() is not None
-        if isinstance(self._parent, Component):
-            assert self._parent.is_online()
 
-        if self._realDumb:
-            return True
-        else:
-            return (self._realOfflineReason is None)
+        return (self._realOfflineReason is None)
 
     def is_disabled(self):
         assert self._getMachine() is not None
-        if isinstance(self._parent, Component):
-            assert self._parent.is_online()
 
-        if self._realDumb:
+        if self._realOfflineReason is None:
             return False
         else:
-            if self._realOfflineReason is None:
-                return False
-            else:
-                return self._realOfflineReason in [
-                    OfflineReason.DISABLED_BY_HARDWARE,
-                    OfflineReason.DISABLED_BY_BIOS,
-                    OfflineReason.DISABLED_BY_KERNEL_CONFIG,
-                    OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
-                    OfflineReason.DISABLED_BY_USERSPACE_CONFIG
-                ]
+            return self._realOfflineReason in [
+                OfflineReason.DISABLED_BY_HARDWARE,
+                OfflineReason.DISABLED_BY_BIOS,
+                OfflineReason.DISABLED_BY_KERNEL_CONFIG,
+                OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
+                OfflineReason.DISABLED_BY_USERSPACE_CONFIG
+            ]
 
     def get_offline_reason(self):
         assert self._getMachine() is not None
-        if isinstance(self._parent, Component):
-            assert self._parent.is_online()
 
-        if self._realDumb:
+        if self._realOfflineReason is None:
             assert False
         else:
-            if self._realOfflineReason is None:
-                assert False
-            else:
-                return self._realOfflineReason
+            return self._realOfflineReason
 
     def set_hint(self, key, value):
         assert self._getMachine() is None
@@ -735,7 +690,7 @@ class Device(abc.ABC):
         else:
             assert False
 
-        self._realId, self._realLocation, self._realDumb, self._realOfflineReason = self._evaluate(self._hint)
+        self._realId, self._realLocation, self._realOfflineReason = self._evaluate(self._hint)
 
         if "id" in self._hint:
             assert self._realId == self._hint["id"]
@@ -795,13 +750,12 @@ class Connector:
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_id(), self.get_location(), self.get_peer_connector_matcher(), self.is_dumb(), self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
+        # read:  self.get_id(), self.get_location(), self.get_peer_connector_matcher(), self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
         #        Can do the above operation only when this connector is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
         self._realLocation = None
         self._realPeerConnectorMatcher = None
-        self._realDumb = None
         self._realOfflineReason = None
 
         # read:  self.get_peer_connector()
@@ -844,52 +798,32 @@ class Connector:
 
         return self._realPeerConnectorMatcher
 
-    def is_dumb(self):
-        assert self._getMachine() is not None
-
-        return self._realDumb
-
     def is_online(self):
         assert self._getMachine() is not None
-        if isinstance(self._parent, Component):
-            assert self._parent.is_online()
 
-        if self._realDumb:
-            return True
-        else:
-            return (self._realOfflineReason is None)
+        return (self._realOfflineReason is None)
 
     def is_disabled(self):
         assert self._getMachine() is not None
-        if isinstance(self._parent, Component):
-            assert self._parent.is_online()
 
-        if self._realDumb:
+        if self._realOfflineReason is None:
             return False
         else:
-            if self._realOfflineReason is None:
-                return False
-            else:
-                return self._realOfflineReason in [
-                    OfflineReason.DISABLED_BY_HARDWARE,
-                    OfflineReason.DISABLED_BY_BIOS,
-                    OfflineReason.DISABLED_BY_KERNEL_CONFIG,
-                    OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
-                    OfflineReason.DISABLED_BY_USERSPACE_CONFIG
-                ]
+            return self._realOfflineReason in [
+                OfflineReason.DISABLED_BY_HARDWARE,
+                OfflineReason.DISABLED_BY_BIOS,
+                OfflineReason.DISABLED_BY_KERNEL_CONFIG,
+                OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
+                OfflineReason.DISABLED_BY_USERSPACE_CONFIG
+            ]
 
     def get_offline_reason(self):
         assert self._getMachine() is not None
-        if isinstance(self._parent, Component):
-            assert self._parent.is_online()
 
-        if self._realDumb:
+        if self._realOfflineReason is None:
             assert False
         else:
-            if self._realOfflineReason is None:
-                assert False
-            else:
-                return self._realOfflineReason
+            return self._realOfflineReason
 
     def get_peer_connector(self):
         assert self._readyCheck(False)
@@ -956,7 +890,7 @@ class Connector:
         else:
             assert False
 
-        self._realId, self._realLocation, self._realPeerConnectorMatcher, self._realDumb, self._realOfflineReason = self._evaluate(self._hint)
+        self._realId, self._realLocation, self._realPeerConnectorMatcher, self._realOfflineReason = self._evaluate(self._hint)
 
         if "id" in self._hint:
             assert self._realId == self._hint["id"]

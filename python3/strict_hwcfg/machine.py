@@ -346,9 +346,10 @@ class Component(abc.ABC):
         #        Can do the above operation only when this component is NOT attached to machine
         #        User hints: id:str
         #                    location:str
+        #                    is_persistent:bool
         #                    is_online:bool
         #                    offline_reason:enum
-        #        Inner hints: 
+        #        Inner hints:
         self._hint = dict()
 
         # read:  self.get_seat()
@@ -363,11 +364,12 @@ class Component(abc.ABC):
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_id(), self.get_location(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        # read:  self.get_id(), self.get_location(), self.is_persistent(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
         self._realLocation = None
+        self._realPersistent = None
         self._realOfflineReason = None
 
         # read:  self.get_peer_machine_connector()
@@ -506,13 +508,16 @@ class Component(abc.ABC):
         assert self._parent is None
         self._parent = parent
 
-        self._realId, self._realLocation, self._realOfflineReason = self._evaluate(self._hint)
+        self._realId, self._realLocation, self._realPersistent, self._realOfflineReason = self._evaluate(self._hint)
 
         if "id" in self._hint:
             assert self._realId == self._hint["id"]
 
         if "location" in self._hint:
             assert self._realLocation == self._hint["location"]
+
+        if "is_persistent" in self._hint:
+            assert self._realPersistent == self._hint["is_persistent"]
 
         if "is_online" in self._hint:
             if self._hint["is_online"]:

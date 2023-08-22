@@ -342,17 +342,15 @@ class Component(abc.ABC):
         assert all([isinstance(x, Connector) and x._parent is None for x in self._connectors])
 
         # read:  self.get_hint()
-        # write: self.set_id(), self.set_location(), self.set_dumb(), self.set_default_offline_reason()
+        # write: self.set_hint()
         #        Can do the above operation only when this component is NOT attached to machine
-        self._hint = None
-        self._id = None
-        self._location = None
-        self._bDumb = False
-        self._defaultOfflineReason = OfflineReason.REMOVED
-
-        # read:  self.get_persist_when_offline()
-        # write: self.set_persist_when_offline()
-        self._persistWhenOffline = PersistWhenOffline.DISABLED
+        #        User hints: id:str
+        #                    location:str
+        #                    is_online:bool
+        #                    offline_reason:enum
+        #        Inner hints: parent_is_on_line:bool
+        #                     parent_offline_reason:enum
+        self._hint = dict()
 
         # read:  self.get_seat()
         # write: self.set_seat()
@@ -403,11 +401,8 @@ class Component(abc.ABC):
     def get_connectors(self):
         return self._connectors
 
-    def get_hint(self):
-        assert self._hint
-
-    def get_persist_when_offline(self):
-        return self._persistWhenOffline
+    def get_hint(self, key):
+        return self._hint[key]
 
     def get_serial(self):
         return self._serial
@@ -489,51 +484,10 @@ class Component(abc.ABC):
             else:
                 assert False
 
-    def set_id(self, component_id, pre_ready_call=False):
-        assert pre_ready_call
+    def set_hint(self, key, value):
         assert self._getMachine() is None
 
-        # do set
-        assert self._id is None
-        self._id = component_id
-
-    def set_location(self, location, pre_ready_call=False):
-        assert pre_ready_call
-        assert self._getMachine() is None
-
-        # do set
-        assert self._location is None
-        self._location = location
-
-    def set_dumb(self, value, pre_ready_call=False):
-        assert pre_ready_call
-        assert self._getMachine() is None
-
-        # do set
-        assert value
-        assert not self._bDumb
-        self._bDumb = value
-
-    def set_default_offline_reason(self, offline_reason, pre_ready_call=False):
-        assert pre_ready_call
-        assert self._getMachine() is None
-
-        # do set
-        assert isinstance(offline_reason, OfflineReason)
-        self._defaultOfflineReason = offline_reason
-
-    def set_persist_when_offline(self, value, pre_ready_call=False):
-        assert self._readyCheck(pre_ready_call)
-
-        # do set
-        assert isinstance(value, PersistWhenOffline)
-        if value == self._persistWhenOffline:
-            return
-        self._persistWhenOffline = value
-
-        # save to config file
-        if not pre_ready_call:
-            ComponentsFile.write(self._getMachine())
+        self._hint[key] = value
 
     def set_serial(self, serial, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
@@ -639,11 +593,15 @@ class Device(abc.ABC):
         assert isinstance(self._deviceType, DeviceType)
 
         # read:  self.get_hint()
-        # write: self.set_id(), self.set_location()
-        #        Can do the above operation only when this device is NOT attached to machine
-        self._hint = None
-        self._id = None
-        self._location = None
+        # write: self.set_hint()
+        #        Can do the above operation only when this component is NOT attached to machine
+        #        User hints: id:str
+        #                    location:str
+        #                    is_online:bool
+        #                    offline_reason:enum
+        #        Inner hints: parent_is_on_line:bool
+        #                     parent_offline_reason:enum
+        self._hint = dict()
 
         # read:  self.get_name()
         # write: self.set_name()
@@ -675,8 +633,8 @@ class Device(abc.ABC):
     def get_type(self):
         return self._deviceType
 
-    def get_hint(self):
-        assert self._hint
+    def get_hint(self, key):
+        return self._hint[key]
 
     def get_name(self):
         return self._name
@@ -738,21 +696,10 @@ class Device(abc.ABC):
             else:
                 return self._realOfflineReason
 
-    def set_id(self, device_id, pre_ready_call=False):
-        assert pre_ready_call
+    def set_hint(self, key, value):
         assert self._getMachine() is None
 
-        # do set
-        assert self._id is None
-        self._id = device_id
-
-    def set_location(self, location, pre_ready_call=False):
-        assert pre_ready_call
-        assert self._getMachine() is None
-
-        # do set
-        assert self._location is None
-        self._location = location
+        self._hint[key] = value
 
     def set_name(self, name, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)
@@ -825,12 +772,16 @@ class Connector:
         assert self._connectorType is not None
 
         # read:  self.get_hint()
-        # write: self.set_id(), self.set_location(), self.set_peer_connector_matcher()
-        #        Can do the above operation only when this connector is NOT attached to machine
-        self._hint = None
-        self._id = None
-        self._location = None
-        self._peerConnectorMatcher = None
+        # write: self.set_hint()
+        #        Can do the above operation only when this component is NOT attached to machine
+        #        User hints: id:str
+        #                    location:str
+        #                    peer_connector_matchor:expr
+        #                    is_online:bool
+        #                    offline_reason:enum
+        #        Inner hints: parent_is_on_line:bool
+        #                     parent_offline_reason:enum
+        self._hint = dict()
 
         # read:  self.get_name()
         # write: self.set_name()
@@ -864,8 +815,8 @@ class Connector:
     def is_female_connector(self):
         return self._connectorType.is_female_connector()
 
-    def get_hint(self):
-        assert self._hint
+    def get_hint(self, key):
+        return self._hint[key]
 
     def get_name(self):
         return self._name
@@ -938,13 +889,10 @@ class Connector:
         # FIXME
         assert False
 
-    def set_id(self, device_id, pre_ready_call=False):
-        assert pre_ready_call
+    def set_hint(self, key, value):
         assert self._getMachine() is None
 
-        # do set
-        assert self._id is None
-        self._id = device_id
+        self._hint[key] = value
 
     def set_location(self, location, pre_ready_call=False):
         assert pre_ready_call

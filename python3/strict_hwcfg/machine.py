@@ -420,6 +420,11 @@ class Component(abc.ABC):
 
         return self._realLocation
 
+    def is_persistent(self):
+        assert self._getMachine() is not None
+
+        return self._realPersistent
+
     def is_online(self):
         assert self._getMachine() is not None
 

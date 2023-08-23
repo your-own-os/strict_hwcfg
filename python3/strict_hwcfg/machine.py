@@ -214,7 +214,7 @@ class Machine:
 
         # do add
         self._components.append(component)
-        component._callEvaluate(self)
+        component._callEvaluate(self._sysSnapshot, self)
 
         # post-add check
         assert not MachineUtil.hasDuplicateIds(self)
@@ -344,8 +344,7 @@ class Component(abc.ABC):
         # read:  self.get_hint()
         # write: self.set_hint()
         #        Can do the above operation only when this component is NOT attached to machine
-        #        User hints: id:str
-        #                    location:str
+        #        User hints: location:str
         #                    need_offline_state:bool
         #                    is_online:bool
         #                    offline_reason:enum
@@ -510,20 +509,17 @@ class Component(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
+    def _evaluate(self, sys_snapshot, hint):
         pass
 
-    def _after_devices_connectors_evaluated(self):
+    def _after_devices_connectors_evaluated(self, sys_snapshot):
         pass
 
-    def _callEvaluate(self, parent):
+    def _callEvaluate(self, sys_snapshot, parent):
         assert self._parent is None
         self._parent = parent
 
-        self._realId, self._realLocation, self._realPersistent, self._realOfflineReason = self._evaluate(self._hint)
-
-        if "id" in self._hint:
-            assert self._realId == self._hint["id"]
+        self._realId, self._realLocation, self._realPersistent, self._realOfflineReason = self._evaluate(sys_snapshot, self._hint)
 
         if "location" in self._hint:
             assert self._realLocation == self._hint["location"]
@@ -539,13 +535,13 @@ class Component(abc.ABC):
 
         for d in self._devices:
             ComponentDeviceConnectorPropertiesFile.modify_device(d)
-            d._callEvaluate(self)
+            d._callEvaluate(sys_snapshot, self)
 
         for x in self._connectors:
             ComponentDeviceConnectorPropertiesFile.modify_connector(x)
-            x._callEvaluate(self)
+            x._callEvaluate(sys_snapshot, self)
 
-        self._after_devices_connectors_evaluated()
+        self._after_devices_connectors_evaluated(sys_snapshot)
 
     def _getMachine(self):
         if self._parent is None:
@@ -687,30 +683,26 @@ class Device(abc.ABC):
             pass
 
     @abc.abstractmethod
-    def _evaluate(self, device_id, location, is_dumb):
+    def _evaluate(self, sys_snapshot, hint):
         pass
 
-    def _callEvaluate(self, parent):
+    def _callEvaluate(self, sys_snapshot, parent):
         assert self._parent is None
         self._parent = parent
 
+        hint = self._hint.copy()
+        assert "parent_is_online" not in hint
+        assert "parent_offline_reason" not in hint
         if isinstance(parent, Machine):
-            pass
+            self._hint["parent_is_online"] = True
         elif isinstance(parent, Component):
-            assert "parent_is_online" not in self._hint
-            assert "parent_offline_reason" not in self._hint
+            self._hint["parent_is_online"] = self._parent.is_online()
             if self._parent.is_online():
-                self._hint["parent_is_online"] = True
-            else:
-                self._hint["parent_is_online"] = False
                 self._hint["parent_offline_reason"] = self._parent.get_offline_reason()
         else:
             assert False
 
-        self._realId, self._realLocation, self._realOfflineReason = self._evaluate(self._hint)
-
-        if "id" in self._hint:
-            assert self._realId == self._hint["id"]
+        self._realId, self._realLocation, self._realOfflineReason = self._evaluate(sys_snapshot, self._hint)
 
         if "location" in self._hint:
             assert self._realLocation == self._hint["location"]
@@ -887,30 +879,26 @@ class Connector:
             pass
 
     @abc.abstractmethod
-    def _evaluate(self, device_id, peer_connector_matcher):
+    def _evaluate(self, sys_snapshot, hint):
         pass
 
-    def _callEvaluate(self, parent):
+    def _callEvaluate(self, sys_snapshot, parent):
         assert self._parent is None
         self._parent = parent
 
+        hint = self._hint.copy()
+        assert "parent_is_online" not in hint
+        assert "parent_offline_reason" not in hint
         if isinstance(parent, Machine):
-            pass
+            self._hint["parent_is_online"] = True
         elif isinstance(parent, Component):
-            assert "parent_is_online" not in self._hint
-            assert "parent_offline_reason" not in self._hint
+            self._hint["parent_is_online"] = self._parent.is_online()
             if self._parent.is_online():
-                self._hint["parent_is_online"] = True
-            else:
-                self._hint["parent_is_online"] = False
                 self._hint["parent_offline_reason"] = self._parent.get_offline_reason()
         else:
             assert False
 
-        self._realId, self._realLocation, self._realPeerConnectorMatcher, self._realOfflineReason = self._evaluate(self._hint)
-
-        if "id" in self._hint:
-            assert self._realId == self._hint["id"]
+        self._realId, self._realLocation, self._realPeerConnectorMatcher, self._realOfflineReason = self._evaluate(sys_snapshot, self._hint)
 
         if "location" in self._hint:
             assert self._realLocation == self._hint["location"]

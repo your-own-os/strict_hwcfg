@@ -25,6 +25,16 @@ default.clock.min-quantum = 1024 #32
 default.clock.max-quantum = 4096 #2048
 
 
+wine control joy.cpl
+sdl2-jstest-gitAUR
+run sdl2-jstest --test 0
+fftest from linuxconsole
+evdev-joystick tool from the linuxconsole package
+fftest /dev/input/by-id/usb-*event-joystick
+https://gamepad-tester.com
+https://github.com/Ryochan7/sc-controller
+
+
 strict_hwcfg：
 *1. 顾名思义，仅操作配置；如果配置保存在硬件里，可以操作硬件；写配置只写文件，读配置可以结合udev api，也只能结合udev api，因为需要udev hwdb中的信息
 *2. 所有外设由管理员管理，管理员负责为外设命名，外设属于seat不属于用户，由管理员配置一个外设固定属于某个seat或多个seat或所有seat。谁登录了seat，谁对该seat的外设有权限。即把电脑变成一台高级网吧电脑。

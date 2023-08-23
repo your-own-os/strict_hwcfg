@@ -230,4 +230,4 @@ class DictForExpression:
 class ExpressionError(Exception):
 
     def __init__(self, e):
-        self.exception = e
+        self.original_exception = e

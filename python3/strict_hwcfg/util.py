@@ -189,7 +189,6 @@ class Expression:
                 nonExistVarNames.append(varName)
             else:
                 exec("%s = value" % (varName))
-
         try:
             return eval(self._expr)
         except NameError as e:
@@ -197,6 +196,8 @@ class Expression:
             if m is not None and m.group(1) in nonExistVarNames:
                 return False
             raise
+        except ExpressionError:
+            return False
 
 
 class DictForExpression:
@@ -226,7 +227,7 @@ class DictForExpression:
         return str(self._obj)
 
 
-class ExpressionError:
+class ExpressionError(Exception):
 
     def __init__(self, e):
         self.exception = e

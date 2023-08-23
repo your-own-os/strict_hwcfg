@@ -346,7 +346,7 @@ class Component(abc.ABC):
         #        Can do the above operation only when this component is NOT attached to machine
         #        User hints: id:str
         #                    location:str
-        #                    need_persistent:bool
+        #                    need_offline_state:bool
         #                    is_online:bool
         #                    offline_reason:enum
         #        Inner hints:
@@ -364,7 +364,7 @@ class Component(abc.ABC):
         # write: self.set_name()
         self._name = None
 
-        # read:  self.get_id(), self.get_location(), self.need_persistent(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        # read:  self.get_id(), self.get_location(), self.need_offline_state(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine
         # write: self._real* are set by self._evaluate() when attached to machine
         self._realId = None
@@ -372,10 +372,11 @@ class Component(abc.ABC):
         self._realPersistent = None
         self._realOfflineReason = None
 
-        # read:  self.get_peer_machine_connector()
-        #        Can do the above operation only when machine is ready
-        # write: calculated when machine goes ready
-        pass
+        # read:  self.has_property(), self.get_property()
+        # write: self.set_property(), self.unset_property()
+        #        Common Properties: serial:str
+        #                           name:str
+        self._properties = dict()
 
     @property
     def parent(self):
@@ -420,7 +421,7 @@ class Component(abc.ABC):
 
         return self._realLocation
 
-    def need_persistent(self):
+    def need_offline_state(self):
         assert self._getMachine() is not None
 
         return self._realPersistent
@@ -460,11 +461,11 @@ class Component(abc.ABC):
         else:
             return self._realOfflineReason
 
-    def get_peer_machine_connector(self):
-        assert self._readyCheck(False)
+    def has_property(self, key):
+        pass
 
-        # FIXME
-        return None
+    def get_property(self, key):
+        pass
 
     def set_hint(self, key, value):
         assert self._getMachine() is None
@@ -502,6 +503,12 @@ class Component(abc.ABC):
             # FIXME: record to file
             pass
 
+    def set_property(self, key, value):
+        pass
+
+    def unset_property(self, key, value):
+        pass
+
     @abc.abstractmethod
     def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         pass
@@ -521,8 +528,8 @@ class Component(abc.ABC):
         if "location" in self._hint:
             assert self._realLocation == self._hint["location"]
 
-        if "need_persistent" in self._hint:
-            assert self._realPersistent == self._hint["need_persistent"]
+        if "need_offline_state" in self._hint:
+            assert self._realPersistent == self._hint["need_offline_state"]
 
         if "is_online" in self._hint:
             if self._hint["is_online"]:

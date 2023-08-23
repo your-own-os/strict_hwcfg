@@ -504,33 +504,18 @@ class ComponentsFile:
     def generate(cls, machine):
         buf = ""
 
-        buf += "[component]\n"
         for c in machine._components:
             item = dict()
             if c.get_vendor() is not None:
                 item["vendor"] = c.get_vendor()
                 item["model"] = c.get_model()
-            else:
-                item["component_type"] = c.get_type()
+            item["component_type"] = c.get_type()
             if c.get_id() is not None:
                 item["id"] = c.get_id()
             buf += json.dumps(item, indent=4)
             buf += "\n"
         buf += "\n"
 
-        buf += "[device]\n"
-        for c in machine._devices:
-            item = dict()
-            if c.get_vendor() is not None:
-                item["vendor"] = c.get_vendor()
-                item["model"] = c.get_model()
-            else:
-                item["device_type"] = c.get_type()
-            if c.get_id() is not None:
-                item["id"] = c.get_id()
-            buf += json.dumps(item, indent=4)
-            buf += "\n"
-        buf += "\n"
 
         return (cls._FULLFN, buf)
 

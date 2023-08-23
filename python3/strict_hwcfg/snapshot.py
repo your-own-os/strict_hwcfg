@@ -23,31 +23,13 @@
 
 import re
 import dbus
+import copy
 import pyudev
 import pathlib
-from .util import Expression
+from .util import FakeObject, Expression, DictForExpression
 
 
 class SysSnapshot:
-
-    class CpuCore:
-        def __init__(self, index):
-            self.index = index
-            self.properties = dict()
-            self.used = False
-
-    class UdevDevice:
-        def __init__(self, udevDev):
-            self.udevDev = udevDev
-            self.used = False
-
-    class BluetoothDevice:
-        def __init__(self, mac_address, connected, properties, profiles):
-            self.mac_address = mac_address
-            self.is_connected = connected
-            self.properties = properties
-            self.profiles = profiles
-            self.used = False
 
     def __init__(self):
         # data
@@ -247,6 +229,31 @@ class SysSnapshot:
         return False
 
 
+class SysSnapshotCpuCore:
+
+    def __init__(self, index):
+        self.index = index
+        self.properties = dict()
+        self.used = False
+
+
+class SysSnapshotUdevDevice:
+
+    def __init__(self, udevDev):
+        self.udevDev = udevDev
+        self.used = False
+
+
+class SysSnapshotBluetoothDevice:
+
+    def __init__(self, mac_address, connected, properties, profiles):
+        self.mac_address = mac_address
+        self.is_connected = connected
+        self.properties = properties
+        self.profiles = profiles
+        self.used = False
+
+
 class SysSnapshotProber:
 
     def __init__(self):
@@ -269,22 +276,30 @@ class SysSnapshotProber:
 
     def _getVariables(self):
         if self._stage == 0:
+            obj = self._sysSnapshot.get_all_cpu_cores()[self._cpuCoreIndex]
+            v = FakeObject()
+            v.index = obj.index
+            v.properties = DictForExpression(obj.properties)
             return [
-                ("cpuCore", self._sysSnapshot.get_all_cpu_cores()[self._cpuCoreIndex]),
+                ("cpuCore", v),
                 ("udevDev", None),
                 ("bluetoothDev", None),
             ]
         elif self._stage == 1:
+            obj = self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex]
             return [
                 ("cpuCore", None),
-                ("udevDev", self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex].udevDev),
+                ("udevDev", DictForExpression(obj.udevDev)),
                 ("bluetoothDev", None),
             ]
         elif self._stage == 2:
+            obj = self._sysSnapshot.get_all_bluetooth_devices()[self._bluetoothDevIndex]
+            v = FakeObject()
+            v.mac_address = self.mac_address
             return [
                 ("cpuCore", None),
                 ("udevDev", None),
-                ("bluetoothDev", self._sysSnapshot.get_all_bluetooth_devices()[self._bluetoothDevIndex]),
+                ("bluetoothDev", v),
             ]
         else:
             assert False

@@ -158,6 +158,10 @@ class MachineId:
             os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
 
+class FakeObject:
+    pass
+
+
 @functools.total_ordering
 class OrderedEnum(enum.Enum):
 
@@ -193,3 +197,36 @@ class Expression:
             if m is not None and m.group(1) in nonExistVarNames:
                 return False
             raise
+
+
+class DictForExpression:
+
+    def __init__(self, obj):
+        self._obj = obj
+
+    def __getattr__(self, name):
+        return getattr(self._obj, name)
+
+    def __getitem__(self, key):
+        try:
+            return self._obj[key]
+        except KeyError as e:
+            raise ExpressionError(e)
+
+    def __setitem__(self, key, value):
+        self._obj[key] = value
+
+    def __delitem__(self, key):
+        del self._obj[key]
+
+    def __len__(self):
+        return len(self._obj)
+
+    def __repr__(self):
+        return str(self._obj)
+
+
+class ExpressionError:
+
+    def __init__(self, e):
+        self.exception = e

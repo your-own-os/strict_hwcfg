@@ -372,12 +372,6 @@ class Component(abc.ABC):
         self._realPersistent = None
         self._realOfflineReason = None
 
-        # read:  self.has_property(), self.get_property()
-        # write: self.set_property(), self.unset_property()
-        #        Common Properties: serial:str
-        #                           name:str
-        self._properties = dict()
-
     @property
     def parent(self):
         assert self._parent is not None
@@ -461,12 +455,6 @@ class Component(abc.ABC):
         else:
             return self._realOfflineReason
 
-    def has_property(self, key):
-        pass
-
-    def get_property(self, key):
-        pass
-
     def set_hint(self, key, value):
         assert self._getMachine() is None
 
@@ -502,12 +490,6 @@ class Component(abc.ABC):
         if not pre_ready_call:
             # FIXME: record to file
             pass
-
-    def set_property(self, key, value):
-        pass
-
-    def unset_property(self, key, value):
-        pass
 
     @abc.abstractmethod
     def _evaluate(self, component_id, location, is_dumb, default_offline_reason):

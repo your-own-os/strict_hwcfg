@@ -194,6 +194,14 @@ class ConnectorType(OrderedEnum):
         assert False
 
 
+class EvaluateState(enum.Enum):
+    INIT = "init"
+    EVALUATED = "evaluated"
+    CHILDREN_EVALUATED = "children_evaluated"
+    CONNECTION_CALCULATED = "connection_calculated"
+    ALL_DONE = "all_done"
+
+
 class PersistWhenOffline(enum.Enum):
     DISABLED = "disabled"
     PERSIST_WITH_ID = "persist_with_id"

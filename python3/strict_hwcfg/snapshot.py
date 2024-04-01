@@ -40,7 +40,6 @@ class SysSnapshot:
         self._kernelCmdlineParsed = None
         if True:
             self._kernelCmdline = pathlib.Path("/proc/cmdline").read_text()
-        if True:
             self._kernelCmdlineParsed = self._kernelCmdline.split(" ")      # FIXME
 
         # data
@@ -52,7 +51,7 @@ class SysSnapshot:
                     if m.group(1) == "processor":
                         i = int(m.group(2))
                         assert i == len(self._cpuCores)
-                        self._cpuCores.append(self.CpuCore(i))
+                        self._cpuCores.append(SysSnapshotCpuCore(i))
                         continue
                     else:
                         self._cpuCores[-1].properties[m.group(1)] = m.group(2)
@@ -64,7 +63,7 @@ class SysSnapshot:
         # data
         self._udevDevices = []
         for udevDev in pyudev.Context().list_devices():
-            self._udevDevices.append(self.UdevDevice(udevDev))
+            self._udevDevices.append(SysSnapshotUdevDevice(udevDev))
 
         # data
         self._bluetoothDevices = []
@@ -79,7 +78,7 @@ class SysSnapshot:
                 if properties['Connected']:
                     device = dbus.Interface(bus.get_object('org.bluez', dev_path), 'org.bluez.Device1')
                     profiles = device.ListAssignedNumbers()
-                obj = self.BluetoothDevice(properties['Address'], properties['Connected'], properties, profiles)
+                obj = SysSnapshotBluetoothDevice(properties['Address'], properties['Connected'], properties, profiles)
                 self._bluetoothDevices.append(obj)
 
     def get_kernel_config(self):
@@ -183,6 +182,12 @@ class SysSnapshot:
         return ret
 
     def get_all_bluetooth_devices(self):
+        # FIXME: filter by used?
+        return self._bluetoothDevices
+
+    def use_all_bluetooth_devices(self):
+        for dev in self._bluetoothDevices:
+            dev.used = True
         return self._bluetoothDevices
 
     def get_bluetooth_devices(self, filter_functions):

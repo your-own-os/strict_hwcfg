@@ -17,8 +17,6 @@ We don't support multi-seat yet, API would comlicate.
 
 /etc/libinput/local-overrides.quirks
 
-https://github.com/dlundqvist/xone
-
 
 Changing those lines eradicate all the cracking/popping everywhere (removing the comments and substituting the numbers):
 /usr/share/pipewire/pipewire.conf

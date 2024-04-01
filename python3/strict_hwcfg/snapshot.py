@@ -32,17 +32,61 @@ from .util import FakeObject, Expression, DictForExpression
 class SysSnapshot:
 
     def __init__(self):
-        # data
-        self._kernelConfig = None                                       # FIXME
+        self._kernelObj = SysSnapshotKernel()
+        self._cpuObj = SysSnapshotCpu()
+        self._udevObj = SysSnapshotUdev()
+        self._bluetoothObj = SysSnapshotBluetooth()
 
-        # data
+    @property
+    def kernel(self):
+        return self._kernelObj
+
+    @property
+    def cpu(self):
+        return self._cpuObj
+
+    @property
+    def udev(self):
+        return self._udevObj
+
+    @property
+    def bluetooth(self):
+        return self._bluetoothObj
+
+
+class SysSnapshotKernel:
+
+    def __init__(self):
+        self._kernelConfig = None
+        if True:
+            pass                                                            # FIXME
+
         self._kernelCmdline = None
         self._kernelCmdlineParsed = None
         if True:
             self._kernelCmdline = pathlib.Path("/proc/cmdline").read_text()
             self._kernelCmdlineParsed = self._kernelCmdline.split(" ")      # FIXME
 
-        # data
+    def get_config(self):
+        return self._kernelConfig
+
+    def get_cmdline(self, parsed=False):
+        if not parsed:
+            return self._kernelCmdline
+        else:
+            return self._kernelCmdlineParsed
+
+
+class SysSnapshotCpu:
+
+    class Core:
+
+        def __init__(self, index):
+            self.index = index
+            self.properties = dict()
+            self.used = False
+
+    def __init__(self):
         self._cpuCores = []
         try:
             for line in pathlib.Path("/proc/cpuinfo").read_text().split("\n"):
@@ -51,7 +95,7 @@ class SysSnapshot:
                     if m.group(1) == "processor":
                         i = int(m.group(2))
                         assert i == len(self._cpuCores)
-                        self._cpuCores.append(SysSnapshotCpuCore(i))
+                        self._cpuCores.append(self.Core(i))
                         continue
                     else:
                         self._cpuCores[-1].properties[m.group(1)] = m.group(2)
@@ -60,16 +104,142 @@ class SysSnapshot:
         except ValueError:
             raise SystemError("invalid content in /proc/cpuinfo")
 
-        # data
-        self._udevDevices = []
-        for udevDev in pyudev.Context().list_devices():
-            self._udevDevices.append(SysSnapshotUdevDevice(udevDev))
+    def get_all_cores(self):
+        return self._cpuCores
 
-        # data
-        self._bluetoothDevices = []
-        if True:
-            bus = dbus.SystemBus()
-            manager = dbus.Interface(bus.get_object('org.bluez', '/'), 'org.freedesktop.DBus.ObjectManager')
+    def get_cores(self, filter_functions):
+        ret = []
+        for core in self._cpuCores:
+            if not core.used and not _filteredOut(core, filter_functions):
+                ret.append(core)
+        return ret
+
+    def use_cores(self, filter_functions):
+        ret = self.get_cores(filter_functions)
+        for core in ret:
+            core.used = True
+        return ret
+
+    def get_core_by_index(self, index):
+        ret = self._cpuCores[index]
+        assert not ret.used
+        return ret
+
+    def use_core_by_index(self, index):
+        ret = self.get_core_by_index(index)
+        ret.used = True
+        return ret
+
+
+class SysSnapshotUdev:
+
+    class Device:
+
+        def __init__(self, dev):
+            self.dev = dev
+            self.used = False
+
+    def __init__(self):
+        self._devs = [self.Device(x) for x in pyudev.Context().list_devices()]
+
+    def get_all_devices(self):
+        return self._devs
+
+    def get_devices(self, filter_functions):
+        ret = []
+        for d in self._devs:
+            if not d.used and not _filteredOut(d, filter_functions):
+                ret.append(d)
+        return ret
+
+    def use_devices(self, filter_functions):
+        ret = self.get_devices(filter_functions)
+        for d in ret:
+            d.used = True
+        return ret
+
+    def get_first_device(self, filter_functions):
+        for d in self._devs:
+            if not d.used and not _filteredOut(d, filter_functions):
+                return d
+        return None
+
+    def use_first_device(self, filter_functions):
+        d = self.get_first_device(filter_functions)
+        if d is None:
+            return None
+        d.used = True
+        return d
+
+    def get_device_by_devpath(self, devpath):
+        for d in self._devs:
+            if not d.used and d.dev["DEVPATH"] == devpath:
+                return d
+        return None
+
+    def use_device_by_devpath(self, devpath):
+        ret = self.get_device_by_devpath(devpath)
+        if ret is None:
+            return None
+        ret.used = True
+        return ret
+
+    def get_device_tree_by_dev(self, dev, include_root=True):
+        ret = []
+        if include_root:
+            ret.append(dev)
+            assert not dev.used
+        for d in self._devs:
+            if not d.dev["DEVPATH"].startswith(d.dev["DEVPATH"] + "/"):
+                continue
+            assert not d.used
+            ret.append(d)
+        return ret
+
+    def use_device_tree_by_dev(self, dev, include_root=True):
+        ret = self.get_device_tree_by_dev(dev, include_root)
+        for d in ret:
+            d.used = True
+        return ret
+
+    def get_device_tree_by_devpath(self, devpath):
+        ret = []
+        if include_root:
+            for d in self._devs:
+                if d.dev["DEVPATH"] == devpath:
+                    assert not d.used
+                    ret.append(d)
+            assert len(ret) == 1
+        for d in self._devs:
+            if d.dev["DEVPATH"].startswith(devpath + "/"):
+                assert not d.used
+                ret.append(d)
+        return ret
+
+    def use_device_tree_by_devpath(self, devpath):
+        ret = self.get_device_tree_by_devpath(devpath)
+        for d in ret:
+            d.used = True
+        return ret
+
+
+class SysSnapshotBluetooth:
+
+    class Device:
+
+        def __init__(self, mac_address, connected, properties, profiles):
+            self.mac_address = mac_address
+            self.is_connected = connected
+            self.properties = properties
+            self.profiles = profiles
+            self.used = False
+
+    def __init__(self):
+        self._devs = []
+
+        obj = dbus.SystemBus().get_object('org.bluez', '/')
+        if obj is not None:
+            manager = dbus.Interface(obj, 'org.freedesktop.DBus.ObjectManager')
             for dev_path, dev_props in manager.GetManagedObjects().items():
                 if 'org.bluez.Device1' not in dev_props.keys():
                     continue
@@ -78,185 +248,64 @@ class SysSnapshot:
                 if properties['Connected']:
                     device = dbus.Interface(bus.get_object('org.bluez', dev_path), 'org.bluez.Device1')
                     profiles = device.ListAssignedNumbers()
-                obj = SysSnapshotBluetoothDevice(properties['Address'], properties['Connected'], properties, profiles)
-                self._bluetoothDevices.append(obj)
+                dev = self.Device(properties['Address'], properties['Connected'], properties, profiles)
+                self._bluetoothDevices.append(dev)
 
-    def get_kernel_config(self):
-        return self._kernelConfig
-
-    def get_kernel_cmdline(self, bParsed=False):
-        if not bParsed:
-            return self._kernelCmdline
-        else:
-            return self._kernelCmdlineParsed
-
-    def get_all_cpu_cores(self):
-        return self._cpuCores
-
-    def get_cpu_core(self, index):
-        return self._cpuCores[index]
-
-    def use_cpu_core(self, index):
-        assert not self._cpuCores[index].used
-        self._cpuCores[index].used = True
-        return self._cpuCores[index]
-
-    def get_all_udev_devices(self):
-        return self._udevDevices
-
-    def get_udev_devices(self, filter_functions):
-        ret = []
-        for dev in self._udevDevices:
-            if not dev.used and not self._filteredOut(dev, filter_functions):
-                ret.append(dev)
-        return ret
-
-    def use_udev_devices(self, filter_functions):
-        ret = self.get_udev_devices(filter_functions)
-        for dev in ret:
-            dev.used = True
-        return ret
-
-    def get_first_udev_device(self, filter_functions):
-        for dev in self._udevDevices:
-            if not dev.used and not self._filteredOut(dev, filter_functions):
-                return dev
-        return None
-
-    def use_first_udev_device(self, filter_functions):
-        dev = self.get_first_udev_device(filter_functions)
-        if dev is not None:
-            dev.used = True
-        return dev
-
-    def get_sub_udev_devices(self, dev):
-        ret = []
-        for d in self._udevDevices:
-            if not d.udevDev["DEVPATH"].startswith(dev.udevDev["DEVPATH"] + "/"):
-                continue
-            assert not d.used
-            ret.append(d)
-        return ret
-
-    def use_sub_udev_devices(self, d):
-        ret = self.get_sub_udev_devices(d)
-        for d in ret:
-            d.used = True
-        return ret
-
-    def get_udev_device_tree(self, dev):
-        assert not dev.used
-        return [dev] + self.get_sub_udev_devices(dev)
-
-    def use_udev_device_tree(self, dev):
-        ret = self.get_udev_device_tree(dev)
-        for d in ret:
-            d.used = True
-        return ret
-
-    def get_udev_device_tree_by_devpath(self, devpath):
-        ret = []
-        for d in self._udevDevices:
-            if not (d.udevDev["DEVPATH"] == devpath or d.udevDev["DEVPATH"].startswith(devpath + "/")):
-                continue
-            assert not d.used
-            ret.append(d)
-        assert len(ret) > 0
-        return ret
-
-    def use_udev_device_tree_by_devpath(self, devpath):
-        ret = self.get_udev_device_tree_by_devpath(devpath)
-        for d in ret:
-            d.used = True
-        return ret
-
-    def get_udev_device_by_devpath(self, devpath):
-        for dev in self._udevDevices:
-            if not dev.used and dev.udevDev["DEVPATH"] == devpath:
-                return dev
-        assert False
-
-    def use_udev_device_by_devpath(self, devpath):
-        ret = self.get_udev_device_by_devpath(devpath)
-        ret.used = True
-        return ret
-
-    def get_all_bluetooth_devices(self):
+    def get_all_devices(self):
         # FIXME: filter by used?
-        return self._bluetoothDevices
+        return self._devs
 
-    def use_all_bluetooth_devices(self):
-        for dev in self._bluetoothDevices:
+    def use_all_devices(self):
+        for dev in self._devs:
             dev.used = True
-        return self._bluetoothDevices
+        return self._devs
 
-    def get_bluetooth_devices(self, filter_functions):
+    def get_devices(self, filter_functions):
         ret = []
-        for dev in self._bluetoothDevices:
-            if not dev.used and not self._filteredOut(dev, filter_functions):
+        for dev in self._devs:
+            if not dev.used and not _filteredOut(dev, filter_functions):
                 ret.append(dev)
         return ret
 
-    def use_bluetooth_devices(self, filter_functions):
-        ret = self.get_bluetooth_devices(filter_functions)
+    def use_devices(self, filter_functions):
+        ret = self.get_devices(filter_functions)
         for dev in ret:
             dev.used = True
         return ret
 
-    def get_first_bluetooth_device(self, filter_functions):
-        for dev in self._bluetoothDevices:
-            if not dev.used and not self._filteredOut(dev, filter_functions):
+    def get_first_device(self, filter_functions):
+        for dev in self._devs:
+            if not dev.used and not _filteredOut(dev, filter_functions):
                 return dev
         return None
 
-    def use_first_bluetooth_device(self, filter_functions):
-        dev = self.get_first_bluetooth_device(filter_functions)
+    def use_first_device(self, filter_functions):
+        dev = self.get_first_device(filter_functions)
         if dev is not None:
             dev.used = True
         return dev
 
-    def get_bluetooth_device_by_mac_address(self, mac_address):
-        for dev in self._bluetoothDevices:
+    def get_device_by_mac_address(self, mac_address):
+        for dev in self._devs:
             if not dev.used and dev.mac_address == mac_address:
                 return dev
         assert False
 
-    def use_bluetooth_device_by_mac_address(self, mac_address):
-        ret = self.get_bluetooth_device_by_mac_address(mac_address)
+    def use_device_by_mac_address(self, mac_address):
+        ret = self.get_device_by_mac_address(mac_address)
         ret.used = True
         return ret
 
-    def _filteredOut(self, dev, filter_functions):
-        assert len(filter_functions) > 0
-        for func in filter_functions:
-            if not func(dev):
-                return True
-        return False
+
+def _filteredOut(self, dev, filter_functions):
+    assert len(filter_functions) > 0
+    for func in filter_functions:
+        if not func(dev):
+            return True
+    return False
 
 
-class SysSnapshotCpuCore:
 
-    def __init__(self, index):
-        self.index = index
-        self.properties = dict()
-        self.used = False
-
-
-class SysSnapshotUdevDevice:
-
-    def __init__(self, udevDev):
-        self.udevDev = udevDev
-        self.used = False
-
-
-class SysSnapshotBluetoothDevice:
-
-    def __init__(self, mac_address, connected, properties, profiles):
-        self.mac_address = mac_address
-        self.is_connected = connected
-        self.properties = properties
-        self.profiles = profiles
-        self.used = False
 
 
 class SysSnapshotProber:

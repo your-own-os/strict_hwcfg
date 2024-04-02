@@ -35,6 +35,8 @@ class SysSnapshot:
         self._cpuObj = SysSnapshotCpu()
         self._udevObj = SysSnapshotUdev()
         self._bluetoothObj = SysSnapshotBluetooth()
+        self._savedCompObj = SysSnapshotSavedComponents()
+        self._dumbCompObj = SysSnapshotDumbComponents()
 
     @property
     def kernel(self):
@@ -51,6 +53,14 @@ class SysSnapshot:
     @property
     def bluetooth(self):
         return self._bluetoothObj
+
+    @property
+    def saved(self):
+        return self._savedCompObj
+
+    @property
+    def dumb(self):
+        return self._dumbCompObj
 
 
 class SysSnapshotKernel:
@@ -252,7 +262,6 @@ class SysSnapshotBluetooth:
                 self._bluetoothDevices.append(dev)
 
     def get_all_devices(self):
-        # FIXME: filter by used?
         return self._devs
 
     def use_all_devices(self):
@@ -295,6 +304,35 @@ class SysSnapshotBluetooth:
         ret = self.query_device_by_mac_address(mac_address)
         ret.used = True
         return ret
+
+
+class SysSnapshotSavedComponents:
+
+    class Component:
+
+        def __init__(self):
+            self.used = False
+
+    def __init__(self):
+        pass
+
+    def get_all_components(self):
+        return self._components
+
+
+class SysSnapshotDumbComponents:
+
+    class Component:
+
+        def __init__(self):
+            self.used = False
+
+    def __init__(self):
+        pass
+
+    def get_all_components(self):
+        return self._components
+
 
 
 def _filteredOut(item, filter_functions):

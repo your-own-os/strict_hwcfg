@@ -237,7 +237,8 @@ class SysSnapshotBluetooth:
     def __init__(self):
         self._devs = []
 
-        obj = dbus.SystemBus().get_object('org.bluez', '/')
+        bus = dbus.SystemBus()
+        obj = bus.get_object('org.bluez', '/')
         if obj is not None:
             manager = dbus.Interface(obj, 'org.freedesktop.DBus.ObjectManager')
             for dev_path, dev_props in manager.GetManagedObjects().items():

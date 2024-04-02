@@ -107,7 +107,7 @@ class SysSnapshotCpu:
     def get_all_cores(self):
         return self._cpuCores
 
-    def get_cores(self, filter_functions):
+    def query_cores(self, filter_functions):
         ret = []
         for core in self._cpuCores:
             if not core.used and not _filteredOut(core, filter_functions):
@@ -115,18 +115,18 @@ class SysSnapshotCpu:
         return ret
 
     def use_cores(self, filter_functions):
-        ret = self.get_cores(filter_functions)
+        ret = self.query_cores(filter_functions)
         for core in ret:
             core.used = True
         return ret
 
-    def get_core_by_index(self, index):
+    def query_core_by_index(self, index):
         ret = self._cpuCores[index]
         assert not ret.used
         return ret
 
     def use_core_by_index(self, index):
-        ret = self.get_core_by_index(index)
+        ret = self.query_core_by_index(index)
         ret.used = True
         return ret
 
@@ -145,7 +145,7 @@ class SysSnapshotUdev:
     def get_all_devices(self):
         return self._devs
 
-    def get_devices(self, filter_functions):
+    def query_devices(self, filter_functions):
         ret = []
         for d in self._devs:
             if not d.used and not _filteredOut(d, filter_functions):
@@ -153,38 +153,38 @@ class SysSnapshotUdev:
         return ret
 
     def use_devices(self, filter_functions):
-        ret = self.get_devices(filter_functions)
+        ret = self.query_devices(filter_functions)
         for d in ret:
             d.used = True
         return ret
 
-    def get_first_device(self, filter_functions):
+    def query_first_device(self, filter_functions):
         for d in self._devs:
             if not d.used and not _filteredOut(d, filter_functions):
                 return d
         return None
 
     def use_first_device(self, filter_functions):
-        d = self.get_first_device(filter_functions)
+        d = self.query_first_device(filter_functions)
         if d is None:
             return None
         d.used = True
         return d
 
-    def get_device_by_devpath(self, devpath):
+    def query_device_by_devpath(self, devpath):
         for d in self._devs:
             if not d.used and d.dev["DEVPATH"] == devpath:
                 return d
         return None
 
     def use_device_by_devpath(self, devpath):
-        ret = self.get_device_by_devpath(devpath)
+        ret = self.query_device_by_devpath(devpath)
         if ret is None:
             return None
         ret.used = True
         return ret
 
-    def get_device_tree_by_dev(self, dev, include_root=True):
+    def query_device_tree_by_dev(self, dev, include_root=True):
         ret = []
         if include_root:
             ret.append(dev)
@@ -197,12 +197,12 @@ class SysSnapshotUdev:
         return ret
 
     def use_device_tree_by_dev(self, dev, include_root=True):
-        ret = self.get_device_tree_by_dev(dev, include_root)
+        ret = self.query_device_tree_by_dev(dev, include_root)
         for d in ret:
             d.used = True
         return ret
 
-    def get_device_tree_by_devpath(self, devpath):
+    def query_device_tree_by_devpath(self, devpath, include_root=True):
         ret = []
         if include_root:
             for d in self._devs:
@@ -216,8 +216,8 @@ class SysSnapshotUdev:
                 ret.append(d)
         return ret
 
-    def use_device_tree_by_devpath(self, devpath):
-        ret = self.get_device_tree_by_devpath(devpath)
+    def use_device_tree_by_devpath(self, devpath, include_root=True):
+        ret = self.query_device_tree_by_devpath(devpath, include_root)
         for d in ret:
             d.used = True
         return ret
@@ -260,7 +260,7 @@ class SysSnapshotBluetooth:
             dev.used = True
         return self._devs
 
-    def get_devices(self, filter_functions):
+    def query_devices(self, filter_functions):
         ret = []
         for dev in self._devs:
             if not dev.used and not _filteredOut(dev, filter_functions):
@@ -268,31 +268,31 @@ class SysSnapshotBluetooth:
         return ret
 
     def use_devices(self, filter_functions):
-        ret = self.get_devices(filter_functions)
+        ret = self.query_devices(filter_functions)
         for dev in ret:
             dev.used = True
         return ret
 
-    def get_first_device(self, filter_functions):
+    def query_first_device(self, filter_functions):
         for dev in self._devs:
             if not dev.used and not _filteredOut(dev, filter_functions):
                 return dev
         return None
 
     def use_first_device(self, filter_functions):
-        dev = self.get_first_device(filter_functions)
+        dev = self.query_first_device(filter_functions)
         if dev is not None:
             dev.used = True
         return dev
 
-    def get_device_by_mac_address(self, mac_address):
+    def query_device_by_mac_address(self, mac_address):
         for dev in self._devs:
             if not dev.used and dev.mac_address == mac_address:
                 return dev
         assert False
 
     def use_device_by_mac_address(self, mac_address):
-        ret = self.get_device_by_mac_address(mac_address)
+        ret = self.query_device_by_mac_address(mac_address)
         ret.used = True
         return ret
 

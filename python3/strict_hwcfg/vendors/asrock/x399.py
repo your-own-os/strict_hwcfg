@@ -93,7 +93,7 @@ class PowerSwitch(Device):
 
         sysSnapshot = self._getMachine()._sysSnapshot
 
-        dev = sysSnapshot.get_first_udev_device([
+        dev = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["SUBSYSTEM"] == 'input',
                     lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
                     lambda x: "input" in os.path.basename(x.dev["DEVPATH"]),
@@ -101,7 +101,7 @@ class PowerSwitch(Device):
         if dev is not None:
             self.__udevInputDev = dev.dev
 
-        dev = sysSnapshot.get_first_udev_device([
+        dev = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["SUBSYSTEM"] == 'input',
                     lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
                     lambda x: "event" in os.path.basename(x.dev["DEVPATH"]),
@@ -109,7 +109,7 @@ class PowerSwitch(Device):
         if dev is not None:
             self.__udevEventDev = dev.dev
 
-        dev = sysSnapshot.get_first_udev_device([
+        dev = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["SUBSYSTEM"] == 'wakeup',
                     lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
                 ])

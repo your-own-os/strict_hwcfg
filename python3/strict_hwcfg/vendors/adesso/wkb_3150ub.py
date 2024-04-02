@@ -40,7 +40,7 @@ class TheComponent(Component):
         if is_dumb:
             return (component_id, location, True, None)                              # dumb
 
-        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
+        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
                     lambda x: Util.compareAndNoneForAll(x.dev["HID_PHYS"], component_id),

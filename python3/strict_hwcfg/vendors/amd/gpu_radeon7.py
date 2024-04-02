@@ -46,7 +46,7 @@ class TheComponent(Component):
         if is_dumb:
             return (component_id, location, True, None)                              # dumb
 
-        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
+        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
                     lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'Vega 20 [Radeon VII]',
                     lambda x: Util.compareAndNoneForAll(x.dev["DEVPATH"], component_id),
@@ -85,7 +85,7 @@ class RenderChip(Device):
         if not self._parent.is_online():
             return (device_id, location, False, OfflineReason.UNKONWN)                                  # parent is offline
 
-        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
+        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["DEVPATH"] == self._parent.get_id() + "/drm/renderD128",
                 ])
         if dev is None:
@@ -111,7 +111,7 @@ class SoundChip(Device):
             return (device_id, location, False, OfflineReason.UNKONWN)                                  # parent is offline
 
         assert self._parent.get_id()[-2:] == ".0"
-        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
+        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["DEVPATH"] == self._parent.get_id()[:-2] + ".1/sound/card0",
                 ])
         if dev is None:
@@ -140,7 +140,7 @@ class MyConnector(Connector):
         if not self._parent.is_online():
             return (device_id, location, None, False, OfflineReason.UNKONWN)                            # parent is offline
 
-        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
+        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["DEVPATH"] == self._parent.get_id() + "/drm/card0/card0-" + device_id,
                 ])
         if dev is None:

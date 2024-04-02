@@ -40,7 +40,7 @@ class TheComponent(Component):
         if is_dumb:
             return (component_id, location, True, None)                              # dumb
 
-        dev = self._getMachine()._sysSnapshot.get_first_udev_device([
+        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
                     lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'HX1200i Power Supply',
                 ])

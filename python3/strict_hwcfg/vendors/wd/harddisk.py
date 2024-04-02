@@ -47,7 +47,7 @@ class TheComponent(Component):
 
         sysSnapshot = self._getMachine()._sysSnapshot
 
-        dev = sysSnapshot.get_first_udev_device([
+        dev = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("DEVTYPE", "") == 'disk',
                     lambda x: x.dev.get("ID_MODEL", "") == self._MODEL_MAP[self.get_model()],
                     lambda x: "ID_SERIAL" in x.dev and Util.compareAndNoneForAll(x.dev["ID_SERIAL"], component_id),

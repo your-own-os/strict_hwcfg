@@ -25,7 +25,7 @@ import re
 import dbus
 import pyudev
 import pathlib
-from _util import FakeObject, Expression, DictForExpression
+from .util import FakeObject, Expression, DictForExpression
 
 
 class SysSnapshot:

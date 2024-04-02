@@ -22,7 +22,7 @@
 
 
 import enum
-from .util import OrderedEnum
+from _util import OrderedEnum
 
 
 class MachineType(OrderedEnum):

@@ -25,7 +25,7 @@ import re
 import dbus
 import pyudev
 import pathlib
-from .util import FakeObject, Expression, DictForExpression
+from _util import FakeObject, Expression, DictForExpression
 
 
 class SysSnapshot:
@@ -259,7 +259,7 @@ class SysSnapshotBluetooth:
                     device = dbus.Interface(bus.get_object('org.bluez', dev_path), 'org.bluez.Device1')
                     profiles = device.ListAssignedNumbers()
                 dev = self.Device(properties['Address'], properties['Connected'], properties, profiles)
-                self._bluetoothDevices.append(dev)
+                self._devs.append(dev)
 
     def get_all_devices(self):
         return self._devs

@@ -32,7 +32,7 @@ from .snapshot import SysSnapshot
 
 class Machine:
 
-    def __init__(self, sysSnapshot, vendorPluginObj, model, block, machineType, deivices, connectors):
+    def __init__(self, sysSnapshot, vendorPluginObj, model, block, machineType):
         # hardware snapshot
         self._sysSnapshot = sysSnapshot
         assert isinstance(self._sysSnapshot, SysSnapshot)
@@ -57,30 +57,25 @@ class Machine:
         if self._machineType is not None:
             assert isinstance(self._machineType, MachineType)
 
-        # read:  self.get_devices(), self.get_connectors()
-        # write: No way to change "devices and connectors of this machine"
-        self._devices = deivices
-        self._connectors = connectors
-        assert all([isinstance(x, Device) and x._parent is None for x in self._devices])
-        assert all([isinstance(x, Connector) and x._parent is None for x in self._connectors])
+        # read:  self.get_components(), self.get_devices(), self.get_connectors()
+        # write: No way to change "components, devices and connectors of this machine"
+        self._components = []
+        self._devices = []
+        self._connectors = []
 
         # read:  self.get_id()
         # write: self.set_id(), self.generate_id()
-        #        Can do the above operation only when this machine is NOT ready
+        #        Can do the above operation only when this machine is NOT ready?
         self._id = None
 
         # read:  self.get_location()
         # write: self.set_location()
-        #        Can do the above operation only when this machine is NOT ready
+        #        Can do the above operation only when this machine is NOT ready?
         self._location = None
 
         # read:  self.get_seats()
         # write: self.add_seat(), self.remove_seat()
         self._seats = []
-
-        # read:  self.get_components()
-        # write: self.add_component(), self.remove_component()
-        self._components = []
 
         # read:  self.get_serial()
         # write: self.set_serial()
@@ -204,40 +199,6 @@ class Machine:
             # FIXME: record to file
             pass
 
-    def add_component(self, component, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # pre-add check
-        assert isinstance(component, Component)
-        assert component._parent is None
-        # assert component.get_seat() is None or component.get_seat() in self._seats
-
-        # do add
-        self._components.append(component)
-        component._callEvaluate(self._sysSnapshot, self)
-
-        # post-add check
-        assert not MachineUtil.hasDuplicateIds(self)
-        assert not MachineUtil.hasDuplicateNames(self)
-
-        # write config file
-        if not pre_ready_call:
-            ComponentsFile.write(self)
-
-    def remove_component(self, component, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # pre-remove check
-        assert not component.is_online()               # only offline component can be removed
-
-        # do remove
-        component._parent = None
-        self._components.remove(component)
-
-        # FIXME: how to identify which file should be write
-        if not pre_ready_call:
-            ComponentsFile.write(self._components, self._devices)
-
     def set_serial(self, serial, pre_ready_call=False):
         assert self.__readyCheck(pre_ready_call)
 
@@ -307,6 +268,34 @@ class Machine:
                         f.write(buf)
                 else:
                     errCb("Invalid content for %s." % (fullfn))
+
+    def _addComponentList(self, components):
+        assert self.__readyCheck(True)
+
+        # pre-add check
+        for component in components:
+            assert isinstance(component, Component)
+            assert component._parent is None
+            # assert component.get_seat() is None or component.get_seat() in self._seats
+
+        # do add
+        for component in components:
+            self._components.append(component)
+            component._callEvaluate(self._sysSnapshot, self)
+
+        # post-add check
+        assert not MachineUtil.hasDuplicateIds(self)
+        assert not MachineUtil.hasDuplicateNames(self)
+
+    def _addDeviceList(self, devices):
+        assert all([isinstance(x, Device) and x._parent is None for x in devices])
+
+        self._devices += devices
+
+    def _addConnectorList(self, connectors):
+        assert all([isinstance(x, Connector) and x._parent is None for x in connectors])
+
+        self._connectors += connectors
 
     def __readyCheck(self, pre_ready_call):
         return (not pre_ready_call) == self._ready

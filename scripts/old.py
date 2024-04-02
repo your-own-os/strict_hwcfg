@@ -1,3 +1,22 @@
+
+    def _removeComponent(self, component):
+        assert self.__readyCheck(True)
+
+        # pre-remove check
+        assert not component.is_online()               # only offline component can be removed
+
+        # do remove
+        component._parent = None
+        self._components.remove(component)
+
+        # write config file
+        if not pre_ready_call:
+            ComponentsFile.write(self)
+        # FIXME: how to identify which file should be write
+        if not pre_ready_call:
+            ComponentsFile.write(self._components, self._devices)
+
+
         # use udev to recognize vendor and model
         if vendor is None:
             ret = udevContext.list_devices(path="/devices/virtual/dmi/id")

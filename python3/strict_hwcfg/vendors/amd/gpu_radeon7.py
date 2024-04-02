@@ -47,14 +47,14 @@ class TheComponent(Component):
             return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
-                    lambda x: x.udevDev.get("ID_MODEL_FROM_DATABASE", "") == 'Vega 20 [Radeon VII]',
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["DEVPATH"], component_id),
+                    lambda x: x.dev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
+                    lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'Vega 20 [Radeon VII]',
+                    lambda x: Util.compareAndNoneForAll(x.dev["DEVPATH"], component_id),
                 ])
         if dev is None:
             return (component_id, location, False, default_offline_reason)           # offline
 
-        component_id = dev.udevDev["DEVPATH"]
+        component_id = dev.dev["DEVPATH"]
         self.__mainDevPath = os.path.dirname(component_id)
         return (component_id, location, False, None)                                 # online
 
@@ -86,12 +86,12 @@ class RenderChip(Device):
             return (device_id, location, False, OfflineReason.UNKONWN)                                  # parent is offline
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["DEVPATH"] == self._parent.get_id() + "/drm/renderD128",
+                    lambda x: x.dev["DEVPATH"] == self._parent.get_id() + "/drm/renderD128",
                 ])
         if dev is None:
             return (device_id, location, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # i am offline
 
-        self.__udevDev = dev.udevDev
+        self.__udevDev = dev.dev
         return (device_id, location, False, None)                                                       # online
 
     def get_udev_device(self):
@@ -112,12 +112,12 @@ class SoundChip(Device):
 
         assert self._parent.get_id()[-2:] == ".0"
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["DEVPATH"] == self._parent.get_id()[:-2] + ".1/sound/card0",
+                    lambda x: x.dev["DEVPATH"] == self._parent.get_id()[:-2] + ".1/sound/card0",
                 ])
         if dev is None:
             return (device_id, location, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # i am offline
 
-        self.__udevDev = dev.udevDev
+        self.__udevDev = dev.dev
         return (device_id, location, False, None)                                                       # online
 
     def get_udev_device(self):
@@ -141,12 +141,12 @@ class MyConnector(Connector):
             return (device_id, location, None, False, OfflineReason.UNKONWN)                            # parent is offline
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["DEVPATH"] == self._parent.get_id() + "/drm/card0/card0-" + device_id,
+                    lambda x: x.dev["DEVPATH"] == self._parent.get_id() + "/drm/card0/card0-" + device_id,
                 ])
         if dev is None:
             return (device_id, location, None, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)      # i am offline
 
-        self.__udevDev = dev.udevDev
+        self.__udevDev = dev.dev
         return (device_id, location, None, False, None)                                                 # online
 
     def get_udev_device(self):

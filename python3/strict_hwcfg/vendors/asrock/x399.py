@@ -94,29 +94,29 @@ class PowerSwitch(Device):
         sysSnapshot = self._getMachine()._sysSnapshot
 
         dev = sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["SUBSYSTEM"] == 'input',
-                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
-                    lambda x: "input" in os.path.basename(x.udevDev["DEVPATH"]),
+                    lambda x: x.dev["SUBSYSTEM"] == 'input',
+                    lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
+                    lambda x: "input" in os.path.basename(x.dev["DEVPATH"]),
                 ])
         if dev is not None:
-            self.__udevInputDev = dev.udevDev
+            self.__udevInputDev = dev.dev
 
         dev = sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["SUBSYSTEM"] == 'input',
-                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
-                    lambda x: "event" in os.path.basename(x.udevDev["DEVPATH"]),
+                    lambda x: x.dev["SUBSYSTEM"] == 'input',
+                    lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
+                    lambda x: "event" in os.path.basename(x.dev["DEVPATH"]),
                 ])
         if dev is not None:
-            self.__udevEventDev = dev.udevDev
+            self.__udevEventDev = dev.dev
 
         dev = sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev["SUBSYSTEM"] == 'wakeup',
-                    lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"],
+                    lambda x: x.dev["SUBSYSTEM"] == 'wakeup',
+                    lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
                 ])
         if dev is not None:
-            self.__udevWakeupDev = dev.udevDev
+            self.__udevWakeupDev = dev.dev
 
-        sysSnapshot.use_udev_devices([lambda x: "LNXPWRBN" in x.udevDev["DEVPATH"]])
+        sysSnapshot.use_udev_devices([lambda x: "LNXPWRBN" in x.dev["DEVPATH"]])
 
         return (device_id, location, False, None)                             # i am always online
 
@@ -147,15 +147,15 @@ class UsbHostController(Device):
             assert False
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                    lambda x: x.udevDev.get("ID_PCI_SUBCLASS_FROM_DATABASE", "") == 'USB controller',
-                    lambda x: usbVer in x.udevDev.get("ID_MODEL_FROM_DATABASE", ""),
-                    lambda x: Util.compareAndNoneForAll(x.udevDev['DEVPATH'], device_id),
+                    lambda x: x.dev.get("ID_PCI_SUBCLASS_FROM_DATABASE", "") == 'USB controller',
+                    lambda x: usbVer in x.dev.get("ID_MODEL_FROM_DATABASE", ""),
+                    lambda x: Util.compareAndNoneForAll(x.dev['DEVPATH'], device_id),
                 ])
         if dev is None:
             return (device_id, location, False, OfflineReason.UNKNOWN)        # i am offline
 
-        device_id = dev.udevDev["DEVPATH"]
-        self.__udevDev = dev.udevDev
+        device_id = dev.dev["DEVPATH"]
+        self.__udevDev = dev.dev
         return (device_id, location, False, None)                             # online
 
     def get_udev_device(self):

@@ -48,20 +48,20 @@ class TheComponent(Component):
         sysSnapshot = self._getMachine()._sysSnapshot
 
         dev = sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev.get("DEVTYPE", "") == 'disk',
-                    lambda x: x.udevDev.get("ID_MODEL", "") == self._MODEL_MAP[self.get_model()],
-                    lambda x: "ID_SERIAL" in x.udevDev and Util.compareAndNoneForAll(x.udevDev["ID_SERIAL"], component_id),
+                    lambda x: x.dev.get("DEVTYPE", "") == 'disk',
+                    lambda x: x.dev.get("ID_MODEL", "") == self._MODEL_MAP[self.get_model()],
+                    lambda x: "ID_SERIAL" in x.dev and Util.compareAndNoneForAll(x.dev["ID_SERIAL"], component_id),
                 ])
         if dev is None:
             return (component_id, location, False, default_offline_reason)             # offline
 
-        self.set_serial(dev.udevDev["ID_SERIAL"])
+        self.set_serial(dev.dev["ID_SERIAL"])
 
-        self.__mainDevPath = Util.sysDevPathGetMain("sata-target", dev.udevDev["DEVPATH"])
+        self.__mainDevPath = Util.sysDevPathGetMain("sata-target", dev.dev["DEVPATH"])
         sysSnapshot.use_udev_device_tree_by_devpath(self.__mainDevPath)
 
-        self.__udevDev = dev.udevDev
-        return (dev.udevDev["ID_SERIAL"], location, False, None)                       # online
+        self.__udevDev = dev.dev
+        return (dev.dev["ID_SERIAL"], location, False, None)                       # online
 
     def get_main_devpath(self):
         return self.__mainDevPath

@@ -41,14 +41,14 @@ class TheComponent(Component):
             return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev['SUBSYSTEM'] == 'hid',
-                    lambda x: x.udevDev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], component_id),
+                    lambda x: x.dev['SUBSYSTEM'] == 'hid',
+                    lambda x: x.dev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
+                    lambda x: Util.compareAndNoneForAll(x.dev["HID_PHYS"], component_id),
                 ])
         if dev is None:
             return (component_id, location, False, default_offline_reason)           # offline
 
-        mainDevPath = Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"])
+        mainDevPath = Util.sysDevPathGetMain("usb-device", dev.dev["DEVPATH"])
 
         dev = self._getMachine()._sysSnapshot.get_udev_device_by_devpath(mainDevPath)
 

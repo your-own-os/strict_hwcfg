@@ -23,7 +23,6 @@
 
 import re
 import dbus
-import copy
 import pyudev
 import pathlib
 from .util import FakeObject, Expression, DictForExpression
@@ -298,10 +297,10 @@ class SysSnapshotBluetooth:
         return ret
 
 
-def _filteredOut(self, dev, filter_functions):
+def _filteredOut(item, filter_functions):
     assert len(filter_functions) > 0
     for func in filter_functions:
-        if not func(dev):
+        if not func(item):
             return True
     return False
 
@@ -344,7 +343,7 @@ class SysSnapshotProber:
             obj = self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex]
             return [
                 ("cpuCore", None),
-                ("udevDev", DictForExpression(obj.udevDev)),
+                ("udevDev", DictForExpression(obj.dev)),
                 ("bluetoothDev", None),
             ]
         elif self._stage == 2:

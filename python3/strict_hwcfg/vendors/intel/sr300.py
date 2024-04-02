@@ -44,19 +44,19 @@ class TheComponent(Component):
             return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev.get("DEVTYPE", "") == 'usb_device',
-                    lambda x: x.udevDev.get("ID_MODEL_FROM_DATABASE", "") == 'RealSense SR300',
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
+                    lambda x: x.dev.get("DEVTYPE", "") == 'usb_device',
+                    lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'RealSense SR300',
+                    lambda x: Util.compareAndNoneForAll(x.dev["ID_SERIAL_SHORT"], component_id),
                 ])
         if dev is None:
             return (component_id, location, False, default_offline_reason)           # offline
 
-        self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
-        assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
+        self.set_serial(dev.dev["ID_SERIAL_SHORT"])
+        assert Util.sysDevPathGetMain("usb-device", dev.dev["DEVPATH"]) == dev.dev["DEVPATH"]
 
         self._getMachine()._sysSnapshot.use_udev_device_tree(dev)
 
-        return (dev.udevDev["ID_SERIAL_SHORT"], location, False, None)               # online
+        return (dev.dev["ID_SERIAL_SHORT"], location, False, None)               # online
 
     def get_camera_device(self):
         return self._devices[0]

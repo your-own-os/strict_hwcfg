@@ -81,14 +81,14 @@ class TouchKey(Device):
             return (device_id, location, False, OfflineReason.UNKNOWN)                         # parent is offline
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                    lambda x: x.udevDev['SUBSYSTEM'] == 'hid',
-                    lambda x: x.udevDev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
-                    lambda x: x.udevDev["HID_PHYS"] == self._parent.get_id(),
+                    lambda x: x.dev['SUBSYSTEM'] == 'hid',
+                    lambda x: x.dev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
+                    lambda x: x.dev["HID_PHYS"] == self._parent.get_id(),
                 ])
         if dev is None:
             return (device_id, location, False, OfflineReason.UNKNOWN)                         # i am offline
 
-        self.__udevDev = dev.udevDev
+        self.__udevDev = dev.dev
         return (device_id, location, False, None)                                              # online
 
     def get_udev_device(self):

@@ -46,7 +46,7 @@ class TheComponent(Component):
             return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                   lambda x: x.udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'KY-BT100 Bluetooth Adapter',
+                   lambda x: x.dev.get('ID_MODEL_FROM_DATABASE', '') == 'KY-BT100 Bluetooth Adapter',
                ])
         if dev is None:
             return (component_id, location, False, default_offline_reason)           # offline

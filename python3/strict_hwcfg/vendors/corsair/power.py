@@ -41,13 +41,13 @@ class TheComponent(Component):
             return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
-                    lambda x: x.udevDev.get("ID_MODEL_FROM_DATABASE", "") == 'HX1200i Power Supply',
+                    lambda x: x.dev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
+                    lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'HX1200i Power Supply',
                 ])
         if dev is None:
             return (component_id, location, False, default_offline_reason)           # offline
 
-        assert Util.sysDevPathGetMain("usb-device", dev.udevDev["DEVPATH"]) == dev.udevDev["DEVPATH"]
+        assert Util.sysDevPathGetMain("usb-device", dev.dev["DEVPATH"]) == dev.dev["DEVPATH"]
         self._mainDev = dev
         return (component_id, location, False, None)                                 # online
 
@@ -75,13 +75,13 @@ class HwmonDevice(Device):
 
         dev = None
         for d in self._getMachine()._sysSnapshot.get_sub_udev_devices(self._parent._mainDev):
-            if d.udevDev["SUBSYSTEM"] == "hwmon":
+            if d.dev["SUBSYSTEM"] == "hwmon":
                 dev = d
                 break
         if dev is None:
             return (device_id, location, False, OfflineReason.UNKONWN)                                  # i am offline
 
-        self.__udevDev = dev.udevDev
+        self.__udevDev = dev.dev
         return (device_id, location, False, None)                                                       # online
 
     def get_udev_device(self):

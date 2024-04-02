@@ -49,20 +49,20 @@ class TheComponent(Component):
         sysSnapshot = self._getMachine()._sysSnapshot
 
         dev = sysSnapshot.get_first_udev_device([
-                    lambda x: x.udevDev.get("DEVTYPE", "") == 'disk',
-                    lambda x: x.udevDev.get("ID_SERIAL", "").startswith(self._MODEL_MAP[self.get_model()] + "_"),
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["ID_SERIAL_SHORT"], component_id),
+                    lambda x: x.dev.get("DEVTYPE", "") == 'disk',
+                    lambda x: x.dev.get("ID_SERIAL", "").startswith(self._MODEL_MAP[self.get_model()] + "_"),
+                    lambda x: Util.compareAndNoneForAll(x.dev["ID_SERIAL_SHORT"], component_id),
                 ])
         if dev is None:
             return (component_id, location, False, default_offline_reason)           # offline
 
-        self.set_serial(dev.udevDev["ID_SERIAL_SHORT"])
+        self.set_serial(dev.dev["ID_SERIAL_SHORT"])
 
-        self.__mainDevPath = Util.sysDevPathGetMain("pci-device-r", dev.udevDev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
+        self.__mainDevPath = Util.sysDevPathGetMain("pci-device-r", dev.dev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
         sysSnapshot.use_udev_device_tree_by_devpath(self.__mainDevPath)
 
-        self.__udevDev = dev.udevDev
-        return (dev.udevDev["ID_SERIAL_SHORT"], location, False, None)               # online
+        self.__udevDev = dev.dev
+        return (dev.dev["ID_SERIAL_SHORT"], location, False, None)               # online
 
     def get_main_devpath(self):
         return self.__mainDevPath

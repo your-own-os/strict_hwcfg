@@ -70,12 +70,12 @@ class CpuCore(Device):
             return (device_id, location, True, None)                                                    # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                lambda x: x.udevDev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (device_id),
+                lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (device_id),
             ])
         if dev is None:
             return (device_id, location, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # offline
 
-        self.__udevDev = dev.udevDev
+        self.__udevDev = dev.dev
         return (device_id, location, False, None)                                                       # online
 
     def get_udev_device(self):

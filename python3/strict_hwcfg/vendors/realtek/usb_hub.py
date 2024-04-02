@@ -46,18 +46,18 @@ class TheComponent(Component):
             return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                   lambda x: x.udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'RTS5411 Hub',
-                   lambda x: Util.compareAndNoneForAll(x.udevDev['DEVPATH'], component_id),
+                   lambda x: x.dev.get('ID_MODEL_FROM_DATABASE', '') == 'RTS5411 Hub',
+                   lambda x: Util.compareAndNoneForAll(x.dev['DEVPATH'], component_id),
                ])
         if dev is None:
             return (component_id, location, False, default_offline_reason)           # offline
 
         # this product has no serial number
         # so we have to use DEVPATH as component_id
-        component_id = dev.udevDev['DEVPATH']
+        component_id = dev.dev['DEVPATH']
 
         self._getMachine()._sysSnapshot.use_udev_devices([
-                   lambda x: x.udevDev['DEVPATH'] == os.path.join(component_id, os.path.basename(component_id) + ":1.0"),
+                   lambda x: x.dev['DEVPATH'] == os.path.join(component_id, os.path.basename(component_id) + ":1.0"),
             ])
 
         return (component_id, location, False, None)                                 # online

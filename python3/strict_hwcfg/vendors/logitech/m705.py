@@ -42,11 +42,11 @@ class TheComponent(Component):
             return (component_id, location, True, None)                              # dumb
 
         dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                    lambda x: x.udevDev['SUBSYSTEM'] == 'hid',
-                    lambda x: x.udevDev["HID_NAME"] == 'Logitech M705',
-                    lambda x: Util.compareAndNoneForAll(x.udevDev["HID_PHYS"], component_id),
+                    lambda x: x.dev['SUBSYSTEM'] == 'hid',
+                    lambda x: x.dev["HID_NAME"] == 'Logitech M705',
+                    lambda x: Util.compareAndNoneForAll(x.dev["HID_PHYS"], component_id),
                 ])
         if dev is None:
             return (component_id, location, False, default_offline_reason)           # offline
 
-        return (dev.udevDev["HID_PHYS"], location, False, None)                      # online
+        return (dev.dev["HID_PHYS"], location, False, None)                      # online

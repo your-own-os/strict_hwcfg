@@ -32,11 +32,7 @@ from .snapshot import SysSnapshot
 
 class Machine:
 
-    def __init__(self, sysSnapshot, vendorPluginObj, model, block, machineType):
-        # hardware snapshot
-        self._sysSnapshot = sysSnapshot
-        assert isinstance(self._sysSnapshot, SysSnapshot)
-
+    def __init__(self, vendorPluginObj, model, block, machineType):
         # ready state
         self._ready = False
 

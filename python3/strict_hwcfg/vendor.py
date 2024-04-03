@@ -71,14 +71,22 @@ class VendorPlugin(abc.ABC):
     def probe_machine(self, sys_snapshot, model=None, block=None):
         pass
 
+    @abc.abstractmethod
+    def supplement_components(self, sys_snapshot, machine):
+        pass
+
 
 class VendorPluginDiy(VendorPlugin):
 
+    """
+    VendorPluginDiy represents DIY hardware. It should be the last vendor get used.
+    """
+
     def get_id(self):
-        return "none"
+        return "unknown"
 
     def get_name(self):
-        return "None"
+        return "Unknown"
 
     def get_all_products(self):
         return []
@@ -95,37 +103,35 @@ class VendorPluginDiy(VendorPlugin):
     def probe_machine(self, sys_snapshot, model=None, block=None):
         assert mode is None and block is None
 
-        machineInfoDict = 
+        mObj = Machine(self, None, None, MachineInfoFile.getChassisType())
 
-        machineType = MachineInfoFile.getChassisType(machineInfoDict)
-        if machineType is None:
-            mObj._setMachineType(machineType)
+        # DIY machine have no device and connector of its own, we don't probe for them
+        pass
 
-        mObj = Machine(sys_snapshot, self, None, None, machineType)
+        # DIY machine can have components from all vendors
+        for vendorName in Handy.getVendorNames():
+            vendorPluginObj = Handy.getVendorModule(vendorName)
+            vendorPluginObj.supplement_components(sys_snapshot, mObj)
 
+        # supplement saved components
+        ComponentsFile.supplement_components(mObj)
 
-    # supplement components and devices
-    for vendorName in Handy.getVendorNames():
-        vendorPluginObj = Handy.getVendorModule(vendorName)
-        print(vendorName)
-        vendorPluginObj.supplement_components(mObj)
+        # supplement dumb components
+        pass
 
-    # supplement by component and device config file
-    ComponentsFile.supplement_components(mObj)
+        # supplement properties for components, devices and connectors
+        ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)
 
-    # supplement by properties file for components, devices and connectors
-    ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)
+        # supplement name
+        mObj._setName(MachineInfoFile.getMachineName())
 
+        # finish initialization
+        mObj.set_ready()
+        return mObj
 
-    # supplement id
-    mObj.set_id(MachineId.readMachineId(), pre_ready_call=True)
+    def supplement_components(self, machine):
+        pass
 
-    # supplement name
-    mObj.set_name(machineInfoDict.get("PRETTY_HOSTNAME", None), pre_ready_call=True)
-
-    # finish initialization
-    mObj.set_ready()
-    return mObj
 
 class VendorPluginType1(VendorPlugin):
 
@@ -225,3 +231,14 @@ class VendorPluginType1(VendorPlugin):
     def probe_machine(self, sys_snapshot, machine, model, block):
         # FIXME
         assert False
+
+    def supplement_components(self, machine):
+        prober = SysSnapshotProber()
+        for k, data in self._products["components"].items():
+            if "prober" not in data:
+                continue
+            model, block = k
+            print(k)
+            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(ComponentDeviceConnectorPropertiesFile.modify_component(self.get_component(m, b)), pre_ready_call=True))
+        prober.evaluate(machine._sysSnapshot)
+

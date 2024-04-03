@@ -255,6 +255,10 @@ class MachineInfoFile:
         return None
 
     @staticmethod
+    def getMachineName():
+        return self.getMachineInfo().get("PRETTY_HOSTNAME", None)
+
+    @staticmethod
     def saveMachineInfo(dataDict):
         with open('/etc/machine-info', 'r') as f:
             lines = f.readlines()

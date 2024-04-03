@@ -61,13 +61,14 @@ def probe_machine():
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in %s" % (MachineInfoFile.PATH))
             else:
                 # try every vendor one by one
-                for vendorName in Handy.getVendorNames():
-                    mObj = Handy.getVendorPlugin(vendorName).probe_machine(sysSnapshot)
+                for vendorPlugin in Handy.getVendorPlugins():
+                    mObj = vendorPlugin.probe_machine(sysSnapshot)
                     if mObj is not None:
                         break
                 # fallback to plugin "unknown" if neccessary
                 if mObj is None:
                     mObj = VendorPluginUnknown().probe_machine(sysSnapshot)
+                    assert mObj is not None
 
     # supplement dumb components
     pass

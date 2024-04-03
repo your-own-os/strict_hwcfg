@@ -23,7 +23,7 @@
 
 import abc
 from .types import ComponentType, DeviceType
-from .handy import ComponentDeviceConnectorPropertiesFile
+from .handy import Handy, ComponentDeviceConnectorPropertiesFile
 from .snapshot import SysSnapshotProber
 from .machine import DumbComponent, DumbDevice
 
@@ -102,8 +102,8 @@ class VendorPluginUnknown(VendorPlugin):
         pass
 
         # DIY machine can have components from all vendors
-        for vendorName in Handy.getVendorNames():
-            mObj._addComponentList(Handy.getVendorPlugin(vendorName).probe_components(sys_snapshot))
+        for vendorPlugin in Handy.getVendorPlugins():
+            mObj._addComponentList(vendorPlugin.probe_components(sys_snapshot))
 
         # supplement saved components
         mObj._addComponentList(ComponentsFile.get_components())

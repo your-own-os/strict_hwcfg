@@ -21,7 +21,10 @@
 # THE SOFTWARE.
 
 
+import os
 import abc
+import json
+import functools
 from .handy import Handy, MachineInfoFile
 from .machine import Machine
 
@@ -206,7 +209,7 @@ class VendorPluginUnknown(VendorPlugin):
         pass
 
         # DIY machine can have components from all vendors
-        for vendorPlugin in Handy.getVendorPlugins():
+        for vendorPlugin in VendorUtil.getVendorPlugins():
             mObj._addComponents(vendorPlugin.probe_components(sys_snapshot))
 
         # supplement saved components
@@ -216,3 +219,41 @@ class VendorPluginUnknown(VendorPlugin):
 
     def probe_components(self):
         return []
+
+
+class VendorUtil:
+
+    @functools.cache
+    @staticmethod
+    def getVendorNames():
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        vendorsDir = os.path.join(selfDir, "vendors")
+        ret = [x for x in os.listdir(vendorsDir) if not x.startswith("__")]
+        assert all([os.path.isdir(os.path.join(vendorsDir, x)) for x in ret])
+        ret.sort()
+        return ret
+
+    @classmethod
+    def getVendorPlugins(cls):
+        return [cls.getVendorPlugin(x) for x in cls.getVendorNames()]
+
+    @functools.cache
+    @staticmethod
+    def getVendorPlugin(vendorName):
+        selfDir = os.path.dirname(os.path.realpath(__file__))
+        vendorDir = os.path.join(selfDir, "vendors", vendorName)
+
+        indexDict = None
+        with open(os.path.join(vendorDir, "__index__.json")) as f:
+            indexDict = json.load(f)
+
+        if indexDict["vendor_type"] == "standard":
+            return VendorPluginStandard(vendorDir, indexDict)
+        elif indexDict["vendor_type"] == "custom":
+            try:
+                exec("from .vendors.%s import VendorPluginImpl" % (vendorName))
+                return eval("VendorPluginImpl()")
+            except ModuleNotFoundError:
+                assert False
+        else:
+            assert False

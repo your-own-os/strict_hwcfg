@@ -24,20 +24,20 @@
 from .util import Util, MachineIdFile
 from .types import MachineType
 from .errors import ConfigError
-from .handy import Handy, MachineInfoFile, ComponentDeviceConnectorPropertiesFile
+from .handy import MachineInfoFile, ComponentDeviceConnectorPropertiesFile
 from .snapshot import SysSnapshot
-from .vendor import Vendor, VendorPluginUnknown
+from .vendor import Vendor, VendorPluginUnknown, VendorUtil
 
 
 def get_all_vendors():
     ret = []
-    for vendorPlugin in Handy.getVendorPlugins():
+    for vendorPlugin in VendorUtil.getVendorPlugins():
         ret.append(Vendor(vendorPlugin))
     return ret
 
 
 def get_vendor(vendor_id):
-    return Vendor(Handy.getVendorPlugin(vendor_id))
+    return Vendor(VendorUtil.getVendorPlugin(vendor_id))
 
 
 def generate_machine_id():
@@ -45,7 +45,7 @@ def generate_machine_id():
 
 
 def init_machine_branded(vendor, model, block, serial, machine_id):
-    assert vendor in Handy.getVendorNames()
+    assert vendor in VendorUtil.getVendorNames()
     assert model is not None
 
     MachineInfoFile.saveMachineInfo({
@@ -79,7 +79,7 @@ def probe_machine():
         model = machineInfoDict.get("HARDWARE_MODEL", None)
         if vendor is not None:
             if model is not None:
-                mObj = Handy.getVendorPlugin(vendor).probe_machine(sysSnapshot, model, None)
+                mObj = VendorUtil.getVendorPlugin(vendor).probe_machine(sysSnapshot, model, None)
             else:
                 raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in %s" % (MachineInfoFile.PATH))
         else:
@@ -87,7 +87,7 @@ def probe_machine():
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in %s" % (MachineInfoFile.PATH))
             else:
                 # try every vendor one by one
-                for vendorPlugin in Handy.getVendorPlugins():
+                for vendorPlugin in VendorUtil.getVendorPlugins():
                     mObj = vendorPlugin.probe_machine(sysSnapshot)
                     if mObj is not None:
                         break

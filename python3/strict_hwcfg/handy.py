@@ -34,50 +34,6 @@ from .match import MatchMachine, MatchComponent, MatchDevice, MatchConnector
 
 class Handy:
 
-    @functools.cache
-    @staticmethod
-    def getVendorNames():
-        selfDir = os.path.dirname(os.path.realpath(__file__))
-        vendorsDir = os.path.join(selfDir, "vendors")
-        ret = [x for x in os.listdir(vendorsDir) if not x.startswith("__")]
-        assert all([os.path.isdir(os.path.join(vendorsDir, x)) for x in ret])
-        ret.sort()
-        return ret
-
-    @classmethod
-    def getVendorPlugins(cls):
-        return [cls.getVendorPlugin(x) for x in Handy.getVendorNames()]
-
-    @functools.cache
-    @staticmethod
-    def getVendorPlugin(vendorName):
-        selfDir = os.path.dirname(os.path.realpath(__file__))
-        vendorDir = os.path.join(selfDir, "vendors", vendorName)
-
-        indexDict = None
-        with open(os.path.join(vendorDir, "__index__.json")) as f:
-            indexDict = json.load(f)
-
-        if indexDict["vendor_type"] == "standard":
-            from .vendor_plugin_standard import VendorPluginStandard
-            return VendorPluginStandard(vendorDir, indexDict)
-        elif indexDict["vendor_type"] == "custom":
-            try:
-                exec("from .vendors.%s import VendorPluginImpl" % (vendorName))
-                return eval("VendorPluginImpl()")
-            except ModuleNotFoundError:
-                assert False
-        else:
-            assert False
-
-    @staticmethod
-    def getComponent(self, vendor, model, block):
-        return Handy.getVendorPlugin(vendor).get_component(model, block)
-
-    @staticmethod
-    def getDevice(self, vendor, model, block):
-        return Handy.getVendorPlugin(vendor).get_device(model, block)
-
     @staticmethod
     def doNothing(msg):
         pass
@@ -468,7 +424,7 @@ class ComponentsFile:
 
             if len(ret) == 0:
                 if "vendor" in item:
-                    c = Handy.getVendorPlugin(item["vendor"]).get_component(item["model"], None)
+                    c = VendorUtil.getVendorPlugin(item["vendor"]).get_component(item["model"], None)
                 else:
                     from .machine import Component
                     c = Component(None, None, None, item["component_type"])

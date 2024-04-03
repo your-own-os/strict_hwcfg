@@ -72,7 +72,7 @@ class VendorPlugin(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def supplement_components(self, sys_snapshot, machine):
+    def probe_components(self, sys_snapshot):
         pass
 
 
@@ -107,11 +107,10 @@ class VendorPluginDiy(VendorPlugin):
 
         # DIY machine can have components from all vendors
         for vendorName in Handy.getVendorNames():
-            vendorPluginObj = Handy.getVendorModule(vendorName)
-            vendorPluginObj.supplement_components(sys_snapshot, mObj)
+            mObj._addComponentList(Handy.getVendorModule(vendorName).probe_components(sys_snapshot))
 
         # supplement saved components
-        ComponentsFile.supplement_components(mObj)
+        mObj._addComponentList(ComponentsFile.get_components())
 
         # supplement dumb components
         pass
@@ -124,8 +123,8 @@ class VendorPluginDiy(VendorPlugin):
 
         return mObj
 
-    def supplement_components(self, machine):
-        pass
+    def probe_components(self):
+        return []
 
 
 class VendorPluginType1(VendorPlugin):
@@ -223,7 +222,7 @@ class VendorPluginType1(VendorPlugin):
         # FIXME
         assert False
 
-    def supplement_components(self, machine):
+    def probe_components(self):
         prober = SysSnapshotProber()
         for k, data in self._products["components"].items():
             if "prober" not in data:

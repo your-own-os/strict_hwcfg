@@ -24,10 +24,9 @@
 import os
 import abc
 import pathlib
-from .util import Util, MachineId
+from .util import Util, MachineIdFile
 from .types import MachineType, ComponentType, DeviceType, PersistWhenOffline, OfflineReason
 from .handy import MachineInfoFile, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
-from .snapshot import SysSnapshot
 
 
 class Machine:
@@ -61,12 +60,10 @@ class Machine:
 
         # read:  self.get_id()
         # write: self.set_id(), self.generate_id()
-        #        Can do the above operation only when this machine is NOT ready?
         self._id = None
 
         # read:  self.get_location()
         # write: self.set_location()
-        #        Can do the above operation only when this machine is NOT ready?
         self._location = None
 
         # read:  self.get_seats()
@@ -142,20 +139,17 @@ class Machine:
 
         # save to file
         if True:
-            MachineId.saveMachineId(self._id)
+            MachineIdFile.saveMachineId(self._id)
 
             if self._name is not None:
                 MachineInfoFile.saveMachineInfo({
                     "PRETTY_HOSTNAME", self._name
                 })
 
-    def set_id(self, machine_id, pre_ready_call=False):
-        assert pre_ready_call
-        assert not self._ready
-
-        # pre-set check
+    def set_id(self, machine_id):
+        assert self._ready
         if machine_id is not None:
-            assert MachineId.checkMachineId(machine_id)
+            assert MachineIdFile.checkMachineId(machine_id)
 
         # do set
         if machine_id == self._id:
@@ -163,24 +157,21 @@ class Machine:
         self._id = machine_id
 
         # write config file
-        if not pre_ready_call:
-            MachineId.saveMachineId(self._id)
+        MachineIdFile.saveMachineId(self._id)
 
     def generate_id(self, pre_ready_call=False):
-        assert pre_ready_call
-        assert not self._ready
+        assert self._ready
 
         # do set
         for i in range(0, 3):
-            machine_id = MachineId.generateMachineId()
+            machine_id = Util.generateMachineId()
             if machine_id != self._id:
                 break
         assert machine_id != self._id
         self._id = machine_id
 
         # write config file
-        if not pre_ready_call:
-            MachineId.saveMachineId(self._id)
+        MachineIdFile.saveMachineId(self._id)
 
     def set_location(self, location, pre_ready_call=False):
         assert pre_ready_call

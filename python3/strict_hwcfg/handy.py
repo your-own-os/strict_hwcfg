@@ -26,7 +26,7 @@ import re
 import json
 import pathlib
 import functools
-import subprocess
+import atomicwrites
 from .types import MachineType, PersistWhenOffline, OfflineReason
 from .errors import ConfigError
 from .match import MatchMachine, MatchComponent, MatchDevice, MatchConnector
@@ -215,10 +215,10 @@ class MachineInfoFile:
             return False
         return True
 
-    @staticmethod
-    def getMachineInfo():
-        if self._machineInfo is not None:
-            return self._machineInfo
+    @classmethod
+    def getMachineInfo(cls):
+        if cls._machineInfo is not None:
+            return cls._machineInfo
 
         ret = dict()
         if os.path.exists("/etc/machine-info"):
@@ -231,12 +231,12 @@ class MachineInfoFile:
                         continue
                     ret[m.group(1)] = m.group(2).strip("\"")
 
-        self._machineInfo = ret
+        cls._machineInfo = ret
         return ret
 
-    @staticmethod
-    def getChassisType():
-        value = self.getMachineInfo().get("CHASSIS", None)
+    @classmethod
+    def getChassisType(cls):
+        value = cls.getMachineInfo().get("CHASSIS", None)
         if value is None:
             return None
 
@@ -254,12 +254,12 @@ class MachineInfoFile:
                 return chassisType
         return None
 
-    @staticmethod
-    def getMachineName():
-        return self.getMachineInfo().get("PRETTY_HOSTNAME", None)
+    @classmethod
+    def getMachineName(cls):
+        return cls.getMachineInfo().get("PRETTY_HOSTNAME", None)
 
-    @staticmethod
-    def saveMachineInfo(dataDict):
+    @classmethod
+    def saveMachineInfo(cls, dataDict):
         with open('/etc/machine-info', 'r') as f:
             lines = f.readlines()
 
@@ -284,10 +284,10 @@ class MachineInfoFile:
         with atomicwrites.atomic_write('/etc/machine-info', overwrite=True) as f:
             f.writelines(lines)
 
-        sef._machineInfo = None
+        cls._machineInfo = None
 
-    @staticmethod
-    def saveChassisType(chassis_type):
+    @classmethod
+    def saveChassisType(cls, chassis_type):
         _valueDict = {
             MachineType.COMPUTER: "computer",
             MachineType.LAPTOP: "laptop",
@@ -312,7 +312,7 @@ class MachineInfoFile:
         with atomicwrites.atomic_write('/etc/machine-info', overwrite=True) as f:
             f.writelines(lines)
 
-        self._machineInfo = ret
+        cls._machineInfo = None
 
 
 class SeatUdevRule:

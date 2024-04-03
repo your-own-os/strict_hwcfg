@@ -27,9 +27,15 @@ import enum
 import pathlib
 import functools
 import subprocess
+import atomicwrites
 
 
 class Util:
+
+    @staticmethod
+    def generateMachineId():
+        # FIXME: generate machine id by hardward information and random
+        return "0" * 32
 
     @staticmethod
     def isSublistWithOrder(a, b):
@@ -122,7 +128,7 @@ class Util:
         return None
 
 
-class MachineId:
+class MachineIdFile:
 
     @staticmethod
     def readMachineId():
@@ -130,11 +136,6 @@ class MachineId:
             return pathlib.Path("/etc/machine-id").read_text().strip("\n")
         else:
             return None
-
-    @staticmethod
-    def generateMachineId():
-        # FIXME: generate machine id by hardward information and random
-        return "0" * 32
 
     @staticmethod
     def checkMachineId(machine_id):
@@ -153,9 +154,8 @@ class MachineId:
         else:
             if os.path.exists("/etc/machine-id") and machine_id == pathlib.Path("/etc/machine-id").read_text().strip("\n"):
                 return
-            with open("/etc/machine-id.tmp", "w") as f:
+            with atomicwrites.atomic_write('/etc/machine-id', overwrite=True) as f:
                 f.write(machine_id + "\n")
-            os.rename('/etc/machine-id.tmp', '/etc/machine-id')
 
 
 class FakeObject:

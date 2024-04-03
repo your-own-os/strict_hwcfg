@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .util import MachineId
+from .util import MachineIdFile
 from .types import MachineType
 from .errors import ConfigError
 from .handy import Handy, MachineInfoFile, ComponentsFile, ComponentDeviceConnectorPropertiesFile
@@ -97,7 +97,7 @@ def probe_machine():
         mObj.set_machine_type(machineType, pre_ready_call=True)
 
     # supplement id
-    mObj.set_id(MachineId.readMachineId(), pre_ready_call=True)
+    mObj.set_id(MachineIdFile.readMachineId(), pre_ready_call=True)
 
     # supplement name
     mObj.set_name(machineInfoDict.get("PRETTY_HOSTNAME", None), pre_ready_call=True)

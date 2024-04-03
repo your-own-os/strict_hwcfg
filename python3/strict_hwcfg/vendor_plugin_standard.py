@@ -21,61 +21,9 @@
 # THE SOFTWARE.
 
 
-import os
-import abc
-import json
-import functools
+from .vendor_base import VendorPlugin
 from .types import ComponentType, DeviceType
-from .handy import MachineInfoFile
-from .machine import Machine, DumbComponent, DumbDevice
-
-
-class Vendor:
-
-    def __init__(self, vendorPlugin):
-        self._i = vendorPlugin
-
-    @property
-    def id(self):
-        return self._i.get_id()
-
-    @property
-    def name(self):
-        return self._i.get_name()
-
-    def get_all_products(self):
-        return self._i.get_all_products()
-
-
-class VendorPlugin(abc.ABC):
-
-    @abc.abstractmethod
-    def get_id(self):
-        pass
-
-    @abc.abstractmethod
-    def get_name(self):
-        pass
-
-    @abc.abstractmethod
-    def get_all_products(self):
-        pass
-
-    @abc.abstractmethod
-    def get_component(self, model, block):
-        pass
-
-    @abc.abstractmethod
-    def get_device(self, model, block):
-        pass
-
-    @abc.abstractmethod
-    def probe_machine(self, sys_snapshot, model=None, block=None):
-        pass
-
-    @abc.abstractmethod
-    def probe_components(self, sys_snapshot):
-        pass
+from .machine import DumbComponent, DumbDevice
 
 
 class VendorPluginStandard(VendorPlugin):
@@ -161,84 +109,21 @@ class VendorPluginStandard(VendorPlugin):
     def probe_machine(self, sys_snapshot, machine, model, block):
         return None
 
-    def probe_components(self):
-        prober = SysSnapshotProber()
+    def probe_components(self, sys_snapshot):
         for k, data in self._products["components"].items():
-            if "prober" not in data:
-                continue
             model, block = k
-            print(k)
+
+
+
+
+
+
             prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(ComponentDeviceConnectorPropertiesFile.modify_component(self.get_component(m, b)), pre_ready_call=True))
         prober.evaluate(machine._sysSnapshot)
 
 
-class VendorPluginUnknown(VendorPlugin):
-
-    def get_id(self):
-        return "unknown"
-
-    def get_name(self):
-        return "Unknown"
-
-    def get_all_products(self):
-        return []
-
-    def get_component(self, model, block):
-        assert False
-
-    def get_device(self, model, block):
-        assert False
-
-    def probe_machine(self, sys_snapshot, model=None, block=None):
-        assert model is None and block is None
-
-        mObj = Machine(self, None, None, None, MachineInfoFile.getChassisType())
-
-        # DIY machine have no device and connector of its own, we don't probe for them
-        pass
-
-        # DIY machine can have components from all vendors
-        for vendorName in VendorUtil.getVendorNames():
-            mObj._addComponents(VendorUtil.getVendorPlugin(vendorName).probe_components(sys_snapshot))
-
-        return mObj
-
-    def probe_components(self, sys_snapshot):
-        return []
+class VendorPluginStandardComponent:
 
 
-class VendorUtil:
+class VendorPluginStandardDevice:
 
-    @functools.cache
-    @staticmethod
-    def getVendorNames():
-        selfDir = os.path.dirname(os.path.realpath(__file__))
-        vendorsDir = os.path.join(selfDir, "vendors")
-        ret = [x for x in os.listdir(vendorsDir) if not x.startswith("__")]
-        assert all([os.path.isdir(os.path.join(vendorsDir, x)) for x in ret])
-        ret.sort()
-        return ret
-
-    @functools.cache
-    @staticmethod
-    def getVendorPlugin(vendorName):
-        if vendorName == "unknown":
-            return VendorPluginUnknown()
-
-        selfDir = os.path.dirname(os.path.realpath(__file__))
-        vendorDir = os.path.join(selfDir, "vendors", vendorName)
-
-        indexDict = None
-        with open(os.path.join(vendorDir, "__index__.json")) as f:
-            indexDict = json.load(f)
-
-        if indexDict["plugin_type"] == "standard":
-            return VendorPluginStandard(vendorDir, indexDict)
-        elif indexDict["plugin_type"] == "custom":
-            try:
-                exec("from .vendors.%s import VendorPluginImpl" % (vendorName))
-                return eval("VendorPluginImpl()")
-            except ModuleNotFoundError:
-                assert False
-        else:
-            assert False

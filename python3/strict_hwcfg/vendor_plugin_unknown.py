@@ -1,0 +1,61 @@
+#!/usr/bin/python3
+
+# Copyright (c) 2020-2021 Fpemud <fpemud@sina.com>
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+
+from .handy import MachineInfoFile
+from .machine import Machine
+from .vendor_base import VendorPlugin, VendorUtil
+
+
+class VendorPluginUnknown(VendorPlugin):
+
+    def get_id(self):
+        return "unknown"
+
+    def get_name(self):
+        return "Unknown"
+
+    def get_all_products(self):
+        return []
+
+    def get_component(self, model, block):
+        assert False
+
+    def get_device(self, model, block):
+        assert False
+
+    def probe_machine(self, sys_snapshot, model=None, block=None):
+        assert model is None and block is None
+
+        mObj = Machine(self, None, None, None, MachineInfoFile.getChassisType())
+
+        # DIY machine have no device and connector of its own, we don't probe for them
+        pass
+
+        # DIY machine can have components from all vendors
+        for vendorName in VendorUtil.getVendorNames():
+            mObj._addComponents(VendorUtil.getVendorPlugin(vendorName).probe_components(sys_snapshot))
+
+        return mObj
+
+    def probe_components(self, sys_snapshot):
+        return []

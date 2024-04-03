@@ -40,7 +40,7 @@ class Machine:
         self._vendorObj = vendorPluginObj
         self._model = model
         self._block = block
-        if self._vendorObj is not None:
+        if self._vendorObj.get_id() != "unknown":
             assert self._model is not None
         else:
             assert self._model is None
@@ -52,14 +52,16 @@ class Machine:
         if self._machineType is not None:
             assert isinstance(self._machineType, MachineType)
 
-        # read:  self.get_components(), self.get_devices(), self.get_connectors()
-        # write: No way to change "components, devices and connectors of this machine"
+        # read:      self.get_components(), self.get_devices(), self.get_connectors()
+        # write:     No way to change "components, devices and connectors of this machine"
+        # pre-ready: self._addComponentList(), self._addDeviceList(), self._addConnectorList()
         self._components = []
         self._devices = []
         self._connectors = []
 
-        # read:  self.get_id()
-        # write: self.set_id(), self.generate_id()
+        # read:      self.get_id()
+        # write:     self.set_id(), self.generate_id()
+        # pre-ready: self._setId()
         self._id = None
 
         # read:  self.get_location()

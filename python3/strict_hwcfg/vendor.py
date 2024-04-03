@@ -25,8 +25,9 @@ import os
 import abc
 import json
 import functools
+from .types import ComponentType, DeviceType
 from .handy import MachineInfoFile
-from .machine import Machine
+from .machine import Machine, DumbComponent, DumbDevice
 
 
 class Vendor:
@@ -115,11 +116,7 @@ class VendorPluginStandard(VendorPlugin):
         return ret
 
     def get_component(self, model, block):
-        dataDict = self._products["components"]
-
-        if (model, block) not in dataDict:
-            return None
-        data = dataDict[(model, block)].copy()
+        data = self._products["components"][(model, block)].copy()
 
         # FIXME
         if "model_name" in data:
@@ -146,14 +143,7 @@ class VendorPluginStandard(VendorPlugin):
         return ret
 
     def get_device(self, model, block):
-        dataDict = self._products["devices"]
-
-        k = (model, block)
-        if k not in dataDict:
-            return None
-        data = dataDict[k]
-
-        deviceType = DeviceType(data["device_type"])
+        data = self._products["devices"][(model, block)]
 
         deviceClass = None
         if "module" in data:
@@ -166,11 +156,10 @@ class VendorPluginStandard(VendorPlugin):
         else:
             deviceClass = DumbDevice
 
-        return deviceClass(self, model, block, deviceType)
+        return deviceClass(self, model, block, DeviceType(data["device_type"]))
 
     def probe_machine(self, sys_snapshot, machine, model, block):
-        # FIXME
-        assert False
+        return None
 
     def probe_components(self):
         prober = SysSnapshotProber()

@@ -8,8 +8,7 @@
         "table": {
             "": {
                 "model_name": "Vivistand Table",
-                "component_type": "table",
-                "module": "table"
+                "component_type": "table"
             }
         }
     },

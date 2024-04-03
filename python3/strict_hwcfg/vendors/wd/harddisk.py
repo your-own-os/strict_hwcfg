@@ -33,13 +33,15 @@ class TheComponent(Component):
         "hc550-18t": "WDC_WUH721818ALE6L4",
     }
 
-    def __init__(self, *kargs):
+    def __init__(self, model, block, componentType):
+        super().__init__(model, block, None, componentType)
+
         devices = [
         ]
         connectors = [
             DumbConnector(ConnectorType.MALE_CONNECTOR_SATA_3)
         ]
-        super().__init__(*kargs, devices, connectors)
+        super().__init__(model, block, componentType, devices, connectors)
 
     def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         if is_dumb:

@@ -420,16 +420,16 @@ class Component(abc.ABC):
 
 class Device(abc.ABC):
 
-    def __init__(self, vendorPluginObj, model, block, deviceType):
+    def __init__(self, vendorPlugin, model, block, deviceType):
         # parent machine or parent component
         self._parent = None
 
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this device"
-        self._vendorObj = vendorPluginObj
+        self._vendorPlugin = vendorPlugin
         self._model = model
         self._block = block
-        if self._vendorObj is not None:
+        if self._vendorPlugin is not None:
             assert self._model is not None
         else:
             assert self._model is None
@@ -468,7 +468,7 @@ class Device(abc.ABC):
         return self._parent
 
     def get_vendor(self):
-        return self._vendorObj.get_id()
+        return self._vendorPlugin.get_id()
 
     def get_model(self):
         return self._model

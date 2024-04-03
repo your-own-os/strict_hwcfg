@@ -28,13 +28,15 @@ from ...machine import Component, DumbDevice, DumbConnector
 class TheComponent(Component):
 
     def __init__(self, *kargs):
-        devices = [
+        super().__init__(*kargs)
+
+        self._addDevices([
             DumbDevice(None, None, None, DeviceType.SCREEN),
             DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
             DumbDevice(None, None, None, DeviceType.LIGHT_SENSOR),
             DumbDevice(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
-        ]
-        connectors = [
+        ])
+        self._addConnectors([
             DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
             DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="left_above"),
             DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="left_below"),
@@ -44,8 +46,7 @@ class TheComponent(Component):
             DumbConnector(ConnectorType.MALE_CONNECTOR_HDMI_2_0, real_id="main_hdmi"),
             DumbConnector(ConnectorType.MALE_CONNECTOR_HDMI_2_0, real_id="secondary_hdmi"),
             DumbConnector(ConnectorType.MALE_CONNECTOR_DP_1_4),
-        ]
-        super().__init__(*kargs, devices, connectors)
+        ])
 
     def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
         return (component_id, location, is_dumb, default_offline_reason)

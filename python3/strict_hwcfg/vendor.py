@@ -60,25 +60,72 @@ class VendorPlugin(abc.ABC):
         pass
 
     @abc.abstractmethod
+    def get_component(self, model, block):
+        pass
+
+    @abc.abstractmethod
+    def get_device(self, model, block):
+        pass
+
+    @abc.abstractmethod
+    def probe_machine(self, sys_snapshot, model=None, block=None):
+        pass
+
+
+class VendorPluginDiy(VendorPlugin):
+
+    def get_id(self):
+        return "none"
+
+    def get_name(self):
+        return "None"
+
+    def get_all_products(self):
+        return []
+
     def machine_detect(self):
-        pass
+        raise NotImplementedError()
 
-    @abc.abstractmethod
-    def component_get(self, model, block):
-        pass
+    def get_component(self, model, block):
+        return None
 
-    @abc.abstractmethod
-    def device_get(self, model, block):
-        pass
+    def get_device(self, model, block):
+        return None
 
-    @abc.abstractmethod
-    def get_machine(self, sys_snapshot, model, block):
-        pass
+    def probe_machine(self, sys_snapshot, model=None, block=None):
+        assert mode is None and block is None
 
-    @abc.abstractmethod
-    def supplement_components(self, machine):
-        pass
+        machineInfoDict = 
 
+        machineType = MachineInfoFile.getChassisType(machineInfoDict)
+        if machineType is None:
+            mObj._setMachineType(machineType)
+
+        mObj = Machine(sys_snapshot, self, None, None, machineType)
+
+
+    # supplement components and devices
+    for vendorName in Handy.getVendorNames():
+        vendorPluginObj = Handy.getVendorModule(vendorName)
+        print(vendorName)
+        vendorPluginObj.supplement_components(mObj)
+
+    # supplement by component and device config file
+    ComponentsFile.supplement_components(mObj)
+
+    # supplement by properties file for components, devices and connectors
+    ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)
+
+
+    # supplement id
+    mObj.set_id(MachineId.readMachineId(), pre_ready_call=True)
+
+    # supplement name
+    mObj.set_name(machineInfoDict.get("PRETTY_HOSTNAME", None), pre_ready_call=True)
+
+    # finish initialization
+    mObj.set_ready()
+    return mObj
 
 class VendorPluginType1(VendorPlugin):
 
@@ -121,7 +168,7 @@ class VendorPluginType1(VendorPlugin):
         # FIXME
         return None
 
-    def component_get(self, model, block):
+    def get_component(self, model, block):
         dataDict = self._products["components"]
 
         if (model, block) not in dataDict:
@@ -152,7 +199,7 @@ class VendorPluginType1(VendorPlugin):
         assert len(data) == 0
         return ret
 
-    def device_get(self, model, block):
+    def get_device(self, model, block):
         dataDict = self._products["devices"]
 
         k = (model, block)
@@ -175,16 +222,6 @@ class VendorPluginType1(VendorPlugin):
 
         return deviceClass(self, model, block, deviceType)
 
-    def get_machine(self, sys_snapshot, machine, model, block):
+    def probe_machine(self, sys_snapshot, machine, model, block):
         # FIXME
         assert False
-
-    def supplement_components(self, machine):
-        prober = SysSnapshotProber()
-        for k, data in self._products["components"].items():
-            if "prober" not in data:
-                continue
-            model, block = k
-            print(k)
-            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(ComponentDeviceConnectorPropertiesFile.modify_component(self.component_get(m, b)), pre_ready_call=True))
-        prober.evaluate(machine._sysSnapshot)

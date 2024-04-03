@@ -51,7 +51,7 @@ from .vendor import Vendor
 
 from .core import get_all_vendors
 from .core import get_vendor
-from .core import get_machine
+from .core import probe_machine
 from .core import set_machine_manufacture_info
 from .core import set_machine_type
 from .core import set_machine_location

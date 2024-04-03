@@ -1,4 +1,17 @@
 
+
+    def supplement_components(self, machine):
+        prober = SysSnapshotProber()
+        for k, data in self._products["components"].items():
+            if "prober" not in data:
+                continue
+            model, block = k
+            print(k)
+            prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(ComponentDeviceConnectorPropertiesFile.modify_component(self.get_component(m, b)), pre_ready_call=True))
+        prober.evaluate(machine._sysSnapshot)
+
+
+
     def _removeComponent(self, component):
         assert self.__readyCheck(True)
 
@@ -215,7 +228,7 @@ class _UtilHwDict:
             pass
         elif len(ret) == 0:
             if "vendor" in item:
-                ret = Handy.getVendorModule(item["vendor"]).device_get(item["model"], None)
+                ret = Handy.getVendorModule(item["vendor"]).get_device(item["model"], None)
             else:
                 from .machine import Device
                 ret = Device(None, None, None, item["device_type"])
@@ -305,7 +318,7 @@ class _UtilHwDict:
                 pass
             elif len(ret) == 0:
                 if "vendor" in item:
-                    ret = Handy.getVendorModule(item["vendor"]).device_get(item["model"], None)
+                    ret = Handy.getVendorModule(item["vendor"]).get_device(item["model"], None)
                 else:
                     from .machine import Device
                     ret = Device(None, None, None, item["device_type"])

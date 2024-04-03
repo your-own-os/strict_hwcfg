@@ -36,11 +36,11 @@ class Handy:
 
     @staticmethod
     def getComponent(self, vendor, model, block):
-        return Handy.getVendorModule(vendor).component_get(model, block)
+        return Handy.getVendorModule(vendor).get_component(model, block)
 
     @staticmethod
     def getDevice(self, vendor, model, block):
-        return Handy.getVendorModule(vendor).device_get(model, block)
+        return Handy.getVendorModule(vendor).get_device(model, block)
 
     @staticmethod
     def doNothing(msg):
@@ -205,10 +205,21 @@ class Handy:
                 assert False
 
 
-class MachineInfo:
+class MachineInfoFile:
+
+    _machineInfo = None         # cache for getMachineInfo()
 
     @staticmethod
-    def readFromMachineInfo():
+    def checkMachineName(machine_name):
+        if machine_name is None:
+            return False
+        return True
+
+    @staticmethod
+    def getMachineInfo():
+        if self._machineInfo is not None:
+            return self._machineInfo
+
         ret = dict()
         if os.path.exists("/etc/machine-info"):
             with open("/etc/machine-info", "r") as f:
@@ -219,10 +230,32 @@ class MachineInfo:
                     if m is None:
                         continue
                     ret[m.group(1)] = m.group(2).strip("\"")
+
+        self._machineInfo = ret
         return ret
 
     @staticmethod
-    def saveToMachineInfo(dataDict):
+    def getChassisType():
+        value = self.getMachineInfo().get("CHASSIS", None)
+        if value is None:
+            return None
+
+        patternDict = {
+            "computer": MachineType.COMPUTER,       # keys are regex patterns
+            "laptop": MachineType.LAPTOP,
+            "tablet": MachineType.TABLET,
+            "handset": MachineType.HANDSET,
+            "server": MachineType.SERVER,
+            "vm": MachineType.VM,
+            "container": MachineType.CONTAINER,
+        }
+        for pattern, chassisType in patternDict.items():
+            if re.fullmatch(pattern, value):
+                return chassisType
+        return None
+
+    @staticmethod
+    def saveMachineInfo(dataDict):
         with open('/etc/machine-info', 'r') as f:
             lines = f.readlines()
 
@@ -244,38 +277,13 @@ class MachineInfo:
                 if bFound:
                     lines.pop(i)
 
-        with open('/etc/machine-info.tmp', 'w') as f:
+        with atomicwrites.atomic_write('/etc/machine-info', overwrite=True) as f:
             f.writelines(lines)
-        os.rename('/etc/machine-info.tmp', '/etc/machine-info')
+
+        sef._machineInfo = None
 
     @staticmethod
-    def checkMachineName(machine_name):
-        if machine_name is None:
-            return False
-        return True
-
-    @staticmethod
-    def getChassisTypeFromMachineInfoDict(machineInfoDict):
-        value = machineInfoDict.get("CHASSIS", None)
-        if value is None:
-            return None
-
-        patternDict = {
-            "computer": MachineType.COMPUTER,       # keys are regex patterns
-            "laptop": MachineType.LAPTOP,
-            "tablet": MachineType.TABLET,
-            "handset": MachineType.HANDSET,
-            "server": MachineType.SERVER,
-            "vm": MachineType.VM,
-            "container": MachineType.CONTAINER,
-        }
-        for pattern, chassisType in patternDict.items():
-            if re.fullmatch(pattern, value):
-                return chassisType
-        return None
-
-    @staticmethod
-    def saveChassisTypeToConfig(chassis_type):
+    def saveChassisType(chassis_type):
         _valueDict = {
             MachineType.COMPUTER: "computer",
             MachineType.LAPTOP: "laptop",
@@ -297,9 +305,10 @@ class MachineInfo:
         if not bFound:
             lines.append('CHASSIS=' + _valueDict[chassis_type] + '\n')
 
-        with open('/etc/machine-info.tmp', 'w') as f:
+        with atomicwrites.atomic_write('/etc/machine-info', overwrite=True) as f:
             f.writelines(lines)
-        os.rename('/etc/machine-info.tmp', '/etc/machine-info')
+
+        self._machineInfo = ret
 
 
 class SeatUdevRule:
@@ -376,7 +385,7 @@ class ComponentsFile:
 
             if len(ret) == 0:
                 if "vendor" in item:
-                    c = Handy.getVendorModule(item["vendor"]).component_get(item["model"], None)
+                    c = Handy.getVendorModule(item["vendor"]).get_component(item["model"], None)
                 else:
                     from .machine import Component
                     c = Component(None, None, None, item["component_type"])

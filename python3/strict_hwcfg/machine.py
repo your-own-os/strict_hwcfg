@@ -26,7 +26,7 @@ import abc
 import pathlib
 from .util import Util, MachineId
 from .types import MachineType, ComponentType, DeviceType, PersistWhenOffline, OfflineReason
-from .handy import MachineInfo, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
+from .handy import MachineInfoFile, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 from .snapshot import SysSnapshot
 
 
@@ -149,7 +149,7 @@ class Machine:
             MachineId.saveMachineId(self._id)
 
             if self._name is not None:
-                MachineInfo.saveToMachineInfo({
+                MachineInfoFile.saveMachineInfo({
                     "PRETTY_HOSTNAME", self._name
                 })
 
@@ -216,7 +216,7 @@ class Machine:
 
         # pre-set check
         if name is not None:
-            assert MachineInfo.checkMachineName(name)
+            assert MachineInfoFile.checkMachineName(name)
 
         # do set
         if name == self._name:
@@ -228,7 +228,7 @@ class Machine:
 
         # write config file
         if not pre_ready_call:
-            MachineInfo.saveToMachineInfo({
+            MachineInfoFile.saveMachineInfo({
                 "PRETTY_HOSTNAME", name
             })
 
@@ -246,7 +246,7 @@ class Machine:
         if self._name is None:
             errCb("No machine name configured.")
 
-        machineInfoDict = MachineInfo.readFromMachineInfo()
+        machineInfoDict = MachineInfoFile.getMachineInfo()
         if "HARDWARE_VENDOR" in machineInfoDict:
             if self._vendorObj is None or self._vendorObj.get_id() != machineInfoDict["HARDWARE_VENDOR"]:
                 errCb("invalid HARDWARE_VENDOR property in /etc/machine-info.")

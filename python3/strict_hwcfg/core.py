@@ -24,7 +24,7 @@
 from .util import MachineId
 from .types import MachineType
 from .errors import ConfigError
-from .handy import Handy, MachineInfo, ComponentsFile, ComponentDeviceConnectorPropertiesFile
+from .handy import Handy, MachineInfoFile, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 from .snapshot import SysSnapshot
 from .machine import Machine
 from .vendor import Vendor
@@ -42,8 +42,8 @@ def get_vendor(vendor_id):
     return Vendor(Handy.getVendorModule(vendor_id))
 
 
-def get_machine():
-    machineInfoDict = MachineInfo.readFromMachineInfo()
+def probe_machine():
+    machineInfoDict = MachineInfoFile.getMachineInfo()
 
     # get machine object
     mObj = None
@@ -72,7 +72,7 @@ def get_machine():
                         break
 
         if vendorPluginObj is not None:
-            mObj = vendorPluginObj.get_machine(SysSnapshot(), model, None)
+            mObj = vendorPluginObj.probe_machine(SysSnapshot(), model, None)
         else:
             mObj = Machine(SysSnapshot(), None, None, None, None)
 
@@ -92,7 +92,7 @@ def get_machine():
     ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)
 
     # supplement machine_type
-    machineType = MachineInfo.getChassisTypeFromMachineInfoDict(machineInfoDict)
+    machineType = MachineInfoFile.getChassisType(machineInfoDict)
     if machineType is None:
         mObj.set_machine_type(machineType, pre_ready_call=True)
 
@@ -116,7 +116,7 @@ def set_machine_manufacture_info(vendor, model, block):
         assert model is None
         assert block is None
 
-    MachineInfo.saveToMachineInfo({
+    MachineInfoFile.saveMachineInfo({
         "HARDWARE_VENDOR": vendor,
         "HARDWARE_MODEL": model,
     })
@@ -125,7 +125,7 @@ def set_machine_manufacture_info(vendor, model, block):
 def set_machine_type(machine_type):
     assert isinstance(machine_type, MachineType)
 
-    MachineInfo.saveChassisTypeToConfig(machine_type)
+    MachineInfoFile.saveChassisType(machine_type)
 
 
 def set_machine_location(location):

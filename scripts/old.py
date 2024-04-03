@@ -1,3 +1,7 @@
+        assert all([isinstance(x, Device) and x._parent is None for x in self._devices])
+        assert all([isinstance(x, Connector) and x._parent is None for x in self._connectors])
+
+
 
         components, devices = cls._read()
 

@@ -35,7 +35,7 @@ class Machine(abc.ABC):
         # ready state
         self._ready = False
 
-        # read:  self.get_vendor(), self.get_model(), self.get_block()
+        # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
         # write: No way to change "manufacture of this machine"
         self._vendorPlugin = vendorPlugin
         self._model = model
@@ -211,32 +211,33 @@ class Machine(abc.ABC):
 
 class Component(abc.ABC):
 
-    def __init__(self, vendorPluginObj, model, block, componentType, deivices, connectors):
+    def __init__(self, vendorPlugin, model, block, serial, componentType):
         # parent machine
         self._parent = None
 
-        # read:  self.get_vendor(), self.get_model(), self.get_block()
+        # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
         # write: No way to change "manufacture of this component"
-        self._vendorObj = vendorPluginObj
+        self._vendorObj = vendorPlugin
         self._model = model
         self._block = block
+        self._serial = serial
         if self._vendorObj is not None:
             assert self._model is not None
         else:
             assert self._model is None
             assert self._block is None
+            assert self._serial is None
 
         # read:  self.get_type()
         # write: No way to change "type of this component"
         self._componentType = componentType
         assert isinstance(self._componentType, ComponentType)
 
-        # read:  self.get_devices(), self.get_connectors()
-        # write: No way to change "devices and connectors of this component"
-        self._devices = deivices
-        self._connectors = connectors
-        assert all([isinstance(x, Device) and x._parent is None for x in self._devices])
-        assert all([isinstance(x, Connector) and x._parent is None for x in self._connectors])
+        # read:      self.get_devices(), self.get_connectors()
+        # write:     No way to change "devices and connectors of this component"
+        # pre-ready: self._addDevices(), self._addConnectors()
+        self._devices = []
+        self._connectors = []
 
         # read:  self.get_hint()
         # write: self.set_hint()
@@ -251,10 +252,6 @@ class Component(abc.ABC):
         # read:  self.get_seat()
         # write: self.set_seat()
         self._seat = None
-
-        # read:  self.get_serial()
-        # write: self.set_serial()
-        self._serial = None
 
         # read:  self.get_name()
         # write: self.set_name()
@@ -283,6 +280,9 @@ class Component(abc.ABC):
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
+    def get_serial(self):
+        return self._serial
+
     def get_type(self):
         return self._componentType
 
@@ -294,9 +294,6 @@ class Component(abc.ABC):
 
     def get_hint(self, key):
         return self._hint[key]
-
-    def get_serial(self):
-        return self._serial
 
     def get_name(self):
         return self._name
@@ -356,20 +353,6 @@ class Component(abc.ABC):
 
         assert value is not None
         self._hint[key] = value
-
-    def set_serial(self, serial, pre_ready_call=False):
-        assert self._readyCheck(pre_ready_call)
-        assert self._vendorObj is not None
-
-        # do set
-        if serial == self._serial:
-            return
-        self._serial = serial
-
-        # save to config file
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
 
     def set_name(self, name, pre_ready_call=False):
         assert self._readyCheck(pre_ready_call)

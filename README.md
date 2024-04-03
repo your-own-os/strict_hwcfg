@@ -45,7 +45,7 @@ strict_hwcfg：
 
 component/device/connector只能靠解析出来，不可修改，可以disable
 对于dumb类component，会采用另外的接口维护
-
+vendor要负责解析和消耗saved、dumb component
 
 
 

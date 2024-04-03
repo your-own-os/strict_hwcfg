@@ -212,9 +212,6 @@ class VendorPluginUnknown(VendorPlugin):
         for vendorPlugin in VendorUtil.getVendorPlugins():
             mObj._addComponents(vendorPlugin.probe_components(sys_snapshot))
 
-        # supplement saved components
-        mObj._addComponents(SavedComponentsFile.get_components())
-
         return mObj
 
     def probe_components(self):

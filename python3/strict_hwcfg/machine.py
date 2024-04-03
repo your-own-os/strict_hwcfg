@@ -72,12 +72,14 @@ class Machine:
         # write: self.add_seat(), self.remove_seat()
         self._seats = []
 
-        # read:  self.get_serial()
-        # write: self.set_serial()
+        # read:      self.get_serial()
+        # write:     self.set_serial()
+        # pre-ready: self._setSerial()
         self._serial = None
 
         # read:  self.get_name()
         # write: self.set_name()
+        # pre-ready: self._setName()
         self._name = None
 
     def get_vendor(self):

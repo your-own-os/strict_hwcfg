@@ -27,23 +27,23 @@ from .errors import ConfigError
 from .handy import Handy, MachineInfoFile, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 from .snapshot import SysSnapshot
 from .machine import Machine
-from .vendor import Vendor
+from .vendor import Vendor, VendorPluginDiy
 
 
 def get_all_vendors():
     ret = []
-    for vendorModName in Handy.getVendorModuleNames():
-        vendorPluginObj = Handy.getVendorModule(vendorModName)
-        ret.append(Vendor(vendorPluginObj))
+    for vendorPlugin in Handy.getVendorPlugins():
+        ret.append(Vendor(vendorPlugin))
     return ret
 
 
 def get_vendor(vendor_id):
-    return Vendor(Handy.getVendorModule(vendor_id))
+    return Vendor(Handy.getVendorPlugin(vendor_id))
 
 
 def probe_machine():
     machineInfoDict = MachineInfoFile.getMachineInfo()
+    sysSnapshot = SysSnapshot()
 
     # get machine object
     mObj = None
@@ -54,53 +54,30 @@ def probe_machine():
         serial = None
         if vendor is not None:
             if model is not None:
-                vendorPluginObj = Handy.getVendorModule(vendor)
+                mObj = Handy.getVendorPlugin(vendor).probe_machine(sysSnapshot, model, None)
             else:
                 raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
         else:
             if model is not None:
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
             else:
-                # use machine_detect() to get vendor and model
-                vendorPluginObj = None
+                # try every vendor one by one
                 for vendorName in Handy.getVendorNames():
-                    tVendorPluginObj = Handy.getVendorModule(vendorName)
-                    ret = tVendorPluginObj.machine_detect()
-                    if ret is not None:
-                        vendor, model, serial = ret
-                        vendorPluginObj = tVendorPluginObj
+                    mObj = Handy.getVendorPlugin(vendorName).probe_machine(sysSnapshot)
+                    if mObj is not None:
                         break
+                if mObj is None:
+                    mObj = VendorPluginDiy().probe_machine(sysSnapshot)
 
-        if vendorPluginObj is not None:
-            mObj = vendorPluginObj.probe_machine(SysSnapshot(), model, None)
-        else:
-            mObj = Machine(SysSnapshot(), None, None, None, None)
-
-        if serial is not None:
-            mObj.set_serial(serial, pre_ready_call=True)
-
-    # supplement components and devices
-    for vendorName in Handy.getVendorNames():
-        vendorPluginObj = Handy.getVendorModule(vendorName)
-        print(vendorName)
-        vendorPluginObj.supplement_components(mObj)
-
-    # supplement by component and device config file
-    ComponentsFile.supplement_components(mObj)
+    # supplement dumb components
+    pass
 
     # supplement by properties file for components, devices and connectors
     ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)
 
-    # supplement machine_type
-    machineType = MachineInfoFile.getChassisType(machineInfoDict)
-    if machineType is None:
-        mObj.set_machine_type(machineType, pre_ready_call=True)
-
-    # supplement id
-    mObj.set_id(MachineIdFile.readMachineId(), pre_ready_call=True)
-
-    # supplement name
-    mObj.set_name(machineInfoDict.get("PRETTY_HOSTNAME", None), pre_ready_call=True)
+    # supplement id and name
+    mObj._setId(MachineIdFile.readMachineId())
+    mObj._setName(MachineInfoFile.getMachineName())
 
     # finish initialization
     mObj.set_ready()

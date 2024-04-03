@@ -36,11 +36,11 @@ class Handy:
 
     @staticmethod
     def getComponent(self, vendor, model, block):
-        return Handy.getVendorModule(vendor).get_component(model, block)
+        return Handy.getVendorPlugin(vendor).get_component(model, block)
 
     @staticmethod
     def getDevice(self, vendor, model, block):
-        return Handy.getVendorModule(vendor).get_device(model, block)
+        return Handy.getVendorPlugin(vendor).get_device(model, block)
 
     @staticmethod
     def doNothing(msg):
@@ -180,13 +180,12 @@ class Handy:
         ret.sort()
         return ret
 
-    @functools.cache
-    @staticmethod
-    def getVendorModuleNames():
-        return ["vendors.%s" % (x) for x in Handy.getVendorNames()]
+    @classmethod
+    def getVendorPlugins(cls):
+        return [cls.getVendorPlugin(x) for x in Handy.getVendorNames()]
 
     @staticmethod
-    def getVendorModule(vendorName):
+    def getVendorPlugin(vendorName):
         selfDir = os.path.dirname(os.path.realpath(__file__))
         vendorDir = os.path.join(selfDir, "vendors", vendorName)
 
@@ -389,7 +388,7 @@ class ComponentsFile:
 
             if len(ret) == 0:
                 if "vendor" in item:
-                    c = Handy.getVendorModule(item["vendor"]).get_component(item["model"], None)
+                    c = Handy.getVendorPlugin(item["vendor"]).get_component(item["model"], None)
                 else:
                     from .machine import Component
                     c = Component(None, None, None, item["component_type"])

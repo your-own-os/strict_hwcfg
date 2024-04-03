@@ -98,7 +98,7 @@ class VendorPluginDiy(VendorPlugin):
         return None
 
     def probe_machine(self, sys_snapshot, model=None, block=None):
-        assert mode is None and block is None
+        assert model is None and block is None
 
         mObj = Machine(self, None, None, MachineInfoFile.getChassisType())
 
@@ -107,19 +107,10 @@ class VendorPluginDiy(VendorPlugin):
 
         # DIY machine can have components from all vendors
         for vendorName in Handy.getVendorNames():
-            mObj._addComponentList(Handy.getVendorModule(vendorName).probe_components(sys_snapshot))
+            mObj._addComponentList(Handy.getVendorPlugin(vendorName).probe_components(sys_snapshot))
 
         # supplement saved components
         mObj._addComponentList(ComponentsFile.get_components())
-
-        # supplement dumb components
-        pass
-
-        # supplement properties for components, devices and connectors
-        ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)
-
-        # supplement name
-        mObj._setName(MachineInfoFile.getMachineName())
 
         return mObj
 

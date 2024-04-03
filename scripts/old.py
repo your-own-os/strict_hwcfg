@@ -228,7 +228,7 @@ class _UtilHwDict:
             pass
         elif len(ret) == 0:
             if "vendor" in item:
-                ret = Handy.getVendorModule(item["vendor"]).get_device(item["model"], None)
+                ret = Handy.getVendorPlugin(item["vendor"]).get_device(item["model"], None)
             else:
                 from .machine import Device
                 ret = Device(None, None, None, item["device_type"])
@@ -318,7 +318,7 @@ class _UtilHwDict:
                 pass
             elif len(ret) == 0:
                 if "vendor" in item:
-                    ret = Handy.getVendorModule(item["vendor"]).get_device(item["model"], None)
+                    ret = Handy.getVendorPlugin(item["vendor"]).get_device(item["model"], None)
                 else:
                     from .machine import Device
                     ret = Device(None, None, None, item["device_type"])

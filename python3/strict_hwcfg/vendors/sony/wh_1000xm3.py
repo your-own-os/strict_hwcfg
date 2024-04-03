@@ -26,6 +26,80 @@ from ...types import DeviceType, ConnectorType, OfflineReason
 from ...machine import Component, Device, DumbDevice, DumbConnector
 
 
+class HeadsetComponent(Component):
+
+    def __init__(self, model, block, componentType, deviceInfoList, connectorInfoList, sysSnapshot, probeException):
+        # probe
+        btDev = sysSnapshot.bluetooth.use_first_device([
+                    lambda x: x.properties['Name'] == 'WH-1000XM3',
+                ])
+        if btDev is None:
+            raise probeException()
+
+        # create object
+        super().__init__(model, block, None, componentType)
+        if True:
+            self._addDevices([
+                DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
+                Microphone(),
+                TouchKey(),
+            ])
+            self._addConnectors([
+                DumbConnector(ConnectorType.MALE_CONNECTOR_BLUETOOTH_4_2),
+            ])
+            self.__macAddr = btDev.mac_address
+
+    def compare_with_saved(self, saved_component):
+        return self.__macAddr == saved_component["mac-address"]
+
+    def get_mac_address(self):
+        return self.__macAddr
+
+    def get_touch_key_device(self):
+        return self.get_devices()[2]
+
+
+class TouchKeyDevice(Device):
+
+    def __init__(self, model, block, deviceType, sysSnapshot, probeException):
+        udevDevice = sysSnapshot.udev.use_first_device([
+                    lambda x: x.dev['SUBSYSTEM'] == 'hid',
+                    lambda x: x.dev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
+                    lambda x: x.dev["HID_PHYS"] == self._parent.get_id(),
+                ])
+        if udevDevice is None:
+            return (device_id, location, False, OfflineReason.UNKNOWN)                         # i am offline
+
+
+        super().__init__(model, block, deviceType)
+        if True:
+            self.__udevDev = udevDevice.dev
+
+
+    def _evaluate(self, device_id, location):
+        if self._parent.is_dumb():
+            return (device_id, location, True, None)                                           # dumb
+
+        if not self._parent.is_online():
+            return (device_id, location, False, OfflineReason.UNKNOWN)                         # parent is offline
+
+        return (device_id, location, False, None)                                              # online
+
+    def get_udev_device(self):
+        return self.__udevDev
+
+
+
+
+
+
+
+
+
+
+
+
+
 class TheComponent(Component):
 
     def __init__(self, *kargs):

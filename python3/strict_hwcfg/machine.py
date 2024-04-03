@@ -211,7 +211,7 @@ class Machine:
 
 class Component(abc.ABC):
 
-    def __init__(self, vendorPlugin, model, block, serial, componentType):
+    def __init__(self, vendorPlugin, model, block, serial, componentType, componentId):
         # parent machine
         self._parent = None
 
@@ -229,9 +229,13 @@ class Component(abc.ABC):
             assert self._serial is None
 
         # read:  self.get_type()
-        # write: No way to change "type of this component"
+        # write: No way to change component type
         self._componentType = componentType
         assert isinstance(self._componentType, ComponentType)
+
+        # read:  self.get_id()
+        # write: No way to change component id
+        self._componentId = componentId
 
         # read:      self.get_devices(), self.get_connectors()
         # write:     No way to change "devices and connectors of this component"
@@ -286,6 +290,9 @@ class Component(abc.ABC):
     def get_type(self):
         return self._componentType
 
+    def get_id(self):
+        return self._componentId
+
     def get_devices(self):
         return self._devices
 
@@ -297,11 +304,6 @@ class Component(abc.ABC):
 
     def get_name(self):
         return self._name
-
-    def get_id(self):
-        assert self._parent is not None
-
-        return self._realId
 
     def get_location(self):
         assert self._parent is not None
@@ -371,7 +373,11 @@ class Component(abc.ABC):
             pass
 
     @abc.abstractmethod
-    def compare_with_saved_component(self, other):
+    def _extra_save_data(self):
+        pass
+
+    @abc.abstractmethod
+    def _compare_with_saved(self, other):
         pass
 
     @abc.abstractmethod

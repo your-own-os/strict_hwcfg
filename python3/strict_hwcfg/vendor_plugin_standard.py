@@ -69,43 +69,69 @@ class VendorPluginStandard(VendorPlugin):
     def probe_machine(self, sys_snapshot, machine, model, block):
         return None
 
-    def probe_components(self, sys_snapshot):
+    def probe_components(self, vendor_plugin, sys_snapshot):
         ret = []
         for k, data in self._products["components"].items():
             model, block = k
-            componentType, devices, connectors, componentClass = self._getComponent(data)
-            while True:
+
+            data = data.copy()
+            data.pop("model_name")
+
+            componentType = ComponentType(data.pop("component_type"))
+
+            if "module" in data:
+                # normal component
                 try:
-                    ret.append(componentClass(model, block, componentType, sys_snapshot, self.ProbeFailed))
-                except self.ProbeFailed:
-                    break
+                    pythonModule = data.pop("module")
+                    exec("from .vendors.%s.%s import TheComponent" % (self._id, pythonModule))
+                    componentClass = eval("TheComponent")
+                except ModuleNotFoundError:
+                    assert False
+
+                privateData = (data.pop("devices", []), data.pop("connectors", []))
+
+                while True:
+                    try:
+                        obj = componentClass(model, block, componentType, sys_snapshot, self.ProbeFailed, privateData)
+                        ret.append(obj)
+                    except self.ProbeFailed:
+                        break
+            else:
+                # dumb component
+                for c in sys_snapshot.dumb.use_components([lambda x: x["model"] == model]):
+                    obj = DumbComponent(vendor_plugin, model, block, c["id"])
+
+            assert len(data) == 0
+
+
         return ret
 
-    def _getComponent(self, data):
-        data = data.copy()
 
-        if "model_name" in data:
-            del data["model_name"]
+class VendorPluginStandardComponent(Component):
 
-        componentType = ComponentType(data.pop("component_type"))
+    def __init__(self, model, block, serial, componentType, sysSnapshot, probeException, componentId, privateData):
+        super().__init__(model, block, serial, componentType)
 
-        devices = data.pop("devices", [])
+        deviceInfoList, connectorInfoList = privateData
 
-        connectors = data.pop("connectors", [])
+        # add devices
+        for info in deviceInfoList:
 
-        componentClass = None
-        if "module" in data:
-            try:
-                pythonModule = data.pop("module")
-                exec("from .vendors.%s.%s import TheComponent" % (self._id, pythonModule))
-                componentClass = eval("TheComponent")
-            except ModuleNotFoundError:
-                assert False
-        else:
-            componentClass = DumbComponent
 
-        assert len(data) == 0
-        return (componentType, devices, connectors, componentClass)
+
+        # add connectors
+        for info in connectorInfoList:
+            self._addConnector(DumbConnector(ConnectorType(info["connector_type"])))
+
+
+
+
+
+
+
+
+
+
 
     # def _getDevice(self, model, block):
     #     data = self._products["devices"][(model, block)]
@@ -122,3 +148,6 @@ class VendorPluginStandard(VendorPlugin):
     #         deviceClass = DumbDevice
 
     #     return deviceClass(self, model, block, DeviceType(data["device_type"]))
+
+
+

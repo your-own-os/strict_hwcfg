@@ -76,11 +76,7 @@ class VendorPlugin(abc.ABC):
         pass
 
 
-class VendorPluginDiy(VendorPlugin):
-
-    """
-    VendorPluginDiy represents DIY hardware. It should be the last vendor get used.
-    """
+class VendorPluginUnknown(VendorPlugin):
 
     def get_id(self):
         return "unknown"

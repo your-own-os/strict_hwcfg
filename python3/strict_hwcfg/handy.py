@@ -206,7 +206,10 @@ class Handy:
 
 class MachineInfoFile:
 
-    _machineInfo = None         # cache for getMachineInfo()
+    PATH = "/etc/machine-info"
+
+    # cache for getMachineInfo()
+    _machineInfo = None
 
     @staticmethod
     def checkMachineName(machine_name):
@@ -220,8 +223,8 @@ class MachineInfoFile:
             return cls._machineInfo
 
         ret = dict()
-        if os.path.exists("/etc/machine-info"):
-            with open("/etc/machine-info", "r") as f:
+        if os.path.exists(cls.PATH):
+            with open(cls.PATH, "r") as f:
                 for line in f.read().split("\n"):
                     if line.startswith("#"):
                         continue
@@ -259,7 +262,7 @@ class MachineInfoFile:
 
     @classmethod
     def saveMachineInfo(cls, dataDict):
-        with open('/etc/machine-info', 'r') as f:
+        with open(cls.PATH, 'r') as f:
             lines = f.readlines()
 
         for key, value in dataDict:
@@ -280,7 +283,7 @@ class MachineInfoFile:
                 if bFound:
                     lines.pop(i)
 
-        with atomicwrites.atomic_write('/etc/machine-info', overwrite=True) as f:
+        with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
             f.writelines(lines)
 
         cls._machineInfo = None
@@ -296,7 +299,7 @@ class MachineInfoFile:
             MachineType.VM: "vm",
         }
 
-        with open('/etc/machine-info', 'r') as f:
+        with open(cls.PATH, 'r') as f:
             lines = f.readlines()
 
         bFound = False
@@ -308,7 +311,7 @@ class MachineInfoFile:
         if not bFound:
             lines.append('CHASSIS=' + _valueDict[chassis_type] + '\n')
 
-        with atomicwrites.atomic_write('/etc/machine-info', overwrite=True) as f:
+        with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
             f.writelines(lines)
 
         cls._machineInfo = None

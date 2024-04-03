@@ -27,7 +27,7 @@ from .errors import ConfigError
 from .handy import Handy, MachineInfoFile, ComponentsFile, ComponentDeviceConnectorPropertiesFile
 from .snapshot import SysSnapshot
 from .machine import Machine
-from .vendor import Vendor, VendorPluginDiy
+from .vendor import Vendor, VendorPluginUnknown
 
 
 def get_all_vendors():
@@ -51,23 +51,23 @@ def probe_machine():
         # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
         vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
         model = machineInfoDict.get("HARDWARE_MODEL", None)
-        serial = None
         if vendor is not None:
             if model is not None:
                 mObj = Handy.getVendorPlugin(vendor).probe_machine(sysSnapshot, model, None)
             else:
-                raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in /etc/machine-info")
+                raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in %s" % (MachineInfoFile.PATH))
         else:
             if model is not None:
-                raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in /etc/machine-info")
+                raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in %s" % (MachineInfoFile.PATH))
             else:
                 # try every vendor one by one
                 for vendorName in Handy.getVendorNames():
                     mObj = Handy.getVendorPlugin(vendorName).probe_machine(sysSnapshot)
                     if mObj is not None:
                         break
+                # fallback to plugin "unknown" if neccessary
                 if mObj is None:
-                    mObj = VendorPluginDiy().probe_machine(sysSnapshot)
+                    mObj = VendorPluginUnknown().probe_machine(sysSnapshot)
 
     # supplement dumb components
     pass

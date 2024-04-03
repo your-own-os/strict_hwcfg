@@ -9,16 +9,14 @@
             "": {
                 "model_name": "HC550-16TB",
                 "component_type": "harddisk",
-                "module": "harddisk",
-                "prober": "udevDev.get('ID_MODEL', '') == 'WDC_WUH721816ALE6L4'"
+                "module": "harddisk"
             }
         },
         "hc550-18t": {
             "": {
                 "model_name": "HC550-18TB",
                 "component_type": "harddisk",
-                "module": "harddisk",
-                "prober": "udevDev.get('ID_MODEL', '') == 'WDC_WUH721818ALE6L4'"
+                "module": "harddisk"
             }
         }
     },

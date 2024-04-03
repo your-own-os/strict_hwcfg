@@ -371,6 +371,10 @@ class Component(abc.ABC):
             pass
 
     @abc.abstractmethod
+    def compare_with_saved_component(self, other):
+        pass
+
+    @abc.abstractmethod
     def _evaluate(self, sys_snapshot, hint):
         pass
 

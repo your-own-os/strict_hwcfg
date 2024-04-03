@@ -73,10 +73,10 @@ class VendorPluginStandard(VendorPlugin):
         ret = []
         for k, data in self._products["components"].items():
             model, block = k
-            componentType, devices, connectors, proberFunc = self._getComponent(data)
+            componentType, devices, connectors, componentClass = self._getComponent(data)
             while True:
                 try:
-                    ret.append(proberFunc(sys_snapshot, self.ProbeFailed))
+                    ret.append(componentClass(model, block, componentType, sys_snapshot, self.ProbeFailed))
                 except self.ProbeFailed:
                     break
         return ret
@@ -93,17 +93,19 @@ class VendorPluginStandard(VendorPlugin):
 
         connectors = data.pop("connectors", [])
 
-        prober = None
+        componentClass = None
         if "module" in data:
             try:
                 pythonModule = data.pop("module")
-                exec("from .vendors.%s.%s import probe" % (self._id, pythonModule))
-                prober = eval("probe")
+                exec("from .vendors.%s.%s import TheComponent" % (self._id, pythonModule))
+                componentClass = eval("TheComponent")
             except ModuleNotFoundError:
                 assert False
+        else:
+            componentClass = DumbComponent
 
         assert len(data) == 0
-        return (componentType, devices, connectors, prober)
+        return (componentType, devices, connectors, componentClass)
 
     # def _getDevice(self, model, block):
     #     data = self._products["devices"][(model, block)]

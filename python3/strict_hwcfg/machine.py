@@ -72,7 +72,6 @@ class Machine(abc.ABC):
 
         # read:      self.get_name()
         # write:     self.set_name()
-        # pre-ready: self._setName()
         self._name = None
 
     def get_vendor(self):
@@ -106,7 +105,7 @@ class Machine(abc.ABC):
     def get_name(self):
         return self._name
 
-    def set_ready(self):
+    def make_ready(self):
         assert not self._ready
 
         # pre check
@@ -125,7 +124,8 @@ class Machine(abc.ABC):
             # calculate connectors
             pass
 
-            # set flag
+            # make ready
+            self._name = MachineInfoFile.getMachineName()
             self._ready = True
 
         # post check
@@ -155,10 +155,7 @@ class Machine(abc.ABC):
         errCb = error_callback if error_callback is not None else Util.doNothing
 
         if self._id is None:
-            if auto_fix:
-                self.generate_id()
-            else:
-                errCb("No machine id configured.")
+            errCb("No machine id configured.")
 
         if self._name is None:
             errCb("No machine name configured.")
@@ -166,13 +163,10 @@ class Machine(abc.ABC):
         machineInfoDict = MachineInfoFile.getMachineInfo()
         if "HARDWARE_VENDOR" in machineInfoDict:
             if self._vendorPlugin is None or self._vendorPlugin.get_id() != machineInfoDict["HARDWARE_VENDOR"]:
-                errCb("invalid HARDWARE_VENDOR property in /etc/machine-info.")
+                errCb("invalid HARDWARE_VENDOR property in %s." % (MachineInfoFile.PATH))
         if "HARDWARE_MODEL" in machineInfoDict:
             if self._model != machineInfoDict["HARDWARE_MODEL"]:
-                errCb("invalid HARDWARE_MODEL property in /etc/machine-info.")
-
-        if self._machineType is None:
-            errCb("No CHASSIS_TYPE property configured in /etc/machine-info.")
+                errCb("invalid HARDWARE_MODEL property in %s." % (MachineInfoFile.PATH))
 
         # FIXME
         # fpemud-os: kill CONFIG_VT, use seat-main instead of seat0

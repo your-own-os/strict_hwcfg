@@ -107,5 +107,5 @@ def probe_machine():
     mObj._setName(MachineInfoFile.getMachineName())
 
     # finish initialization
-    mObj.set_ready()
+    mObj.make_ready()
     return mObj

@@ -24,9 +24,8 @@
 from .util import Util, MachineIdFile
 from .types import MachineType
 from .errors import ConfigError
-from .handy import Handy, MachineInfoFile, ComponentsFile, ComponentDeviceConnectorPropertiesFile
+from .handy import Handy, MachineInfoFile, ComponentDeviceConnectorPropertiesFile
 from .snapshot import SysSnapshot
-from .machine import Machine
 from .vendor import Vendor, VendorPluginUnknown
 
 
@@ -102,9 +101,6 @@ def probe_machine():
 
     # supplement by properties file for components, devices and connectors
     ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)
-
-    # supplement name
-    mObj._setName(MachineInfoFile.getMachineName())
 
     # finish initialization
     mObj.make_ready()

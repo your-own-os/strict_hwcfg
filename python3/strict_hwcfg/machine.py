@@ -208,14 +208,6 @@ class Machine(abc.ABC):
 
         self._connectors += connectors
 
-    @abc.abstractmethod
-    def _readMachineType(self):
-        pass
-
-    @abc.abstractmethod
-    def _readSerial(self):
-        pass
-
 
 class Component(abc.ABC):
 

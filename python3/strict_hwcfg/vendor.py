@@ -22,16 +22,14 @@
 
 
 import abc
-from .types import ComponentType, DeviceType
-from .handy import Handy, ComponentDeviceConnectorPropertiesFile
-from .snapshot import SysSnapshotProber
-from .machine import DumbComponent, DumbDevice
+from .handy import Handy, MachineInfoFile
+from .machine import Machine
 
 
 class Vendor:
 
-    def __init__(self, vendorPluginObj):
-        self._i = vendorPluginObj
+    def __init__(self, vendorPlugin):
+        self._i = vendorPlugin
 
     @property
     def id(self):
@@ -45,7 +43,7 @@ class Vendor:
         return self._i.get_all_products()
 
 
-class VendorPluginBase(abc.ABC):
+class VendorPlugin(abc.ABC):
 
     @abc.abstractmethod
     def get_id(self):
@@ -76,7 +74,7 @@ class VendorPluginBase(abc.ABC):
         pass
 
 
-class VendorPluginHybrid(VendorPluginBase):
+class VendorPluginStandard(VendorPlugin):
 
     def __init__(self, vendor_dir, indexDict):
         self._dir = vendor_dir
@@ -182,7 +180,7 @@ class VendorPluginHybrid(VendorPluginBase):
         prober.evaluate(machine._sysSnapshot)
 
 
-class VendorPluginUnknown(VendorPluginBase):
+class VendorPluginUnknown(VendorPlugin):
 
     def get_id(self):
         return "unknown"
@@ -202,7 +200,7 @@ class VendorPluginUnknown(VendorPluginBase):
     def probe_machine(self, sys_snapshot, model=None, block=None):
         assert model is None and block is None
 
-        mObj = Machine(self, None, None, MachineInfoFile.getChassisType())
+        mObj = Machine(self, None, None, None, MachineInfoFile.getChassisType())
 
         # DIY machine have no device and connector of its own, we don't probe for them
         pass

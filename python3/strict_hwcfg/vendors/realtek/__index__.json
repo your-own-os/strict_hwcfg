@@ -1,7 +1,7 @@
 {
     "vendor_id": "realtek",
     "vendor_name": "Realtek",
-    "vendor_type": "type1",
+    "vendor_type": "standard",
     "machines": {
     },
     "components": {

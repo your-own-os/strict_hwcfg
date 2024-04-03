@@ -1,7 +1,7 @@
 {
     "vendor_id": "issc",
     "vendor_name": "Integrated System Solution Corporation",
-    "vendor_type": "type1",
+    "vendor_type": "standard",
     "machines": {
     },
     "components": {

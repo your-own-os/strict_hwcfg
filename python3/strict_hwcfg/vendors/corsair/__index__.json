@@ -1,7 +1,7 @@
 {
     "vendor_id": "corsair",
     "vendor_name": "Corsair",
-    "vendor_type": "type1",
+    "vendor_type": "standard",
     "machines": {
     },
     "components": {

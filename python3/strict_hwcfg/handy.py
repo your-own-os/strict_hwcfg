@@ -58,15 +58,17 @@ class Handy:
         with open(os.path.join(vendorDir, "__index__.json")) as f:
             indexDict = json.load(f)
 
-        if indexDict.get("vendor_type", None) == "type1":
-            from .vendor import VendorPluginHybrid
-            return VendorPluginHybrid(vendorDir, indexDict)
-        else:
+        if indexDict["vendor_type"] == "standard":
+            from .vendor_plugin_standard import VendorPluginStandard
+            return VendorPluginStandard(vendorDir, indexDict)
+        elif indexDict["vendor_type"] == "custom":
             try:
                 exec("from .vendors.%s import VendorPluginImpl" % (vendorName))
                 return eval("VendorPluginImpl()")
             except ModuleNotFoundError:
                 assert False
+        else:
+            assert False
 
     @staticmethod
     def getComponent(self, vendor, model, block):

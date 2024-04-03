@@ -59,14 +59,6 @@ class VendorPlugin(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def get_component(self, model, block):
-        pass
-
-    @abc.abstractmethod
-    def get_device(self, model, block):
-        pass
-
-    @abc.abstractmethod
     def probe_machine(self, sys_snapshot, model=None, block=None):
         pass
 

@@ -37,12 +37,6 @@ class VendorPluginUnknown(VendorPlugin):
     def get_all_products(self):
         return []
 
-    def get_component(self, model, block):
-        assert False
-
-    def get_device(self, model, block):
-        assert False
-
     def probe_machine(self, sys_snapshot, model=None, block=None):
         assert model is None and block is None
 

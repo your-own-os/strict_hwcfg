@@ -1,7 +1,7 @@
 {
     "vendor_id": "amd",
     "vendor_name": "AMD",
-    "vendor_type": "standard",
+    "plugin_type": "standard",
     "machines": {
     },
     "components": {

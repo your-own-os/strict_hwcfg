@@ -1,7 +1,7 @@
 {
     "vendor_id": "cannon",
     "vendor_name": "Cannon",
-    "vendor_type": "standard",
+    "plugin_type": "standard",
     "machines": {
     },
     "components": {

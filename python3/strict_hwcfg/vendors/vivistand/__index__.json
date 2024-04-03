@@ -1,7 +1,7 @@
 {
     "vendor_id": "vivistand",
     "vendor_name": "vivistand",
-    "vendor_type": "standard",
+    "plugin_type": "standard",
     "machines": {
     },
     "components": {

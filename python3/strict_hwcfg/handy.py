@@ -378,6 +378,42 @@ class SeatUdevRule:
         return "/etc/udev/rules.d/72-%s.rules" % (seatName)
 
 
+class SavedComponentsFile:
+
+    """
+    Example:
+        [component]
+        {
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+            "id": "xxx",
+        }
+        {
+            "vendor": "xxx",
+            "model": "yyy",
+            "block": "zzz",
+        }
+        {
+            "component_type": "printer",
+            "id": "xxx",
+        }
+        {
+            "component_type": "printer",
+        }
+    """
+
+    PATH = "/etc/udev/saved-components.json"
+
+    @classmethod
+    def read(cls):
+        pass
+
+    @classmethod
+    def write(cls):
+        pass
+
+
 class DumbComponentsFile:
 
     """
@@ -403,14 +439,14 @@ class DumbComponentsFile:
         }
     """
 
-    _FULLFN = "/etc/udev/components.json"
+    PATH = "/etc/udev/dumb-components.json"
 
     @classmethod
     def _read(cls):
         components = []
         devices = []
 
-        if not os.path.exists(cls._FULLFN):
+        if not os.path.exists(cls.PATH):
             return (components, devices)
 
         def __checkComponent(item):
@@ -421,23 +457,23 @@ class DumbComponentsFile:
             if vendor is not None:
                 if model is not None:
                     if componentType is not None:
-                        raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                        raise ConfigError("invalid component found in file %s" % (cls.PATH))
                 else:
-                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                    raise ConfigError("invalid component found in file %s" % (cls.PATH))
             else:
                 if model is not None:
-                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                    raise ConfigError("invalid component found in file %s" % (cls.PATH))
                 else:
                     if componentType is None:
-                        raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                        raise ConfigError("invalid component found in file %s" % (cls.PATH))
 
             if "is_dumb" in item:
                 if not item["is_dumb"]:
-                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                    raise ConfigError("invalid component found in file %s" % (cls.PATH))
 
             if "default_offline_reason" in item:
                 if not isinstance(item["default_offline_reason"], OfflineReason):
-                    raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                    raise ConfigError("invalid component found in file %s" % (cls.PATH))
 
         def __checkDevice(item):
             vendor = item.get("vendor", None)
@@ -447,25 +483,25 @@ class DumbComponentsFile:
             if vendor is not None:
                 if model is not None:
                     if deviceType is not None:
-                        raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                        raise ConfigError("invalid device found in file %s" % (cls.PATH))
                 else:
-                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                    raise ConfigError("invalid device found in file %s" % (cls.PATH))
             else:
                 if model is not None:
-                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                    raise ConfigError("invalid device found in file %s" % (cls.PATH))
                 else:
                     if deviceType is None:
-                        raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                        raise ConfigError("invalid device found in file %s" % (cls.PATH))
 
             if "is_dumb" in item:
                 if not item["is_dumb"]:
-                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                    raise ConfigError("invalid device found in file %s" % (cls.PATH))
 
             if "default_offline_reason" in item:
                 if not isinstance(item["default_offline_reason"], OfflineReason):
-                    raise ConfigError("invalid device found in file %s" % (cls._FULLFN))
+                    raise ConfigError("invalid device found in file %s" % (cls.PATH))
 
-        lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
+        lines = pathlib.Path(cls.PATH).read_text().split("\n")
         section = None
         objStr = None
         for i in range(0, len(lines)):
@@ -480,12 +516,12 @@ class DumbComponentsFile:
             if section == "[component]":
                 if line == "{":
                     if objStr is not None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                        raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
                     objStr = line + "\n"
                     continue
                 if line == "}":
                     if objStr is None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                        raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
                     objStr += line + "\n"
                     item = json.loads(objStr)
                     __checkComponent(item)
@@ -498,12 +534,12 @@ class DumbComponentsFile:
             if section == "[device]":
                 if line == "{":
                     if objStr is not None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                        raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
                     objStr = line + "\n"
                     continue
                 if line == "}":
                     if objStr is None:
-                        raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                        raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
                     objStr += line + "\n"
                     item = json.loads(objStr)
                     __checkDevice(item)
@@ -532,7 +568,7 @@ class DumbComponentsFile:
         buf += "\n"
 
 
-        return (cls._FULLFN, buf)
+        return (cls.PATH, buf)
 
     @classmethod
     def write(cls, machine):
@@ -565,7 +601,7 @@ class ComponentDeviceConnectorPropertiesFile:
         }
     """
 
-    _FULLFN = "/etc/udev/component-device-connector-properties.json"
+    PATH = "/etc/udev/component-device-connector-properties.json"
     _DATA_MAP = None
 
     @classmethod
@@ -625,23 +661,23 @@ class ComponentDeviceConnectorPropertiesFile:
             "connector": []
         }
 
-        if not os.path.exists(cls._FULLFN):
+        if not os.path.exists(cls.PATH):
             return
 
-        lines = pathlib.Path(cls._FULLFN).read_text().split("\n")
+        lines = pathlib.Path(cls.PATH).read_text().split("\n")
         objStr = None
         for i in range(0, len(lines)):
             line = lines[i].strip()
 
             if line == "{":
                 if objStr is not None:
-                    raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
                 objStr = line + "\n"
                 continue
 
             if line == "}":
                 if objStr is None:
-                    raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
                 objStr += line + "\n"
                 obj = json.loads(objStr)
                 if "match_component" in obj:
@@ -654,7 +690,7 @@ class ComponentDeviceConnectorPropertiesFile:
                     obj["match"] = obj.pop("match_connector")
                     cls._DATA_MAP["connector"].append(obj)
                 else:
-                    raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
                 objStr = None
                 continue
 
@@ -662,23 +698,23 @@ class ComponentDeviceConnectorPropertiesFile:
                 if line == "" or line.startswith("#"):
                     continue
                 else:
-                    raise ConfigError("invalid line %d in file %s" % (i, cls._FULLFN))
+                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
 
             objStr += line + "\n"
 
         if objStr is not None:
-            raise ConfigError("invalid content in file %s" % (cls._FULLFN))
+            raise ConfigError("invalid content in file %s" % (cls.PATH))
 
     @classmethod
     def _modifyComponent(cls, item, component):
         if "is_dumb" in item:
             if not item["is_dumb"]:
-                raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                raise ConfigError("invalid component found in file %s" % (cls.PATH))
             component.set_dumb(pre_ready_call=True)
 
         if "default_offline_reason" in item:
             if not isinstance(item["default_offline_reason"], OfflineReason):
-                raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
+                raise ConfigError("invalid component found in file %s" % (cls.PATH))
             component.set_default_offline_reason(item["default_offline_reason"], pre_ready_call=True)
 
     @classmethod

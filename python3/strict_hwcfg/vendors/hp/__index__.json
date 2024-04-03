@@ -1,5 +1,5 @@
 {
     "vendor_id": "hp",
     "vendor_name": "HP",
-    "vendor_type": "standard"
+    "plugin_type": "standard"
 }

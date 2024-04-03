@@ -1,7 +1,7 @@
 {
     "vendor_id": "adesso",
     "vendor_name": "Adesso",
-    "vendor_type": "standard",
+    "plugin_type": "standard",
     "machines": {
     },
     "components": {

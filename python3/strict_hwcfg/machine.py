@@ -29,7 +29,7 @@ from .types import MachineType, ComponentType, DeviceType, PersistWhenOffline, O
 from .handy import Handy, MachineInfoFile, SeatUdevRule, ComponentDeviceConnectorPropertiesFile
 
 
-class Machine(abc.ABC):
+class Machine:
 
     def __init__(self, vendorPlugin, model, block, serial, machineType):
         # ready state

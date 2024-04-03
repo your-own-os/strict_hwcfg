@@ -1,7 +1,7 @@
 {
     "vendor_id": "acer",
     "vendor_name": "Acer",
-    "vendor_type": "standard",
+    "plugin_type": "standard",
     "machines": {
     },
     "components": {

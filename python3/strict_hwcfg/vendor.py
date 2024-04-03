@@ -243,9 +243,9 @@ class VendorUtil:
         with open(os.path.join(vendorDir, "__index__.json")) as f:
             indexDict = json.load(f)
 
-        if indexDict["vendor_type"] == "standard":
+        if indexDict["plugin_type"] == "standard":
             return VendorPluginStandard(vendorDir, indexDict)
-        elif indexDict["vendor_type"] == "custom":
+        elif indexDict["plugin_type"] == "custom":
             try:
                 exec("from .vendors.%s import VendorPluginImpl" % (vendorName))
                 return eval("VendorPluginImpl()")

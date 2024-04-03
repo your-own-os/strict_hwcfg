@@ -40,7 +40,7 @@
 #     def get_name(self):
 #         return "aliyun"              # FIXME
 
-#     def get_all_products(self):
+#     def get_all_models(self):
 #         return [(x, None) for x in self._MODELS.keys()]
 
 #     def machine_detect(self):

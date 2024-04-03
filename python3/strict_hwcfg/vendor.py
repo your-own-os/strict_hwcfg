@@ -41,8 +41,8 @@ class Vendor:
     def name(self):
         return self._i.get_name()
 
-    def get_all_products(self):
-        return self._i.get_all_products()
+    def get_all_models(self):
+        return self._i.get_all_models()
 
 
 class VendorPlugin(abc.ABC):
@@ -56,7 +56,7 @@ class VendorPlugin(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def get_all_products(self):
+    def get_all_models(self):
         pass
 
     @abc.abstractmethod
@@ -88,11 +88,8 @@ class VendorPluginDiy(VendorPlugin):
     def get_name(self):
         return "Unknown"
 
-    def get_all_products(self):
+    def get_all_models(self):
         return []
-
-    def machine_detect(self):
-        raise NotImplementedError()
 
     def get_component(self, model, block):
         return None
@@ -125,8 +122,6 @@ class VendorPluginDiy(VendorPlugin):
         # supplement name
         mObj._setName(MachineInfoFile.getMachineName())
 
-        # finish initialization
-        mObj.set_ready()
         return mObj
 
     def supplement_components(self, machine):
@@ -163,16 +158,12 @@ class VendorPluginType1(VendorPlugin):
     def get_name(self):
         return self._name
 
-    def get_all_products(self):
+    def get_all_models(self):
         ret = []
         for category, dataDict in self._products:
             for model, block in dataDict.keys():
                 ret.append((category, model, block))
         return ret
-
-    def machine_detect(self):
-        # FIXME
-        return None
 
     def get_component(self, model, block):
         dataDict = self._products["components"]

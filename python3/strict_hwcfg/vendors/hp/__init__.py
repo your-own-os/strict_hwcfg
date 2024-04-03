@@ -34,7 +34,7 @@
 #     def get_name(self):
 #         return "hp"              # FIXME
 
-#     def get_all_models(self):
+#     def get_all_products(self):
 #         return []
 
 #     def machine_detect(self):

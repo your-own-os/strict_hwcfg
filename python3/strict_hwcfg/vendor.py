@@ -41,11 +41,11 @@ class Vendor:
     def name(self):
         return self._i.get_name()
 
-    def get_all_models(self):
-        return self._i.get_all_models()
+    def get_all_products(self):
+        return self._i.get_all_products()
 
 
-class VendorPlugin(abc.ABC):
+class VendorPluginBase(abc.ABC):
 
     @abc.abstractmethod
     def get_id(self):
@@ -56,7 +56,7 @@ class VendorPlugin(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def get_all_models(self):
+    def get_all_products(self):
         pass
 
     @abc.abstractmethod
@@ -76,45 +76,7 @@ class VendorPlugin(abc.ABC):
         pass
 
 
-class VendorPluginUnknown(VendorPlugin):
-
-    def get_id(self):
-        return "unknown"
-
-    def get_name(self):
-        return "Unknown"
-
-    def get_all_models(self):
-        return []
-
-    def get_component(self, model, block):
-        return None
-
-    def get_device(self, model, block):
-        return None
-
-    def probe_machine(self, sys_snapshot, model=None, block=None):
-        assert model is None and block is None
-
-        mObj = Machine(self, None, None, MachineInfoFile.getChassisType())
-
-        # DIY machine have no device and connector of its own, we don't probe for them
-        pass
-
-        # DIY machine can have components from all vendors
-        for vendorPlugin in Handy.getVendorPlugins():
-            mObj._addComponentList(vendorPlugin.probe_components(sys_snapshot))
-
-        # supplement saved components
-        mObj._addComponentList(ComponentsFile.get_components())
-
-        return mObj
-
-    def probe_components(self):
-        return []
-
-
-class VendorPluginType1(VendorPlugin):
+class VendorPluginHybrid(VendorPluginBase):
 
     def __init__(self, vendor_dir, indexDict):
         self._dir = vendor_dir
@@ -144,7 +106,7 @@ class VendorPluginType1(VendorPlugin):
     def get_name(self):
         return self._name
 
-    def get_all_models(self):
+    def get_all_products(self):
         ret = []
         for category, dataDict in self._products:
             for model, block in dataDict.keys():
@@ -219,3 +181,40 @@ class VendorPluginType1(VendorPlugin):
             prober.add_expression(data["prober"], lambda m=model, b=block: machine.add_component(ComponentDeviceConnectorPropertiesFile.modify_component(self.get_component(m, b)), pre_ready_call=True))
         prober.evaluate(machine._sysSnapshot)
 
+
+class VendorPluginUnknown(VendorPluginBase):
+
+    def get_id(self):
+        return "unknown"
+
+    def get_name(self):
+        return "Unknown"
+
+    def get_all_products(self):
+        return []
+
+    def get_component(self, model, block):
+        return None
+
+    def get_device(self, model, block):
+        return None
+
+    def probe_machine(self, sys_snapshot, model=None, block=None):
+        assert model is None and block is None
+
+        mObj = Machine(self, None, None, MachineInfoFile.getChassisType())
+
+        # DIY machine have no device and connector of its own, we don't probe for them
+        pass
+
+        # DIY machine can have components from all vendors
+        for vendorPlugin in Handy.getVendorPlugins():
+            mObj._addComponents(vendorPlugin.probe_components(sys_snapshot))
+
+        # supplement saved components
+        mObj._addComponents(ComponentsFile.get_components())
+
+        return mObj
+
+    def probe_components(self):
+        return []

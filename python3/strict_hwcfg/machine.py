@@ -26,64 +26,57 @@ import abc
 import pathlib
 from .util import Util, MachineIdFile
 from .types import MachineType, ComponentType, DeviceType, PersistWhenOffline, OfflineReason
-from .handy import MachineInfoFile, SeatUdevRule, ComponentsFile, ComponentDeviceConnectorPropertiesFile
+from .handy import Handy, MachineInfoFile, SeatUdevRule, ComponentDeviceConnectorPropertiesFile
 
 
-class Machine:
+class Machine(abc.ABC):
 
-    def __init__(self, vendorPluginObj, model, block, machineType):
+    def __init__(self, vendorPlugin, model, block, serial, machineType):
         # ready state
         self._ready = False
 
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this machine"
-        self._vendorObj = vendorPluginObj
+        self._vendorPlugin = vendorPlugin
         self._model = model
         self._block = block
-        if self._vendorObj.get_id() != "unknown":
+        self._serial = serial
+        if self._vendorPlugin.get_id() != "unknown":
             assert self._model is not None
         else:
             assert self._model is None
             assert self._block is None
+            assert self._serial is None
 
         # read:  self.get_type()
-        # write: No way to change "type of this machine"
+        # write: No way to change machine type
         self._machineType = machineType
         if self._machineType is not None:
             assert isinstance(self._machineType, MachineType)
 
+        # read:  self.get_id()
+        # write: No way to change machine id
+        self._machineId = MachineIdFile.readMachineId()
+
         # read:      self.get_components(), self.get_devices(), self.get_connectors()
         # write:     No way to change "components, devices and connectors of this machine"
-        # pre-ready: self._addComponentList(), self._addDeviceList(), self._addConnectorList()
+        # pre-ready: self._addComponents(), self._addDevices(), self._addConnectors()
         self._components = []
         self._devices = []
         self._connectors = []
 
-        # read:      self.get_id()
-        # write:     self.set_id(), self.generate_id()
-        # pre-ready: self._setId()
-        self._id = None
-
-        # read:  self.get_location()
-        # write: self.set_location()
-        self._location = None
-
-        # read:  self.get_seats()
-        # write: self.add_seat(), self.remove_seat()
+        # read:      self.get_seats()
+        # write:     self.add_seat(), self.remove_seat()
+        # pre-ready: self._addSeat()
         self._seats = []
 
-        # read:      self.get_serial()
-        # write:     self.set_serial()
-        # pre-ready: self._setSerial()
-        self._serial = None
-
-        # read:  self.get_name()
-        # write: self.set_name()
+        # read:      self.get_name()
+        # write:     self.set_name()
         # pre-ready: self._setName()
         self._name = None
 
     def get_vendor(self):
-        return self._vendorObj.get_id()
+        return self._vendorPlugin.get_id()
 
     def get_model(self):
         return self._model
@@ -92,26 +85,23 @@ class Machine:
         # block are sub-model that are not known to ordinal customers, it's optional
         return self._block
 
+    def get_serial(self):
+        return self._serial
+
     def get_type(self):
         return self._machineType
 
     def get_id(self):
-        return self._id
+        return self._machineId
 
-    def get_location(self):
-        return self._location
+    def get_components(self):
+        return self._components
 
     def get_devices(self):
         return self._devices
 
     def get_connectors(self):
         return self._connectors
-
-    def get_components(self):
-        return self._components
-
-    def get_serial(self):
-        return self._serial
 
     def get_name(self):
         return self._name
@@ -141,69 +131,8 @@ class Machine:
         # post check
         pass
 
-        # save to file
-        if True:
-            MachineIdFile.saveMachineId(self._id)
-
-            if self._name is not None:
-                MachineInfoFile.saveMachineInfo({
-                    "PRETTY_HOSTNAME", self._name
-                })
-
-    def set_id(self, machine_id):
+    def set_name(self, name):
         assert self._ready
-        if machine_id is not None:
-            assert MachineIdFile.checkMachineId(machine_id)
-
-        # do set
-        if machine_id == self._id:
-            return
-        self._id = machine_id
-
-        # write config file
-        MachineIdFile.saveMachineId(self._id)
-
-    def generate_id(self, pre_ready_call=False):
-        assert self._ready
-
-        # do set
-        for i in range(0, 3):
-            machine_id = Util.generateMachineId()
-            if machine_id != self._id:
-                break
-        assert machine_id != self._id
-        self._id = machine_id
-
-        # write config file
-        MachineIdFile.saveMachineId(self._id)
-
-    def set_location(self, location, pre_ready_call=False):
-        assert pre_ready_call
-        assert not self._ready
-
-        # do set
-        if location == self._location:
-            return
-        self._location = location
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
-    def set_serial(self, serial, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # do set
-        if serial == self._serial:
-            return
-        self._serial = serial
-
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
-    def set_name(self, name, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
 
         # pre-set check
         if name is not None:
@@ -215,13 +144,10 @@ class Machine:
         self._name = name
 
         # post-set check
-        assert not MachineUtil.hasDuplicateNames(self)
+        assert not Handy.machineHasDuplicateNames(self)
 
         # write config file
-        if not pre_ready_call:
-            MachineInfoFile.saveMachineInfo({
-                "PRETTY_HOSTNAME", name
-            })
+        MachineInfoFile.saveMachineName(name)
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready
@@ -239,7 +165,7 @@ class Machine:
 
         machineInfoDict = MachineInfoFile.getMachineInfo()
         if "HARDWARE_VENDOR" in machineInfoDict:
-            if self._vendorObj is None or self._vendorObj.get_id() != machineInfoDict["HARDWARE_VENDOR"]:
+            if self._vendorPlugin is None or self._vendorPlugin.get_id() != machineInfoDict["HARDWARE_VENDOR"]:
                 errCb("invalid HARDWARE_VENDOR property in /etc/machine-info.")
         if "HARDWARE_MODEL" in machineInfoDict:
             if self._model != machineInfoDict["HARDWARE_MODEL"]:
@@ -260,8 +186,8 @@ class Machine:
                 else:
                     errCb("Invalid content for %s." % (fullfn))
 
-    def _addComponentList(self, components):
-        assert self.__readyCheck(True)
+    def _addComponents(self, components):
+        assert not self.__ready
 
         # pre-add check
         for component in components:
@@ -275,21 +201,26 @@ class Machine:
             component._callEvaluate(self._sysSnapshot, self)
 
         # post-add check
-        assert not MachineUtil.hasDuplicateIds(self)
-        assert not MachineUtil.hasDuplicateNames(self)
+        assert not Handy.machineHasDuplicateIds(self)
+        assert not Handy.machineHasDuplicateNames(self)
 
-    def _addDeviceList(self, devices):
+    def _addDevices(self, devices):
         assert all([isinstance(x, Device) and x._parent is None for x in devices])
 
         self._devices += devices
 
-    def _addConnectorList(self, connectors):
+    def _addConnectors(self, connectors):
         assert all([isinstance(x, Connector) and x._parent is None for x in connectors])
 
         self._connectors += connectors
 
-    def __readyCheck(self, pre_ready_call):
-        return (not pre_ready_call) == self._ready
+    @abc.abstractmethod
+    def _readMachineType(self):
+        pass
+
+    @abc.abstractmethod
+    def _readSerial(self):
+        pass
 
 
 class Component(abc.ABC):
@@ -463,7 +394,7 @@ class Component(abc.ABC):
         self._name = name
 
         # post-set check
-        assert not MachineUtil.hasDuplicateNames(self)
+        assert not Handy.machineHasDuplicateNames(self)
 
         # save to config file
         if not pre_ready_call:
@@ -638,7 +569,7 @@ class Device(abc.ABC):
         self._name = name
 
         # post set check
-        assert not MachineUtil.hasDuplicateNames(self)
+        assert not Handy.machineHasDuplicateNames(self)
 
         if not pre_ready_call:
             # FIXME: record to file
@@ -837,7 +768,7 @@ class Connector:
         self._name = name
 
         # post set check
-        assert not MachineUtil.hasDuplicateNames(self)
+        assert not Handy.machineHasDuplicateNames(self)
 
         if not pre_ready_call:
             # FIXME: record to file
@@ -939,78 +870,3 @@ class DumbConnector(Connector):
             None,           # peerConnectorMatcher
             None            # realOfflineReason
         )
-
-
-class MachineUtil:
-
-    # FIXME
-    def check_peer_connector_matcher():
-        pass
-
-    @classmethod
-    def hasDuplicateIds(cls, obj):
-        return False
-        # return cls._hasDuplicateX(obj,
-        #                           lambda m: (None, None),
-        #                           lambda c: (c.get_type(), c.get_id()),
-        #                           lambda d: (d._parent, d.get_type(), d.get_id()),
-        #                           lambda x: x[1] is not None)
-
-    @classmethod
-    def hasDuplicateNames(cls, obj):
-        return False
-        # return cls._hasDuplicateX(obj,
-        #                           lambda m: m.get_name(),
-        #                           lambda c: c.get_name(),
-        #                           lambda d: d.get_name(),
-        #                           lambda x: x is not None)
-
-    @classmethod
-    def hasDuplicateLocations(cls, obj):
-        return False
-        # return cls._hasDuplicateX(obj,
-        #                           lambda m: m.get_name(),
-        #                           lambda c: c.get_name(),
-        #                           lambda d: d.get_name(),
-        #                           lambda x: x is not None)
-
-    @staticmethod
-    def _hasDuplicateX(obj, machineFunc, componentFunc, deviceFunc, validTestFunc):
-
-        def _getForMachine(obj):
-            tlist = [machineFunc(obj)]
-            for c in obj._components:
-                tlist.append(componentFunc(c))
-                for d in c._getDevices():
-                    tlist.append(deviceFunc(d))
-            for d in obj._devices:
-                tlist.append(deviceFunc(d))
-            return tlist
-
-        def _getForComponent(obj):
-            tlist = []
-            tlist.append(componentFunc(obj))
-            for d in obj._devices:
-                tlist.append(deviceFunc(obj))
-            return tlist
-
-        if isinstance(obj, Machine):
-            tlist = _getForMachine(obj)
-        elif isinstance(obj, Component):
-            if obj._parent is not None:
-                tlist = _getForMachine(obj._parent)
-            else:
-                tlist = _getForComponent(obj)
-        elif isinstance(obj, Device):
-            if obj._parent is not None:
-                if obj._parent._parent is not None:
-                    tlist = _getForMachine(obj._parent._parent)
-                else:
-                    tlist = _getForComponent(obj._parent)
-            else:
-                return False
-        else:
-            assert False
-
-        tlist = [x for x in tlist if validTestFunc(x)]
-        return len(set(tlist)) == len(tlist)

@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .util import MachineIdFile
+from .util import Util, MachineIdFile
 from .types import MachineType
 from .errors import ConfigError
 from .handy import Handy, MachineInfoFile, ComponentsFile, ComponentDeviceConnectorPropertiesFile
@@ -39,6 +39,33 @@ def get_all_vendors():
 
 def get_vendor(vendor_id):
     return Vendor(Handy.getVendorPlugin(vendor_id))
+
+
+def generate_machine_id():
+    return Util.generateMachineId()
+
+
+def init_machine_branded(vendor, model, block, serial, machine_id):
+    assert vendor in Handy.getVendorNames()
+    assert model is not None
+
+    MachineInfoFile.saveMachineInfo({
+        "HARDWARE_VENDOR": vendor,
+        "HARDWARE_MODEL": model,
+        "CHASSIS": None,
+    })
+    MachineIdFile.saveMachineId(machine_id)
+
+
+def init_machine_assembled(machine_type, machine_id):
+    assert isinstance(machine_type, MachineType)
+
+    MachineInfoFile.saveMachineInfo({
+        "HARDWARE_VENDOR": None,
+        "HARDWARE_MODEL": None,
+    })
+    MachineInfoFile.saveChassisType(machine_type)
+    MachineIdFile.saveMachineId(machine_id)
 
 
 def probe_machine():
@@ -76,36 +103,9 @@ def probe_machine():
     # supplement by properties file for components, devices and connectors
     ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)
 
-    # supplement id and name
-    mObj._setId(MachineIdFile.readMachineId())
+    # supplement name
     mObj._setName(MachineInfoFile.getMachineName())
 
     # finish initialization
     mObj.set_ready()
     return mObj
-
-
-def set_machine_manufacture_info(vendor, model, block):
-    assert vendor is not None and model is not None
-    if vendor is not None:
-        assert vendor in Handy.getVendorNames()
-        assert model is not None
-    else:
-        assert model is None
-        assert block is None
-
-    MachineInfoFile.saveMachineInfo({
-        "HARDWARE_VENDOR": vendor,
-        "HARDWARE_MODEL": model,
-    })
-
-
-def set_machine_type(machine_type):
-    assert isinstance(machine_type, MachineType)
-
-    MachineInfoFile.saveChassisType(machine_type)
-
-
-def set_machine_location(location):
-    # FIXME
-    assert False

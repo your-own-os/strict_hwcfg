@@ -38,6 +38,14 @@ class Util:
         return "0" * 32
 
     @staticmethod
+    def checkMachineId(machine_id):
+        if len(machine_id) != 32:
+            return False
+        if any([c not in '0123456789abcdef' for c in machine_id]):
+            return False
+        return True
+
+    @staticmethod
     def isSublistWithOrder(a, b):
         # a: [1, 3, 5]
         # b: [1, 2, 3, 4, 5]
@@ -130,29 +138,23 @@ class Util:
 
 class MachineIdFile:
 
-    @staticmethod
-    def readMachineId():
-        if os.path.exists("/etc/machine-id"):
-            return pathlib.Path("/etc/machine-id").read_text().strip("\n")
+    PATH = "/etc/machine-id"
+
+    @classmethod
+    def readMachineId(cls):
+        if os.path.exists(cls.PATH):
+            return pathlib.Path(cls.PATH).read_text().strip("\n")
         else:
             return None
 
-    @staticmethod
-    def checkMachineId(machine_id):
-        if len(machine_id) != 32:
-            return False
-        if any([c not in '0123456789abcdef' for c in machine_id]):
-            return False
-        return True
-
-    @staticmethod
-    def saveMachineId(machine_id):
+    @classmethod
+    def saveMachineId(cls, machine_id):
         if machine_id is None:
-            if not os.path.exists("/etc/machine-id"):
+            if not os.path.exists(cls.PATH):
                 return
-            os.unlink("/etc/machine-id")
+            os.unlink(cls.PATH)
         else:
-            if os.path.exists("/etc/machine-id") and machine_id == pathlib.Path("/etc/machine-id").read_text().strip("\n"):
+            if os.path.exists(cls.PATH) and machine_id == pathlib.Path(cls.PATH).read_text().strip("\n"):
                 return
             with atomicwrites.atomic_write('/etc/machine-id', overwrite=True) as f:
                 f.write(machine_id + "\n")

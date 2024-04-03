@@ -51,13 +51,7 @@ from .vendor import Vendor
 
 from .core import get_all_vendors
 from .core import get_vendor
+from .core import generate_machine_id
+from .core import init_machine_branded
+from .core import init_machine_assembled
 from .core import probe_machine
-from .core import set_machine_manufacture_info
-from .core import set_machine_type
-from .core import set_machine_location
-from .plugin import register_plugin_class
-
-from .plugin import PluginMachine
-from .plugin import PluginComponent
-from .plugin import PluginDevice
-from .plugin import PluginConnector

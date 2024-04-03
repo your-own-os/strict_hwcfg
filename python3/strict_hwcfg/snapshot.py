@@ -26,6 +26,7 @@ import dbus
 import pyudev
 import pathlib
 from .util import FakeObject, Expression, DictForExpression
+from .handy import SavedComponentsFile, DumbComponentsFile
 
 
 class SysSnapshot:
@@ -116,14 +117,14 @@ class SysSnapshotCpu:
     def get_all_cores(self):
         return self._cpuCores
 
-    def query_cores(self, filter_functions):
+    def query_cores(self, filter_functions=[]):
         ret = []
         for core in self._cpuCores:
             if not core.used and not _filteredOut(core, filter_functions):
                 ret.append(core)
         return ret
 
-    def use_cores(self, filter_functions):
+    def use_cores(self, filter_functions=[]):
         ret = self.query_cores(filter_functions)
         for core in ret:
             core.used = True
@@ -154,26 +155,26 @@ class SysSnapshotUdev:
     def get_all_devices(self):
         return self._devs
 
-    def query_devices(self, filter_functions):
+    def query_devices(self, filter_functions=[]):
         ret = []
         for d in self._devs:
             if not d.used and not _filteredOut(d, filter_functions):
                 ret.append(d)
         return ret
 
-    def use_devices(self, filter_functions):
+    def use_devices(self, filter_functions=[]):
         ret = self.query_devices(filter_functions)
         for d in ret:
             d.used = True
         return ret
 
-    def query_first_device(self, filter_functions):
+    def query_first_device(self, filter_functions=[]):
         for d in self._devs:
             if not d.used and not _filteredOut(d, filter_functions):
                 return d
         return None
 
-    def use_first_device(self, filter_functions):
+    def use_first_device(self, filter_functions=[]):
         d = self.query_first_device(filter_functions)
         if d is None:
             return None
@@ -264,31 +265,26 @@ class SysSnapshotBluetooth:
     def get_all_devices(self):
         return self._devs
 
-    def use_all_devices(self):
-        for dev in self._devs:
-            dev.used = True
-        return self._devs
-
-    def query_devices(self, filter_functions):
+    def query_devices(self, filter_functions=[]):
         ret = []
         for dev in self._devs:
             if not dev.used and not _filteredOut(dev, filter_functions):
                 ret.append(dev)
         return ret
 
-    def use_devices(self, filter_functions):
+    def use_devices(self, filter_functions=[]):
         ret = self.query_devices(filter_functions)
         for dev in ret:
             dev.used = True
         return ret
 
-    def query_first_device(self, filter_functions):
+    def query_first_device(self, filter_functions=[]):
         for dev in self._devs:
             if not dev.used and not _filteredOut(dev, filter_functions):
                 return dev
         return None
 
-    def use_first_device(self, filter_functions):
+    def use_first_device(self, filter_functions=[]):
         dev = self.query_first_device(filter_functions)
         if dev is not None:
             dev.used = True
@@ -314,10 +310,23 @@ class SysSnapshotSavedComponents:
             self.used = False
 
     def __init__(self):
-        pass
+        self._components = SavedComponentsFile.read()
 
     def get_all_components(self):
         return self._components
+
+    def query_components(self, filter_functions=[]):
+        ret = []
+        for c in self._components:
+            if not c.used and not _filteredOut(c, filter_functions):
+                ret.append(c)
+        return ret
+
+    def use_components(self, filter_functions=[]):
+        ret = self.query_components(filter_functions)
+        for c in ret:
+            c.used = True
+        return ret
 
 
 class SysSnapshotDumbComponents:
@@ -328,11 +337,23 @@ class SysSnapshotDumbComponents:
             self.used = False
 
     def __init__(self):
-        pass
+        self._components = DumbComponentsFile.read()
 
     def get_all_components(self):
         return self._components
 
+    def query_components(self, filter_functions=[]):
+        ret = []
+        for c in self._components:
+            if not c.used and not _filteredOut(c, filter_functions):
+                ret.append(c)
+        return ret
+
+    def use_components(self, filter_functions=[]):
+        ret = self.query_components(filter_functions)
+        for c in ret:
+            c.used = True
+        return ret
 
 
 def _filteredOut(item, filter_functions):

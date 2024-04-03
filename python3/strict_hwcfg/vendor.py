@@ -25,7 +25,7 @@ import os
 import abc
 import json
 import functools
-from .handy import Handy, MachineInfoFile
+from .handy import MachineInfoFile
 from .machine import Machine
 
 
@@ -213,7 +213,7 @@ class VendorPluginUnknown(VendorPlugin):
             mObj._addComponents(vendorPlugin.probe_components(sys_snapshot))
 
         # supplement saved components
-        mObj._addComponents(ComponentsFile.get_components())
+        mObj._addComponents(SavedComponentsFile.get_components())
 
         return mObj
 

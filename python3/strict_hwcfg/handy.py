@@ -378,7 +378,7 @@ class SeatUdevRule:
         return "/etc/udev/rules.d/72-%s.rules" % (seatName)
 
 
-class ComponentsFile:
+class DumbComponentsFile:
 
     """
     Example:
@@ -404,39 +404,6 @@ class ComponentsFile:
     """
 
     _FULLFN = "/etc/udev/components.json"
-
-    @classmethod
-    def supplement_components(cls, machine):
-        components, devices = cls._read()
-
-        for item in components:
-            ret = Handy.findComponentsByItem(machine._components, item)
-
-            if len(ret) > 1:
-                raise ConfigError("invalid component found in file %s" % (cls._FULLFN))
-
-            if len(ret) == 1:
-                if "component_id" in item:
-                    ret[0].set_persist_when_offline(PersistWhenOffline.PERSIST_WITH_ID)
-                else:
-                    ret[0].set_persist_when_offline(PersistWhenOffline.PERSIST_WITHOUT_ID)
-                continue
-
-            if len(ret) == 0:
-                if "vendor" in item:
-                    c = VendorUtil.getVendorPlugin(item["vendor"]).get_component(item["model"], None)
-                else:
-                    from .machine import Component
-                    c = Component(None, None, None, item["component_type"])
-                if "component_id" in item:
-                    c.set_id(item.get("component_id", None))
-                    c.set_persist_when_offline(PersistWhenOffline.PERSIST_WITH_ID)
-                else:
-                    c.set_persist_when_offline(PersistWhenOffline.PERSIST_WITHOUT_ID)
-                machine.add_component(ComponentDeviceConnectorPropertiesFile.modify_component(c))
-                continue
-
-            assert False
 
     @classmethod
     def _read(cls):

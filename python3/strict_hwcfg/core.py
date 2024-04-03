@@ -96,8 +96,11 @@ def probe_machine():
                     mObj = VendorPluginUnknown().probe_machine(sysSnapshot)
                     assert mObj is not None
 
+    # supplement saved components
+    mObj._addComponents(sysSnapshot.saved.query_components())
+
     # supplement dumb components
-    pass
+    mObj._addComponents(sysSnapshot.dumb.query_components())
 
     # supplement by properties file for components, devices and connectors
     ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)

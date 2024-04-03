@@ -195,10 +195,10 @@ class VendorPluginUnknown(VendorPlugin):
         return []
 
     def get_component(self, model, block):
-        return None
+        assert False
 
     def get_device(self, model, block):
-        return None
+        assert False
 
     def probe_machine(self, sys_snapshot, model=None, block=None):
         assert model is None and block is None
@@ -209,12 +209,12 @@ class VendorPluginUnknown(VendorPlugin):
         pass
 
         # DIY machine can have components from all vendors
-        for vendorPlugin in VendorUtil.getVendorPlugins():
-            mObj._addComponents(vendorPlugin.probe_components(sys_snapshot))
+        for vendorName in VendorUtil.getVendorNames():
+            mObj._addComponents(VendorUtil.getVendorPlugin(vendorName).probe_components(sys_snapshot))
 
         return mObj
 
-    def probe_components(self):
+    def probe_components(self, sys_snapshot):
         return []
 
 
@@ -230,13 +230,12 @@ class VendorUtil:
         ret.sort()
         return ret
 
-    @classmethod
-    def getVendorPlugins(cls):
-        return [cls.getVendorPlugin(x) for x in cls.getVendorNames()]
-
     @functools.cache
     @staticmethod
     def getVendorPlugin(vendorName):
+        if vendorName == "unknown":
+            return VendorPluginUnknown()
+
         selfDir = os.path.dirname(os.path.realpath(__file__))
         vendorDir = os.path.join(selfDir, "vendors", vendorName)
 

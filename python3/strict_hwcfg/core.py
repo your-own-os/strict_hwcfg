@@ -31,8 +31,8 @@ from .vendor import Vendor, VendorPluginUnknown, VendorUtil
 
 def get_all_vendors():
     ret = []
-    for vendorPlugin in VendorUtil.getVendorPlugins():
-        ret.append(Vendor(vendorPlugin))
+    for vendorName in VendorUtil.getVendorNames():
+        ret.append(Vendor(VendorUtil.getVendorPlugin(vendorName)))
     return ret
 
 
@@ -87,8 +87,8 @@ def probe_machine():
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in %s" % (MachineInfoFile.PATH))
             else:
                 # try every vendor one by one
-                for vendorPlugin in VendorUtil.getVendorPlugins():
-                    mObj = vendorPlugin.probe_machine(sysSnapshot)
+                for vendorName in VendorUtil.getVendorNames():
+                    mObj = VendorUtil.getVendorPlugin(vendorName).probe_machine(sysSnapshot)
                     if mObj is not None:
                         break
                 # fallback to plugin "unknown" if neccessary

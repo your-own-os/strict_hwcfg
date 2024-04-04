@@ -23,10 +23,13 @@
 
 from .vendor_base import VendorPlugin
 from .types import ComponentType, DeviceType, ConnectorType
-from .machine import Component, DumbComponent, DumbDevice, DumbConnector
+from .machine import Component, Device, DumbComponent, DumbDevice, DumbConnector
 
 
 class VendorPluginStandard(VendorPlugin):
+
+    class ProbeFailed(Exception):
+        pass
 
     def __init__(self, vendor_dir, indexDict):
         self._dir = vendor_dir
@@ -83,6 +86,7 @@ class VendorPluginStandard(VendorPlugin):
                 while True:
                     try:
                         obj = componentClass(model, block, componentType, sys_snapshot, (deviceInfoList, connectorInfoList))
+                        assert isinstance(componentClass, VendorPluginStandardComponent)
                         ret.append(obj)
                     except componentClass.ProbeFailed:
                         # keep probing until failure, which means no more component left
@@ -100,8 +104,7 @@ class VendorPluginStandard(VendorPlugin):
 
 class VendorPluginStandardComponent(Component):
 
-    class ProbeFailed(Exception):
-        pass
+    ProbeFailed = VendorPluginStandard.ProbeFailed
 
     def __init__(self, model, block, serial, componentType, sysSnapshot, componentId, privateData):
         super().__init__(model, block, serial, componentType)
@@ -121,20 +124,23 @@ class VendorPluginStandardComponent(Component):
                 if "class" in info:
                     # normal device
                     deviceClass = _getClass(self, info.pop("class"))
-                    obj = deviceClass(model, block, componentType, sysSnapshot, componentId)
-                    self._addDevice(obj)
+                    assert isinstance(deviceClass, VendorPluginStandardDevice)
+                    obj = deviceClass(model, block, deviceType, sysSnapshot, componentId)
                 else:
                     # dumb device
-                    obj = DumbDevice(self, model, block)
-                    self._addDevice(obj)
+                    obj = DumbDevice(model, block, deviceType)
+                self._addDevice(obj)
 
-                assert len(info) == 0
+            assert len(info) == 0
 
         # add connectors
         for info in connectorInfoList:
             self._addConnector(DumbConnector(ConnectorType(info["connector_type"])))
 
 
+class VendorPluginStandardDevice(Device):
+
+    ProbeFailed = VendorPluginStandard.ProbeFailed
 
 
 
@@ -143,31 +149,6 @@ def _getClass(vendorPlugin, className):
     try:
         className = ".vendors.%s.%s" % (vendorPlugin.get_id(), className)
         exec("import %s" % (className))
-        componentClass = eval(className)
-        assert isinstance(componentClass, VendorPluginStandardComponent)
-        return componentClass
+        return eval(className)
     except ModuleNotFoundError:
         assert False
-
-
-
-
-
-    # def _getDevice(self, model, block):
-    #     data = self._products["devices"][(model, block)]
-
-    #     deviceClass = None
-    #     if "module" in data:
-    #         try:
-    #             pythonModule = data["module"]
-    #             exec("from .vendors.%s.%s import TheDevice" % (self._id, pythonModule))
-    #             deviceClass = eval("TheDevice")
-    #         except ModuleNotFoundError:
-    #             assert False
-    #     else:
-    #         deviceClass = DumbDevice
-
-    #     return deviceClass(self, model, block, DeviceType(data["device_type"]))
-
-
-

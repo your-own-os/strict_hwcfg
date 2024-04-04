@@ -40,11 +40,15 @@ class TheComponent(VendorPluginStandardComponent):
                         lambda x: "ID_SERIAL" in x.dev,
                     ])
         if udevDevice is None:
-            raise self.ProbeException()
+            raise self.ProbeFailed()
         sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
-        super().__init__(model, block, udevDevice.dev["ID_SERIAL"], componentType, sysSnapshot, None, privateData)
+        super().__init__(model, block, udevDevice.dev["ID_SERIAL"], componentType,
+                         sysSnapshot,
+                         udevDevice.dev["DEVPATH"],     # runId
+                         udevDevice.dev["ID_SERIAL"],   # saveId
+                         privateData)
         if True:
             self.__mainDevPath = Util.sysDevPathGetMain("sata-target", udevDevice.dev["DEVPATH"])
             self.__udevDev = udevDevice.dev
@@ -54,11 +58,5 @@ class TheComponent(VendorPluginStandardComponent):
 
     def get_udev_device(self):
         return self.__udevDev
-
-    def _extra_save_data(self):
-        return {}
-
-    def _compare_with_saved(self, saved_component):
-        return self.get_serial() == saved_component["serial"]
 
 

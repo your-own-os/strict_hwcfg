@@ -106,8 +106,8 @@ class VendorPluginStandardComponent(Component):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, model, block, serial, componentType, sysSnapshot, componentId, privateData):
-        super().__init__(model, block, serial, componentType)
+    def __init__(self, model, block, serial, componentType, sysSnapshot, runId, saveId, privateData):
+        super().__init__(model, block, serial, componentType, runId, saveId)
 
         deviceInfoList, connectorInfoList = privateData
 
@@ -125,7 +125,7 @@ class VendorPluginStandardComponent(Component):
                     # normal device
                     deviceClass = _getClass(self, info.pop("class"))
                     assert isinstance(deviceClass, VendorPluginStandardDevice)
-                    obj = deviceClass(model, block, deviceType, sysSnapshot, componentId)
+                    obj = deviceClass(model, block, deviceType, sysSnapshot, runId)
                 else:
                     # dumb device
                     obj = DumbDevice(model, block, deviceType)
@@ -142,7 +142,7 @@ class VendorPluginStandardDevice(Device):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, model, block, serial, deviceType, sysSnapshot, componentId):
+    def __init__(self, model, block, serial, deviceType, sysSnapshot, componentRunId):
         super().__init__(model, block, serial, deviceType)
 
 

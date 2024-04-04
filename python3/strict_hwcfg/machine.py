@@ -379,14 +379,6 @@ class Component(abc.ABC):
             pass
 
     @abc.abstractmethod
-    def _extra_save_data(self):
-        pass
-
-    @abc.abstractmethod
-    def _compare_with_saved(self, other):
-        pass
-
-    @abc.abstractmethod
     def _evaluate(self, sys_snapshot, hint):
         pass
 

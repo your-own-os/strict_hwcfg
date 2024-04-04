@@ -21,35 +21,23 @@
 # THE SOFTWARE.
 
 
-from ...util import Util
-from ...types import DeviceType, ConnectorType
-from ...machine import Component, DumbDevice, DumbConnector
+from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, *kargs):
-        devices = [
-            DumbDevice(None, None, None, DeviceType.BLUETOOTH_HOST_CONTROLLER),
-            DumbDevice(None, None, None, DeviceType.RFKILL),
-        ]
-        connectors = [
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_BLUETOOTH_2_0),
-            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_2_0),
-        ]
-        super().__init__(*kargs, devices, connectors)
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+        # probe
+        udevDevice = sysSnapshot.udev.query_first_device([
+                    lambda x: x.dev.get('ID_MODEL_FROM_DATABASE', '') == 'KY-BT100 Bluetooth Adapter',
+                ])
+        if udevDevice is None:
+            raise self.ProbeFailed()
+        sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        assert component_id is None
-
-        if is_dumb:
-            return (component_id, location, True, None)                              # dumb
-
-        dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                   lambda x: x.dev.get('ID_MODEL_FROM_DATABASE', '') == 'KY-BT100 Bluetooth Adapter',
-               ])
-        if dev is None:
-            return (component_id, location, False, default_offline_reason)           # offline
-
-        self._getMachine()._sysSnapshot.use_sub_udev_devices(dev)
-        return (component_id, location, False, None)                                 # online
+        # create object
+        super().__init__(model, block, None, componentType,
+                         sysSnapshot,
+                         None,                          # runId
+                         None,                          # saveId
+                         privateData)

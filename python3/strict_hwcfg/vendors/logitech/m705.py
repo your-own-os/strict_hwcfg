@@ -21,32 +21,24 @@
 # THE SOFTWARE.
 
 
-from ...util import Util
-from ...types import DeviceType, ConnectorType
-from ...machine import Component, DumbDevice, DumbConnector
+from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, *kargs):
-        devices = [
-            DumbDevice(None, None, None, DeviceType.BATTERY),
-        ]
-        connectors = [
-            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
-        ]
-        super().__init__(*kargs, devices, connectors)
-
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        if is_dumb:
-            return (component_id, location, True, None)                              # dumb
-
-        dev = self._getMachine()._sysSnapshot.use_first_udev_device([
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+        # probe
+        udevDevice = sysSnapshot.udev.use_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'Logitech M705',
-                    lambda x: Util.compareAndNoneForAll(x.dev["HID_PHYS"], component_id),
+                    lambda x: "HID_PHYS" in x.dev,
                 ])
-        if dev is None:
-            return (component_id, location, False, default_offline_reason)           # offline
+        if udevDevice is None:
+            raise self.ProbeFailed()
 
-        return (dev.dev["HID_PHYS"], location, False, None)                      # online
+        # create object
+        super().__init__(model, block, None, componentType,
+                         sysSnapshot,
+                         udevDevice.dev['HID_PHYS'],     # runId
+                         udevDevice.dev['HID_PHYS'],     # saveId
+                         privateData)

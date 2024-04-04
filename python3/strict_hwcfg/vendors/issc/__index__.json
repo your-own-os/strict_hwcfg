@@ -10,7 +10,22 @@
                 "model_name": "KY-BT100",
                 "component_type": "bluetooth_dongle",
                 "module": "bluetooth",
-                "prober": "udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'KY-BT100 Bluetooth Adapter'"
+                "devices": [
+                    {
+                        "device_type": "bluetooth_host_controller"
+                    },
+                    {
+                        "device_type": "rfkill"
+                    }
+                ],
+                "connectors": [
+                    {
+                        "connector_type": "female_connector_bluetooth_5_0"
+                    },
+                    {
+                        "connector_type": "male_connector_usb_2_0"
+                    }
+                ]
             }
         }
     },

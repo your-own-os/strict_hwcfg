@@ -21,9 +21,8 @@
 # THE SOFTWARE.
 
 
-from ...util import Util
 from ...types import DeviceType
-from ...machine import Component, Device, DumbDevice, DumbConnector
+from ...handy import Handy
 from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
 
 
@@ -45,12 +44,7 @@ class HeadsetComponent(VendorPluginStandardComponent):
                          privateData)
 
         # get touch key device
-        self.__touchKeyDev = None
-        for dev in self.get_devices():
-            if dev.get_type() == DeviceType.INPUT:
-                self.__touchKeyDev = dev
-                break
-        assert self.__touchKeyDev is not None
+        self.__touchKeyDev = Handy.componentGetDeviceByType(self, DeviceType.INPUT)
 
     def get_mac_address(self):
         return self.get_run_id()

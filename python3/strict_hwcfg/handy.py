@@ -39,6 +39,16 @@ class Handy:
         pass
 
     @staticmethod
+    def componentGetDeviceByType(component, deviceType):
+        ret = None
+        for dev in component.get_devices():
+            if dev.get_type() == deviceType:
+                assert ret is None
+                ret = dev
+        assert ret is not None
+        return ret
+
+    @staticmethod
     def findItemsByComponent(items, component):
         retList = []
 

@@ -10,7 +10,17 @@
                 "model_name": "Logitech M705",
                 "component_type": "mouse",
                 "module": "m705",
-                "prober": "udevDev['SUBSYSTEM'] == 'hid' and udevDev['HID_NAME'] == 'Logitech M705'"
+                "prober": "udevDev['SUBSYSTEM'] == 'hid' and udevDev['HID_NAME'] == 'Logitech M705'",
+                "devices": [
+                    {
+                        "device_type": "battery"
+                    }
+                ],
+                "connectors": [
+                    {
+                        "connector_type": "male_connector_usb_3_0"
+                    }
+                ]
             }
         }
     },

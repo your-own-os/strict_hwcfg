@@ -22,47 +22,41 @@
 
 
 from ...util import Util
-from ...types import DeviceType, ConnectorType
-from ...machine import Component, DumbDevice, DumbConnector
+from ...types import DeviceType
+from ...handy import Handy
+from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, *kargs):
-        devices = [
-            DumbDevice(None, None, None, DeviceType.CAMERA),
-            DumbDevice(None, None, None, DeviceType.TREE_DIMENSION_SENSOR),
-            DumbDevice(None, None, None, DeviceType.MICROPHONE),
-        ]
-        connectors = [
-            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
-        ]
-        super().__init__(*kargs, devices, connectors)
-
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        if is_dumb:
-            return (component_id, location, True, None)                              # dumb
-
-        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+        udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("DEVTYPE", "") == 'usb_device',
                     lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'RealSense SR300',
-                    lambda x: Util.compareAndNoneForAll(x.dev["ID_SERIAL_SHORT"], component_id),
+                    lambda x: "ID_SERIAL_SHORT" in x.dev,
                 ])
-        if dev is None:
-            return (component_id, location, False, default_offline_reason)           # offline
+        if udevDevice is None:
+            raise self.ProbeFailed()
+        assert Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"]) == udevDevice.dev["DEVPATH"]
+        sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
-        self.set_serial(dev.dev["ID_SERIAL_SHORT"])
-        assert Util.sysDevPathGetMain("usb-device", dev.dev["DEVPATH"]) == dev.dev["DEVPATH"]
+        # create object
+        super().__init__(model, block, udevDevice.dev["ID_SERIAL_SHORT"], componentType,
+                         sysSnapshot,
+                         None,                                  # runId
+                         udevDevice.dev["ID_SERIAL_SHORT"],     # saveId
+                         privateData)
 
-        self._getMachine()._sysSnapshot.use_udev_device_tree(dev)
-
-        return (dev.dev["ID_SERIAL_SHORT"], location, False, None)               # online
+        # get devices
+        self.__cameraDev = Handy.componentGetDeviceByType(self, DeviceType.CAMERA)
+        self.__sensorDev = Handy.componentGetDeviceByType(self, DeviceType.TREE_DIMENSION_SENSOR)
+        self.__microphoneDev = Handy.componentGetDeviceByType(self, DeviceType.MICROPHONE)
 
     def get_camera_device(self):
-        return self._devices[0]
+        return self.__cameraDev
 
     def get_3d_sensor_device(self):
-        return self._devices[1]
+        return self.__sensorDev
 
     def get_microphone_device(self):
-        return self._devices[2]
+        return self.__microphoneDev

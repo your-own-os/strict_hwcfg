@@ -46,17 +46,11 @@ class TheComponent(VendorPluginStandardComponent):
         # create object
         super().__init__(model, block, udevDevice.dev["ID_SERIAL"], componentType,
                          sysSnapshot,
-                         udevDevice.dev["DEVPATH"],     # runId
-                         udevDevice.dev["ID_SERIAL"],   # saveId
+                         Util.sysDevPathGetMain("sata-target", udevDevice.dev["DEVPATH"]),  # runId
+                         udevDevice.dev["ID_SERIAL"],                                       # saveId
                          privateData)
         if True:
-            self.__mainDevPath = Util.sysDevPathGetMain("sata-target", udevDevice.dev["DEVPATH"])
             self.__udevDev = udevDevice.dev
-
-    def get_main_devpath(self):
-        return self.__mainDevPath
 
     def get_udev_device(self):
         return self.__udevDev
-
-

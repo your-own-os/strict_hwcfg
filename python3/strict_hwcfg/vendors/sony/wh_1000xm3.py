@@ -24,51 +24,43 @@
 from ...util import Util
 from ...types import DeviceType, ConnectorType, OfflineReason
 from ...machine import Component, Device, DumbDevice, DumbConnector
+from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
 
 
-class HeadsetComponent(Component):
+class HeadsetComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, block, componentType, deviceInfoList, connectorInfoList, sysSnapshot, probeException):
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
         # probe
         btDev = sysSnapshot.bluetooth.use_first_device([
                     lambda x: x.properties['Name'] == 'WH-1000XM3',
                 ])
         if btDev is None:
-            raise probeException()
+            raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, componentType)
-        if True:
-            self._addDevices([
-                DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
-                Microphone(),
-                TouchKey(),
-            ])
-            self._addConnectors([
-                DumbConnector(ConnectorType.MALE_CONNECTOR_BLUETOOTH_4_2),
-            ])
-            self.__macAddr = btDev.mac_address
-
-    def compare_with_saved(self, saved_component):
-        return self.__macAddr == saved_component["mac-address"]
+        super().__init__(model, block, None, componentType,
+                         sysSnapshot,
+                         btDev.mac_address,  # runId
+                         None,               # saveId
+                         privateData)
 
     def get_mac_address(self):
-        return self.__macAddr
+        return self.get_run_id()
 
     def get_touch_key_device(self):
         return self.get_devices()[2]
 
 
-class TouchKeyDevice(Device):
+class TouchKeyDevice(VendorPluginStandardDevice):
 
-    def __init__(self, model, block, deviceType, sysSnapshot, probeException):
+    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
         udevDevice = sysSnapshot.udev.use_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
-                    lambda x: x.dev["HID_PHYS"] == self._parent.get_id(),
+                    lambda x: x.dev["HID_PHYS"] == componentRunId,
                 ])
         if udevDevice is None:
-            return (device_id, location, False, OfflineReason.UNKNOWN)                         # i am offline
+            raise self.ProbeFailed()
 
 
         super().__init__(model, block, deviceType)

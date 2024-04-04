@@ -28,9 +28,6 @@ from .machine import Component, DumbComponent
 
 class VendorPluginStandard(VendorPlugin):
 
-    class ProbeFailed(Exception):
-        pass
-
     def __init__(self, vendor_dir, indexDict):
         self._dir = vendor_dir
 
@@ -69,50 +66,51 @@ class VendorPluginStandard(VendorPlugin):
     def probe_machine(self, sys_snapshot, machine, model, block):
         return None
 
-    def probe_components(self, vendor_plugin, sys_snapshot):
+    def probe_components(self, sys_snapshot):
         ret = []
         for k, data in self._products["components"].items():
             model, block = k
 
             data = data.copy()
             data.pop("model_name")
-
             componentType = ComponentType(data.pop("component_type"))
+            deviceInfoList = data.pop("devices", [])
+            connectorInfoList = data.pop("connectors", [])
 
-            if "module" in data:
+            if "class" in data:
                 # normal component
+                componentClass = None
                 try:
-                    pythonModule = data.pop("module")
-                    exec("from .vendors.%s.%s import TheComponent" % (self._id, pythonModule))
-                    componentClass = eval("TheComponent")
+                    className = ".vendors.%s.%s" % (self._id, data.pop("class"))
+                    exec("import %s" % (className))
+                    componentClass = eval(className)
+                    assert isinstance(componentClass, VendorPluginStandardComponent)
                 except ModuleNotFoundError:
                     assert False
 
-                privateData = (data.pop("devices", []), data.pop("connectors", []))
-
                 while True:
                     try:
-                        obj = componentClass(model, block, componentType, sys_snapshot, self.ProbeFailed, privateData)
+                        obj = componentClass(model, block, componentType, sys_snapshot, (deviceInfoList, connectorInfoList))
                         ret.append(obj)
-                    except self.ProbeFailed:
+                    except componentClass.ProbeFailed:
                         break
             else:
                 # dumb component
                 for c in sys_snapshot.dumb.use_components([lambda x: x["model"] == model]):
-                    obj = DumbComponent(vendor_plugin, model, block, c["id"])
+                    obj = DumbComponent(self, model, block, c["id"])
+                    ret.append(obj)
 
             assert len(data) == 0
-
 
         return ret
 
 
 class VendorPluginStandardComponent(Component):
 
-    class ProbeException(Exception):
+    class ProbeFailed(Exception):
         pass
 
-    def __init__(self, model, block, serial, componentType, sysSnapshot, probeException, componentId, privateData):
+    def __init__(self, model, block, serial, componentType, sysSnapshot, componentId, privateData):
         super().__init__(model, block, serial, componentType)
 
         deviceInfoList, connectorInfoList = privateData

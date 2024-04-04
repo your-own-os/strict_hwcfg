@@ -22,50 +22,36 @@
 
 
 from ...util import Util
-from ...types import DeviceType, ConnectorType
-from ...machine import Component, DumbDevice, DumbConnector
+from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
     _MODEL_MAP = {
         "px-512m9pegn": "PLEXTOR_PX-512M9PeGN",
     }
 
-    def __init__(self, *kargs):
-        devices = [
-            # E: DEVPATH=/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/hwmon0
-            DumbDevice(None, None, None, DeviceType.SENSOR_TEMPERATURE),
-        ]
-        connectors = [
-            DumbConnector(ConnectorType.MALE_CONNECTOR_PCI_3)
-        ]
-        super().__init__(*kargs, devices, connectors)
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+        # probe
+        udevDevice = sysSnapshot.udev.query_first_device([
+                        lambda x: x.dev.get("DEVTYPE", "") == 'disk',
+                        lambda x: x.dev.get("ID_SERIAL", "").startswith(self._MODEL_MAP[self.get_model()] + "_"),
+                    ])
+        if udevDevice is None:
+            raise self.ProbeFailed()
+        sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        if is_dumb:
-            return (component_id, location, True, None)                              # dumb
+        # create object
+        super().__init__(model, block, udevDevice.dev["ID_SERIAL_SHORT"], componentType,
+                         sysSnapshot,
+                         Util.sysDevPathGetMain("pci-device-r", udevDevice.dev["DEVPATH"]),  # runId: # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
+                         udevDevice.dev["ID_SERIAL_SHORT"],                                  # saveId
+                         privateData)
+        if True:
+            self.__udevDev = udevDevice.dev
 
-        sysSnapshot = self._getMachine()._sysSnapshot
-
-        dev = sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev.get("DEVTYPE", "") == 'disk',
-                    lambda x: x.dev.get("ID_SERIAL", "").startswith(self._MODEL_MAP[self.get_model()] + "_"),
-                    lambda x: Util.compareAndNoneForAll(x.dev["ID_SERIAL_SHORT"], component_id),
-                ])
-        if dev is None:
-            return (component_id, location, False, default_offline_reason)           # offline
-
-        self.set_serial(dev.dev["ID_SERIAL_SHORT"])
-
-        self.__mainDevPath = Util.sysDevPathGetMain("pci-device-r", dev.dev["DEVPATH"])    # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
-        sysSnapshot.use_udev_device_tree_by_devpath(self.__mainDevPath)
-
-        self.__udevDev = dev.dev
-        return (dev.dev["ID_SERIAL_SHORT"], location, False, None)               # online
-
-    def get_main_devpath(self):
-        return self.__mainDevPath
+        # FIXME: sensor device should have a class
+        # E: DEVPATH=/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/hwmon0
 
     def get_udev_device(self):
         return self.__udevDev

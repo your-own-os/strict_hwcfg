@@ -10,7 +10,31 @@
                 "model_name": "USB Hub",
                 "component_type": "usb_hub",
                 "module": "usb_hub",
-                "prober": "udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'RTS5411 Hub'"
+                "connectors": [
+                    {
+                        "connector_type": "male_connector_usb_3_0"
+                    },
+                    {
+                        "connector_type": "female_connector_usb_3_0",
+                        "id": "1",
+                        "description": "The 1st USB port from uplink cable"
+                    },
+                    {
+                        "connector_type": "female_connector_usb_3_0",
+                        "id": "2",
+                        "description": "The 2nd USB port from uplink cable"
+                    },
+                    {
+                        "connector_type": "female_connector_usb_3_0",
+                        "id": "3",
+                        "description": "The 3rd USB port from uplink cable"
+                    },
+                    {
+                        "connector_type": "female_connector_usb_3_0",
+                        "id": "4",
+                        "description": "The 4th USB port from uplink cable"
+                    }
+                ]
             }
         }
     },

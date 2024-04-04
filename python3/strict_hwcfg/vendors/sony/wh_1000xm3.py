@@ -22,7 +22,7 @@
 
 
 from ...util import Util
-from ...types import DeviceType, ConnectorType, OfflineReason
+from ...types import DeviceType
 from ...machine import Component, Device, DumbDevice, DumbConnector
 from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
 
@@ -44,16 +44,25 @@ class HeadsetComponent(VendorPluginStandardComponent):
                          None,               # saveId
                          privateData)
 
+        # get touch key device
+        self.__touchKeyDev = None
+        for dev in self.get_devices():
+            if dev.get_type() == DeviceType.INPUT:
+                self.__touchKeyDev = dev
+                break
+        assert self.__touchKeyDev is not None
+
     def get_mac_address(self):
         return self.get_run_id()
 
     def get_touch_key_device(self):
-        return self.get_devices()[2]
+        return self.__touchKeyDev
 
 
 class TouchKeyDevice(VendorPluginStandardDevice):
 
     def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
+        # probe
         udevDevice = sysSnapshot.udev.use_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
@@ -62,100 +71,9 @@ class TouchKeyDevice(VendorPluginStandardDevice):
         if udevDevice is None:
             raise self.ProbeFailed()
 
-
-        super().__init__(model, block, deviceType)
-        if True:
-            self.__udevDev = udevDevice.dev
-
-
-    def _evaluate(self, device_id, location):
-        if self._parent.is_dumb():
-            return (device_id, location, True, None)                                           # dumb
-
-        if not self._parent.is_online():
-            return (device_id, location, False, OfflineReason.UNKNOWN)                         # parent is offline
-
-        return (device_id, location, False, None)                                              # online
-
-    def get_udev_device(self):
-        return self.__udevDev
-
-
-
-
-
-
-
-
-
-
-
-
-
-class TheComponent(Component):
-
-    def __init__(self, *kargs):
-        devices = [
-            DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
-            Microphone(),
-            TouchKey(),
-        ]
-        connectors = [
-            DumbConnector(ConnectorType.MALE_CONNECTOR_BLUETOOTH_4_2),
-        ]
-        super().__init__(*kargs, devices, connectors)
-
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        if is_dumb:
-            return (component_id, location, True, None)                              # dumb
-
-        dev = self._getMachine()._sysSnapshot.use_first_bluetooth_device([
-                   lambda x: x.properties['Name'] == 'WH-1000XM3',
-                   lambda x: Util.compareAndNoneForAll(x.mac_address, component_id),
-               ])
-        if dev is None:
-            return (component_id, location, False, default_offline_reason)           # offline
-
-        return (dev.mac_address, location, False, None)               # online
-
-    def get_touch_key(self):
-        return self._devices[2]
-
-
-class Microphone(Device):
-
-    def __init__(self):
-        super().__init__(None, None, None, DeviceType.MICROPHONE)
-
-    def _evaluate(self, device_id, location):
-        if self._parent.is_dumb():
-            return (device_id, location, True, None)                                           # dumb
-
-        return (device_id, location, False, OfflineReason.DISABLED_BY_USERSPACE_CONFIG)        # offline
-
-
-class TouchKey(Device):
-
-    def __init__(self):
-        super().__init__(None, None, None, DeviceType.INPUT)
-
-    def _evaluate(self, device_id, location):
-        if self._parent.is_dumb():
-            return (device_id, location, True, None)                                           # dumb
-
-        if not self._parent.is_online():
-            return (device_id, location, False, OfflineReason.UNKNOWN)                         # parent is offline
-
-        dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                    lambda x: x.dev['SUBSYSTEM'] == 'hid',
-                    lambda x: x.dev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
-                    lambda x: x.dev["HID_PHYS"] == self._parent.get_id(),
-                ])
-        if dev is None:
-            return (device_id, location, False, OfflineReason.UNKNOWN)                         # i am offline
-
-        self.__udevDev = dev.dev
-        return (device_id, location, False, None)                                              # online
+        # create object
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
         return self.__udevDev

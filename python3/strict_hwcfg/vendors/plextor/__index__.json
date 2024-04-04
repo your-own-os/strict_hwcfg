@@ -10,7 +10,16 @@
                 "model_name": "PX-512M9PeGN",
                 "component_type": "harddisk",
                 "module": "harddisk",
-                "prober": "udevDev.get('ID_SERIAL', '').startswith('PLEXTOR_PX-512M9PeGN_')"
+                "devices": [
+                    {
+                        "device_type": "sensor_temperature"
+                    }
+                ],
+                "connectors": [
+                    {
+                        "connector_type": "male_connector_pci_3"
+                    }
+                ]
             }
         }
     },

@@ -233,7 +233,7 @@ class Component(abc.ABC):
         self._componentType = componentType
         assert isinstance(self._componentType, ComponentType)
 
-        # read:  self.get_run_id(), self.get_save_id()
+        # read:  self.get_run_id(), self.get_save_id(), self.get_location()
         # write: No way to change runtime id and persistend id
         self._runId = runId
         self._saveId = saveId
@@ -299,6 +299,9 @@ class Component(abc.ABC):
         # None means this component does not need to be saved
         return self._saveId
 
+    def get_location(self):
+        return self._runId
+
     def get_devices(self):
         return self._devices
 
@@ -310,11 +313,6 @@ class Component(abc.ABC):
 
     def get_name(self):
         return self._name
-
-    def get_location(self):
-        assert self._parent is not None
-
-        return self._realLocation
 
     def need_offline_state(self):
         assert self._parent is not None

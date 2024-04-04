@@ -36,6 +36,7 @@ class SysSnapshot:
         self._cpuObj = SysSnapshotCpu()
         self._udevObj = SysSnapshotUdev()
         self._bluetoothObj = SysSnapshotBluetooth()
+        self._localNetworkObj = SysSnapshotLocalNetwork()
         self._savedCompObj = SysSnapshotSavedComponents()
         self._dumbCompObj = SysSnapshotDumbComponents()
 
@@ -348,6 +349,42 @@ class SysSnapshotBluetooth:
         ret = self.query_device_by_mac_address(mac_address)
         ret.used = True
         return ret
+
+
+class SysSnapshotLocalNetwork:
+
+    class Service:
+
+        def __init__(self):
+            self.used = False
+
+    def get_all_services(self):
+        return self._services
+
+    def query_services(self, filter_functions=[]):
+        ret = []
+        for dev in self._services:
+            if not dev.used and not _filteredOut(dev, filter_functions):
+                ret.append(dev)
+        return ret
+
+    def use_services(self, filter_functions=[]):
+        ret = self.query_services(filter_functions)
+        for dev in ret:
+            dev.used = True
+        return ret
+
+    def query_first_service(self, filter_functions=[]):
+        for dev in self._services:
+            if not dev.used and not _filteredOut(dev, filter_functions):
+                return dev
+        return None
+
+    def use_first_service(self, filter_functions=[]):
+        dev = self.query_first_service(filter_functions)
+        if dev is not None:
+            dev.used = True
+        return dev
 
 
 class SysSnapshotSavedComponents:

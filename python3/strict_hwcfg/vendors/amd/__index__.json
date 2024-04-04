@@ -10,7 +10,6 @@
                 "model_name": "Ryzen Threadripper 2990WX",
                 "component_type": "cpu",
                 "module": "cpu_ryzen",
-                "prober": "'AMD Ryzen Threadripper 2990WX 32-Core Processor' in cpuCore.properties['model name']"
             }
         },
         "radeon7": {

@@ -9,7 +9,15 @@
             "": {
                 "model_name": "G5080",
                 "component_type": "printer",
-                "module": "g5080"
+                "module": "g5080",
+                "connectors": [
+                    {
+                        "connector_type": "wifi"
+                    },
+                    {
+                        "connector_type": "male_connector_usb_3_0"
+                    }
+                ]
             }
         }
     },

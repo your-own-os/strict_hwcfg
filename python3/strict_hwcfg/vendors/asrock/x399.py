@@ -23,60 +23,38 @@
 
 import os
 from ...util import Util
-from ...types import DeviceType, ConnectorType, OfflineReason
+from ...types import DeviceType, OfflineReason
+from ...handy import Handy
 from ...machine import Component, Device, DumbDevice, DumbConnector
+from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, *kargs):
-        devices = [
-            PowerSwitch(),
-            DumbDevice(None, None, None, DeviceType.RESET_SWITCH),
-            DumbDevice(None, None, None, DeviceType.WIFI_CHIP),
-            DumbDevice(None, None, None, DeviceType.SOUND_CHIP),
-            DumbDevice(None, None, None, DeviceType.NETWORK_CONTROLLER, real_id="1"),
-            DumbDevice(None, None, None, DeviceType.NETWORK_CONTROLLER, real_id="2"),
-            DumbDevice(None, None, None, DeviceType.NETWORK_CONTROLLER, real_id="3"),
-            UsbHostController(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_1),
-            UsbHostController(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
-            UsbHostController(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
-        ]
-        connectors = [
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="1", real_location="1"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="2", real_location="2"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="3", real_location="3"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="4", real_location="4"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="5", real_location="5"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_PCI_3, real_id="6", real_location="6"),
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+        # probe
+        udevDevice = sysSnapshot.udev.query_first_device([
+                    lambda x: x.dev.get("ID_MODEL", "") == 'X399 Professional Gaming',
+                ])
+        if udevDevice is None:
+            raise self.ProbeFailed()
 
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="1", real_location="top_1_above"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="2", real_location="top_1_below"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="3", real_location="top_2_above"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="4", real_location="top_2_below"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="5", real_location="top_3_above"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_SATA_3, real_id="6", real_location="top_4_below"),
+        # create object
+        super().__init__(model, block, None, componentType,
+                         sysSnapshot,
+                         None,          # runId
+                         None,          # saveId
+                         privateData)
 
-            DumbConnector(ConnectorType.ETHERNET_PORT_GE, real_id="1", real_location="top_1"),
-            DumbConnector(ConnectorType.ETHERNET_PORT_GE, real_id="2", real_location="top_2"),
-            DumbConnector(ConnectorType.ETHERNET_PORT_HGE, real_id="3", real_location="top_3"),
-
-            DumbConnector(ConnectorType.WIFI_ATTENNA),
-
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="keyboard_mouse_1"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_2_0, real_id="keyboard_mouse_2"),
-        ]
-        super().__init__(*kargs, devices, connectors)
-
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        assert not is_dumb
-        return (component_id, location, is_dumb, None)
+        # get devices
+        self.__powerSwitchDev = Handy.componentGetDeviceByType(self, DeviceType.POWER_BUTTON)
+        self.__usbHostControllerDev = Handy.componentGetDeviceByType(self, DeviceType.USB_HOST_CONTROLLER_3_1)
 
     def get_power_switch(self):
-        return self._devices[0]
+        return self.__powerSwitchDev
 
     def get_usb_host_controller_usb_3_1(self):
-        return self._devices[3]
+        return self.__usbHostControllerDev
 
 
 class PowerSwitch(Device):

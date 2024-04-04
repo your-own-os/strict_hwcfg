@@ -23,60 +23,49 @@
 
 from ...types import DeviceType, OfflineReason
 from ...machine import Component, Device
+from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, *kargs):
-        model = kargs[1]
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+        # probe
         if model == "ryzen-2990wx":
+            c = sysSnapshot.cpu.get_core_by_index(0)
+            if 'AMD Ryzen Threadripper 2990WX 32-Core Processor' not in c.properties['model name']:
+                raise self.ProbeFailed()
             coreNumber = 64
         else:
             assert False
-
-        devices = []
         for i in range(0, coreNumber):
-            d = CpuCore(None, None, None, DeviceType.CPU_CORE, real_id=str(i))
-            devices.append(d)
+            sysSnapshot.cpu.use_core_by_index(i)
 
-        connectors = []
+        # create object
+        super().__init__(model, block, None, componentType,
+                         sysSnapshot,
+                         None,          # runId
+                         None,          # saveId
+                         privateData)
 
-        super().__init__(*kargs, devices, connectors)
-
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        assert not is_dumb
-
-        for i in range(0, len(self._devices)):
-            self._getMachine()._sysSnapshot.use_cpu_core(i)
-
-        return (component_id, location, is_dumb, None)
+        # add devices
+        for i in range(0, coreNumber):
+            self._addDevice(CpuCore(None, None, DeviceType.CPU_CORE, sysSnapshot, None))
 
     def get_cpu_core(self, i):
-        return self._devices[i]
+        return self.get_devices()[i]
 
 
-class CpuCore(Device):
+class CpuCore(VendorPluginStandardDevice):
 
-    def __init__(self, *kargs, real_id=None):
-        super().__init__(*kargs)
-        self.__realId = real_id
-        self.__udevDev = None
-
-    def _evaluate(self, device_id, location):
-        if device_id is None:
-            device_id = self.__realId
-
-        if self._parent.is_dumb():
-            return (device_id, location, True, None)                                                    # dumb
-
-        dev = self._getMachine()._sysSnapshot.use_first_udev_device([
+    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
+        # probe
+        dev = sysSnapshot.udev.use_first_device([
                 lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (device_id),
             ])
         if dev is None:
-            return (device_id, location, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # offline
+            raise self.ProbeFailed()
 
         self.__udevDev = dev.dev
-        return (device_id, location, False, None)                                                       # online
 
     def get_udev_device(self):
         return self.__udevDev

@@ -23,7 +23,7 @@
 
 from .vendor_base import VendorPlugin
 from .types import ComponentType, DeviceType
-from .machine import Component, DumbComponent
+from .machine import Component, DumbComponent, DumbDevice
 
 
 class VendorPluginStandard(VendorPlugin):
@@ -79,20 +79,13 @@ class VendorPluginStandard(VendorPlugin):
 
             if "class" in data:
                 # normal component
-                componentClass = None
-                try:
-                    className = ".vendors.%s.%s" % (self._id, data.pop("class"))
-                    exec("import %s" % (className))
-                    componentClass = eval(className)
-                    assert isinstance(componentClass, VendorPluginStandardComponent)
-                except ModuleNotFoundError:
-                    assert False
-
+                componentClass = _getClass(self, data.pop("class"))
                 while True:
                     try:
                         obj = componentClass(model, block, componentType, sys_snapshot, (deviceInfoList, connectorInfoList))
                         ret.append(obj)
                     except componentClass.ProbeFailed:
+                        # keep probing until failure, which means no more component left
                         break
             else:
                 # dumb component
@@ -117,6 +110,29 @@ class VendorPluginStandardComponent(Component):
 
         # add devices
         for info in deviceInfoList:
+            info = info.copy()
+            model, block = info.pop("model", None), info.pop("block", None)
+            if model is not None:
+                # FIXME: go to the corresponding vendor
+                assert False
+            else:
+                assert block is None
+                deviceType = info.pop("device_type")
+                if "class" in info:
+                    # normal device
+                    deviceClass = _getClass(self, info.pop("class"))
+                    obj = deviceClass(model, block, componentType, sysSnapshot, componentId)
+                    self._addDevice(obj)
+                else:
+                    # dumb device
+                    obj = DumbDevice(self, model, block)
+                    self._addDevice(obj)
+
+                assert len(data) == 0
+
+
+
+            deviceType = info.pop("device_type", None)
 
 
 
@@ -129,6 +145,15 @@ class VendorPluginStandardComponent(Component):
 
 
 
+def _getClass(vendorPlugin, className):
+    try:
+        className = ".vendors.%s.%s" % (vendorPlugin.get_id(), className)
+        exec("import %s" % (className))
+        componentClass = eval(className)
+        assert isinstance(componentClass, VendorPluginStandardComponent)
+        return componentClass
+    except ModuleNotFoundError:
+        assert False
 
 
 

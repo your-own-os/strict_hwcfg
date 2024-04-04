@@ -23,7 +23,7 @@
 
 from .vendor_base import VendorPlugin
 from .types import ComponentType, DeviceType
-from .machine import DumbComponent, DumbDevice
+from .machine import Component, DumbComponent
 
 
 class VendorPluginStandard(VendorPlugin):
@@ -108,6 +108,9 @@ class VendorPluginStandard(VendorPlugin):
 
 
 class VendorPluginStandardComponent(Component):
+
+    class ProbeException(Exception):
+        pass
 
     def __init__(self, model, block, serial, componentType, sysSnapshot, probeException, componentId, privateData):
         super().__init__(model, block, serial, componentType)

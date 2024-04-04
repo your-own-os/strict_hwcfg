@@ -22,8 +22,7 @@
 
 
 from ...util import Util
-from ...types import ConnectorType
-from ...machine import Component, DumbConnector
+from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
 class TheComponent(VendorPluginStandardComponent):
@@ -33,7 +32,7 @@ class TheComponent(VendorPluginStandardComponent):
         "hc550-18t": "WDC_WUH721818ALE6L4",
     }
 
-    def __init__(self, model, block, componentType, sysSnapshot, probeException, privateData):
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("DEVTYPE", "") == 'disk',
@@ -41,11 +40,11 @@ class TheComponent(VendorPluginStandardComponent):
                         lambda x: "ID_SERIAL" in x.dev,
                     ])
         if udevDevice is None:
-            raise probeException()
+            raise self.ProbeException()
         sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
-        super().__init__(model, block, udevDevice.dev["ID_SERIAL"], componentType, sysSnapshot, probeException, None, privateData)
+        super().__init__(model, block, udevDevice.dev["ID_SERIAL"], componentType, sysSnapshot, None, privateData)
         if True:
             self.__mainDevPath = Util.sysDevPathGetMain("sata-target", udevDevice.dev["DEVPATH"])
             self.__udevDev = udevDevice.dev

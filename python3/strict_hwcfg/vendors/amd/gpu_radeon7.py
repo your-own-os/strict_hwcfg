@@ -25,52 +25,41 @@ import os
 from ...util import Util
 from ...types import DeviceType, ConnectorType, OfflineReason
 from ...machine import Component, Device, Connector
+from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, *kargs):
-        devices = [
-            RenderChip(),
-            SoundChip(),
-        ]
-        connectors = [
-            MyConnector(ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
-            MyConnector(ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
-            MyConnector(ConnectorType.FEMALE_CONNECTOR_DP_1_4, real_id="DP-1"),
-            MyConnector(ConnectorType.FEMALE_CONNECTOR_HDMI_2_0, real_id="HDMI-A-1"),
-        ]
-        super().__init__(*kargs, devices, connectors)
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+        # probe
+        udevDevice = sysSnapshot.udev.use_first_device([
+                        lambda x: x.dev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
+                        lambda x: x.dev.get('ID_MODEL_FROM_DATABASE', '') == 'Vega 20 [Radeon VII]',
+                    ])
+        if udevDevice is None:
+            raise self.ProbeFailed()
+        mainDevPath = os.path.dirname(udevDevice.dev["DEVPATH"])
+        sysSnapshot.udev.use_device_tree_by_devpath(mainDevPath)
 
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        if is_dumb:
-            return (component_id, location, True, None)                              # dumb
-
-        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
-                    lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'Vega 20 [Radeon VII]',
-                    lambda x: Util.compareAndNoneForAll(x.dev["DEVPATH"], component_id),
-                ])
-        if dev is None:
-            return (component_id, location, False, default_offline_reason)           # offline
-
-        component_id = dev.dev["DEVPATH"]
-        self.__mainDevPath = os.path.dirname(component_id)
-        return (component_id, location, False, None)                                 # online
-
-    def _after_devices_connectors_evaluated(self):
-        if self.is_dumb() or not self.is_online():
-            return
-        self._getMachine()._sysSnapshot.use_udev_device_tree_by_devpath(self.__mainDevPath)
+        # create object
+        super().__init__(model, block, None, componentType,
+                         sysSnapshot,
+                         mainDevPath,    # runId
+                         None,           # saveId
+                         privateData)
+        if True:
+            self.__mainDevPath = mainDevPath
+            self.__renderDev = None
+            self.__soundDev = None
 
     def get_main_devpath(self):
         return self.__mainDevPath
 
     def get_render_device(self):
-        return self._devices[0]
+        return self.__renderDev
 
     def get_audio_device(self):
-        return self._devices[1]
+        return self.__soundDev
 
 
 class RenderChip(Device):

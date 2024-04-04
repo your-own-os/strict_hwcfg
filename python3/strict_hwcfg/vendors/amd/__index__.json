@@ -9,7 +9,7 @@
             "": {
                 "model_name": "Ryzen Threadripper 2990WX",
                 "component_type": "cpu",
-                "module": "cpu_ryzen",
+                "module": "cpu_ryzen"
             }
         },
         "radeon7": {
@@ -17,7 +17,32 @@
                 "model_name": "Radeon 7",
                 "component_type": "graphics_card",
                 "module": "gpu_radeon7",
-                "prober": "udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'Vega 20 [Radeon VII]'"
+                "devices": [
+                    {
+                        "device_type": "render_chip"
+                    },
+                    {
+                        "device_type": "sound_chip"
+                    }
+                ],
+                "connectors": [
+                    {
+                        "connector_type": "female_connector_dp_1_4",
+                        "id": "DP-1"
+                    },
+                    {
+                        "connector_type": "female_connector_dp_1_4",
+                        "id": "DP-2"
+                    },
+                    {
+                        "connector_type": "female_connector_dp_1_4",
+                        "id": "DP-3"
+                    },
+                    {
+                        "connector_type": "female_connector_hdmi_2_0",
+                        "id": "HDMI-A-1"
+                    }
+                ]
             }
         }
     },

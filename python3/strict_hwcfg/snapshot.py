@@ -181,6 +181,54 @@ class SysSnapshotUdev:
         d.used = True
         return d
 
+    def query_first_device_in_device_tree_by_dev(self, dev, filter_functions=[], include_root=True):
+        ret = []
+        if include_root:
+            ret.append(dev)
+            assert not dev.used
+        for d in self._devs:
+            if not d.dev["DEVPATH"].startswith(d.dev["DEVPATH"] + "/"):
+                continue
+            assert not d.used
+            ret.append(d)
+
+        for d in ret:
+            if not d.used and not _filteredOut(d, filter_functions):
+                return d
+        return None
+
+    def use_first_device_in_device_tree_by_dev(self, dev, filter_functions=[], include_root=True):
+        d = self.query_first_device_in_device_tree(dev, filter_functions, include_root)
+        if d is None:
+            return None
+        d.used = True
+        return d
+
+    def query_first_device_in_device_tree_by_devpath(self, devpath, filter_functions=[], include_root=True):
+        ret = []
+        if include_root:
+            for d in self._devs:
+                if d.dev["DEVPATH"] == devpath:
+                    assert not d.used
+                    ret.append(d)
+            assert len(ret) == 1
+        for d in self._devs:
+            if d.dev["DEVPATH"].startswith(devpath + "/"):
+                assert not d.used
+                ret.append(d)
+
+        for d in ret:
+            if not d.used and not _filteredOut(d, filter_functions):
+                return d
+        return None
+
+    def use_first_device_in_device_tree_by_devpath(self, devpath, filter_functions=[], include_root=True):
+        d = self.query_first_device_in_device_tree(devpath, filter_functions, include_root)
+        if d is None:
+            return None
+        d.used = True
+        return d
+
     def query_device_by_devpath(self, devpath):
         for d in self._devs:
             if not d.used and d.dev["DEVPATH"] == devpath:

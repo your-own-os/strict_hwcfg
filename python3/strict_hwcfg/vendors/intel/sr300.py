@@ -30,6 +30,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 class TheComponent(VendorPluginStandardComponent):
 
     def __init__(self, model, block, componentType, sysSnapshot, privateData):
+        # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("DEVTYPE", "") == 'usb_device',
                     lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'RealSense SR300',

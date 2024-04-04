@@ -10,7 +10,6 @@
                 "model_name": "SR300",
                 "component_type": "webcam",
                 "module": "sr300",
-                "prober": "udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'RealSense SR300'",
                 "devices": [
                     {
                         "device_type": "camera"

@@ -22,67 +22,51 @@
 
 
 from ...util import Util
-from ...types import DeviceType, OfflineReason
-from ...machine import Component, Device
+from ...types import DeviceType
+from ...handy import Handy
+from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, *kargs):
-        devices = [
-            HwmonDevice(),
-        ]
-        connectors = [
-        ]
-        super().__init__(*kargs, devices, connectors)
-
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        if is_dumb:
-            return (component_id, location, True, None)                              # dumb
-
-        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+        # probe
+        udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
                     lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'HX1200i Power Supply',
                 ])
-        if dev is None:
-            return (component_id, location, False, default_offline_reason)           # offline
+        if udevDevice is None:
+            raise self.ProbeFailed()
+        assert Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"]) == udevDevice.dev["DEVPATH"]
+        sysSnapshot.udev.use_device_tree(udevDevice)
 
-        assert Util.sysDevPathGetMain("usb-device", dev.dev["DEVPATH"]) == dev.dev["DEVPATH"]
-        self._mainDev = dev
-        return (component_id, location, False, None)                                 # online
+        # create object
+        super().__init__(model, block, None, componentType,
+                         sysSnapshot,
+                         None,          # runId
+                         None,          # saveId
+                         privateData)
 
-    def _after_devices_connectors_evaluated(self):
-        if self.is_dumb() or not self.is_online():
-            return
-        self._getMachine()._sysSnapshot.use_udev_device_tree(self._mainDev)
-        del self._mainDev
+        # get devices
+        self.__hwmonDev = Handy.componentGetDeviceByType(self, DeviceType.HWMON)
 
     def get_hwmon_device(self):
-        return self._devices[0]
+        return self.__hwmonDev
 
 
-class HwmonDevice(Device):
+class HwmonDevice(VendorPluginStandardDevice):
 
-    def __init__(self):
-        super().__init__(None, None, None, DeviceType.HWMON)
+    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
+        # probe
+        udevDevice = sysSnapshot.udev.use_first_device_in_device_tree_by_devpath(componentRunId, [
+                    lambda x: x.dev['SUBSYSTEM'] == 'hwmon',
+                ])
+        if udevDevice is None:
+            raise self.ProbeFailed()
 
-    def _evaluate(self, device_id, location):
-        if self._parent.is_dumb():
-            return (device_id, location, True, None)                                                    # dumb
-
-        if not self._parent.is_online():
-            return (device_id, location, False, OfflineReason.UNKONWN)                                  # parent is offline
-
-        dev = None
-        for d in self._getMachine()._sysSnapshot.get_sub_udev_devices(self._parent._mainDev):
-            if d.dev["SUBSYSTEM"] == "hwmon":
-                dev = d
-                break
-        if dev is None:
-            return (device_id, location, False, OfflineReason.UNKONWN)                                  # i am offline
-
-        self.__udevDev = dev.dev
-        return (device_id, location, False, None)                                                       # online
+        # create object
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
         return self.__udevDev

@@ -59,13 +59,15 @@ class CpuCore(VendorPluginStandardDevice):
 
     def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
         # probe
-        dev = sysSnapshot.udev.use_first_device([
-                lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (device_id),
-            ])
-        if dev is None:
+        udevDevice = sysSnapshot.udev.use_first_device([
+                        lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (device_id),
+                    ])
+        if udevDevice is None:
             raise self.ProbeFailed()
 
-        self.__udevDev = dev.dev
+        # create object
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
         return self.__udevDev

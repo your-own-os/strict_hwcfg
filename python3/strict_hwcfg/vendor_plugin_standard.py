@@ -22,8 +22,8 @@
 
 
 from .vendor_base import VendorPlugin
-from .types import ComponentType, DeviceType
-from .machine import Component, DumbComponent, DumbDevice
+from .types import ComponentType, DeviceType, ConnectorType
+from .machine import Component, DumbComponent, DumbDevice, DumbConnector
 
 
 class VendorPluginStandard(VendorPlugin):
@@ -117,7 +117,7 @@ class VendorPluginStandardComponent(Component):
                 assert False
             else:
                 assert block is None
-                deviceType = info.pop("device_type")
+                deviceType = DeviceType(info.pop("device_type"))
                 if "class" in info:
                     # normal device
                     deviceClass = _getClass(self, info.pop("class"))
@@ -128,13 +128,7 @@ class VendorPluginStandardComponent(Component):
                     obj = DumbDevice(self, model, block)
                     self._addDevice(obj)
 
-                assert len(data) == 0
-
-
-
-            deviceType = info.pop("device_type", None)
-
-
+                assert len(info) == 0
 
         # add connectors
         for info in connectorInfoList:

@@ -211,7 +211,7 @@ class Machine:
 
 class Component(abc.ABC):
 
-    def __init__(self, vendorPlugin, model, block, serial, componentType, componentId):
+    def __init__(self, vendorPlugin, model, block, serial, componentType, runId, saveId):
         # parent machine
         self._parent = None
 
@@ -233,9 +233,11 @@ class Component(abc.ABC):
         self._componentType = componentType
         assert isinstance(self._componentType, ComponentType)
 
-        # read:  self.get_id()
-        # write: No way to change component id
-        self._componentId = componentId
+        # read:  self.get_run_id(), self.get_save_id()
+        # write: No way to change runtime id and persistend id
+        self._runId = runId
+        self._saveId = saveId
+        assert self._runId is not None
 
         # read:      self.get_devices(), self.get_connectors()
         # write:     No way to change "devices and connectors of this component"
@@ -290,8 +292,12 @@ class Component(abc.ABC):
     def get_type(self):
         return self._componentType
 
-    def get_id(self):
-        return self._componentId
+    def get_run_id(self):
+        return self._runId
+
+    def get_save_id(self):
+        # None means this component does not need to be saved
+        return self._saveId
 
     def get_devices(self):
         return self._devices
@@ -356,7 +362,7 @@ class Component(abc.ABC):
         assert value is not None
         self._hint[key] = value
 
-    def set_name(self, name, pre_ready_call=False):
+    def set_name(self, name):
         assert self._readyCheck(pre_ready_call)
 
         # do set

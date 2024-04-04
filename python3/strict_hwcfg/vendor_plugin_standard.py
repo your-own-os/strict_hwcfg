@@ -142,7 +142,8 @@ class VendorPluginStandardDevice(Device):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-
+    def __init__(self, model, block, serial, deviceType, sysSnapshot, componentId):
+        super().__init__(model, block, serial, deviceType)
 
 
 def _getClass(vendorPlugin, className):

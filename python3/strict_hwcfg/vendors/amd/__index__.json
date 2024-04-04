@@ -16,31 +16,37 @@
             "": {
                 "model_name": "Radeon 7",
                 "component_type": "graphics_card",
-                "module": "gpu_radeon7",
+                "class": "gpu_radeon7.TheComponent",
                 "devices": [
                     {
-                        "device_type": "render_chip"
+                        "device_type": "render_chip",
+                        "class": "gpu_radeon7.RenderChip"
                     },
                     {
-                        "device_type": "sound_chip"
+                        "device_type": "sound_chip",
+                        "class": "gpu_radeon7.SoundChip"
                     }
                 ],
                 "connectors": [
                     {
                         "connector_type": "female_connector_dp_1_4",
-                        "id": "DP-1"
+                        "id": "DP-1",
+                        "class": "gpu_radeon7.Connector"
                     },
                     {
                         "connector_type": "female_connector_dp_1_4",
-                        "id": "DP-2"
+                        "id": "DP-2",
+                        "class": "gpu_radeon7.Connector"
                     },
                     {
                         "connector_type": "female_connector_dp_1_4",
-                        "id": "DP-3"
+                        "id": "DP-3",
+                        "class": "gpu_radeon7.Connector"
                     },
                     {
                         "connector_type": "female_connector_hdmi_2_0",
-                        "id": "HDMI-A-1"
+                        "id": "HDMI-A-1",
+                        "class": "gpu_radeon7.Connector"
                     }
                 ]
             }

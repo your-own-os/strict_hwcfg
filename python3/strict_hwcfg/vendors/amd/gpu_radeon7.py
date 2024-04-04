@@ -62,55 +62,48 @@ class TheComponent(VendorPluginStandardComponent):
         return self.__soundDev
 
 
-class RenderChip(Device):
+class RenderChip(VendorPluginStandardDevice):
 
-    def __init__(self):
-        super().__init__(None, None, None, DeviceType.RENDER_CHIP)
-
-    def _evaluate(self, device_id, location):
-        if self._parent.is_dumb():
-            return (device_id, location, True, None)                                                    # dumb
-
-        if not self._parent.is_online():
-            return (device_id, location, False, OfflineReason.UNKONWN)                                  # parent is offline
-
-        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev["DEVPATH"] == self._parent.get_id() + "/drm/renderD128",
+    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
+        # probe
+        udevDevice = sysSnapshot.udev.use_first_device([
+                    lambda x: x.dev["DEVPATH"] == componentRunId + "/drm/renderD128",
                 ])
-        if dev is None:
-            return (device_id, location, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # i am offline
+        if udevDevice is None:
+            raise self.ProbeFailed()
 
-        self.__udevDev = dev.dev
-        return (device_id, location, False, None)                                                       # online
+        # create object
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
         return self.__udevDev
 
 
-class SoundChip(Device):
+class SoundChip(VendorPluginStandardDevice):
 
-    def __init__(self):
-        super().__init__(None, None, None, DeviceType.SOUND_CHIP)
+    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
+        assert componentRunId[-2:] == ".0"
 
-    def _evaluate(self, device_id, location):
-        if self._parent.is_dumb():
-            return (device_id, location, True, None)                                                    # dumb
-
-        if not self._parent.is_online():
-            return (device_id, location, False, OfflineReason.UNKONWN)                                  # parent is offline
-
-        assert self._parent.get_id()[-2:] == ".0"
-        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev["DEVPATH"] == self._parent.get_id()[:-2] + ".1/sound/card0",
+        # probe
+        udevDevice = sysSnapshot.udev.use_first_device([
+                    lambda x: x.dev["DEVPATH"] == componentRunId[:-2] + ".1/sound/card0",
                 ])
-        if dev is None:
-            return (device_id, location, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)            # i am offline
+        if udevDevice is None:
+            raise self.ProbeFailed()
 
-        self.__udevDev = dev.dev
-        return (device_id, location, False, None)                                                       # online
+        # create object
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
         return self.__udevDev
+
+
+class Connector(VendorPluginStandardConnector):
+
+    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
+
 
 
 class MyConnector(Connector):

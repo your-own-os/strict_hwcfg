@@ -280,14 +280,26 @@ class Component(abc.ABC):
         # read:  self.get_id(), self.get_save_id()
         # write: not allowed
         self._id = id
-        self._saveId = saveId
         assert self._id is not None
+
+        # read:  self.get_save_id()
+        # write: not allowed
+        self._saveId = saveId
 
         # read:      self.get_devices(), self.get_connectors()
         # write:     not allowed
         # pre-ready: self._addDevice(), self._addConnector()
         self._devices = []
         self._connectors = []
+
+        # read:  self.get_seat()
+        # write: self.set_seat()
+        self._seat = None
+
+        # read:      self.get_name()
+        # write:     self.set_name()
+        # pre-ready: self._setName()
+        self._name = None
 
         # read:  self.get_hint()
         # write: self.set_hint()
@@ -298,14 +310,6 @@ class Component(abc.ABC):
         #                    offline_reason:enum
         #        Inner hints:
         self._hint = dict()
-
-        # read:  self.get_seat()
-        # write: self.set_seat()
-        self._seat = None
-
-        # read:  self.get_name()
-        # write: self.set_name()
-        self._name = None
 
         # read:  self.get_id(), self.get_location(), self.need_offline_state(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
         #        Can do the above operation only when this component is attached to machine
@@ -350,8 +354,8 @@ class Component(abc.ABC):
     def get_connectors(self):
         return self._connectors
 
-    def get_hint(self, key):
-        return self._hint[key]
+    def get_seat(self):
+        return None
 
     def get_name(self):
         return self._name
@@ -395,12 +399,6 @@ class Component(abc.ABC):
             assert False
         else:
             return self._realOfflineReason
-
-    def set_hint(self, key, value):
-        assert self._parent is None
-
-        assert value is not None
-        self._hint[key] = value
 
     def set_name(self, name):
         assert self._readyCheck(pre_ready_call)

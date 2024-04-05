@@ -86,7 +86,7 @@ class VendorPluginStandard(VendorPlugin):
                 componentClass = _getClass(self, data.pop("class"))
                 while True:
                     try:
-                        obj = componentClass(model, block, componentType, sys_snapshot, (deviceInfoList, connectorInfoList))
+                        obj = componentClass(self.get_id(), model, block, componentType, sys_snapshot, (deviceInfoList, connectorInfoList))
                         assert isinstance(componentClass, VendorPluginStandardComponent)
                         ret.append(obj)
                     except componentClass.ProbeFailed:
@@ -95,7 +95,7 @@ class VendorPluginStandard(VendorPlugin):
             else:
                 # dumb component
                 for c in sys_snapshot.dumb.use_components([lambda x: x["model"] == model]):
-                    obj = DumbComponent(self, model, block, c["id"])
+                    obj = DumbComponent(self.get_id(), model, block, c["id"])
                     ret.append(obj)
 
             assert len(data) == 0

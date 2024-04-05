@@ -391,11 +391,17 @@ class SysSnapshotSavedComponents:
 
     class Component:
 
-        def __init__(self):
+        def __init__(self, vendor, model, save_id):
+            self.vendor = vendor
+            self.model = model
+            self.save_id = save_id
             self.used = False
 
     def __init__(self):
-        self._components = SavedComponentsFile.read()
+        self._components = []
+        for c in SavedComponentsFile.read():
+            obj = self.Component(c["vendor"], c["model"], c["save_id"])
+            self._components.append(obj)
 
     def get_all_components(self):
         return self._components

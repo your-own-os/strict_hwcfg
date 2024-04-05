@@ -612,29 +612,9 @@ class Connector:
         # write: No way to change id
         self._id = id                       # id can be None
 
-        # read:  self.get_hint()
-        # write: self.set_hint()
-        #        Can do the above operation only when this component is NOT attached to machine
-        #        User hints: id:str
-        #                    location:str
-        #                    peer_connector_matchor:expr
-        #                    is_online:bool
-        #                    offline_reason:enum
-        #        Inner hints: parent_is_on_line:bool
-        #                     parent_offline_reason:enum
-        self._hint = dict()
-
         # read:  self.get_name()
         # write: self.set_name()
         self._name = None
-
-        # read:  self.get_id(), self.get_location(), self.get_peer_connector_matcher(), self.is_online(), self.is_disabled(), self.get_offline_reason(), self.get_peer_connector()
-        #        Can do the above operation only when this connector is attached to machine
-        # write: self._real* are set by self._evaluate() when attached to machine
-        self._realId = None
-        self._realLocation = None
-        self._realPeerConnectorMatcher = None
-        self._realOfflineReason = None
 
         # read:  self.get_peer_connector()
         #        Can do the above operation only when machine is ready
@@ -658,16 +638,8 @@ class Connector:
     def is_female_connector(self):
         return self._connectorType.is_female_connector()
 
-    def get_hint(self, key):
-        return self._hint[key]
-
     def get_name(self):
         return self._name
-
-    def get_peer_connector_matcher(self):
-        assert self._parent is not None
-
-        return self._realPeerConnectorMatcher
 
     def is_online(self):
         assert self._parent is not None
@@ -702,20 +674,6 @@ class Connector:
         # FIXME
         assert False
 
-    def set_hint(self, key, value):
-        assert self._parent is None
-
-        assert value is not None
-        self._hint[key] = value
-
-    def set_location(self, location, pre_ready_call=False):
-        assert pre_ready_call
-        assert self._getMachine() is None
-
-        # do set
-        assert self._location is None
-        self._location = location
-
     def set_peer_connector_matcher(self, peer_connector_matcher, pre_ready_call=False):
         assert pre_ready_call
         assert self._getMachine() is None
@@ -725,8 +683,8 @@ class Connector:
             return
         self._peerConnectorMatcher = peer_connector_matcher
 
-    def set_name(self, name, pre_ready_call=False):
-        assert self._readyCheck(pre_ready_call)
+    def set_name(self, name):
+        assert self._readyCheck(False)
 
         # do set
         if name == self._name:

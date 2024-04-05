@@ -1,4 +1,77 @@
 
+    def is_online(self):
+        assert self._parent is not None
+
+        return (self._realOfflineReason is None)
+
+    def is_disabled(self):
+        assert self._parent is not None
+
+        if self._realOfflineReason is None:
+            return False
+        else:
+            return self._realOfflineReason in [
+                OfflineReason.DISABLED_BY_HARDWARE,
+                OfflineReason.DISABLED_BY_BIOS,
+                OfflineReason.DISABLED_BY_KERNEL_CONFIG,
+                OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
+                OfflineReason.DISABLED_BY_USERSPACE_CONFIG
+            ]
+
+    def get_offline_reason(self):
+        assert self._parent is not None
+
+        if self._realOfflineReason is None:
+            assert False
+        else:
+            return self._realOfflineReason
+
+    @abc.abstractmethod
+    def _evaluate(self, sys_snapshot, hint):
+        pass
+
+    def _callEvaluate(self, sys_snapshot, parent):
+        assert self._parent is None
+
+        hint = self._hint.copy()
+        assert "parent_is_online" not in hint
+        assert "parent_offline_reason" not in hint
+        if isinstance(parent, Machine):
+            self._hint["parent_is_online"] = True
+        elif isinstance(parent, Component):
+            self._hint["parent_is_online"] = self._parent.is_online()
+            if self._parent.is_online():
+                self._hint["parent_offline_reason"] = self._parent.get_offline_reason()
+        else:
+            assert False
+
+        self._realId, self._realLocation, self._realPeerConnectorMatcher, self._realOfflineReason = self._evaluate(sys_snapshot, self._hint)
+        self._parent = parent
+
+        if "location" in self._hint:
+            assert self._realLocation == self._hint["location"]
+
+        if "peer_connector_matcher" in self._hint:
+            assert self._realPeerConnectorMatcher == self._hint["peer_connector_matcher"]
+
+        if "is_online" in self._hint:
+            if self._hint["is_online"]:
+                assert self._realOfflineReason is None
+            else:
+                assert isinstance(self._realOfflineReason, OfflineReason)
+                assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
+
+
+    def set_peer_connector_matcher(self, peer_connector_matcher, pre_ready_call=False):
+        assert pre_ready_call
+        assert self._getMachine() is None
+
+        # do set
+        if peer_connector_matcher == self._peerConnectorMatcher:
+            return
+        self._peerConnectorMatcher = peer_connector_matcher
+
+
     @abc.abstractmethod
     def _evaluate(self, sys_snapshot, hint):
         pass

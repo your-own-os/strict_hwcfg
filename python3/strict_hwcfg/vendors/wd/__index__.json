@@ -2,8 +2,6 @@
     "vendor_id": "wd",
     "vendor_name": "Western Digital",
     "plugin_type": "standard",
-    "machines": [
-    ],
     "components": [
         {
             "model": "hc550-16t",
@@ -27,7 +25,5 @@
                 }
             ]
         }
-    ],
-    "devices": [
     ]
 }

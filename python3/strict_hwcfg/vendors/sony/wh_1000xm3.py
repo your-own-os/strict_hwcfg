@@ -28,7 +28,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPlugi
 
 class HeadsetComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, componentType, sysSnapshot, privateData):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
         btDev = sysSnapshot.bluetooth.use_first_device([
                     lambda x: x.properties['Name'] == 'WH-1000XM3',
@@ -37,17 +37,16 @@ class HeadsetComponent(VendorPluginStandardComponent):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, None, componentType,
-                         sysSnapshot,
-                         btDev.mac_address,  # runId
-                         None,               # saveId
-                         privateData)
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,               # serial
+                         btDev.mac_address,  # componentId
+                         None)               # componentSaveId
 
         # get touch key device
         self.__touchKeyDev = Handy.componentGetDeviceByType(self, DeviceType.INPUT)
 
     def get_mac_address(self):
-        return self.get_run_id()
+        return self.get_id()
 
     def get_touch_key_device(self):
         return self.__touchKeyDev
@@ -55,7 +54,7 @@ class HeadsetComponent(VendorPluginStandardComponent):
 
 class TouchKeyDevice(VendorPluginStandardComponentDevice):
 
-    def __init__(self, model, deviceType, sysSnapshot, componentId):
+    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
@@ -66,7 +65,8 @@ class TouchKeyDevice(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, None, deviceType, sysSnapshot, componentId)
+        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+                         componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

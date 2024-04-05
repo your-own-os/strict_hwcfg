@@ -107,7 +107,7 @@ class VendorPluginStandardComponent(Component):
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, componentId, componentSaveId):
         super().__init__(vendorPlugin.get_id(),
                          componentInfo["model"],
-                         componentInfo["component_type"],
+                         ComponentType(componentInfo["component_type"]),
                          serial,
                          componentId,
                          componentSaveId)
@@ -121,7 +121,7 @@ class VendorPluginStandardComponent(Component):
                 # smart device
                 deviceClass = _getClass(vendorPlugin, componentDeviceInfo["class"])
                 assert isinstance(deviceClass, VendorPluginStandardComponentDevice)
-                obj = deviceClass(sysSnapshot, self, componentDeviceInfo, componentId)
+                obj = deviceClass(sysSnapshot, vendorPlugin, componentDeviceInfo, componentId)
             else:
                 # dumb device
                 obj = Device(vendorPlugin.get_id(),
@@ -136,7 +136,7 @@ class VendorPluginStandardComponent(Component):
                 # smart connector
                 connectorClass = _getClass(vendorPlugin, componentConnectorInfo["class"])
                 assert isinstance(connectorClass, VendorPluginStandardComponentConnector)
-                obj = connectorClass(sysSnapshot, self, componentConnectorInfo, componentId)
+                obj = connectorClass(sysSnapshot, vendorPlugin, componentConnectorInfo, componentId)
             else:
                 # dumb connector
                 obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),
@@ -148,7 +148,7 @@ class VendorPluginStandardComponentDevice(Device):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId, deviceId):
+    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, deviceId):
         super().__init__(vendorPlugin.get_id(),
                          None,
                          componentDeviceInfo["device_type"],
@@ -159,12 +159,13 @@ class VendorPluginStandardComponentConnector(Connector):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentConnectorInfo, componentId, connectorId):
+    def __init__(self, sysSnapshot, vendorPlugin, componentConnectorInfo, connectorId):
         super().__init__(componentConnectorInfo["connector_type"],
                          connectorId)
 
 
 def _assertMachineInfo(info):
+    # FIXME
     pass
 
 
@@ -194,10 +195,12 @@ def _assertComponentInfo(info):
 
 
 def _assertDeviceInfo(info):
+    # FIXME
     pass
 
 
 def _assertConnectorInfo(info):
+    # FIXME
     pass
 
 

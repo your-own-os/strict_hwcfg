@@ -420,7 +420,7 @@ class SavedComponentsFile:
         pass
 
     @classmethod
-    def write(cls, components):
+    def save(cls, components):
         pass
 
 

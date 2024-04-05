@@ -185,7 +185,7 @@ class Machine:
 
         MachineIdFile.saveMachineId(self._id)
         MachineInfoFile.saveMachineName(self._name)
-        SavedComponentsFile.write(self._components)
+        SavedComponentsFile.save(self._components)
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready
@@ -230,7 +230,7 @@ class Machine:
         self._components.append(component)
         component._parent = self
 
-    def _addDevices(self, device):
+    def _addDevice(self, device):
         assert not self._ready
 
         # pre-add check
@@ -277,14 +277,14 @@ class Component(abc.ABC):
         self._componentType = componentType
         assert isinstance(self._componentType, ComponentType)
 
-        # read:  self.get_id(), self.get_save_id()
+        # read:  self.get_id()
         # write: not allowed
         self._id = id
         assert self._id is not None
 
         # read:  self.get_save_id()
         # write: not allowed
-        self._saveId = saveId
+        self._saveId = saveId           # self._saveId can be None
 
         # read:      self.get_devices(), self.get_connectors()
         # write:     not allowed
@@ -300,24 +300,6 @@ class Component(abc.ABC):
         # write:     self.set_name()
         # pre-ready: self._setName()
         self._name = None
-
-        # read:  self.get_hint()
-        # write: self.set_hint()
-        #        Can do the above operation only when this component is NOT attached to machine
-        #        User hints: location:str
-        #                    need_offline_state:bool
-        #                    is_online:bool
-        #                    offline_reason:enum
-        #        Inner hints:
-        self._hint = dict()
-
-        # read:  self.get_id(), self.get_location(), self.need_offline_state(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Can do the above operation only when this component is attached to machine
-        # write: self._real* are set by self._evaluate() when attached to machine
-        self._realId = None
-        self._realLocation = None
-        self._realPersistent = None
-        self._realOfflineReason = None
 
     @property
     def parent(self):
@@ -355,53 +337,19 @@ class Component(abc.ABC):
         return self._connectors
 
     def get_seat(self):
-        return None
+        return self._seat
 
     def get_name(self):
         return self._name
 
-    def need_offline_state(self):
-        assert self._parent is not None
+    def set_seat(self, seat_name):
+        assert self._readyCheck()
 
-        return self._realPersistent
-
-    def is_online(self):
-        assert self._parent is not None
-
-        return (self._realOfflineReason is None)
-
-    def is_disabled(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            return False
-        else:
-            return self._realOfflineReason in [
-                OfflineReason.DISABLED_BY_HARDWARE,
-                OfflineReason.DISABLED_BY_BIOS,
-                OfflineReason.DISABLED_BY_KERNEL_CONFIG,
-                OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
-                OfflineReason.DISABLED_BY_USERSPACE_CONFIG
-            ]
-
-    def is_removed(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            return False
-        else:
-            return self._realOfflineReason == OfflineReason.REMOVED
-
-    def get_offline_reason(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            assert False
-        else:
-            return self._realOfflineReason
+        # FIXME
+        # self._seat = seat_name
 
     def set_name(self, name):
-        assert self._readyCheck(pre_ready_call)
+        assert self._readyCheck()
 
         # do set
         if name == self._name:
@@ -412,44 +360,34 @@ class Component(abc.ABC):
         assert not Handy.machineHasDuplicateNames(self)
 
         # save to config file
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
-    @abc.abstractmethod
-    def _evaluate(self, sys_snapshot, hint):
         pass
 
-    def _after_devices_connectors_evaluated(self, sys_snapshot):
-        pass
+    def _addDevice(self, device):
+        assert not self._readyCheck()
 
-    def _callEvaluate(self, sys_snapshot, parent):
-        assert self._parent is None
+        # pre-add check
+        assert isinstance(device, Device)
+        assert device._parent is None
 
-        self._realId, self._realLocation, self._realPersistent, self._realOfflineReason = self._evaluate(sys_snapshot, self._hint)
-        self._parent = parent
+        # do add
+        self._devices.append(device)
+        device._parent = self
 
-        if "location" in self._hint:
-            assert self._realLocation == self._hint["location"]
+    def _addConnector(self, connector):
+        assert not self._readyCheck()
 
-        if "need_offline_state" in self._hint:
-            assert self._realPersistent == self._hint["need_offline_state"]
+        # pre-add check
+        assert isinstance(connector, Connector)
+        assert connector._parent is None
 
-        if "is_online" in self._hint:
-            if self._hint["is_online"]:
-                assert self._realOfflineReason is None
-            else:
-                assert isinstance(self._realOfflineReason, OfflineReason)
+        # do add
+        self._connectors.append(connector)
+        connector._parent = self
 
-        for d in self._devices:
-            ComponentDeviceConnectorPropertiesFile.modify_device(d)
-            d._callEvaluate(sys_snapshot, self)
+    def _setName(self, name):
+        assert not self._readyCheck()
 
-        for x in self._connectors:
-            ComponentDeviceConnectorPropertiesFile.modify_connector(x)
-            x._callEvaluate(sys_snapshot, self)
-
-        self._after_devices_connectors_evaluated(sys_snapshot)
+        self._name = name
 
     def _getMachine(self):
         if self._parent is None:
@@ -459,9 +397,9 @@ class Component(abc.ABC):
         else:
             assert False
 
-    def _readyCheck(self, pre_ready_call):
+    def _readyCheck(self):
         m = self._getMachine()
-        return bool(pre_ready_call) == (m is not None and m._ready)
+        return m is not None and m._ready
 
 
 class Device(abc.ABC):

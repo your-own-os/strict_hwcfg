@@ -1,5 +1,96 @@
-        assert all([isinstance(x, Device) and x._parent is None for x in self._devices])
-        assert all([isinstance(x, Connector) and x._parent is None for x in self._connectors])
+
+        # read:  self.get_hint()
+        # write: self.set_hint()
+        #        Can do the above operation only when this component is NOT attached to machine
+        #        User hints: location:str
+        #                    need_offline_state:bool
+        #                    is_online:bool
+        #                    offline_reason:enum
+        #        Inner hints:
+        self._hint = dict()
+
+        # read:  self.get_id(), self.get_location(), self.need_offline_state(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
+        #        Can do the above operation only when this component is attached to machine
+        # write: self._real* are set by self._evaluate() when attached to machine
+        self._realId = None
+        self._realLocation = None
+        self._realPersistent = None
+        self._realOfflineReason = None
+
+
+
+    def need_offline_state(self):
+        assert self._parent is not None
+
+        return self._realPersistent
+
+    def is_online(self):
+        assert self._parent is not None
+
+        return (self._realOfflineReason is None)
+
+    def is_disabled(self):
+        assert self._parent is not None
+
+        if self._realOfflineReason is None:
+            return False
+        else:
+            return self._realOfflineReason in [
+                OfflineReason.DISABLED_BY_HARDWARE,
+                OfflineReason.DISABLED_BY_BIOS,
+                OfflineReason.DISABLED_BY_KERNEL_CONFIG,
+                OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
+                OfflineReason.DISABLED_BY_USERSPACE_CONFIG
+            ]
+
+    def is_removed(self):
+        assert self._parent is not None
+
+        if self._realOfflineReason is None:
+            return False
+        else:
+            return self._realOfflineReason == OfflineReason.REMOVED
+
+    def get_offline_reason(self):
+        assert self._parent is not None
+
+        if self._realOfflineReason is None:
+            assert False
+        else:
+            return self._realOfflineReason
+
+    def _callEvaluate(self, sys_snapshot, parent):
+        assert self._parent is None
+
+        self._realId, self._realLocation, self._realPersistent, self._realOfflineReason = self._evaluate(sys_snapshot, self._hint)
+        self._parent = parent
+
+        if "location" in self._hint:
+            assert self._realLocation == self._hint["location"]
+
+        if "need_offline_state" in self._hint:
+            assert self._realPersistent == self._hint["need_offline_state"]
+
+        if "is_online" in self._hint:
+            if self._hint["is_online"]:
+                assert self._realOfflineReason is None
+            else:
+                assert isinstance(self._realOfflineReason, OfflineReason)
+
+        for d in self._devices:
+            ComponentDeviceConnectorPropertiesFile.modify_device(d)
+            d._callEvaluate(sys_snapshot, self)
+
+        for x in self._connectors:
+            ComponentDeviceConnectorPropertiesFile.modify_connector(x)
+            x._callEvaluate(sys_snapshot, self)
+
+        self._after_devices_connectors_evaluated(sys_snapshot)
+
+
+
+assert all([isinstance(x, Device) and x._parent is None for x in self._devices])
+assert all([isinstance(x, Connector) and x._parent is None for x in self._connectors])
 
 
 

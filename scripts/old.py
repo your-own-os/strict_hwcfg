@@ -1,34 +1,32 @@
 
-    def is_online(self):
-        assert self._parent is not None
 
-        return (self._realOfflineReason is None)
+class VendorPluginStandardOfflineComponent(Component):
 
-    def is_disabled(self):
-        assert self._parent is not None
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, componentSaveId, offlineReason):
+        # create instance
+        super().__init__(vendorPlugin.get_id(),
+                         componentInfo["model"],
+                         ComponentType(componentInfo["component_type"]),
+                         serial,
+                         None,                  # id
+                         componentSaveId,       # saveId
+                         offlineReason)         # offlineReason
 
-        if self._realOfflineReason is None:
-            return False
-        else:
-            return self._realOfflineReason in [
-                OfflineReason.DISABLED_BY_HARDWARE,
-                OfflineReason.DISABLED_BY_BIOS,
-                OfflineReason.DISABLED_BY_KERNEL_CONFIG,
-                OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
-                OfflineReason.DISABLED_BY_USERSPACE_CONFIG
-            ]
+        # add devices
+        for componentDeviceInfo in componentInfo.get("devices", []):
+            # all devices in offline component are dumb device
+            obj = Device(None,
+                         None,
+                         DeviceType(componentDeviceInfo["device_type"]),
+                         componentDeviceInfo.get("id", "0"))
+            self._addDevice(obj)
 
-    def get_offline_reason(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            assert False
-        else:
-            return self._realOfflineReason
-
-    @abc.abstractmethod
-    def _evaluate(self, sys_snapshot, hint):
-        pass
+        # add connectors
+        for componentConnectorInfo in componentInfo.get("connectors", []):
+            # all devices in offline component are dumb device
+            obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),
+                            componentConnectorInfo.get("id", "0"))
+            self._addConnector(obj)
 
     def _callEvaluate(self, sys_snapshot, parent):
         assert self._parent is None
@@ -71,11 +69,6 @@
             return
         self._peerConnectorMatcher = peer_connector_matcher
 
-
-    @abc.abstractmethod
-    def _evaluate(self, sys_snapshot, hint):
-        pass
-
     def _callEvaluate(self, sys_snapshot, parent):
         assert self._parent is None
 
@@ -108,34 +101,6 @@
                 assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
 
 
-
-    def is_online(self):
-        assert self._parent is not None
-
-        return (self._realOfflineReason is None)
-
-    def is_disabled(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            return False
-        else:
-            return self._realOfflineReason in [
-                OfflineReason.DISABLED_BY_HARDWARE,
-                OfflineReason.DISABLED_BY_BIOS,
-                OfflineReason.DISABLED_BY_KERNEL_CONFIG,
-                OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
-                OfflineReason.DISABLED_BY_USERSPACE_CONFIG
-            ]
-
-    def get_offline_reason(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            assert False
-        else:
-            return self._realOfflineReason
-
     def set_hint(self, key, value):
         assert self._parent is None
 
@@ -152,22 +117,6 @@
         #        Inner hints:
         self._hint = dict()
 
-        # read:  self.get_id(), self.get_location(), self.need_offline_state(), self.is_online(), self.is_disabled(), self.is_removed(), self.get_offline_reason()
-        #        Can do the above operation only when this component is attached to machine
-        # write: self._real* are set by self._evaluate() when attached to machine
-        self._realId = None
-        self._realLocation = None
-        self._realPersistent = None
-        self._realOfflineReason = None
-
-        # read:  self.get_id(), self.get_location(), self.is_online(), self.is_disabled(), self.get_offline_reason()
-        #        Can do the above operation only when this device is attached to machine
-        # write: self._real* are set by self._evaluate() when attached to machine
-        self._realId = None
-        self._realLocation = None
-        self._realOfflineReason = None
-
-
 
 
         # read:  self.get_hint()
@@ -182,46 +131,6 @@
         self._hint = dict()
 
 
-
-    def need_offline_state(self):
-        assert self._parent is not None
-
-        return self._realPersistent
-
-    def is_online(self):
-        assert self._parent is not None
-
-        return (self._realOfflineReason is None)
-
-    def is_disabled(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            return False
-        else:
-            return self._realOfflineReason in [
-                OfflineReason.DISABLED_BY_HARDWARE,
-                OfflineReason.DISABLED_BY_BIOS,
-                OfflineReason.DISABLED_BY_KERNEL_CONFIG,
-                OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
-                OfflineReason.DISABLED_BY_USERSPACE_CONFIG
-            ]
-
-    def is_removed(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            return False
-        else:
-            return self._realOfflineReason == OfflineReason.REMOVED
-
-    def get_offline_reason(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            assert False
-        else:
-            return self._realOfflineReason
 
     def _callEvaluate(self, sys_snapshot, parent):
         assert self._parent is None
@@ -253,107 +162,6 @@
 
 
 
-assert all([isinstance(x, Device) and x._parent is None for x in self._devices])
-assert all([isinstance(x, Connector) and x._parent is None for x in self._connectors])
-
-
-
-class SysSnapshotProber:
-
-    def __init__(self):
-        self._exprDict = dict()
-
-    def add_expression(self, expression, func):
-        assert expression not in self._exprDict
-        self._exprDict[expression] = func
-
-    def evaluate(self, sysSnapshot):
-        self._sysSnapshot = sysSnapshot
-        for expr, func in self._exprDict.items():
-            exprObj = Expression(expr)
-            self._resetVariables()
-            while not self._eof():
-                if exprObj.evaluate(self._getVariables()):
-                    func()
-                self._next()
-        del self._sysSnapshot
-
-    def _getVariables(self):
-        if self._stage == 0:
-            obj = self._sysSnapshot.get_all_cpu_cores()[self._cpuCoreIndex]
-            v = FakeObject()
-            v.index = obj.index
-            v.properties = DictForExpression(obj.properties)
-            return [
-                ("cpuCore", v),
-                ("udevDev", None),
-                ("bluetoothDev", None),
-            ]
-        elif self._stage == 1:
-            obj = self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex]
-            return [
-                ("cpuCore", None),
-                ("udevDev", DictForExpression(obj.dev)),
-                ("bluetoothDev", None),
-            ]
-        elif self._stage == 2:
-            obj = self._sysSnapshot.get_all_bluetooth_devices()[self._bluetoothDevIndex]
-            v = FakeObject()
-            v.mac_address = self.mac_address
-            return [
-                ("cpuCore", None),
-                ("udevDev", None),
-                ("bluetoothDev", v),
-            ]
-        else:
-            assert False
-
-    def _resetVariables(self):
-        self._stage = 0
-        self._cpuCoreIndex = -1
-        self._udevDevIndex = -1
-        self._bluetoothDevIndex = -1
-        self._next()
-
-    def _next(self):
-        while not self._eof():
-            if self._stage == 0:
-                if len(self._sysSnapshot.get_all_cpu_cores()) > self._cpuCoreIndex + 1:
-                    self._cpuCoreIndex += 1
-                    if not self._sysSnapshot.get_all_cpu_cores()[self._cpuCoreIndex].used:
-                        break
-                else:
-                    self._cpuCoreIndex = None
-                    self._stage += 1
-                continue
-
-            if self._stage == 1:
-                if len(self._sysSnapshot.get_all_udev_devices()) > self._udevDevIndex + 1:
-                    self._udevDevIndex += 1
-                    if not self._sysSnapshot.get_all_udev_devices()[self._udevDevIndex].used:
-                        break
-                else:
-                    self._udevDevIndex = None
-                    self._stage += 1
-                continue
-
-            if self._stage == 2:
-                if len(self._sysSnapshot.get_all_bluetooth_devices()) > self._bluetoothDevIndex + 1:
-                    self._bluetoothDevIndex += 1
-                    if not self._sysSnapshot.get_all_bluetooth_devices()[self._bluetoothDevIndex].used:
-                        break
-                else:
-                    self._bluetoothDevIndex = None
-                    self._stage += 1
-                continue
-
-            assert False
-
-    def _eof(self):
-        return self._stage > 2
-
-
-
 
 
     def supplement_components(self, machine):
@@ -367,23 +175,6 @@ class SysSnapshotProber:
         prober.evaluate(machine._sysSnapshot)
 
 
-
-    def _removeComponent(self, component):
-        assert self.__readyCheck(True)
-
-        # pre-remove check
-        assert not component.is_online()               # only offline component can be removed
-
-        # do remove
-        component._parent = None
-        self._components.remove(component)
-
-        # write config file
-        if not pre_ready_call:
-            ComponentsFile.write(self)
-        # FIXME: how to identify which file should be write
-        if not pre_ready_call:
-            ComponentsFile.write(self._components, self._devices)
 
 
         # use udev to recognize vendor and model
@@ -411,21 +202,6 @@ class SysSnapshotProber:
                 m = re.fullmatch(r"Device (.*) (\S+)", line)
                 if m is not None:
                     self._bluetoothDevices.append(self.BluetoothDevice(m.group(2), m.group(1)))
-
-
-    def get_kernel_config(self, operation):
-        assert self.__ready()
-        assert not self.is_dumb()
-        if operation == KernelConfigType.DISABLE:
-            return None
-
-    def get_kernel_cmdline_paramter(self, operation):
-        assert self.__ready()
-        assert not self.is_dumb()
-        if operation == KernelCmdlineParameterType.DISABLE:
-            return None
-        else:
-            assert False
 
     def get_lmsensors_config_file(self):
         assert self.__ready()

@@ -62,7 +62,7 @@ class Machine:
 
         # read:  self.get_id()
         # write: not allowed
-        self._machineId = MachineIdFile.readMachineId()
+        self._id = MachineIdFile.readMachineId()
 
         # read:      self.get_components(), self.get_devices(), self.get_connectors()
         # write:     not allowed
@@ -98,7 +98,7 @@ class Machine:
         return self._machineType
 
     def get_id(self):
-        return self._machineId
+        return self._id
 
     def get_components(self):
         return self._components
@@ -160,6 +160,7 @@ class Machine:
     def flush(self):
         assert self._ready
 
+        MachineIdFile.saveMachineId(self._id)
         MachineInfoFile.saveMachineName(self._name)
         SavedComponentsFile.write(self._components)
 
@@ -168,7 +169,7 @@ class Machine:
 
         errCb = error_callback if error_callback is not None else Util.doNothing
 
-        if self._machineId is None:
+        if self._id is None:
             errCb("No machine id configured.")
 
         if self._name is None:

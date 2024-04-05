@@ -44,7 +44,7 @@ def generate_machine_id():
     return Util.generateMachineId()
 
 
-def init_machine_branded(vendor, model, block, serial, machine_id):
+def init_machine_branded(vendor, model, serial, machine_id):
     assert vendor in VendorUtil.getVendorNames()
     assert model is not None
 

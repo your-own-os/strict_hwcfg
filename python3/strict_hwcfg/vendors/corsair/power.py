@@ -29,7 +29,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPlugi
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+    def __init__(self, model, componentType, sysSnapshot, privateData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
@@ -41,7 +41,7 @@ class TheComponent(VendorPluginStandardComponent):
         sysSnapshot.udev.use_device_tree(udevDevice)
 
         # create object
-        super().__init__(model, block, None, componentType,
+        super().__init__(model, None, componentType,
                          sysSnapshot,
                          None,          # runId
                          None,          # saveId
@@ -56,7 +56,7 @@ class TheComponent(VendorPluginStandardComponent):
 
 class HwmonDevice(VendorPluginStandardDevice):
 
-    def __init__(self, model, block, deviceType, sysSnapshot, componentId):
+    def __init__(self, model, deviceType, sysSnapshot, componentId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device_in_device_tree_by_devpath(componentId, [
                     lambda x: x.dev['SUBSYSTEM'] == 'hwmon',
@@ -65,7 +65,7 @@ class HwmonDevice(VendorPluginStandardDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, deviceType, sysSnapshot, componentId)
+        super().__init__(model, None, deviceType, sysSnapshot, componentId)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

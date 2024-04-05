@@ -2,140 +2,139 @@
     "vendor_id": "asrock",
     "vendor_name": "Asrock",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "x399": {
-            "": {
-                "model_name": "X399 Professional Gaming",
-                "component_type": "mother_board",
-                "module": "x399",
-                "devices": [
-                    {
-                        "device_type": "power_button",
-                        "class": "x399.PowerSwitch"
-                    },
-                    {
-                        "device_type": "reset_button"
-                    },
-                    {
-                        "device_type": "wifi_chip"
-                    },
-                    {
-                        "device_type": "sound_chip"
-                    },
-                    {
-                        "device_type": "network_controller",
-                        "id": "1",
-                        "description": ""
-                    },
-                    {
-                        "device_type": "network_controller",
-                        "id": "2",
-                        "description": ""
-                    },
-                    {
-                        "device_type": "network_controller",
-                        "id": "3",
-                        "description": ""
-                    },
-                    {
-                        "device_type": "usb_host_controller_3_1"
-                    },
-                    {
-                        "device_type": "usb_host_controller_3_0"
-                    },
-                    {
-                        "device_type": "usb_host_controller_3_0"
-                    }
-                ],
-                "connectors": [
-                    {
-                        "connector_type": "female_connector_pci_3",
-                        "id": "1"
-                    },
-                    {
-                        "connector_type": "female_connector_pci_3",
-                        "id": "2"
-                    },
-                    {
-                        "connector_type": "female_connector_pci_3",
-                        "id": "3"
-                    },
-                    {
-                        "connector_type": "female_connector_pci_3",
-                        "id": "4"
-                    },
-                    {
-                        "connector_type": "female_connector_pci_3",
-                        "id": "5"
-                    },
-                    {
-                        "connector_type": "female_connector_pci_3",
-                        "id": "6"
-                    },
-                    {
-                        "connector_type": "female_connector_sata_3",
-                        "id": "1",
-                        "description": "top 1 above"
-                    },
-                    {
-                        "connector_type": "female_connector_sata_3",
-                        "id": "2",
-                        "description": "top 1 below"
-                    },
-                    {
-                        "connector_type": "female_connector_sata_3",
-                        "id": "3",
-                        "description": "top 2 above"
-                    },
-                    {
-                        "connector_type": "female_connector_sata_3",
-                        "id": "4",
-                        "description": "top 2 below"
-                    },
-                    {
-                        "connector_type": "female_connector_sata_3",
-                        "id": "5",
-                        "description": "top 3 above"
-                    },
-                    {
-                        "connector_type": "female_connector_sata_3",
-                        "id": "6",
-                        "description": "top 3 below"
-                    },
-                    {
-                        "connector_type": "ethernet_port_ge",
-                        "id": "1",
-                        "description": ""
-                    },
-                    {
-                        "connector_type": "ethernet_port_ge",
-                        "id": "2",
-                        "description": ""
-                    },
-                    {
-                        "connector_type": "ethernet_port_hge",
-                        "id": "3",
-                        "description": ""
-                    },
-                    {
-                        "connector_type": "wifi_attenna",
-                    },
-                    {
-                        "connector_type": "female_connector_usb_2_0",
-                        "id": "keyboard_mouse_1",
-                        "description": ""
-                    },
-                    {
-                        "connector_type": "female_connector_usb_2_0",
-                        "id": "keyboard_mouse_2",
-                        "description": ""
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "x399",
+            "model_name": "X399 Professional Gaming",
+            "component_type": "mother_board",
+            "module": "x399",
+            "devices": [
+                {
+                    "device_type": "power_button",
+                    "class": "x399.PowerSwitch"
+                },
+                {
+                    "device_type": "reset_button"
+                },
+                {
+                    "device_type": "wifi_chip"
+                },
+                {
+                    "device_type": "sound_chip"
+                },
+                {
+                    "device_type": "network_controller",
+                    "id": "1",
+                    "description": ""
+                },
+                {
+                    "device_type": "network_controller",
+                    "id": "2",
+                    "description": ""
+                },
+                {
+                    "device_type": "network_controller",
+                    "id": "3",
+                    "description": ""
+                },
+                {
+                    "device_type": "usb_host_controller_3_1"
+                },
+                {
+                    "device_type": "usb_host_controller_3_0"
+                },
+                {
+                    "device_type": "usb_host_controller_3_0"
+                }
+            ],
+            "connectors": [
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "1"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "2"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "3"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "4"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "5"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "6"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "1",
+                    "description": "top 1 above"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "2",
+                    "description": "top 1 below"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "3",
+                    "description": "top 2 above"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "4",
+                    "description": "top 2 below"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "5",
+                    "description": "top 3 above"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "6",
+                    "description": "top 3 below"
+                },
+                {
+                    "connector_type": "ethernet_port_ge",
+                    "id": "1",
+                    "description": ""
+                },
+                {
+                    "connector_type": "ethernet_port_ge",
+                    "id": "2",
+                    "description": ""
+                },
+                {
+                    "connector_type": "ethernet_port_hge",
+                    "id": "3",
+                    "description": ""
+                },
+                {
+                    "connector_type": "wifi_attenna",
+                },
+                {
+                    "connector_type": "female_connector_usb_2_0",
+                    "id": "keyboard_mouse_1",
+                    "description": ""
+                },
+                {
+                    "connector_type": "female_connector_usb_2_0",
+                    "id": "keyboard_mouse_2",
+                    "description": ""
+                }
+            ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

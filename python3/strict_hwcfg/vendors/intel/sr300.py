@@ -29,7 +29,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+    def __init__(self, model, componentType, sysSnapshot, privateData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("DEVTYPE", "") == 'usb_device',
@@ -42,7 +42,7 @@ class TheComponent(VendorPluginStandardComponent):
         sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
-        super().__init__(model, block, udevDevice.dev["ID_SERIAL_SHORT"], componentType,
+        super().__init__(model, udevDevice.dev["ID_SERIAL_SHORT"], componentType,
                          sysSnapshot,
                          None,                                  # runId
                          udevDevice.dev["ID_SERIAL_SHORT"],     # saveId

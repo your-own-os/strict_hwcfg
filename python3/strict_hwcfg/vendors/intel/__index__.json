@@ -2,33 +2,32 @@
     "vendor_id": "intel",
     "vendor_name": "Intel",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "sr300": {
-            "": {
-                "model_name": "SR300",
-                "component_type": "webcam",
-                "module": "sr300",
-                "devices": [
-                    {
-                        "device_type": "camera"
-                    },
-                    {
-                        "device_type": "3d_sensor"
-                    },
-                    {
-                        "device_type": "microphone"
-                    }
-                ],
-                "connectors": [
-                    {
-                        "connector_type": "male_connector_usb_3_0"
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "sr300",
+            "model_name": "SR300",
+            "component_type": "webcam",
+            "module": "sr300",
+            "devices": [
+                {
+                    "device_type": "camera"
+                },
+                {
+                    "device_type": "3d_sensor"
+                },
+                {
+                    "device_type": "microphone"
+                }
+            ],
+            "connectors": [
+                {
+                    "connector_type": "male_connector_usb_3_0"
+                }
+            ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

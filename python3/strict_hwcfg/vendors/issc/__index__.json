@@ -2,33 +2,32 @@
     "vendor_id": "issc",
     "vendor_name": "Integrated System Solution Corporation",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "bt100": {
-            "": {
-                "model_name": "KY-BT100",
-                "component_type": "bluetooth_dongle",
-                "module": "bluetooth",
-                "devices": [
-                    {
-                        "device_type": "bluetooth_host_controller"
-                    },
-                    {
-                        "device_type": "rfkill"
-                    }
-                ],
-                "connectors": [
-                    {
-                        "connector_type": "female_connector_bluetooth_5_0"
-                    },
-                    {
-                        "connector_type": "male_connector_usb_2_0"
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "bt100",
+            "model_name": "KY-BT100",
+            "component_type": "bluetooth_dongle",
+            "module": "bluetooth",
+            "devices": [
+                {
+                    "device_type": "bluetooth_host_controller"
+                },
+                {
+                    "device_type": "rfkill"
+                }
+            ],
+            "connectors": [
+                {
+                    "connector_type": "female_connector_bluetooth_5_0"
+                },
+                {
+                    "connector_type": "male_connector_usb_2_0"
+                }
+            ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

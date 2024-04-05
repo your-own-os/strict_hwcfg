@@ -28,7 +28,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPlugi
 
 class HeadsetComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+    def __init__(self, model, componentType, sysSnapshot, privateData):
         # probe
         btDev = sysSnapshot.bluetooth.use_first_device([
                     lambda x: x.properties['Name'] == 'WH-1000XM3',
@@ -37,7 +37,7 @@ class HeadsetComponent(VendorPluginStandardComponent):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, componentType,
+        super().__init__(model, None, componentType,
                          sysSnapshot,
                          btDev.mac_address,  # runId
                          None,               # saveId
@@ -55,7 +55,7 @@ class HeadsetComponent(VendorPluginStandardComponent):
 
 class TouchKeyDevice(VendorPluginStandardDevice):
 
-    def __init__(self, model, block, deviceType, sysSnapshot, componentId):
+    def __init__(self, model, deviceType, sysSnapshot, componentId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
@@ -66,7 +66,7 @@ class TouchKeyDevice(VendorPluginStandardDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, deviceType, sysSnapshot, componentId)
+        super().__init__(model, None, deviceType, sysSnapshot, componentId)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

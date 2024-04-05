@@ -2,28 +2,27 @@
     "vendor_id": "logitech",
     "vendor_name": "Logitech",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "m705": {
-            "": {
-                "model_name": "Logitech M705",
-                "component_type": "mouse",
-                "module": "m705",
-                "prober": "udevDev['SUBSYSTEM'] == 'hid' and udevDev['HID_NAME'] == 'Logitech M705'",
-                "devices": [
-                    {
-                        "device_type": "battery"
-                    }
-                ],
-                "connectors": [
-                    {
-                        "connector_type": "male_connector_usb_3_0"
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "m705",
+            "model_name": "Logitech M705",
+            "component_type": "mouse",
+            "module": "m705",
+            "prober": "udevDev['SUBSYSTEM'] == 'hid' and udevDev['HID_NAME'] == 'Logitech M705'",
+            "devices": [
+                {
+                    "device_type": "battery"
+                }
+            ],
+            "connectors": [
+                {
+                    "connector_type": "male_connector_usb_3_0"
+                }
+            ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

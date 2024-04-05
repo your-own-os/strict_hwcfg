@@ -37,8 +37,8 @@ class VendorPluginUnknown(VendorPlugin):
     def get_all_products(self):
         return []
 
-    def probe_machine(self, sys_snapshot, model=None, block=None):
-        assert model is None and block is None
+    def probe_machine(self, sys_snapshot, model=None):
+        assert model is None
 
         mObj = Machine(None, None, None, None, MachineInfoFile.getChassisType())
 

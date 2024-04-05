@@ -2,70 +2,69 @@
     "vendor_id": "antec",
     "vendor_name": "Antec",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "p101s": {
-            "": {
-                "model_name": "P101-S",
-                "component_type": "chassis",
-                "devices": [
-                    {
-                        "device_type": "power_button"
-                    },
-                    {
-                        "device_type": "reset_button"
-                    },
-                    {
-                        "device_type": "fan",
-                        "id": "front_1"
-                    },
-                    {
-                        "device_type": "fan",
-                        "id": "front_2"
-                    },
-                    {
-                        "device_type": "fan",
-                        "id": "front_3"
-                    },
-                    {
-                        "device_type": "fan",
-                        "id": "rear"
-                    },
-                    {
-                        "device_type": "panel_cover",
-                        "id": "front_door"
-                    }
-                ],
-                "connector": [
-                    {
-                        "connector_type": "male_connector_power_switch"
-                    },
-                    {
-                        "connector_type": "male_connector_reset_switch"
-                    },
-                    {
-                        "connector_type": "female_connector_trs_3_5_audio"
-                    },
-                    {
-                        "connector_type": "female_connector_trs_3_5_microphone"
-                    },
-                    {
-                        "connector_type": "female_connector_usb_2_0"
-                    },
-                    {
-                        "connector_type": "female_connector_usb_2_0"
-                    },
-                    {
-                        "connector_type": "female_connector_usb_3_0"
-                    },
-                    {
-                        "connector_type": "female_connector_usb_3_0"
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "p101s",
+            "model_name": "P101-S",
+            "component_type": "chassis",
+            "devices": [
+                {
+                    "device_type": "power_button"
+                },
+                {
+                    "device_type": "reset_button"
+                },
+                {
+                    "device_type": "fan",
+                    "id": "front_1"
+                },
+                {
+                    "device_type": "fan",
+                    "id": "front_2"
+                },
+                {
+                    "device_type": "fan",
+                    "id": "front_3"
+                },
+                {
+                    "device_type": "fan",
+                    "id": "rear"
+                },
+                {
+                    "device_type": "panel_cover",
+                    "id": "front_door"
+                }
+            ],
+            "connector": [
+                {
+                    "connector_type": "male_connector_power_switch"
+                },
+                {
+                    "connector_type": "male_connector_reset_switch"
+                },
+                {
+                    "connector_type": "female_connector_trs_3_5_audio"
+                },
+                {
+                    "connector_type": "female_connector_trs_3_5_microphone"
+                },
+                {
+                    "connector_type": "female_connector_usb_2_0"
+                },
+                {
+                    "connector_type": "female_connector_usb_2_0"
+                },
+                {
+                    "connector_type": "female_connector_usb_3_0"
+                },
+                {
+                    "connector_type": "female_connector_usb_3_0"
+                }
+            ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

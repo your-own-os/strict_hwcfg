@@ -27,7 +27,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 # FIXME: should change to realtek bluetooth chip device
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+    def __init__(self, model, componentType, sysSnapshot, privateData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get('ID_MODEL', '') == 'Bluetooth_Radio',
@@ -39,7 +39,7 @@ class TheComponent(VendorPluginStandardComponent):
         sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
-        super().__init__(model, block, None, componentType,
+        super().__init__(model, None, componentType,
                          sysSnapshot,
                          udevDevice.dev['DEVPATH'],                 # runId
                          udevDevice.dev['ID_USB_SERIAL_SHORT'],     # saveId

@@ -37,15 +37,14 @@ from .handy import SeatUdevRule, ComponentDeviceConnectorPropertiesFile
 
 class Machine:
 
-    def __init__(self, vendor, model, block, serial, machineType):
+    def __init__(self, vendor, model, serial, machineType):
         # ready state
         self._ready = False
 
-        # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
+        # read:  self.get_vendor(), self.get_model(), self.get_serial()
         # write: not allowed
         self._vendor = vendor
         self._model = model
-        self._block = block
         self._serial = serial
         if self._vendor is not None:
             assert self._model is not None
@@ -86,10 +85,6 @@ class Machine:
 
     def get_model(self):
         return self._model
-
-    def get_block(self):
-        # block are sub-model that are not known to ordinal customers, it's optional
-        return self._block
 
     def get_serial(self):
         return self._serial
@@ -255,21 +250,19 @@ class Machine:
 
 class Component:
 
-    def __init__(self, vendor, model, block, serial, componentType, id, saveId):
+    def __init__(self, vendor, model, serial, componentType, id, saveId):
         # parent machine
         self._parent = None
 
-        # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
+        # read:  self.get_vendor(), self.get_model(), self.get_serial()
         # write: not allowed
         self._vendor = vendor
         self._model = model
-        self._block = block
         self._serial = serial
         if self._vendor is not None:
             assert self._model is not None
         else:
             assert self._model is None
-            assert self._block is None
             assert self._serial is None
 
         # read:  self.get_type()
@@ -297,6 +290,7 @@ class Component:
         self._seat = None
 
         # read:      self.get_name()
+        #            Can do the above operation only when machine is ready
         # write:     self.set_name()
         # pre-ready: self._setName()
         self._name = None
@@ -312,10 +306,6 @@ class Component:
 
     def get_model(self):
         return self._model
-
-    def get_block(self):
-        # block are sub-model that are not known to ordinal customers, it's optional
-        return self._block
 
     def get_serial(self):
         return self._serial
@@ -404,20 +394,18 @@ class Component:
 
 class Device:
 
-    def __init__(self, vendor, model, block, deviceType, id):
+    def __init__(self, vendor, model, deviceType, id):
         # parent machine or parent component
         self._parent = None
 
-        # read:  self.get_vendor(), self.get_model(), self.get_block()
+        # read:  self.get_vendor(), self.get_model()
         # write: not allowed
         self._vendor = vendor
         self._model = model
-        self._block = block
         if self._vendor is not None:
             assert self._model is not None
         else:
             assert self._model is None
-            assert self._block is None
 
         # read:  self.get_type()
         # write: not allowed
@@ -429,6 +417,7 @@ class Device:
         self._id = id                       # id can be None
 
         # read:      self.get_name()
+        #            Can do the above operation only when machine is ready
         # write:     self.set_name()
         # pre-ready: self._setName()
         self._name = None
@@ -444,10 +433,6 @@ class Device:
 
     def get_model(self):
         return self._model
-
-    def get_block(self):
-        # block are sub-model that are not known to ordinal customers, it's optional
-        return self._block
 
     def get_type(self):
         return self._deviceType
@@ -511,14 +496,15 @@ class Connector:
         self._id = id                       # id can be None
 
         # read:      self.get_name()
+        #            Can do the above operation only when machine is ready
         # write:     self.set_name()
         # pre-ready: self._setName()
         self._name = None
 
         # read:  self.get_peer_connector()
         #        Can do the above operation only when machine is ready
-        # write: calculated when machine goes ready
-        pass
+        # write: self._setPeerConnector()
+        self._peerConnector = None
 
     @property
     def parent(self):
@@ -543,8 +529,7 @@ class Connector:
     def get_peer_connector(self):
         assert self._readyCheck()
 
-        # FIXME
-        assert False
+        return self._peerConnector
 
     def set_name(self, name):
         assert self._readyCheck()
@@ -559,6 +544,16 @@ class Connector:
 
         # FIXME: record to file
         pass
+
+    def _setName(self, name):
+        assert not self._readyCheck()
+
+        self._name = name
+
+    def _setPeerConnector(self, connector):
+        assert not self._readyCheck()
+
+        self._peerConnector = connector
 
     def _getMachine(self):
         if self._parent is None:
@@ -576,16 +571,6 @@ class Connector:
     def _readyCheck(self):
         m = self._getMachine()
         return m is not None and m._ready
-
-
-class DumbComponent(Component):
-
-    def _evaluate(self, hint):
-        return (
-            hint.get("id", None),             # realId
-            hint.get("location", None),       # realLocation
-            None                              # realOfflineReason
-        )
 
 
 class DumbDevice(Device):

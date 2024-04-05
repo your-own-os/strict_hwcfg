@@ -59,7 +59,7 @@ class VendorPlugin(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def probe_machine(self, sys_snapshot, model=None, block=None):
+    def probe_machine(self, sys_snapshot, model=None):
         pass
 
     @abc.abstractmethod

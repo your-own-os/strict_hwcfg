@@ -2,24 +2,23 @@
     "vendor_id": "corsair",
     "vendor_name": "Corsair",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "hx1200i": {
-            "": {
-                "model_name": "HX1200i",
-                "component_type": "power",
-                "class": "power.TheComponent",
-                "prober": "udevDev.get('ID_VENDOR_FROM_DATABASE', '') == 'Corsair' and udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'HX1200i Power Supply'",
-                "devices": [
-                    {
-                        "device_type": "hwmon",
-                        "class": "power.HwmonDevice"
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "hx1200i",
+            "model_name": "HX1200i",
+            "component_type": "power",
+            "class": "power.TheComponent",
+            "prober": "udevDev.get('ID_VENDOR_FROM_DATABASE', '') == 'Corsair' and udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'HX1200i Power Supply'",
+            "devices": [
+                {
+                    "device_type": "hwmon",
+                    "class": "power.HwmonDevice"
+                }
+            ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

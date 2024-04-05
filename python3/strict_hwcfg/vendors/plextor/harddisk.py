@@ -31,7 +31,7 @@ class TheComponent(VendorPluginStandardComponent):
         "px-512m9pegn": "PLEXTOR_PX-512M9PeGN",
     }
 
-    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+    def __init__(self, model, componentType, sysSnapshot, privateData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("DEVTYPE", "") == 'disk',
@@ -42,7 +42,7 @@ class TheComponent(VendorPluginStandardComponent):
         sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
-        super().__init__(model, block, udevDevice.dev["ID_SERIAL_SHORT"], componentType,
+        super().__init__(model, udevDevice.dev["ID_SERIAL_SHORT"], componentType,
                          sysSnapshot,
                          Util.sysDevPathGetMain("pci-device-r", udevDevice.dev["DEVPATH"]),  # runId: # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
                          udevDevice.dev["ID_SERIAL_SHORT"],                                  # saveId

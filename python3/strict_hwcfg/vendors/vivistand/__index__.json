@@ -2,16 +2,15 @@
     "vendor_id": "vivistand",
     "vendor_name": "vivistand",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "table": {
-            "": {
-                "model_name": "Vivistand Table",
-                "component_type": "table"
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "table",
+            "model_name": "Vivistand Table",
+            "component_type": "table"
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

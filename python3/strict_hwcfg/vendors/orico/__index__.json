@@ -2,24 +2,24 @@
     "vendor_id": "orico",
     "vendor_name": "ORICO",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "hdd_bracket": {
-            "": {
-                "model_name": "HDD Bracket",
-                "component_type": "harddisk_bracket",
-                "connectors": [
-                    {
-                        "connector_type": "male_connector_sata_3"
-                    },
-                    {
-                        "connector_type": "female_connector_sata_3"
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "hdd_bracket",
+            "model_name": "HDD Bracket",
+            "component_type": "harddisk_bracket",
+            "connectors": [
+                {
+                    "connector_type": "male_connector_sata_3"
+                },
+                {
+                    "connector_type": "female_connector_sata_3"
+                }
+            ]
         },
-        "bta-508": {
+        {
+            "model": "bta-508",
             "model_name": "BTA 508",
             "component_type": "bluetooth_dongle",
             "module": "bluetooth",
@@ -40,7 +40,7 @@
                 }
             ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

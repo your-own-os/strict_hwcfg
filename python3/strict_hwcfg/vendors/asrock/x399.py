@@ -31,7 +31,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPlugi
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+    def __init__(self, model, componentType, sysSnapshot, privateData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("ID_MODEL", "") == 'X399 Professional Gaming',
@@ -40,7 +40,7 @@ class TheComponent(VendorPluginStandardComponent):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, componentType,
+        super().__init__(model, None, componentType,
                          sysSnapshot,
                          None,          # runId
                          None,          # saveId

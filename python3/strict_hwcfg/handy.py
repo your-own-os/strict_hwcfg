@@ -396,13 +396,11 @@ class SavedComponentsFile:
         {
             "vendor": "xxx",
             "model": "yyy",
-            "block": "zzz",
             "id": "xxx",
         }
         {
             "vendor": "xxx",
             "model": "yyy",
-            "block": "zzz",
         }
         {
             "component_type": "printer",
@@ -432,13 +430,11 @@ class DumbComponentsFile:
         {
             "vendor": "xxx",
             "model": "yyy",
-            "block": "zzz",
             "id": "xxx",
         }
         {
             "vendor": "xxx",
             "model": "yyy",
-            "block": "zzz",
         }
         {
             "component_type": "printer",

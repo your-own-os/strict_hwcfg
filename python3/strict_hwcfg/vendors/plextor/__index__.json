@@ -2,27 +2,26 @@
     "vendor_id": "plextor",
     "vendor_name": "PLEXTOR",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "px-512m9pegn": {
-            "": {
-                "model_name": "PX-512M9PeGN",
-                "component_type": "harddisk",
-                "module": "harddisk",
-                "devices": [
-                    {
-                        "device_type": "sensor_temperature"
-                    }
-                ],
-                "connectors": [
-                    {
-                        "connector_type": "male_connector_pci_3"
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "px-512m9pegn",
+            "model_name": "PX-512M9PeGN",
+            "component_type": "harddisk",
+            "module": "harddisk",
+            "devices": [
+                {
+                    "device_type": "sensor_temperature"
+                }
+            ],
+            "connectors": [
+                {
+                    "connector_type": "male_connector_pci_3"
+                }
+            ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

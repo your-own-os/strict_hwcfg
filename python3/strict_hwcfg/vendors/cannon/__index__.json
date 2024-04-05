@@ -2,25 +2,24 @@
     "vendor_id": "cannon",
     "vendor_name": "Cannon",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "g5080": {
-            "": {
-                "model_name": "G5080",
-                "component_type": "printer",
-                "module": "g5080",
-                "connectors": [
-                    {
-                        "connector_type": "wifi"
-                    },
-                    {
-                        "connector_type": "male_connector_usb_3_0"
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "g5080",
+            "model_name": "G5080",
+            "component_type": "printer",
+            "module": "g5080",
+            "connectors": [
+                {
+                    "connector_type": "wifi"
+                },
+                {
+                    "connector_type": "male_connector_usb_3_0"
+                }
+            ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

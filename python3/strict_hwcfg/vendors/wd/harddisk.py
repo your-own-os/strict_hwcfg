@@ -32,11 +32,11 @@ class TheComponent(VendorPluginStandardComponent):
         "hc550-18t": "WDC_WUH721818ALE6L4",
     }
 
-    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+    def __init__(self, componentInfoData, sysSnapshot):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("DEVTYPE", "") == 'disk',
-                        lambda x: x.dev.get("ID_MODEL", "") == self._MODEL_MAP[model],
+                        lambda x: x.dev.get("ID_MODEL", "") == self._MODEL_MAP[componentInfoData["model"]],
                         lambda x: "ID_SERIAL" in x.dev,
                     ])
         if udevDevice is None:
@@ -44,7 +44,9 @@ class TheComponent(VendorPluginStandardComponent):
         sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
-        super().__init__(model, block, udevDevice.dev["ID_SERIAL"], componentType,
+        super().__init__(componentInfoData["model"],
+                         udevDevice.dev["ID_SERIAL"],
+                         componentInfoData["component_type"],
                          sysSnapshot,
                          Util.sysDevPathGetMain("sata-target", udevDevice.dev["DEVPATH"]),  # runId
                          udevDevice.dev["ID_SERIAL"],                                       # saveId

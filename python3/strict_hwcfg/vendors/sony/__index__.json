@@ -2,34 +2,33 @@
     "vendor_id": "sony",
     "vendor_name": "Sony",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "wh-1000xm3": {
-            "": {
-                "component_type": "headset",
-                "model_name": "WH-1000XM3",
-                "class": "wh_1000xm3.HeadsetComponent",
-                "devices": [
-                    {
-                        "device_type": "loudspeaker"
-                    },
-                    {
-                        "device_type": "microphone"
-                    },
-                    {
-                        "device_type": "input",
-                        "class": "wh_1000xm3.TouchKey"
-                    }
-                ],
-                "connectors": [
-                    {
-                        "connector_type": "male_connector_bluetooth_4_2"
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "wh-1000xm3",
+            "model_name": "WH-1000XM3",
+            "component_type": "headset",
+            "class": "wh_1000xm3.HeadsetComponent",
+            "devices": [
+                {
+                    "device_type": "loudspeaker"
+                },
+                {
+                    "device_type": "microphone"
+                },
+                {
+                    "device_type": "input",
+                    "class": "wh_1000xm3.TouchKey"
+                }
+            ],
+            "connectors": [
+                {
+                    "connector_type": "male_connector_bluetooth_4_2"
+                }
+            ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

@@ -28,7 +28,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPlugi
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+    def __init__(self, model, componentType, sysSnapshot, privateData):
         # probe
         if model == "ryzen-2990wx":
             c = sysSnapshot.cpu.get_core_by_index(0)
@@ -41,7 +41,7 @@ class TheComponent(VendorPluginStandardComponent):
             sysSnapshot.cpu.use_core_by_index(i)
 
         # create object
-        super().__init__(model, block, None, componentType,
+        super().__init__(model, None, componentType,
                          sysSnapshot,
                          None,          # runId
                          None,          # saveId
@@ -57,7 +57,7 @@ class TheComponent(VendorPluginStandardComponent):
 
 class CpuCore(VendorPluginStandardDevice):
 
-    def __init__(self, model, block, deviceType, sysSnapshot, componentId):
+    def __init__(self, model, deviceType, sysSnapshot, componentId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
                         lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (device_id),
@@ -66,7 +66,7 @@ class CpuCore(VendorPluginStandardDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, deviceType, sysSnapshot, componentId)
+        super().__init__(model, None, deviceType, sysSnapshot, componentId)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

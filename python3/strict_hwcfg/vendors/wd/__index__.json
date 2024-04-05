@@ -2,34 +2,32 @@
     "vendor_id": "wd",
     "vendor_name": "Western Digital",
     "plugin_type": "standard",
-    "machines": {
-    },
-    "components": {
-        "hc550-16t": {
-            "": {
-                "model_name": "HC550-16TB",
-                "component_type": "harddisk",
-                "class": "harddisk.TheComponent",
-                "connectors": [
-                    {
-                        "connector_type": "male_connector_sata_3"
-                    }
-                ]
-            }
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "hc550-16t",
+            "model_name": "HC550-16TB",
+            "component_type": "harddisk",
+            "class": "harddisk.TheComponent",
+            "connectors": [
+                {
+                    "connector_type": "male_connector_sata_3"
+                }
+            ]
         },
-        "hc550-18t": {
-            "": {
-                "model_name": "HC550-18TB",
-                "component_type": "harddisk",
-                "class": "harddisk.TheComponent",
-                "connectors": [
-                    {
-                        "connector_type": "male_connector_sata_3"
-                    }
-                ]
-            }
+        {
+            "model": "hc550-18t",
+            "model_name": "HC550-18TB",
+            "component_type": "harddisk",
+            "class": "harddisk.TheComponent",
+            "connectors": [
+                {
+                    "connector_type": "male_connector_sata_3"
+                }
+            ]
         }
-    },
-    "devices": {
-    }
+    ],
+    "devices": [
+    ]
 }

@@ -85,23 +85,28 @@ class VendorPluginStandard(VendorPlugin):
                         # keep probing until failure, which means no more component left
                         break
 
+            # offline component
+            while True:
+                try:
+                    obj = VendorPluginStandardOfflineComponent(sys_snapshot, self, componentInfo)
+                    ret.append(obj)
+                except VendorPluginStandardOfflineComponent.ProbeFailed:
+                    # keep probing until failure, which means no more component left
+                    break
+
             # dumb component
-            dumbComponents = sys_snapshot.dumb.use_components([
-                                lambda x: x["vendor"] == componentInfo["vendor"],
-                                lambda x: x["model"] == componentInfo["model"],
-                            ])
-            for c in dumbComponents:
-                assert "devices" not in componentInfo
-                obj = Component(self.get_id(),
-                                c["model"],
-                                c.get("serial", None),
-                                ComponentType(c["component_type"]),
-                                c["id"],                                # id
-                                None,                                   # saveId
-                                None)                                   # offlineReason
-                ret.append(obj)
+            while True:
+                try:
+                    obj = VendorPluginStandardDumbComponent(sys_snapshot, self, componentInfo)
+                    ret.append(obj)
+                except VendorPluginStandardDumbComponent.ProbeFailed:
+                    # keep probing until failure, which means no more component left
+                    break
 
         return ret
+
+    def probe_device(self, model, component_id):
+        pass
 
 
 class VendorPluginStandardComponent(Component):
@@ -174,6 +179,36 @@ class VendorPluginStandardComponentConnector(Connector):
         super().__init__(ConnectorType(componentConnectorInfo["connector_type"]),
                          connectorId,
                          None)
+
+
+class VendorPluginStandardDumbComponent(Component):
+
+
+
+            dumbComponents = sys_snapshot.dumb.use_components([
+                                lambda x: x["vendor"] == componentInfo["vendor"],
+                                lambda x: x["model"] == componentInfo["model"],
+                            ])
+            for c in dumbComponents:
+                obj = Component(self.get_id(),
+                                c["model"],
+                                c.get("serial", None),
+                                ComponentType(c["component_type"]),
+                                c["id"],                                # id
+                                None,                                   # saveId
+                                None)                                   # offlineReason
+
+
+
+                obj = Component(self.get_id(),
+                                c["model"],
+                                c.get("serial", None),
+                                ComponentType(c["component_type"]),
+                                c["id"],                                # id
+                                None,                                   # saveId
+                                None)                                   # offlineReason
+
+
 
 
 def _assertMachineInfo(info):

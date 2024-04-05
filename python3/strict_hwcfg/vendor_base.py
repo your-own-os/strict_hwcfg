@@ -66,6 +66,10 @@ class VendorPlugin(abc.ABC):
     def probe_components(self, sys_snapshot):
         pass
 
+    @abc.abstractmethod
+    def probe_devices(self, sys_snapshot, model, component_id):
+        pass
+
 
 class VendorUtil:
 

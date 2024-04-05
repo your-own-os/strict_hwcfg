@@ -54,3 +54,6 @@ class VendorPluginUnknown(VendorPlugin):
 
     def probe_components(self, sys_snapshot):
         return []
+
+    def probe_devices(self, sys_snapshot, model, component_id):
+        return []

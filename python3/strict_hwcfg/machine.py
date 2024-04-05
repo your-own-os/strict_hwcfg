@@ -25,7 +25,7 @@ import os
 import abc
 import pathlib
 from .util import Util, MachineIdFile
-from .types import MachineType, ComponentType, DeviceType, PersistWhenOffline, OfflineReason
+from .types import MachineType, ComponentType, DeviceType, OfflineReason
 from .handy import Handy, MachineInfoFile, SeatUdevRule, ComponentDeviceConnectorPropertiesFile
 
 
@@ -211,17 +211,17 @@ class Machine:
 
 class Component(abc.ABC):
 
-    def __init__(self, vendorPlugin, model, block, serial, componentType, runId, saveId):
+    def __init__(self, vendorPlugin, model, block, serial, componentType, id, saveId):
         # parent machine
         self._parent = None
 
         # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
         # write: No way to change "manufacture of this component"
-        self._vendorObj = vendorPlugin
+        self._vendorPlugin = vendorPlugin
         self._model = model
         self._block = block
         self._serial = serial
-        if self._vendorObj is not None:
+        if self._vendorPlugin.get_id() != "unknown":
             assert self._model is not None
         else:
             assert self._model is None
@@ -233,11 +233,11 @@ class Component(abc.ABC):
         self._componentType = componentType
         assert isinstance(self._componentType, ComponentType)
 
-        # read:  self.get_run_id(), self.get_save_id(), self.get_location()
-        # write: No way to change runtime id and persistend id
-        self._runId = runId
+        # read:  self.get_id(), self.get_save_id()
+        # write: No way to change id and persistend id
+        self._id = id
         self._saveId = saveId
-        assert self._runId is not None
+        assert self._id is not None
 
         # read:      self.get_devices(), self.get_connectors()
         # write:     No way to change "devices and connectors of this component"
@@ -277,7 +277,7 @@ class Component(abc.ABC):
         return self._parent
 
     def get_vendor(self):
-        return self._vendorObj.get_id()
+        return self._vendorPlugin.get_id()
 
     def get_model(self):
         return self._model
@@ -292,15 +292,12 @@ class Component(abc.ABC):
     def get_type(self):
         return self._componentType
 
-    def get_run_id(self):
-        return self._runId
+    def get_id(self):
+        return self._id
 
     def get_save_id(self):
         # None means this component does not need to be saved
         return self._saveId
-
-    def get_location(self):
-        return self._runId
 
     def get_devices(self):
         return self._devices
@@ -435,7 +432,7 @@ class Device(abc.ABC):
         self._vendorPlugin = vendorPlugin
         self._model = model
         self._block = block
-        if self._vendorPlugin is not None:
+        if self._vendorPlugin.get_id() != "unknown":
             assert self._model is not None
         else:
             assert self._model is None
@@ -445,6 +442,10 @@ class Device(abc.ABC):
         # write: No way to change "type of this device"
         self._deviceType = deviceType
         assert isinstance(self._deviceType, DeviceType)
+
+        # read:  self.get_id()
+        # write: No way to change id
+        self._id = id                       # id can be None
 
         # read:  self.get_hint()
         # write: self.set_hint()
@@ -486,21 +487,14 @@ class Device(abc.ABC):
     def get_type(self):
         return self._deviceType
 
+    def get_id(self):
+        return self._id
+
     def get_hint(self, key):
         return self._hint[key]
 
     def get_name(self):
         return self._name
-
-    def get_id(self):
-        assert self._parent is not None
-
-        return self._realId
-
-    def get_location(self):
-        assert self._parent is not None
-
-        return self._realLocation
 
     def is_online(self):
         assert self._parent is not None
@@ -605,7 +599,7 @@ class Device(abc.ABC):
 
 class Connector:
 
-    def __init__(self, connectorType):
+    def __init__(self, connectorType, id):
         # parent machine or parent component
         self._parent = None
 
@@ -613,6 +607,10 @@ class Connector:
         # write: No way to change "type of this connector"
         self._connectorType = connectorType
         assert self._connectorType is not None
+
+        # read:  self.get_id()
+        # write: No way to change id
+        self._id = id                       # id can be None
 
         # read:  self.get_hint()
         # write: self.set_hint()
@@ -651,6 +649,9 @@ class Connector:
     def get_type(self):
         return self._connectorType
 
+    def get_id(self):
+        return self._id
+
     def is_male_connector(self):
         return self._connectorType.is_male_connector()
 
@@ -662,16 +663,6 @@ class Connector:
 
     def get_name(self):
         return self._name
-
-    def get_id(self):
-        assert self._parent is not None
-
-        return self._realId
-
-    def get_location(self):
-        assert self._parent is not None
-
-        return self._realLocation
 
     def get_peer_connector_matcher(self):
         assert self._parent is not None

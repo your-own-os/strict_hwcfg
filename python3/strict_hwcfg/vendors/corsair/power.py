@@ -56,16 +56,16 @@ class TheComponent(VendorPluginStandardComponent):
 
 class HwmonDevice(VendorPluginStandardDevice):
 
-    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
+    def __init__(self, model, block, deviceType, sysSnapshot, componentId):
         # probe
-        udevDevice = sysSnapshot.udev.use_first_device_in_device_tree_by_devpath(componentRunId, [
+        udevDevice = sysSnapshot.udev.use_first_device_in_device_tree_by_devpath(componentId, [
                     lambda x: x.dev['SUBSYSTEM'] == 'hwmon',
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentId)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

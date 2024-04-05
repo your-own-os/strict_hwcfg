@@ -143,7 +143,7 @@ class VendorPluginStandardDevice(Device):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, model, block, serial, deviceType, sysSnapshot, componentRunId):
+    def __init__(self, model, block, serial, deviceType, sysSnapshot, componentId):
         super().__init__(model, block, serial, deviceType)
 
 
@@ -151,7 +151,7 @@ class VendorPluginStandardConnector(Connector):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, model, block, serial, deviceType, sysSnapshot, componentRunId):
+    def __init__(self, model, block, serial, deviceType, sysSnapshot, componentId):
         super().__init__(model, block, serial, deviceType)
 
 

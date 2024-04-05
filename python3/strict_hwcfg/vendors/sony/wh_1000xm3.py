@@ -55,18 +55,18 @@ class HeadsetComponent(VendorPluginStandardComponent):
 
 class TouchKeyDevice(VendorPluginStandardDevice):
 
-    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
+    def __init__(self, model, block, deviceType, sysSnapshot, componentId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
-                    lambda x: x.dev["HID_PHYS"] == componentRunId,
+                    lambda x: x.dev["HID_PHYS"] == componentId,
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentId)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

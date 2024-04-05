@@ -63,16 +63,16 @@ class TheComponent(VendorPluginStandardComponent):
 
 class RenderChip(VendorPluginStandardDevice):
 
-    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
+    def __init__(self, model, block, deviceType, sysSnapshot, componentId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
-                    lambda x: x.dev["DEVPATH"] == componentRunId + "/drm/renderD128",
+                    lambda x: x.dev["DEVPATH"] == componentId + "/drm/renderD128",
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentId)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
@@ -81,18 +81,18 @@ class RenderChip(VendorPluginStandardDevice):
 
 class SoundChip(VendorPluginStandardDevice):
 
-    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
-        assert componentRunId[-2:] == ".0"
+    def __init__(self, model, block, deviceType, sysSnapshot, componentId):
+        assert componentId[-2:] == ".0"
 
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
-                    lambda x: x.dev["DEVPATH"] == componentRunId[:-2] + ".1/sound/card0",
+                    lambda x: x.dev["DEVPATH"] == componentId[:-2] + ".1/sound/card0",
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentId)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
@@ -101,7 +101,7 @@ class SoundChip(VendorPluginStandardDevice):
 
 class Connector(VendorPluginStandardConnector):
 
-    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId, connectorId):
+    def __init__(self, model, block, deviceType, sysSnapshot, componentId, connectorId):
         # probe
         udevDevice = self._getMachine()._sysSnapshot.udev.query_first_device([
                         lambda x: x.dev["DEVPATH"] == self._parent.get_id() + "/drm/card0/card0-" + connectorId,
@@ -110,7 +110,7 @@ class Connector(VendorPluginStandardConnector):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentId)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

@@ -26,7 +26,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, componentType, sysSnapshot, privateData):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
                         lambda x: x.dev.get('ID_MODEL_FROM_DATABASE', '') == 'RTS5411 Hub'
@@ -35,8 +35,7 @@ class TheComponent(VendorPluginStandardComponent):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, None, componentType,
-                         sysSnapshot,
-                         udevDevice.dev['DEVPATH'],   # runId
-                         None,                        # saveId, FIXME?
-                         privateData)
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,                       # serial
+                         udevDevice.dev['DEVPATH'],  # componentId
+                         None)                       # componentSaveId

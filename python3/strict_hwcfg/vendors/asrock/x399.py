@@ -22,16 +22,15 @@
 
 
 import os
-from ...util import Util
-from ...types import DeviceType, OfflineReason
+from ...types import DeviceType
 from ...handy import Handy
-from ...machine import Component, Device, DumbDevice, DumbConnector
-from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardComponentDevice
+from ...vendor_plugin_standard import VendorPluginStandardComponent
+from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
 
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, componentType, sysSnapshot, privateData):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("ID_MODEL", "") == 'X399 Professional Gaming',
@@ -40,13 +39,10 @@ class TheComponent(VendorPluginStandardComponent):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, None, componentType,
-                         sysSnapshot,
-                         None,          # runId
-                         None,          # saveId
-                         privateData)
-
-        # get devices
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,         # serial
+                         "0",          # componentId
+                         None)         # componentSaveId
         self.__powerSwitchDev = Handy.componentGetDeviceByType(self, DeviceType.POWER_BUTTON)
         self.__usbHostControllerDev = Handy.componentGetDeviceByType(self, DeviceType.USB_HOST_CONTROLLER_3_1)
 
@@ -57,46 +53,46 @@ class TheComponent(VendorPluginStandardComponent):
         return self.__usbHostControllerDev
 
 
-class PowerSwitch(Device):
+class PowerSwitch(VendorPluginStandardComponentDevice):
 
-    def __init__(self):
-        super().__init__(None, None, None, DeviceType.POWER_BUTTON)
+    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
+        udevDevice = sysSnapshot.udev.query_first_device([
+                        lambda x: x.dev["SUBSYSTEM"] == 'input',
+                        lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
+                        lambda x: "input" in os.path.basename(x.dev["DEVPATH"]),
+                    ])
+        if udevDevice is not None:
+            inputDev = udevDevice.dev
+        else:
+            raise self.ProbeFailed()
 
-    def _evaluate(self, device_id, location):
-        if self._parent.is_dumb():
-            return (device_id, location, True, None)                          # dumb
-
-        if not self._parent.is_online():
-            return (device_id, location, False, OfflineReason.UNKNOWN)        # parent is offline
-
-        sysSnapshot = self._getMachine()._sysSnapshot
-
-        dev = sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev["SUBSYSTEM"] == 'input',
-                    lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
-                    lambda x: "input" in os.path.basename(x.dev["DEVPATH"]),
-                ])
-        if dev is not None:
-            self.__udevInputDev = dev.dev
-
-        dev = sysSnapshot.udev.query_first_device([
+        udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["SUBSYSTEM"] == 'input',
                     lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
                     lambda x: "event" in os.path.basename(x.dev["DEVPATH"]),
                 ])
-        if dev is not None:
-            self.__udevEventDev = dev.dev
+        if udevDevice is not None:
+            eventDev = udevDevice.dev
+        else:
+            raise self.ProbeFailed()
 
-        dev = sysSnapshot.udev.query_first_device([
+        udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["SUBSYSTEM"] == 'wakeup',
                     lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
                 ])
-        if dev is not None:
-            self.__udevWakeupDev = dev.dev
+        if udevDevice is not None:
+            wakeupDev = udevDevice.dev
+        else:
+            raise self.ProbeFailed()
 
-        sysSnapshot.use_udev_devices([lambda x: "LNXPWRBN" in x.dev["DEVPATH"]])
+        sysSnapshot.udev.use_devices([lambda x: "LNXPWRBN" in x.dev["DEVPATH"]])
 
-        return (device_id, location, False, None)                             # i am always online
+        # create object
+        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+                         componentId)       # deviceId (same as componentId for this class)
+        self._udevInputDev = inputDev
+        self._udevEventDev = eventDev
+        self._udevWaktupDev = wakeupDev
 
     def get_udev_input_device(self):
         return self.__udevInputDev
@@ -108,33 +104,27 @@ class PowerSwitch(Device):
         return self.__udevWakeupDev
 
 
-class UsbHostController(Device):
+class UsbHostController(VendorPluginStandardComponentDevice):
 
-    def _evaluate(self, device_id, location):
-        if self._parent.is_dumb():
-            return (device_id, location, True, None)                          # dumb
-
-        if not self._parent.is_online():
-            return (device_id, location, False, OfflineReason.UNKNOWN)        # parent is offline
-
-        if self.get_type() == DeviceType.USB_HOST_CONTROLLER_3_1:
+    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
+        if DeviceType(componentDeviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_1:
             usbVer = "3.1"
-        elif self.get_type() == DeviceType.USB_HOST_CONTROLLER_3_0:
+        elif DeviceType(componentDeviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_0:
             usbVer = "3.0"
         else:
             assert False
 
-        dev = self._getMachine()._sysSnapshot.use_first_udev_device([
-                    lambda x: x.dev.get("ID_PCI_SUBCLASS_FROM_DATABASE", "") == 'USB controller',
-                    lambda x: usbVer in x.dev.get("ID_MODEL_FROM_DATABASE", ""),
-                    lambda x: Util.compareAndNoneForAll(x.dev['DEVPATH'], device_id),
-                ])
-        if dev is None:
-            return (device_id, location, False, OfflineReason.UNKNOWN)        # i am offline
+        udevDevice = sysSnapshot.udev.use_first_device([
+                        lambda x: x.dev.get("ID_PCI_SUBCLASS_FROM_DATABASE", "") == 'USB controller',
+                        lambda x: usbVer in x.dev.get("ID_MODEL_FROM_DATABASE", ""),
+                    ])
+        if udevDevice is None:
+            raise self.ProbeFailed()
 
-        device_id = dev.dev["DEVPATH"]
-        self.__udevDev = dev.dev
-        return (device_id, location, False, None)                             # online
+        # create object
+        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+                         udevDevice.dev['DEVPATH'])       # deviceId
+        self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
         return self.__udevDev

@@ -23,30 +23,14 @@
 
 from ...types import DeviceType, ConnectorType
 from ...machine import Component, DumbDevice, DumbConnector
+from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, *kargs):
-        super().__init__(*kargs)
-
-        self._addDevices([
-            DumbDevice(None, None, None, DeviceType.SCREEN),
-            DumbDevice(None, None, None, DeviceType.LOUDSPEAKER),
-            DumbDevice(None, None, None, DeviceType.LIGHT_SENSOR),
-            DumbDevice(None, None, None, DeviceType.USB_HOST_CONTROLLER_3_0),
-        ])
-        self._addConnectors([
-            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="left_above"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="left_below"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="back_inside"),
-            DumbConnector(ConnectorType.FEMALE_CONNECTOR_USB_3_0, location="back_outside"),
-
-            DumbConnector(ConnectorType.MALE_CONNECTOR_HDMI_2_0, real_id="main_hdmi"),
-            DumbConnector(ConnectorType.MALE_CONNECTOR_HDMI_2_0, real_id="secondary_hdmi"),
-            DumbConnector(ConnectorType.MALE_CONNECTOR_DP_1_4),
-        ])
-
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        return (component_id, location, is_dumb, default_offline_reason)
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+        # create object
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,         # serial
+                         "0",          # componentId
+                         None)         # componentSaveId

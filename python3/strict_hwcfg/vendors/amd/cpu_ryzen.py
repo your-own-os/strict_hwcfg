@@ -23,14 +23,14 @@
 
 from ...types import DeviceType, OfflineReason
 from ...machine import Component, Device
-from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardComponentDevice
+from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, componentType, sysSnapshot, privateData):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
-        if model == "ryzen-2990wx":
+        if componentInfo["model"] == "ryzen-2990wx":
             c = sysSnapshot.cpu.get_core_by_index(0)
             if 'AMD Ryzen Threadripper 2990WX 32-Core Processor' not in c.properties['model name']:
                 raise self.ProbeFailed()
@@ -41,32 +41,33 @@ class TheComponent(VendorPluginStandardComponent):
             sysSnapshot.cpu.use_core_by_index(i)
 
         # create object
-        super().__init__(model, None, componentType,
-                         sysSnapshot,
-                         None,          # runId
-                         None,          # saveId
-                         privateData)
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,         # serial
+                         "0",          # componentId
+                         None)         # componentSaveId
 
-        # add devices
+        # add devices programatically
         for i in range(0, coreNumber):
-            self._addDevice(CpuCore(None, None, DeviceType.CPU_CORE, sysSnapshot, None))
+            self._addDevice(CpuCore(sysSnapshot, str(i)))
 
     def get_cpu_core(self, i):
         return self.get_devices()[i]
 
 
-class CpuCore(VendorPluginStandardComponentDevice):
+class CpuCore(Device):
 
-    def __init__(self, model, deviceType, sysSnapshot, componentId):
+    ProbeFailed = TheComponent.ProbeFailed
+
+    def __init__(self, sysSnapshot, deviceId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
-                        lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (device_id),
+                        lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (deviceId),
                     ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, None, deviceType, sysSnapshot, componentId)
+        super().__init__(None, None, DeviceType.CPU_CORE, deviceId)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

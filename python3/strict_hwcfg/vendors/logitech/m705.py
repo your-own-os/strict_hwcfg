@@ -26,19 +26,17 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, componentType, sysSnapshot, privateData):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'Logitech M705',
-                    lambda x: "HID_PHYS" in x.dev,
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, None, componentType,
-                         sysSnapshot,
-                         udevDevice.dev['HID_PHYS'],     # runId
-                         udevDevice.dev['HID_PHYS'],     # saveId
-                         privateData)
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,                               # serial
+                         udevDevice.dev['HID_PHYS'],         # componentId
+                         udevDevice.dev['HID_PHYS'])         # componentSaveId

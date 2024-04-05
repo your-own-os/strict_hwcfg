@@ -23,19 +23,14 @@
 
 from ...types import DeviceType
 from ...machine import Component, DumbConnector
+from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, *kargs):
-        devices = [
-        ]
-        connectors = [
-            DumbConnector(ConnectorType.WIFI),
-            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
-        ]
-        super().__init__(*kargs, devices, connectors)
-
-    def _evaluate(self):
-        # check wifi, usb
-        pass
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+        # create object
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,         # serial
+                         None,         # componentId
+                         None)         # componentSaveId

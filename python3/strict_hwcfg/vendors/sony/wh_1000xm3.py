@@ -23,7 +23,8 @@
 
 from ...types import DeviceType
 from ...handy import Handy
-from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardComponentDevice
+from ...vendor_plugin_standard import VendorPluginStandardComponent
+from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
 
 
 class HeadsetComponent(VendorPluginStandardComponent):
@@ -41,8 +42,6 @@ class HeadsetComponent(VendorPluginStandardComponent):
                          None,               # serial
                          btDev.mac_address,  # componentId
                          None)               # componentSaveId
-
-        # get touch key device
         self.__touchKeyDev = Handy.componentGetDeviceByType(self, DeviceType.INPUT)
 
     def get_mac_address(self):
@@ -71,3 +70,6 @@ class TouchKeyDevice(VendorPluginStandardComponentDevice):
 
     def get_udev_device(self):
         return self.__udevDev
+
+
+# FIXME: get profile

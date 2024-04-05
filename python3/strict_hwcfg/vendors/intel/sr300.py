@@ -29,12 +29,11 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, componentType, sysSnapshot, privateData):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("DEVTYPE", "") == 'usb_device',
                     lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'RealSense SR300',
-                    lambda x: "ID_SERIAL_SHORT" in x.dev,
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
@@ -42,13 +41,10 @@ class TheComponent(VendorPluginStandardComponent):
         sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
-        super().__init__(model, udevDevice.dev["ID_SERIAL_SHORT"], componentType,
-                         sysSnapshot,
-                         None,                                  # runId
-                         udevDevice.dev["ID_SERIAL_SHORT"],     # saveId
-                         privateData)
-
-        # get devices
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         udevDevice.dev["ID_SERIAL_SHORT"],         # serial
+                         udevDevice.dev["ID_SERIAL_SHORT"],         # componentId
+                         udevDevice.dev["ID_SERIAL_SHORT"])         # componentSaveId
         self.__cameraDev = Handy.componentGetDeviceByType(self, DeviceType.CAMERA)
         self.__sensorDev = Handy.componentGetDeviceByType(self, DeviceType.TREE_DIMENSION_SENSOR)
         self.__microphoneDev = Handy.componentGetDeviceByType(self, DeviceType.MICROPHONE)

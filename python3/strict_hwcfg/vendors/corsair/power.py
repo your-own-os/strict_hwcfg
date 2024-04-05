@@ -24,12 +24,13 @@
 from ...util import Util
 from ...types import DeviceType
 from ...handy import Handy
-from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardComponentDevice
+from ...vendor_plugin_standard import VendorPluginStandardComponent
+from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
 
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, componentType, sysSnapshot, privateData):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
@@ -41,13 +42,10 @@ class TheComponent(VendorPluginStandardComponent):
         sysSnapshot.udev.use_device_tree(udevDevice)
 
         # create object
-        super().__init__(model, None, componentType,
-                         sysSnapshot,
-                         None,          # runId
-                         None,          # saveId
-                         privateData)
-
-        # get devices
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,         # serial
+                         None,         # componentId
+                         None)         # componentSaveId
         self.__hwmonDev = Handy.componentGetDeviceByType(self, DeviceType.HWMON)
 
     def get_hwmon_device(self):
@@ -56,7 +54,7 @@ class TheComponent(VendorPluginStandardComponent):
 
 class HwmonDevice(VendorPluginStandardComponentDevice):
 
-    def __init__(self, model, deviceType, sysSnapshot, componentId):
+    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device_in_device_tree_by_devpath(componentId, [
                     lambda x: x.dev['SUBSYSTEM'] == 'hwmon',
@@ -65,7 +63,8 @@ class HwmonDevice(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, None, deviceType, sysSnapshot, componentId)
+        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+                         componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

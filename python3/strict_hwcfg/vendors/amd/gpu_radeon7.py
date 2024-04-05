@@ -29,7 +29,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponentConnector
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, componentType, sysSnapshot, privateData):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
                         lambda x: x.dev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
@@ -41,15 +41,13 @@ class TheComponent(VendorPluginStandardComponent):
         sysSnapshot.udev.use_device_tree_by_devpath(mainDevPath)
 
         # create object
-        super().__init__(model, None, componentType,
-                         sysSnapshot,
-                         mainDevPath,    # runId
-                         None,           # saveId
-                         privateData)
-        if True:
-            self.__mainDevPath = mainDevPath
-            self.__renderDev = None
-            self.__soundDev = None
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,         # serial
+                         mainDevPath,  # componentId
+                         None)         # componentSaveId
+        self.__mainDevPath = mainDevPath
+        self.__renderDev = None
+        self.__soundDev = None
 
     def get_main_devpath(self):
         return self.__mainDevPath
@@ -63,7 +61,7 @@ class TheComponent(VendorPluginStandardComponent):
 
 class RenderChip(VendorPluginStandardComponentDevice):
 
-    def __init__(self, model, deviceType, sysSnapshot, componentId):
+    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
                     lambda x: x.dev["DEVPATH"] == componentId + "/drm/renderD128",
@@ -72,7 +70,8 @@ class RenderChip(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, None, deviceType, sysSnapshot, componentId)
+        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+                         componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
@@ -81,7 +80,7 @@ class RenderChip(VendorPluginStandardComponentDevice):
 
 class SoundChip(VendorPluginStandardComponentDevice):
 
-    def __init__(self, model, deviceType, sysSnapshot, componentId):
+    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
         assert componentId[-2:] == ".0"
 
         # probe
@@ -92,7 +91,8 @@ class SoundChip(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, None, deviceType, sysSnapshot, componentId)
+        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+                         componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
@@ -101,7 +101,9 @@ class SoundChip(VendorPluginStandardComponentDevice):
 
 class Connector(VendorPluginStandardComponentConnector):
 
-    def __init__(self, model, deviceType, sysSnapshot, componentId, connectorId):
+    def __init__(self, model, deviceType, sysSnapshot, componentConnectorInfo, componentId):
+        connectorId = componentConnectorInfo["id"]
+
         # probe
         udevDevice = self._getMachine()._sysSnapshot.udev.query_first_device([
                         lambda x: x.dev["DEVPATH"] == self._parent.get_id() + "/drm/card0/card0-" + connectorId,
@@ -110,7 +112,8 @@ class Connector(VendorPluginStandardComponentConnector):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(model, None, deviceType, sysSnapshot, componentId)
+        super().__init__(sysSnapshot, componentConnectorInfo,
+                         connectorId)       # connectorId
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

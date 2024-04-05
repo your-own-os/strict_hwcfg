@@ -2,8 +2,6 @@
     "vendor_id": "asrock",
     "vendor_name": "Asrock",
     "plugin_type": "standard",
-    "machines": [
-    ],
     "components": [
         {
             "model": "x399",
@@ -120,7 +118,7 @@
                     "description": ""
                 },
                 {
-                    "connector_type": "wifi_attenna",
+                    "connector_type": "wifi_attenna"
                 },
                 {
                     "connector_type": "female_connector_usb_2_0",

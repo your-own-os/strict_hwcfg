@@ -31,27 +31,28 @@ class TheComponent(VendorPluginStandardComponent):
         "px-512m9pegn": "PLEXTOR_PX-512M9PeGN",
     }
 
-    def __init__(self, model, componentType, sysSnapshot, privateData):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+        model = componentInfo["model"]
+
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("DEVTYPE", "") == 'disk',
-                        lambda x: x.dev.get("ID_SERIAL", "").startswith(self._MODEL_MAP[self.get_model()] + "_"),
+                        lambda x: x.dev.get("ID_SERIAL", "").startswith(self._MODEL_MAP[model] + "_"),
                     ])
         if udevDevice is None:
             raise self.ProbeFailed()
         sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
-        super().__init__(model, udevDevice.dev["ID_SERIAL_SHORT"], componentType,
-                         sysSnapshot,
-                         Util.sysDevPathGetMain("pci-device-r", udevDevice.dev["DEVPATH"]),  # runId: # /devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/nvme0n1 -> /devices/pci0000:40/0000:40:01.1/0000:41:00.0
-                         udevDevice.dev["ID_SERIAL_SHORT"],                                  # saveId
-                         privateData)
-        if True:
-            self.__udevDev = udevDevice.dev
-
-        # FIXME: sensor device should have a class
-        # E: DEVPATH=/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/hwmon0
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         udevDevice.dev["ID_SERIAL_SHORT"],                                  # serial
+                         Util.sysDevPathGetMain("pci-device-r", udevDevice.dev["DEVPATH"]),  # componentId
+                         udevDevice.dev["ID_SERIAL_SHORT"])                                  # componentSaveId
+        self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
         return self.__udevDev
+
+
+# FIXME: sensor device should have a class
+# E: DEVPATH=/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/hwmon0

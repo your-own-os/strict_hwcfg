@@ -27,12 +27,11 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, model, componentType, sysSnapshot, privateData):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
-                    lambda x: "HID_PHYS" in x.dev,
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
@@ -40,11 +39,10 @@ class TheComponent(VendorPluginStandardComponent):
         mainDev = sysSnapshot.udev.get_device_by_devpath(mainDevPath)
 
         # create object
-        super().__init__(model, None, componentType,
-                         sysSnapshot,
-                         mainDevPath,                       # runId
-                         udevDevice.dev["HID_PHYS"],        # saveId
-                         privateData)
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,                          # serial
+                         mainDevPath,                   # componentId
+                         udevDevice.dev["HID_PHYS"])    # componentSaveId
         self.__udevDev = mainDev
 
     def get_udev_device(self):

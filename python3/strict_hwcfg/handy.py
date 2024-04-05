@@ -396,12 +396,13 @@ class SavedComponentsFile:
         {
             "vendor": "xxx",
             "model": "yyy",
-            "save_id": "zzz",
+            "serial": "zzz",
+            "save_id": "www",
         },
         {
             "vendor": "xxx",
             "model": "yyy",
-            "save_id": "zzz"
+            "save_id": "www"
         }
     ]
     """
@@ -430,11 +431,14 @@ class SavedComponentsFile:
         for c in components:
             if c.get_save_id() is None:
                 continue
-            data.append({
+            item = {
                 "vendor": c.get_vendor(),
                 "model": c.get_model(),
                 "save_id": c.get_save_id(),
-            })
+            }
+            if c.get_serial() is not None:
+                item["serial"] = c.get_serial()
+            data.append()
         with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
             json.dump(data, f)
 

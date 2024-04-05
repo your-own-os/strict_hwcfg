@@ -73,8 +73,8 @@ class VendorPluginStandard(VendorPlugin):
     def probe_components(self, sys_snapshot):
         ret = []
         for componentInfo in self._products["components"]:
+            # smart component
             if "class" in componentInfo:
-                # smart component
                 componentClass = _getClass(self, componentInfo["class"])
                 while True:
                     try:
@@ -84,18 +84,22 @@ class VendorPluginStandard(VendorPlugin):
                     except componentClass.ProbeFailed:
                         # keep probing until failure, which means no more component left
                         break
-            else:
-                # dumb component
-                for c in sys_snapshot.dumb.use_components([lambda x: x["model"] == componentInfo["model"]]):
-                    assert "devices" not in componentInfo
-                    assert "conectors" not in componentInfo
-                    obj = Component(self.get_id(),
-                                    c["model"],
-                                    c.get("serial", None),
-                                    ComponentType(c["component_type"]),
-                                    c.get("id", "0"),               # id
-                                    None)                           # saveId
-                    ret.append(obj)
+
+            # dumb component
+            dumbComponents = sys_snapshot.dumb.use_components([
+                                lambda x: x["vendor"] == componentInfo["vendor"],
+                                lambda x: x["model"] == componentInfo["model"],
+                            ])
+            for c in dumbComponents:
+                assert "devices" not in componentInfo
+                obj = Component(self.get_id(),
+                                c["model"],
+                                c.get("serial", None),
+                                ComponentType(c["component_type"]),
+                                c["id"],                                # id
+                                None,                                   # saveId
+                                None)                                   # offlineReason
+                ret.append(obj)
 
         return ret
 

@@ -41,8 +41,9 @@ class Machine:
         # ready state
         self._ready = False
 
-        # read:  self.get_vendor(), self.get_model(), self.get_serial()
-        # write: not allowed
+        # read:      self.get_vendor(), self.get_model(), self.get_serial()
+        # write:     not allowed
+        # pre-ready: self._setSerial()
         self._vendor = vendor
         self._model = model
         self._serial = serial
@@ -50,7 +51,6 @@ class Machine:
             assert self._model is not None
         else:
             assert self._model is None
-            assert self._block is None
             assert self._serial is None
 
         # read:  self.get_type()
@@ -213,37 +213,32 @@ class Machine:
                 else:
                     errCb("Invalid content for %s." % (fullfn))
 
+    def _setSerial(self, serial):
+        assert not self._readyCheck()
+        assert self._vendor is not None
+        assert self._serial is None
+
+        self._serial = serial
+
     def _addComponent(self, component):
         assert not self._ready
-
-        # pre-add check
-        assert isinstance(component, Component)
-        assert component._parent is None
+        assert isinstance(component, Component) and component._parent is None
         assert component.get_seat() is None or component.get_seat() in self._seats
 
-        # do add
         self._components.append(component)
         component._parent = self
 
     def _addDevice(self, device):
         assert not self._ready
+        assert isinstance(device, Device) and device._parent is None
 
-        # pre-add check
-        assert isinstance(device, Device)
-        assert device._parent is None
-
-        # do add
         self._devices.append(device)
         device._parent = self
 
     def _addConnector(self, connector):
         assert not self._ready
+        assert isinstance(connector, Connector) and connector._parent is None
 
-        # pre-add check
-        assert isinstance(connector, Connector)
-        assert connector._parent is None
-
-        # do add
         self._connectors.append(connector)
         connector._parent = self
 
@@ -254,8 +249,9 @@ class Component:
         # parent machine
         self._parent = None
 
-        # read:  self.get_vendor(), self.get_model(), self.get_serial()
-        # write: not allowed
+        # read:      self.get_vendor(), self.get_model(), self.get_serial()
+        # write:     not allowed
+        # pre-ready: self._setSerial()
         self._vendor = vendor
         self._model = model
         self._serial = serial
@@ -367,30 +363,30 @@ class Component:
         # save to config file
         pass
 
+    def _setSerial(self, serial):
+        assert not self._readyCheck()
+        assert self._vendor is not None
+        assert self._serial is None
+
+        self._serial = serial
+
     def _addDevice(self, device):
         assert not self._readyCheck()
+        assert isinstance(device, Device) and device._parent is None
 
-        # pre-add check
-        assert isinstance(device, Device)
-        assert device._parent is None
-
-        # do add
         self._devices.append(device)
         device._parent = self
 
     def _addConnector(self, connector):
         assert not self._readyCheck()
+        assert isinstance(connector, Connector) and connector._parent is None
 
-        # pre-add check
-        assert isinstance(connector, Connector)
-        assert connector._parent is None
-
-        # do add
         self._connectors.append(connector)
         connector._parent = self
 
     def _setName(self, name):
         assert not self._readyCheck()
+        assert self._name is None
 
         self._name = name
 

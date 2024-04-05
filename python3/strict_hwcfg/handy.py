@@ -450,7 +450,7 @@ class DumbComponentsFile:
 
     """
     Example:
-        [component]
+    [
         {
             "vendor": "xxx",
             "model": "yyy",
@@ -467,6 +467,7 @@ class DumbComponentsFile:
         {
             "component_type": "printer",
         }
+    ]
     """
 
     PATH = "/etc/udev/dumb-components.json"

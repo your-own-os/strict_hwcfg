@@ -26,7 +26,7 @@ from ...util import Util
 from ...types import DeviceType, OfflineReason
 from ...handy import Handy
 from ...machine import Component, Device, DumbDevice, DumbConnector
-from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
+from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardComponentDevice
 
 
 class TheComponent(VendorPluginStandardComponent):

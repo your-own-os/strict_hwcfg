@@ -23,7 +23,7 @@
 
 from ...types import DeviceType
 from ...handy import Handy
-from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
+from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardComponentDevice
 
 
 class HeadsetComponent(VendorPluginStandardComponent):
@@ -53,7 +53,7 @@ class HeadsetComponent(VendorPluginStandardComponent):
         return self.__touchKeyDev
 
 
-class TouchKeyDevice(VendorPluginStandardDevice):
+class TouchKeyDevice(VendorPluginStandardComponentDevice):
 
     def __init__(self, model, deviceType, sysSnapshot, componentId):
         # probe

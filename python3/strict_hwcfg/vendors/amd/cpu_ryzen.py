@@ -23,7 +23,7 @@
 
 from ...types import DeviceType, OfflineReason
 from ...machine import Component, Device
-from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
+from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardComponentDevice
 
 
 class TheComponent(VendorPluginStandardComponent):
@@ -55,7 +55,7 @@ class TheComponent(VendorPluginStandardComponent):
         return self.get_devices()[i]
 
 
-class CpuCore(VendorPluginStandardDevice):
+class CpuCore(VendorPluginStandardComponentDevice):
 
     def __init__(self, model, deviceType, sysSnapshot, componentId):
         # probe

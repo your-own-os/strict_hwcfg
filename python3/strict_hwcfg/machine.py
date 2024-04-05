@@ -414,7 +414,8 @@ class Device:
 
         # read:  self.get_id()
         # write: not allowed
-        self._id = id                       # id can be None
+        self._id = id
+        assert self._id is not None
 
         # read:      self.get_name()
         #            Can do the above operation only when machine is ready
@@ -493,7 +494,8 @@ class Connector:
 
         # read:  self.get_id()
         # write: not allowed
-        self._id = id                       # id can be None
+        self._id = id
+        assert self._id is not None
 
         # read:      self.get_name()
         #            Can do the above operation only when machine is ready
@@ -571,38 +573,3 @@ class Connector:
     def _readyCheck(self):
         m = self._getMachine()
         return m is not None and m._ready
-
-
-class DumbDevice(Device):
-
-    def __init__(self, *kargs, real_id=None, real_location=None):
-        super().__init__(*kargs)
-        self.__realId = real_id
-        self.__realLocation = real_location
-
-    def _evaluate(self, hint):
-        device_id = hint.get("id", self.__realId)
-        location = hint.get("location", self.__realLocation)
-        return (
-            device_id,   # realId
-            location,    # realLocation
-            None         # realOfflineReason
-        )
-
-
-class DumbConnector(Connector):
-
-    def __init__(self, *kargs, real_id=None, real_location=None):
-        super().__init__(*kargs)
-        self.__realId = real_id
-        self.__realLocation = real_location
-
-    def _evaluate(self, hint):
-        connector_id = hint.get("id", self.__realId)
-        location = hint.get("location", self.__realLocation)
-        return (
-            connector_id,   # realId
-            location,       # realLocation
-            None,           # peerConnectorMatcher
-            None            # realOfflineReason
-        )

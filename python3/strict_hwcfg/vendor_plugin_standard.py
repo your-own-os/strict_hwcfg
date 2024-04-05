@@ -23,7 +23,7 @@
 
 from .vendor_base import VendorPlugin
 from .types import ComponentType, DeviceType, ConnectorType
-from .machine import Component, Device, Connector, DumbDevice, DumbConnector
+from .machine import Component, Device, Connector
 
 
 class VendorPluginStandard(VendorPlugin):
@@ -44,14 +44,14 @@ class VendorPluginStandard(VendorPlugin):
             "devices": indexDict.get("devices", []),
             "connectors": indexDict.get("connectors", []),
         }
-        for data in self._products["machines"]:
-            _assertMachineInfoData(data)
-        for data in self._products["components"]:
-            _assertComponentInfoData(data)
-        for data in self._products["devices"]:
-            _assertDeviceInfoData(data)
-        for data in self._products["connectors"]:
-            _assertConnectorInfoData(data)
+        for info in self._products["machines"]:
+            _assertMachineInfo(info)
+        for info in self._products["components"]:
+            _assertComponentInfo(info)
+        for info in self._products["devices"]:
+            _assertDeviceInfo(info)
+        for info in self._products["connectors"]:
+            _assertConnectorInfo(info)
 
     def get_id(self):
         return self._id
@@ -61,24 +61,24 @@ class VendorPluginStandard(VendorPlugin):
 
     def get_all_products(self):
         ret = []
-        for category, dataList in self._products:
-            for data in dataList:
-                ret.append((category, data["model"]))
+        for category, infoList in self._products:
+            for info in infoList:
+                ret.append((category, info["model"]))
         return ret
 
-    def probe_machine(self, sys_snapshot, machine, model):
+    def probe_machine(self, sys_snapshot, model):
         # FIXME
         return None
 
     def probe_components(self, sys_snapshot):
         ret = []
-        for componentInfoData in self._products["components"]:
-            if "class" in componentInfoData:
-                # normal component
-                componentClass = _getClass(self, componentInfoData["class"])
+        for componentInfo in self._products["components"]:
+            if "class" in componentInfo:
+                # smart component
+                componentClass = _getClass(self, componentInfo["class"])
                 while True:
                     try:
-                        obj = componentClass(componentInfoData, sys_snapshot)
+                        obj = componentClass(sys_snapshot, self, componentInfo)
                         assert isinstance(componentClass, VendorPluginStandardComponent)
                         ret.append(obj)
                     except componentClass.ProbeFailed:
@@ -86,10 +86,15 @@ class VendorPluginStandard(VendorPlugin):
                         break
             else:
                 # dumb component
-                for c in sys_snapshot.dumb.use_components([lambda x: x["model"] == componentInfoData["model"]]):
-                    obj = Component(self.get_id(), model, c.get("serial", None), c["component_type"],
-                                    c["id"],        # id
-                                    None)           # saveId
+                for c in sys_snapshot.dumb.use_components([lambda x: x["model"] == componentInfo["model"]]):
+                    assert "devices" not in componentInfo
+                    assert "conectors" not in componentInfo
+                    obj = Component(self.get_id(),
+                                    c["model"],
+                                    c.get("serial", None),
+                                    ComponentType(c["component_type"]),
+                                    c.get("id", "0"),               # id
+                                    None)                           # saveId
                     ret.append(obj)
 
         return ret
@@ -99,87 +104,100 @@ class VendorPluginStandardComponent(Component):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, model, serial, componentType, sysSnapshot, componentId, componentSaveId, privateData):
-        super().__init__(model, serial, componentType, componentId, componentSaveId)
-
-        deviceInfoList, connectorInfoList = privateData
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, componentId, componentSaveId):
+        super().__init__(vendorPlugin.get_id(),
+                         componentInfo["model"],
+                         componentInfo["component_type"],
+                         serial,
+                         componentId,
+                         componentSaveId)
 
         # add devices
-        for info in deviceInfoList:
-            info = info.copy()
-            model = info.pop("model", None)
-            if model is not None:
+        for componentDeviceInfo in componentInfo.get("devices", []):
+            if "model" in componentDeviceInfo:
                 # FIXME: go to the corresponding vendor
                 assert False
+            elif "class" in componentDeviceInfo:
+                # smart device
+                deviceClass = _getClass(vendorPlugin, componentDeviceInfo["class"])
+                assert isinstance(deviceClass, VendorPluginStandardComponentDevice)
+                obj = deviceClass(sysSnapshot, self, componentDeviceInfo, componentId)
             else:
-                deviceType = DeviceType(info.pop("device_type"))
-                if "class" in info:
-                    # normal device
-                    deviceClass = _getClass(self, info.pop("class"))
-                    assert isinstance(deviceClass, VendorPluginStandardDevice)
-                    obj = deviceClass(model, deviceType, sysSnapshot, componentId)
-                else:
-                    # dumb device
-                    obj = DumbDevice(model, deviceType)
-                self._addDevice(obj)
-
-            assert len(info) == 0
+                # dumb device
+                obj = Device(vendorPlugin.get_id(),
+                             None,
+                             DeviceType(componentDeviceInfo["device_type"]),
+                             componentDeviceInfo.get("id", "0"))
+            self._addDevice(obj)
 
         # add connectors
-        for info in connectorInfoList:
-            self._addConnector(DumbConnector(ConnectorType(info["connector_type"])))
+        for componentConnectorInfo in componentInfo.get("connectors", []):
+            if "class" in componentConnectorInfo:
+                # smart connector
+                connectorClass = _getClass(vendorPlugin, componentConnectorInfo["class"])
+                assert isinstance(connectorClass, VendorPluginStandardComponentConnector)
+                obj = connectorClass(sysSnapshot, self, componentConnectorInfo, componentId)
+            else:
+                # dumb connector
+                obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),
+                                componentConnectorInfo.get("id", "0"))
+            self._addConnector(obj)
 
 
-class VendorPluginStandardDevice(Device):
+class VendorPluginStandardComponentDevice(Device):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, model, serial, deviceType, sysSnapshot, componentId, deviceId):
-        super().__init__(model, serial, deviceType)
+    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId, deviceId):
+        super().__init__(vendorPlugin.get_id(),
+                         None,
+                         componentDeviceInfo["device_type"],
+                         deviceId)
 
 
-class VendorPluginStandardConnector(Connector):
+class VendorPluginStandardComponentConnector(Connector):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, model, serial, deviceType, sysSnapshot, componentId, connectorId):
-        super().__init__(model, serial, deviceType)
+    def __init__(self, sysSnapshot, vendorPlugin, componentConnectorInfo, componentId, connectorId):
+        super().__init__(componentConnectorInfo["connector_type"],
+                         connectorId)
 
 
-def _assertMachineInfoData(data):
+def _assertMachineInfo(info):
     pass
 
 
-def _assertComponentInfoData(data):
-    data = data.copy()
+def _assertComponentInfo(info):
+    info = info.copy()
 
-    assert "model" in data
-    data.pop("model")
+    assert "model" in info
+    info.pop("model")
 
-    assert "model_name" in data
-    data.pop("model_name")
+    assert "model_name" in info
+    info.pop("model_name")
 
-    data.pop("block_name", None)
+    info.pop("block_name", None)
 
-    assert "component_type" in data
-    data.pop("component_type")
+    assert "component_type" in info
+    info.pop("component_type")
 
-    data.pop("class", None)
+    info.pop("class", None)
 
-    for deviceInfo in data.pop("devices", []):
+    for deviceInfo in info.pop("devices", []):
         pass
 
-    for connectorInfo in data.pop("connectors", []):
+    for connectorInfo in info.pop("connectors", []):
         pass
 
-    assert len(data) == 0
+    assert len(info) == 0
 
 
-def _assertDeviceInfoData(data):
+def _assertDeviceInfo(info):
     pass
 
 
-def _assertConnectorInfoData(data):
+def _assertConnectorInfo(info):
     pass
 
 

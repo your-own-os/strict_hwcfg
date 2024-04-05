@@ -23,8 +23,8 @@
 
 import os
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardDevice
-from ...vendor_plugin_standard import VendorPluginStandardConnector
+from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
+from ...vendor_plugin_standard import VendorPluginStandardComponentConnector
 
 
 class TheComponent(VendorPluginStandardComponent):
@@ -61,7 +61,7 @@ class TheComponent(VendorPluginStandardComponent):
         return self.__soundDev
 
 
-class RenderChip(VendorPluginStandardDevice):
+class RenderChip(VendorPluginStandardComponentDevice):
 
     def __init__(self, model, deviceType, sysSnapshot, componentId):
         # probe
@@ -79,7 +79,7 @@ class RenderChip(VendorPluginStandardDevice):
         return self.__udevDev
 
 
-class SoundChip(VendorPluginStandardDevice):
+class SoundChip(VendorPluginStandardComponentDevice):
 
     def __init__(self, model, deviceType, sysSnapshot, componentId):
         assert componentId[-2:] == ".0"
@@ -99,7 +99,7 @@ class SoundChip(VendorPluginStandardDevice):
         return self.__udevDev
 
 
-class Connector(VendorPluginStandardConnector):
+class Connector(VendorPluginStandardComponentConnector):
 
     def __init__(self, model, deviceType, sysSnapshot, componentId, connectorId):
         # probe

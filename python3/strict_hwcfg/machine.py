@@ -253,7 +253,7 @@ class Machine:
         connector._parent = self
 
 
-class Component(abc.ABC):
+class Component:
 
     def __init__(self, vendor, model, block, serial, componentType, id, saveId):
         # parent machine
@@ -399,17 +399,17 @@ class Component(abc.ABC):
 
     def _readyCheck(self):
         m = self._getMachine()
-        return m is not None and m._ready
+        return self._parent is not None and self._parent._ready
 
 
-class Device(abc.ABC):
+class Device:
 
-    def __init__(self, vendor, model, block, deviceType):
+    def __init__(self, vendor, model, block, deviceType, id):
         # parent machine or parent component
         self._parent = None
 
         # read:  self.get_vendor(), self.get_model(), self.get_block()
-        # write: No way to change "manufacture of this device"
+        # write: not allowed
         self._vendor = vendor
         self._model = model
         self._block = block
@@ -420,35 +420,18 @@ class Device(abc.ABC):
             assert self._block is None
 
         # read:  self.get_type()
-        # write: No way to change "type of this device"
+        # write: not allowed
         self._deviceType = deviceType
         assert isinstance(self._deviceType, DeviceType)
 
         # read:  self.get_id()
-        # write: No way to change id
+        # write: not allowed
         self._id = id                       # id can be None
 
-        # read:  self.get_hint()
-        # write: self.set_hint()
-        #        Can do the above operation only when this component is NOT attached to machine
-        #        User hints: id:str
-        #                    location:str
-        #                    is_online:bool
-        #                    offline_reason:enum
-        #        Inner hints: parent_is_on_line:bool
-        #                     parent_offline_reason:enum
-        self._hint = dict()
-
-        # read:  self.get_name()
-        # write: self.set_name()
+        # read:      self.get_name()
+        # write:     self.set_name()
+        # pre-ready: self._setName()
         self._name = None
-
-        # read:  self.get_id(), self.get_location(), self.is_online(), self.is_disabled(), self.get_offline_reason()
-        #        Can do the above operation only when this device is attached to machine
-        # write: self._real* are set by self._evaluate() when attached to machine
-        self._realId = None
-        self._realLocation = None
-        self._realOfflineReason = None
 
     @property
     def parent(self):

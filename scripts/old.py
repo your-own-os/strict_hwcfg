@@ -17,6 +17,27 @@
         self._realPersistent = None
         self._realOfflineReason = None
 
+        # read:  self.get_id(), self.get_location(), self.is_online(), self.is_disabled(), self.get_offline_reason()
+        #        Can do the above operation only when this device is attached to machine
+        # write: self._real* are set by self._evaluate() when attached to machine
+        self._realId = None
+        self._realLocation = None
+        self._realOfflineReason = None
+
+
+
+
+        # read:  self.get_hint()
+        # write: self.set_hint()
+        #        Can do the above operation only when this component is NOT attached to machine
+        #        User hints: id:str
+        #                    location:str
+        #                    is_online:bool
+        #                    offline_reason:enum
+        #        Inner hints: parent_is_on_line:bool
+        #                     parent_offline_reason:enum
+        self._hint = dict()
+
 
 
     def need_offline_state(self):

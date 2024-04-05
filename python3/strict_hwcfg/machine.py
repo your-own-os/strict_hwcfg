@@ -399,7 +399,7 @@ class Component:
 
     def _readyCheck(self):
         m = self._getMachine()
-        return self._parent is not None and self._parent._ready
+        return m is not None and m._ready
 
 
 class Device:
@@ -455,47 +455,11 @@ class Device:
     def get_id(self):
         return self._id
 
-    def get_hint(self, key):
-        return self._hint[key]
-
     def get_name(self):
         return self._name
 
-    def is_online(self):
-        assert self._parent is not None
-
-        return (self._realOfflineReason is None)
-
-    def is_disabled(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            return False
-        else:
-            return self._realOfflineReason in [
-                OfflineReason.DISABLED_BY_HARDWARE,
-                OfflineReason.DISABLED_BY_BIOS,
-                OfflineReason.DISABLED_BY_KERNEL_CONFIG,
-                OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
-                OfflineReason.DISABLED_BY_USERSPACE_CONFIG
-            ]
-
-    def get_offline_reason(self):
-        assert self._parent is not None
-
-        if self._realOfflineReason is None:
-            assert False
-        else:
-            return self._realOfflineReason
-
-    def set_hint(self, key, value):
-        assert self._parent is None
-
-        assert value is not None
-        self._hint[key] = value
-
-    def set_name(self, name, pre_ready_call=False):
-        assert self._readyCheck(pre_ready_call)
+    def set_name(self, name):
+        assert self._readyCheck()
 
         # do set
         if name == self._name:
@@ -505,44 +469,13 @@ class Device:
         # post set check
         assert not Handy.machineHasDuplicateNames(self)
 
-        if not pre_ready_call:
-            # FIXME: record to file
-            pass
-
-    @abc.abstractmethod
-    def _evaluate(self, sys_snapshot, hint):
+        # FIXME: record to file
         pass
 
-    def _callEvaluate(self, sys_snapshot, parent):
-        assert self._parent is None
+    def _setName(self, name):
+        assert not self._readyCheck()
 
-        hint = self._hint.copy()
-        assert "parent_id" not in hint
-        assert "parent_is_online" not in hint
-        assert "parent_offline_reason" not in hint
-        if isinstance(parent, Machine):
-            self._hint["parent_id"] = None
-            self._hint["parent_is_online"] = True
-        elif isinstance(parent, Component):
-            self._hint["parent_id"] = parent.get_id()
-            self._hint["parent_is_online"] = self._parent.is_online()
-            if self._parent.is_online():
-                self._hint["parent_offline_reason"] = self._parent.get_offline_reason()
-        else:
-            assert False
-
-        self._realId, self._realLocation, self._realOfflineReason = self._evaluate(sys_snapshot, self._hint)
-        self._parent = parent
-
-        if "location" in self._hint:
-            assert self._realLocation == self._hint["location"]
-
-        if "is_online" in self._hint:
-            if self._hint["is_online"]:
-                assert self._realOfflineReason is None
-            else:
-                assert isinstance(self._realOfflineReason, OfflineReason)
-                assert self._realOfflineReason not in [OfflineReason.POWER_OFF, OfflineReason.REMOVED]
+        self._name = name
 
     def _getMachine(self):
         if self._parent is None:
@@ -557,9 +490,9 @@ class Device:
         else:
             assert False
 
-    def _readyCheck(self, pre_ready_call):
+    def _readyCheck(self):
         m = self._getMachine()
-        return bool(pre_ready_call) == (m is not None and m._ready)
+        return m is not None and m._ready
 
 
 class Connector:

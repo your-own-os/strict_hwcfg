@@ -62,7 +62,7 @@ class Machine:
 
         # read:  self.get_id()
         # write: not allowed
-        self._id = MachineIdFile.readMachineId()
+        self._id = MachineIdFile.readMachineId()    # self._id can be None
 
         # read:      self.get_components(), self.get_devices(), self.get_connectors()
         # write:     not allowed
@@ -145,20 +145,20 @@ class Machine:
     def add_seat(self, seat_name):
         assert self._ready
 
-        # pre-set check
+        # pre-add check
         assert seat_name not in self._seat
 
-        # do set
+        # do add
         # FIXME
         assert False
 
     def remove_seat(self, seat_name):
         assert self._ready
 
-        # pre-set check
+        # pre-remove check
         assert seat_name in self._seat
 
-        # do set
+        # do remove
         # FIXME
         assert False
 
@@ -260,7 +260,7 @@ class Component(abc.ABC):
         self._parent = None
 
         # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
-        # write: No way to change "manufacture of this component"
+        # write: not allowed
         self._vendorPlugin = vendorPlugin
         self._model = model
         self._block = block
@@ -273,19 +273,19 @@ class Component(abc.ABC):
             assert self._serial is None
 
         # read:  self.get_type()
-        # write: No way to change component type
+        # write: not allowed
         self._componentType = componentType
         assert isinstance(self._componentType, ComponentType)
 
         # read:  self.get_id(), self.get_save_id()
-        # write: No way to change id and persistend id
+        # write: not allowed
         self._id = id
         self._saveId = saveId
         assert self._id is not None
 
         # read:      self.get_devices(), self.get_connectors()
-        # write:     No way to change "devices and connectors of this component"
-        # pre-ready: self._addDevices(), self._addConnectors()
+        # write:     not allowed
+        # pre-ready: self._addDevice(), self._addConnector()
         self._devices = []
         self._connectors = []
 

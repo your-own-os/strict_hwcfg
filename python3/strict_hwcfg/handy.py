@@ -392,34 +392,51 @@ class SavedComponentsFile:
 
     """
     Example:
-        [component]
+    [
         {
             "vendor": "xxx",
             "model": "yyy",
-            "id": "xxx",
-        }
+            "save_id": "zzz",
+        },
         {
             "vendor": "xxx",
             "model": "yyy",
+            "save_id": "zzz"
         }
-        {
-            "component_type": "printer",
-            "id": "xxx",
-        }
-        {
-            "component_type": "printer",
-        }
+    ]
     """
 
     PATH = "/etc/udev/saved-components.json"
 
     @classmethod
     def read(cls):
+        if not os.path.exists(cls.PATH):
+            return []
+
+        # read
+        data = None
+        with open(cls.PATH) as f:
+            data = json.load(f)
+
+        # check
         pass
+
+        # return
+        return data
 
     @classmethod
     def save(cls, components):
-        pass
+        data = []
+        for c in components:
+            if c.get_save_id() is None:
+                continue
+            data.append({
+                "vendor": c.get_vendor(),
+                "model": c.get_model(),
+                "save_id": c.get_save_id(),
+            })
+        with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
+            json.dump(data, f)
 
 
 class DumbComponentsFile:

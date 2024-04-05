@@ -23,7 +23,7 @@
 
 from .vendor_base import VendorPlugin
 from .types import ComponentType, DeviceType, ConnectorType
-from .machine import Component, Device, DumbComponent, DumbDevice, DumbConnector
+from .machine import Component, Device, Connector, DumbComponent, DumbDevice, DumbConnector
 
 
 class VendorPluginStandard(VendorPlugin):
@@ -67,6 +67,7 @@ class VendorPluginStandard(VendorPlugin):
         return ret
 
     def probe_machine(self, sys_snapshot, machine, model, block):
+        # FIXME
         return None
 
     def probe_components(self, sys_snapshot):

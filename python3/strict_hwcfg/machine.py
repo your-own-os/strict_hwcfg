@@ -109,6 +109,9 @@ class Machine:
     def get_connectors(self):
         return self._connectors
 
+    def get_seats(self):
+        return self._seats
+
     def get_name(self):
         return self._name
 
@@ -138,6 +141,14 @@ class Machine:
         # post check
         assert not Handy.machineHasDuplicateIds(self)
         assert not Handy.machineHasDuplicateNames(self)
+
+    def add_seat(self, seat_name):
+        # FIXME
+        assert False
+
+    def remove_seat(self, seat_name):
+        # FIXME
+        assert False
 
     def set_name(self, name):
         assert self._ready

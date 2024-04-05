@@ -24,9 +24,15 @@
 import os
 import abc
 import pathlib
-from .util import Util, MachineIdFile
-from .types import MachineType, ComponentType, DeviceType, OfflineReason
-from .handy import Handy, MachineInfoFile, SeatUdevRule, ComponentDeviceConnectorPropertiesFile
+from .util import Util
+from .util import MachineIdFile
+from .types import MachineType
+from .types import ComponentType
+from .types import DeviceType, OfflineReason
+from .handy import Handy
+from .handy import MachineInfoFile
+from .handy import SavedComponentsFile
+from .handy import SeatUdevRule, ComponentDeviceConnectorPropertiesFile
 
 
 class Machine:
@@ -49,18 +55,18 @@ class Machine:
             assert self._serial is None
 
         # read:  self.get_type()
-        # write: No way to change machine type
+        # write: not allowed
         self._machineType = machineType
         if self._machineType is not None:
             assert isinstance(self._machineType, MachineType)
 
         # read:  self.get_id()
-        # write: No way to change machine id
+        # write: not allowed
         self._machineId = MachineIdFile.readMachineId()
 
         # read:      self.get_components(), self.get_devices(), self.get_connectors()
-        # write:     No way to change "components, devices and connectors of this machine"
-        # pre-ready: self._addComponents(), self._addDevices(), self._addConnectors()
+        # write:     not allowed
+        # pre-ready: self._addComponent(), self._addDevice(), self._addConnector()
         self._components = []
         self._devices = []
         self._connectors = []
@@ -72,6 +78,7 @@ class Machine:
 
         # read:      self.get_name()
         # write:     self.set_name()
+        # pre-ready: self._setName()
         self._name = None
 
     def get_vendor(self):
@@ -129,7 +136,8 @@ class Machine:
             self._ready = True
 
         # post check
-        pass
+        assert not Handy.machineHasDuplicateIds(self)
+        assert not Handy.machineHasDuplicateNames(self)
 
     def set_name(self, name):
         assert self._ready
@@ -147,14 +155,20 @@ class Machine:
         assert not Handy.machineHasDuplicateNames(self)
 
         # write config file
-        MachineInfoFile.saveMachineName(name)
+        MachineInfoFile.saveMachineName(self._name)
+
+    def flush(self):
+        assert self._ready
+
+        MachineInfoFile.saveMachineName(self._name)
+        SavedComponentsFile.write(self._components)
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready
 
         errCb = error_callback if error_callback is not None else Util.doNothing
 
-        if self._id is None:
+        if self._machineId is None:
             errCb("No machine id configured.")
 
         if self._name is None:
@@ -180,33 +194,39 @@ class Machine:
                 else:
                     errCb("Invalid content for %s." % (fullfn))
 
-    def _addComponents(self, components):
-        assert not self.__ready
+    def _addComponent(self, component):
+        assert not self._ready
 
         # pre-add check
-        for component in components:
-            assert isinstance(component, Component)
-            assert component._parent is None
-            # assert component.get_seat() is None or component.get_seat() in self._seats
+        assert isinstance(component, Component)
+        assert component._parent is None
+        assert component.get_seat() is None or component.get_seat() in self._seats
 
         # do add
-        for component in components:
-            self._components.append(component)
-            component._callEvaluate(self._sysSnapshot, self)
+        self._components.append(component)
+        component._parent = self
 
-        # post-add check
-        assert not Handy.machineHasDuplicateIds(self)
-        assert not Handy.machineHasDuplicateNames(self)
+    def _addDevices(self, device):
+        assert not self._ready
 
-    def _addDevices(self, devices):
-        assert all([isinstance(x, Device) and x._parent is None for x in devices])
+        # pre-add check
+        assert isinstance(device, Device)
+        assert device._parent is None
 
-        self._devices += devices
+        # do add
+        self._devices.append(device)
+        device._parent = self
 
-    def _addConnectors(self, connectors):
-        assert all([isinstance(x, Connector) and x._parent is None for x in connectors])
+    def _addConnector(self, connector):
+        assert not self._ready
 
-        self._connectors += connectors
+        # pre-add check
+        assert isinstance(connector, Connector)
+        assert connector._parent is None
+
+        # do add
+        self._connectors.append(connector)
+        connector._parent = self
 
 
 class Component(abc.ABC):

@@ -406,17 +406,18 @@ class SysSnapshotSavedComponents:
     def get_all_components(self):
         return self._components
 
-    def query_components(self, filter_functions=[]):
-        ret = []
+    def query_component_by_save_id(self, save_id):
+        ret = None
         for c in self._components:
-            if not c.used and not _filteredOut(c, filter_functions):
-                ret.append(c)
+            if not c.used and c.save_id == save_id:
+                assert ret is None
+                ret = c
         return ret
 
-    def use_components(self, filter_functions=[]):
-        ret = self.query_components(filter_functions)
-        for c in ret:
-            c.used = True
+    def use_component_by_save_id(self, save_id):
+        ret = self.query_component_by_save_id(save_id)
+        if ret is not None:
+            ret.used = True
         return ret
 
 

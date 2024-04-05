@@ -105,6 +105,11 @@ class VendorPluginStandardComponent(Component):
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, componentId, componentSaveId):
+        # use saved components
+        if componentSaveId is not None:
+            sysSnapshot.saved.use_component_by_save_id(componentSaveId)
+
+        # create instance
         super().__init__(vendorPlugin.get_id(),
                          componentInfo["model"],
                          ComponentType(componentInfo["component_type"]),

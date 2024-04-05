@@ -221,6 +221,22 @@ class OfflineReason(enum.Enum):
     POWER_OFF = "power_off"
     UNKNOWN = "unknown"
 
+    def is_disabled(self):
+        return self in [
+            OfflineReason.DISABLED_BY_HARDWARE,
+            OfflineReason.DISABLED_BY_BIOS,
+            OfflineReason.DISABLED_BY_KERNEL_CONFIG,
+            OfflineReason.DISABLED_BY_KERNEL_CMDLINE_PARAMETER,
+            OfflineReason.DISABLED_BY_USERSPACE_CONFIG
+        ]
+
+    def is_suspended(self):
+        return self in [
+            OfflineReason.SUSPENDED_BY_HARDWARE,
+            OfflineReason.SUSPENDED_BY_BIOS,
+            OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG,
+        ]
+
 
 class KernelConfigType(enum.Enum):
     ENABLE = enum.auto()

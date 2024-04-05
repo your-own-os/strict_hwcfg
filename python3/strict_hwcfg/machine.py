@@ -250,7 +250,7 @@ class Machine:
 
 class Component:
 
-    def __init__(self, vendor, model, serial, componentType, id, saveId):
+    def __init__(self, vendor, model, serial, componentType, id, saveId, offlineReason):
         # parent machine
         self._parent = None
 
@@ -278,6 +278,12 @@ class Component:
         # read:  self.get_save_id()
         # write: not allowed
         self._saveId = saveId           # self._saveId can be None
+
+        # read:  self.is_online(), self.get_offline_reason()
+        # write: not allowed
+        self._offlineReason = offlineReason
+        if self._offlineReason is not None:
+            assert isinstance(self._offlineReason, OfflineReason)
 
         # read:      self.get_devices(), self.get_connectors()
         # write:     not allowed
@@ -319,6 +325,15 @@ class Component:
     def get_save_id(self):
         # None means this component does not need to be saved
         return self._saveId
+
+    def is_online(self):
+        return (self._offlineReason is None)
+
+    def get_offline_reason(self):
+        if self._offlineReason is None:
+            assert False
+        else:
+            return self._offlineReason
 
     def get_devices(self):
         return self._devices
@@ -394,7 +409,7 @@ class Component:
 
 class Device:
 
-    def __init__(self, vendor, model, deviceType, id):
+    def __init__(self, vendor, model, deviceType, id, offlineReason):
         # parent machine or parent component
         self._parent = None
 
@@ -416,6 +431,13 @@ class Device:
         # write: not allowed
         self._id = id
         assert self._id is not None
+
+        # read:  self.is_online(), self.get_offline_reason()
+        # write: not allowed
+        self._offlineReason = offlineReason
+        if self._offlineReason is not None:
+            assert isinstance(self._offlineReason, OfflineReason)
+            assert self._offlineReason not in [OfflineReason.REMOVED]
 
         # read:      self.get_name()
         #            Can do the above operation only when machine is ready
@@ -440,6 +462,15 @@ class Device:
 
     def get_id(self):
         return self._id
+
+    def is_online(self):
+        return (self._offlineReason is None)
+
+    def get_offline_reason(self):
+        if self._offlineReason is None:
+            assert False
+        else:
+            return self._offlineReason
 
     def get_name(self):
         return self._name
@@ -483,7 +514,7 @@ class Device:
 
 class Connector:
 
-    def __init__(self, connectorType, id):
+    def __init__(self, connectorType, id, offlineReason):
         # parent machine or parent component
         self._parent = None
 
@@ -496,6 +527,14 @@ class Connector:
         # write: not allowed
         self._id = id
         assert self._id is not None
+
+        # read:  self.is_online(), self.is_disabled(), self.get_offline_reason()
+        #        Can do the above operation only when this device is attached to component or machine
+        # write: not allowed
+        self._offlineReason = offlineReason
+        if self._offlineReason is not None:
+            assert isinstance(self._offlineReason, OfflineReason)
+            assert self._offlineReason not in [OfflineReason.REMOVED]
 
         # read:      self.get_name()
         #            Can do the above operation only when machine is ready
@@ -524,6 +563,15 @@ class Connector:
 
     def get_id(self):
         return self._id
+
+    def is_online(self):
+        return (self._offlineReason is None)
+
+    def get_offline_reason(self):
+        if self._offlineReason is None:
+            assert False
+        else:
+            return self._offlineReason
 
     def get_name(self):
         return self._name

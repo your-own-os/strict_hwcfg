@@ -143,10 +143,22 @@ class Machine:
         assert not Handy.machineHasDuplicateNames(self)
 
     def add_seat(self, seat_name):
+        assert self._ready
+
+        # pre-set check
+        assert seat_name not in self._seat
+
+        # do set
         # FIXME
         assert False
 
     def remove_seat(self, seat_name):
+        assert self._ready
+
+        # pre-set check
+        assert seat_name in self._seat
+
+        # do set
         # FIXME
         assert False
 

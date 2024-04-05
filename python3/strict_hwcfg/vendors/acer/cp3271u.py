@@ -21,8 +21,6 @@
 # THE SOFTWARE.
 
 
-from ...types import DeviceType, ConnectorType
-from ...machine import Component, DumbDevice, DumbConnector
 from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 

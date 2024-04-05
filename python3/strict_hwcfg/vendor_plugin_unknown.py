@@ -40,7 +40,7 @@ class VendorPluginUnknown(VendorPlugin):
     def probe_machine(self, sys_snapshot, model=None, block=None):
         assert model is None and block is None
 
-        mObj = Machine(self, None, None, None, MachineInfoFile.getChassisType())
+        mObj = Machine(None, None, None, None, MachineInfoFile.getChassisType())
 
         # DIY machine have no device and connector of its own, we don't probe for them
         pass

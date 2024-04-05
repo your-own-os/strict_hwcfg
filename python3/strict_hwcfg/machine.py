@@ -37,17 +37,17 @@ from .handy import SeatUdevRule, ComponentDeviceConnectorPropertiesFile
 
 class Machine:
 
-    def __init__(self, vendorPlugin, model, block, serial, machineType):
+    def __init__(self, vendor, model, block, serial, machineType):
         # ready state
         self._ready = False
 
         # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
-        # write: No way to change "manufacture of this machine"
-        self._vendorPlugin = vendorPlugin
+        # write: not allowed
+        self._vendor = vendor
         self._model = model
         self._block = block
         self._serial = serial
-        if self._vendorPlugin.get_id() != "unknown":
+        if self._vendor is not None:
             assert self._model is not None
         else:
             assert self._model is None
@@ -78,11 +78,11 @@ class Machine:
 
         # read:      self.get_name()
         # write:     self.set_name()
-        # pre-ready: self._setName()
         self._name = None
 
     def get_vendor(self):
-        return self._vendorPlugin.get_id()
+        # returns vendor id
+        return self._vendor
 
     def get_model(self):
         return self._model
@@ -200,7 +200,7 @@ class Machine:
 
         machineInfoDict = MachineInfoFile.getMachineInfo()
         if "HARDWARE_VENDOR" in machineInfoDict:
-            if self._vendorPlugin is None or self._vendorPlugin.get_id() != machineInfoDict["HARDWARE_VENDOR"]:
+            if self._vendor is None or self._vendor != machineInfoDict["HARDWARE_VENDOR"]:
                 errCb("invalid HARDWARE_VENDOR property in %s." % (MachineInfoFile.PATH))
         if "HARDWARE_MODEL" in machineInfoDict:
             if self._model != machineInfoDict["HARDWARE_MODEL"]:
@@ -255,17 +255,17 @@ class Machine:
 
 class Component(abc.ABC):
 
-    def __init__(self, vendorPlugin, model, block, serial, componentType, id, saveId):
+    def __init__(self, vendor, model, block, serial, componentType, id, saveId):
         # parent machine
         self._parent = None
 
         # read:  self.get_vendor(), self.get_model(), self.get_block(), self.get_serial()
         # write: not allowed
-        self._vendorPlugin = vendorPlugin
+        self._vendor = vendor
         self._model = model
         self._block = block
         self._serial = serial
-        if self._vendorPlugin.get_id() != "unknown":
+        if self._vendor is not None:
             assert self._model is not None
         else:
             assert self._model is None
@@ -321,7 +321,8 @@ class Component(abc.ABC):
         return self._parent
 
     def get_vendor(self):
-        return self._vendorPlugin.get_id()
+        # returns vendor id
+        return self._vendor
 
     def get_model(self):
         return self._model
@@ -467,16 +468,16 @@ class Component(abc.ABC):
 
 class Device(abc.ABC):
 
-    def __init__(self, vendorPlugin, model, block, deviceType):
+    def __init__(self, vendor, model, block, deviceType):
         # parent machine or parent component
         self._parent = None
 
         # read:  self.get_vendor(), self.get_model(), self.get_block()
         # write: No way to change "manufacture of this device"
-        self._vendorPlugin = vendorPlugin
+        self._vendor = vendor
         self._model = model
         self._block = block
-        if self._vendorPlugin.get_id() != "unknown":
+        if self._vendor is not None:
             assert self._model is not None
         else:
             assert self._model is None
@@ -519,7 +520,8 @@ class Device(abc.ABC):
         return self._parent
 
     def get_vendor(self):
-        return self._vendorPlugin.get_id()
+        # returns vendor id
+        return self._vendor
 
     def get_model(self):
         return self._model

@@ -120,8 +120,8 @@ class ConnectorType(OrderedEnum):
 
     MALE_CONNECTOR_POWER_SWITH = "male_connector_power_switch"
     MALE_CONNECTOR_RESET_SWITH = "male_connector_reset_switch"
-    FEMALE_CONNECTOR_POWER_SWITH = "female_connector_power_switch"                  # female connector is needle
-    FEMALE_CONNECTOR_RESET_SWITH = "female_connector_reset_switch"                  # female connector is needle
+    FEMALE_CONNECTOR_POWER_SWITH = "female_connector_power_switch"                  # we define needle as female connector for power switch
+    FEMALE_CONNECTOR_RESET_SWITH = "female_connector_reset_switch"                  # we define needle as female connector for reset switch
 
     MALE_CONNECTOR_TRS_3_5_AUDIO = "male_connector_trs_3_5_audio"
     MALE_CONNECTOR_TRS_3_5_MICROPHONE = "male_connector_trs_3_5_microphone"

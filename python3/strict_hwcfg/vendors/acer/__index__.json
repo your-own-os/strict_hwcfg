@@ -9,7 +9,53 @@
             "": {
                 "model_name": "CP3271U",
                 "component_type": "monitor",
-                "module": "cp3271u"
+                "module": "cp3271u",
+                "devices": [
+                    {
+                        "device_type": "screen"
+                    },
+                    {
+                        "device_type": "loudspeaker"
+                    },
+                    {
+                        "device_type": "light_sensor"
+                    },
+                    {
+                        "device_type": "usb_host_controller_3_0"
+                    },
+                ],
+                "connectors": [
+                    {
+                        "connector_type": "male_connector_usb_3_0"
+                    },
+                    {
+                        "connector_type": "female_connector_usb_3_0",
+                        "id": "left_above"
+                    },
+                    {
+                        "connector_type": "female_connector_usb_3_0",
+                        "id": "left_below"
+                    },
+                    {
+                        "connector_type": "female_connector_usb_3_0",
+                        "id": "back_inside"
+                    },
+                    {
+                        "connector_type": "female_connector_usb_3_0",
+                        "id": "back_outside"
+                    },
+                    {
+                        "connector_type": "male_connector_hdmi_2_0",
+                        "id": "main_hdmi"
+                    },
+                    {
+                        "connector_type": "male_connector_hdmi_2_0",
+                        "id": "secondary_hdmi"
+                    },
+                    {
+                        "connector_type": "male_connector_dp_1_4",
+                    }
+                ]
             }
         }
     },

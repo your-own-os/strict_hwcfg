@@ -22,10 +22,9 @@
 
 
 import os
-from ...util import Util
-from ...types import DeviceType, ConnectorType, OfflineReason
-from ...machine import Component, Device, Connector
-from ...vendor_plugin_standard import VendorPluginStandardComponent, VendorPluginStandardDevice
+from ...vendor_plugin_standard import VendorPluginStandardComponent
+from ...vendor_plugin_standard import VendorPluginStandardDevice
+from ...vendor_plugin_standard import VendorPluginStandardConnector
 
 
 class TheComponent(VendorPluginStandardComponent):
@@ -102,34 +101,17 @@ class SoundChip(VendorPluginStandardDevice):
 
 class Connector(VendorPluginStandardConnector):
 
-    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId):
+    def __init__(self, model, block, deviceType, sysSnapshot, componentRunId, connectorId):
+        # probe
+        udevDevice = self._getMachine()._sysSnapshot.udev.query_first_device([
+                        lambda x: x.dev["DEVPATH"] == self._parent.get_id() + "/drm/card0/card0-" + connectorId,
+                    ])
+        if udevDevice is None:
+            raise self.ProbeFailed()
 
-
-
-class MyConnector(Connector):
-
-    def __init__(self, *kargs, real_id=None):
-        super().__init__(*kargs)
-        self.__realId = real_id
-
-    def _evaluate(self, device_id, location, peer_connector_matcher):
-        if device_id is None:
-            device_id = self.__realId
-
-        if self._parent.is_dumb():
-            return (device_id, location, None, True, None)                                              # dumb
-
-        if not self._parent.is_online():
-            return (device_id, location, None, False, OfflineReason.UNKONWN)                            # parent is offline
-
-        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev["DEVPATH"] == self._parent.get_id() + "/drm/card0/card0-" + device_id,
-                ])
-        if dev is None:
-            return (device_id, location, None, False, OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG)      # i am offline
-
-        self.__udevDev = dev.dev
-        return (device_id, location, None, False, None)                                                 # online
+        # create object
+        super().__init__(model, block, None, deviceType, sysSnapshot, componentRunId)
+        self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):
         return self.__udevDev

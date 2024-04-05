@@ -146,6 +146,14 @@ class VendorPluginStandardDevice(Device):
         super().__init__(model, block, serial, deviceType)
 
 
+class VendorPluginStandardConnector(Connector):
+
+    ProbeFailed = VendorPluginStandard.ProbeFailed
+
+    def __init__(self, model, block, serial, deviceType, sysSnapshot, componentRunId):
+        super().__init__(model, block, serial, deviceType)
+
+
 def _getClass(vendorPlugin, className):
     try:
         className = ".vendors.%s.%s" % (vendorPlugin.get_id(), className)

@@ -22,39 +22,30 @@
 
 
 from ...util import Util
-from ...types import DeviceType, ConnectorType
-from ...machine import Component, DumbConnector
+from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
-class TheComponent(Component):
+class TheComponent(VendorPluginStandardComponent):
 
-    def __init__(self, *kargs):
-        devices = [
-        ]
-        connectors = [
-            DumbConnector(ConnectorType.MALE_CONNECTOR_USB_3_0),
-        ]
-        super().__init__(*kargs, devices, connectors)
-
-    def _evaluate(self, component_id, location, is_dumb, default_offline_reason):
-        if is_dumb:
-            return (component_id, location, True, None)                              # dumb
-
-        dev = self._getMachine()._sysSnapshot.udev.query_first_device([
+    def __init__(self, model, block, componentType, sysSnapshot, privateData):
+        # probe
+        udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
-                    lambda x: Util.compareAndNoneForAll(x.dev["HID_PHYS"], component_id),
+                    lambda x: "HID_PHYS" in x.dev,
                 ])
-        if dev is None:
-            return (component_id, location, False, default_offline_reason)           # offline
+        if udevDevice is None:
+            raise self.ProbeFailed()
+        mainDevPath = Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"])
+        mainDev = sysSnapshot.udev.get_device_by_devpath(mainDevPath)
 
-        mainDevPath = Util.sysDevPathGetMain("usb-device", dev.dev["DEVPATH"])
-
-        dev = self._getMachine()._sysSnapshot.get_udev_device_by_devpath(mainDevPath)
-
-        self._getMachine()._sysSnapshot.use_udev_device_tree(dev)
-
-        return (mainDevPath, location, False, None)                                  # online
+        # create object
+        super().__init__(model, block, None, componentType,
+                         sysSnapshot,
+                         mainDevPath,                       # runId
+                         udevDevice.dev["HID_PHYS"],        # saveId
+                         privateData)
+        self.__udevDev = mainDev
 
     def get_udev_device(self):
         return self.__udevDev

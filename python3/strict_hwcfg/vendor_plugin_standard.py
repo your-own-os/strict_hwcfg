@@ -98,14 +98,13 @@ class VendorPluginStandard(VendorPlugin):
                         break
 
             # dumb component
-            if "class" not in componentInfo and "offline-class" not in componentInfo:
-                while True:
-                    try:
-                        obj = VendorPluginStandardDumbComponent(sys_snapshot, self, componentInfo)
-                        ret.append(obj)
-                    except VendorPluginStandardDumbComponent.ProbeFailed:
-                        # keep probing until failure, which means no more component left
-                        break
+            while True:
+                try:
+                    obj = VendorPluginStandardDumbComponent(sys_snapshot, self, componentInfo)
+                    ret.append(obj)
+                except VendorPluginStandardDumbComponent.ProbeFailed:
+                    # keep probing until failure, which means no more component left
+                    break
 
         return ret
 

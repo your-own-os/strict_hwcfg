@@ -503,18 +503,6 @@ class _UtilHwDict:
     def is_category(self, category):
         assert False
 
-class ConnectorCategory(enum.Enum):
-
-    TRS = "trs"
-    PCI = "pci"
-    SATA = "sata"
-    USB = "usb"
-    HDMI = "hdmi"
-    DP = "dp"
-    BLUETOOTH = "bluetooth"
-    WIFI = "wifi"
-    ETHERNET = "ethernet"
-
 
 class Machine(PluginComponent):
 
@@ -530,3 +518,169 @@ class Machine(PluginComponent):
 
     def get_peripherals(self):
         return [x for x in self.get_all_peripherals() if not x.is_disabled() and not c.is_removed()]
+
+
+
+
+
+
+class DumbComponentsFile:
+
+    """
+    Example:
+    [
+        {
+            "vendor": "xxx",
+            "model": "yyy",
+            "id": "xxx",
+        }
+        {
+            "vendor": "xxx",
+            "model": "yyy",
+        }
+        {
+            "component_type": "printer",
+            "id": "xxx",
+        }
+        {
+            "component_type": "printer",
+        }
+    ]
+    """
+
+    PATH = "/etc/udev/dumb-components.json"
+
+    @classmethod
+    def _read(cls):
+        components = []
+        devices = []
+
+        if not os.path.exists(cls.PATH):
+            return (components, devices)
+
+        def __checkComponent(item):
+            vendor = item.get("vendor", None)
+            model = item.get("model", None)
+            componentType = item.get("component_type", None)
+
+            if vendor is not None:
+                if model is not None:
+                    if componentType is not None:
+                        raise ConfigError("invalid component found in file %s" % (cls.PATH))
+                else:
+                    raise ConfigError("invalid component found in file %s" % (cls.PATH))
+            else:
+                if model is not None:
+                    raise ConfigError("invalid component found in file %s" % (cls.PATH))
+                else:
+                    if componentType is None:
+                        raise ConfigError("invalid component found in file %s" % (cls.PATH))
+
+            if "is_dumb" in item:
+                if not item["is_dumb"]:
+                    raise ConfigError("invalid component found in file %s" % (cls.PATH))
+
+            if "default_offline_reason" in item:
+                if not isinstance(item["default_offline_reason"], OfflineReason):
+                    raise ConfigError("invalid component found in file %s" % (cls.PATH))
+
+        def __checkDevice(item):
+            vendor = item.get("vendor", None)
+            model = item.get("model", None)
+            deviceType = item.get("device_type", None)
+
+            if vendor is not None:
+                if model is not None:
+                    if deviceType is not None:
+                        raise ConfigError("invalid device found in file %s" % (cls.PATH))
+                else:
+                    raise ConfigError("invalid device found in file %s" % (cls.PATH))
+            else:
+                if model is not None:
+                    raise ConfigError("invalid device found in file %s" % (cls.PATH))
+                else:
+                    if deviceType is None:
+                        raise ConfigError("invalid device found in file %s" % (cls.PATH))
+
+            if "is_dumb" in item:
+                if not item["is_dumb"]:
+                    raise ConfigError("invalid device found in file %s" % (cls.PATH))
+
+            if "default_offline_reason" in item:
+                if not isinstance(item["default_offline_reason"], OfflineReason):
+                    raise ConfigError("invalid device found in file %s" % (cls.PATH))
+
+        lines = pathlib.Path(cls.PATH).read_text().split("\n")
+        section = None
+        objStr = None
+        for i in range(0, len(lines)):
+            line = lines[i]
+            if line in ["[component]", "[device]"]:
+                section = line
+                continue
+            if line == "":
+                section = None
+                continue
+
+            if section == "[component]":
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
+                    objStr += line + "\n"
+                    item = json.loads(objStr)
+                    __checkComponent(item)
+                    components.append(item)
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
+                continue
+
+            if section == "[device]":
+                if line == "{":
+                    if objStr is not None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
+                    objStr = line + "\n"
+                    continue
+                if line == "}":
+                    if objStr is None:
+                        raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
+                    objStr += line + "\n"
+                    item = json.loads(objStr)
+                    __checkDevice(item)
+                    devices.append(item)
+                    continue
+                if objStr is not None:
+                    objStr += line + "\n"
+                continue
+
+        return (components, devices)
+
+    @classmethod
+    def generate(cls, machine):
+        buf = ""
+
+        for c in machine._components:
+            item = dict()
+            if c.get_vendor() is not None:
+                item["vendor"] = c.get_vendor()
+                item["model"] = c.get_model()
+            item["component_type"] = c.get_type()
+            if c.get_id() is not None:
+                item["id"] = c.get_id()
+            buf += json.dumps(item, indent=4)
+            buf += "\n"
+        buf += "\n"
+
+        return (cls.PATH, buf)
+
+    @classmethod
+    def write(cls, machine):
+        fullfn, buf = cls.generate(machine)
+        os.makedirs(os.path.dirname(fullfn), exist_ok=True)
+        with open(fullfn, "w") as f:
+            f.write(buf)

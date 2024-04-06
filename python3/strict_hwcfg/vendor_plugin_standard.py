@@ -254,8 +254,8 @@ def _assertConnectorInfo(info):
 
 def _getClass(vendorPlugin, className):
     try:
-        className = ".vendors.%s.%s" % (vendorPlugin.get_id(), className)
-        exec("import %s" % (className))
+        className = "vendors.%s.%s" % (vendorPlugin.get_id(), className)
+        exec("from . import %s" % (className))
         return eval(className)
     except ModuleNotFoundError:
         assert False

@@ -9,7 +9,7 @@
             "model": "cp3271u",
             "model_name": "CP3271U",
             "component_type": "monitor",
-            "module": "cp3271u",
+            "class": "cp3271u.TheComponent",
             "devices": [
                 {
                     "device_type": "screen"

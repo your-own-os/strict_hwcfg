@@ -22,7 +22,7 @@
             "model": "bta-508",
             "model_name": "BTA 508",
             "component_type": "bluetooth_dongle",
-            "module": "bluetooth",
+            "class": "bluetooth.TheComponent",
             "devices": [
                 {
                     "device_type": "bluetooth_host_controller"

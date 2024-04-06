@@ -7,7 +7,7 @@
             "model": "x399",
             "model_name": "X399 Professional Gaming",
             "component_type": "mother_board",
-            "module": "x399",
+            "class": "x399.TheComponent",
             "devices": [
                 {
                     "device_type": "power_button",
@@ -38,13 +38,16 @@
                     "description": ""
                 },
                 {
-                    "device_type": "usb_host_controller_3_1"
+                    "device_type": "usb_host_controller_3_1",
+                    "class": "x399.UsbHostController"
                 },
                 {
-                    "device_type": "usb_host_controller_3_0"
+                    "device_type": "usb_host_controller_3_0",
+                    "class": "x399.UsbHostController"
                 },
                 {
-                    "device_type": "usb_host_controller_3_0"
+                    "device_type": "usb_host_controller_3_0",
+                    "class": "x399.UsbHostController"
                 }
             ],
             "connectors": [

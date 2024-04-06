@@ -168,11 +168,11 @@ class VendorPluginStandardComponentDevice(Device):
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
     def __init__(self, sysSnapshot, componentDeviceInfo, deviceId):
-        super().__init__(None,
-                         None,
-                         DeviceType(componentDeviceInfo["device_type"]),
-                         deviceId,
-                         None)
+        super().__init__(None,                                              # vendor
+                         None,                                              # model
+                         DeviceType(componentDeviceInfo["device_type"]),    # deviceType
+                         deviceId,                                          # id
+                         None)                                              # offlineReason
 
 
 class VendorPluginStandardComponentConnector(Connector):
@@ -180,9 +180,9 @@ class VendorPluginStandardComponentConnector(Connector):
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
     def __init__(self, sysSnapshot, componentConnectorInfo, connectorId):
-        super().__init__(ConnectorType(componentConnectorInfo["connector_type"]),
-                         connectorId,
-                         None)
+        super().__init__(ConnectorType(componentConnectorInfo["connector_type"]),   # connectorType
+                         connectorId,                                               # id
+                         None)                                                      # offlineReason
 
 
 class VendorPluginStandardDumbComponent(Component):

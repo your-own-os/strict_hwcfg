@@ -123,13 +123,13 @@ class VendorPluginStandardComponent(Component):
             sysSnapshot.saved.use_component_by_save_id(componentSaveId)
 
         # create instance
-        super().__init__(vendorPlugin.get_id(),                                 # vendor
-                         componentInfo["model"],                                # model
-                         serial,                                                # serial
-                         ComponentType(componentInfo["component_type"]),        # componentType
-                         componentId,                                           # id
-                         componentSaveId,                                       # saveId
-                         None)                                                  # offlineReason
+        super().__init__(vendorPlugin.get_id(),                             # vendor
+                         componentInfo["model"],                            # model
+                         serial,                                            # serial
+                         ComponentType(componentInfo["component_type"]),    # componentType
+                         componentId,                                       # id
+                         componentSaveId,                                   # saveId
+                         None)                                              # offlineReason
 
         # add devices
         for componentDeviceInfo in componentInfo.get("devices", []):
@@ -143,10 +143,11 @@ class VendorPluginStandardComponent(Component):
                 obj = deviceClass(sysSnapshot, componentDeviceInfo, componentId)
             else:
                 # dumb device
-                obj = Device(None,
-                             None,
-                             DeviceType(componentDeviceInfo["device_type"]),
-                             componentDeviceInfo.get("id", "0"))
+                obj = Device(None,                                              # vendor
+                             None,                                              # model
+                             DeviceType(componentDeviceInfo["device_type"]),    # deviceType
+                             componentDeviceInfo.get("id", "0"),                # id
+                             None)                                              # offlineReason
             self._addDevice(obj)
 
         # add connectors
@@ -158,8 +159,9 @@ class VendorPluginStandardComponent(Component):
                 obj = connectorClass(sysSnapshot, vendorPlugin, componentConnectorInfo, componentId)
             else:
                 # dumb connector
-                obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),
-                                componentConnectorInfo.get("id", "0"))
+                obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),    # connectorType
+                                componentConnectorInfo.get("id", "0"),                      # id
+                                None)                                                       # offlineReason
             self._addConnector(obj)
 
 

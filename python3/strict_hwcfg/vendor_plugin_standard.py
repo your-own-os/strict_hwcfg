@@ -254,7 +254,9 @@ def _assertConnectorInfo(info):
 
 def _getClass(vendorPlugin, className):
     try:
-        exec("from .vendors.%s import %s as TmpClass" % (vendorPlugin.get_id(), className))
+        tlist = className.split(".")        # className example: c3271u.TheComponent
+        assert len(tlist) >= 2
+        exec("from .vendors.%s.%s import %s as TmpClass" % (vendorPlugin.get_id(), ".".join(tlist[:-1]), tlist[-1]))
         return eval("TmpClass")
     except ModuleNotFoundError:
         assert False

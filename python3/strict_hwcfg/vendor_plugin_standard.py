@@ -182,33 +182,27 @@ class VendorPluginStandardComponentConnector(Connector):
 
 
 class VendorPluginStandardDumbComponent(Component):
+    pass
+    # dumbComponents = sys_snapshot.dumb.use_components([
+    #                     lambda x: x["vendor"] == componentInfo["vendor"],
+    #                     lambda x: x["model"] == componentInfo["model"],
+    #                 ])
+    # for c in dumbComponents:
+    #     obj = Component(self.get_id(),
+    #                     c["model"],
+    #                     c.get("serial", None),
+    #                     ComponentType(c["component_type"]),
+    #                     c["id"],                                # id
+    #                     None,                                   # saveId
+    #                     None)                                   # offlineReason
 
-
-
-            dumbComponents = sys_snapshot.dumb.use_components([
-                                lambda x: x["vendor"] == componentInfo["vendor"],
-                                lambda x: x["model"] == componentInfo["model"],
-                            ])
-            for c in dumbComponents:
-                obj = Component(self.get_id(),
-                                c["model"],
-                                c.get("serial", None),
-                                ComponentType(c["component_type"]),
-                                c["id"],                                # id
-                                None,                                   # saveId
-                                None)                                   # offlineReason
-
-
-
-                obj = Component(self.get_id(),
-                                c["model"],
-                                c.get("serial", None),
-                                ComponentType(c["component_type"]),
-                                c["id"],                                # id
-                                None,                                   # saveId
-                                None)                                   # offlineReason
-
-
+    #     obj = Component(self.get_id(),
+    #                     c["model"],
+    #                     c.get("serial", None),
+    #                     ComponentType(c["component_type"]),
+    #                     c["id"],                                # id
+    #                     None,                                   # saveId
+    #                     None)                                   # offlineReason
 
 
 def _assertMachineInfo(info):

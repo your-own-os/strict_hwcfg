@@ -172,74 +172,6 @@ class Handy:
 
         return objList
 
-    @classmethod
-    def machineHasDuplicateIds(cls, obj):
-        return False
-        # return cls._hasDuplicateX(obj,
-        #                           lambda m: (None, None),
-        #                           lambda c: (c.get_type(), c.get_id()),
-        #                           lambda d: (d._parent, d.get_type(), d.get_id()),
-        #                           lambda x: x[1] is not None)
-
-    @classmethod
-    def machineHasDuplicateNames(cls, obj):
-        return False
-        # return cls._hasDuplicateX(obj,
-        #                           lambda m: m.get_name(),
-        #                           lambda c: c.get_name(),
-        #                           lambda d: d.get_name(),
-        #                           lambda x: x is not None)
-
-    @classmethod
-    def machineHasDuplicateLocations(cls, obj):
-        return False
-        # return cls._hasDuplicateX(obj,
-        #                           lambda m: m.get_name(),
-        #                           lambda c: c.get_name(),
-        #                           lambda d: d.get_name(),
-        #                           lambda x: x is not None)
-
-    @staticmethod
-    def _hasDuplicateX(obj, machineFunc, componentFunc, deviceFunc, validTestFunc):
-
-        def _getForMachine(obj):
-            tlist = [machineFunc(obj)]
-            for c in obj._components:
-                tlist.append(componentFunc(c))
-                for d in c._getDevices():
-                    tlist.append(deviceFunc(d))
-            for d in obj._devices:
-                tlist.append(deviceFunc(d))
-            return tlist
-
-        def _getForComponent(obj):
-            tlist = []
-            tlist.append(componentFunc(obj))
-            for d in obj._devices:
-                tlist.append(deviceFunc(obj))
-            return tlist
-
-        if isinstance(obj, Machine):
-            tlist = _getForMachine(obj)
-        elif isinstance(obj, Component):
-            if obj._parent is not None:
-                tlist = _getForMachine(obj._parent)
-            else:
-                tlist = _getForComponent(obj)
-        elif isinstance(obj, Device):
-            if obj._parent is not None:
-                if obj._parent._parent is not None:
-                    tlist = _getForMachine(obj._parent._parent)
-                else:
-                    tlist = _getForComponent(obj._parent)
-            else:
-                return False
-        else:
-            assert False
-
-        tlist = [x for x in tlist if validTestFunc(x)]
-        return len(set(tlist)) == len(tlist)
-
 
 class MachineInfoFile:
 
@@ -597,7 +529,6 @@ class DumbComponentsFile:
             buf += json.dumps(item, indent=4)
             buf += "\n"
         buf += "\n"
-
 
         return (cls.PATH, buf)
 

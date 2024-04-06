@@ -482,8 +482,8 @@ class _UtilHwDict:
         # post-add check
         for component in components:
             assert component.is_dumb() or not component.is_online()                         # components that are not dumb nor offline should be auto detected, not added
-        assert not Handy.machineHasDuplicateIds(self)
-        assert not Handy.machineHasDuplicateNames(self)
+        assert not MachineUtil.hasDuplicateIds(self)
+        assert not MachineUtil.hasDuplicateNames(self)
 
         # write config file
         if not pre_ready_call:

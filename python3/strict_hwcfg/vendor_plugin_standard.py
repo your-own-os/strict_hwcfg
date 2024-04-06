@@ -138,9 +138,9 @@ class VendorPluginStandardComponent(Component):
                 assert False
             elif "class" in componentDeviceInfo:
                 # smart device
-                deviceClass = _getClass(vendorPlugin, componentDeviceInfo["class"])
-                assert isinstance(deviceClass, VendorPluginStandardComponentDevice)
-                obj = deviceClass(sysSnapshot, componentDeviceInfo, componentId)
+                clazz = _getClass(vendorPlugin, componentDeviceInfo["class"])
+                assert isinstance(clazz, VendorPluginStandardComponentDevice)
+                obj = clazz(sysSnapshot, componentDeviceInfo, componentId)
             else:
                 # dumb device
                 obj = Device(None,                                              # vendor

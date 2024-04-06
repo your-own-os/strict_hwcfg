@@ -22,7 +22,7 @@
                 },
                 {
                     "device_type": "usb_host_controller_3_0"
-                },
+                }
             ],
             "connectors": [
                 {

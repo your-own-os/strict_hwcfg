@@ -26,7 +26,8 @@ import dbus
 import pyudev
 import pathlib
 from .util import FakeObject, Expression, DictForExpression
-from .handy import SavedComponentsFile, DumbComponentsFile
+from .handy import SavedComponentsFile
+from .handy import DumbComponentsFile
 
 
 class SysSnapshot:
@@ -431,7 +432,9 @@ class SysSnapshotDumbComponents:
             self.used = False
 
     def __init__(self):
-        self._components = DumbComponentsFile.read()
+        # FIXME
+        # self._components = DumbComponentsFile.read()
+        self._components = []
 
     def get_all_components(self):
         return self._components

@@ -40,10 +40,10 @@ strict_hwcfg：
 *2. 所有外设由管理员管理，管理员负责为外设命名，外设属于seat不属于用户，由管理员配置一个外设固定属于某个seat或多个seat或所有seat。谁登录了seat，谁对该seat的外设有权限。即把电脑变成一台高级网吧电脑。
 *3. 对于可插拔（removable）部件、可disable（disableable）部件（通过硬件或bios）、dumb部件，会单独记录。这样才能和probe到的信息一起生成完整的硬件表，能probe尽量probe。
 *4. 不处理插拔事件，先获取硬件全量快照，在快照中操作。
-*5. 可以修改硬件配置，但strict_hwcfg会认为自己存续期间，除了自己之外，硬件不能被其他源头修改。strict_hwcfg不负责因此而带来的错误
+*5. 不可以修改硬件配置
 
 
-component/device/connector只能靠解析出来，不可修改，可以disable
+component/device/connector只能靠解析出来，不可修改
 对于dumb类component，会采用另外的接口维护
 vendor要负责解析和消耗saved、dumb component
 

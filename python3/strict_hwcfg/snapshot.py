@@ -25,8 +25,7 @@ import re
 import dbus
 import pyudev
 import pathlib
-from .util import FakeObject, Expression, DictForExpression
-from .handy import SavedComponentsFile
+from .handy import MaybeOfflineComponentsFile
 from .handy import DumbComponentsFile
 
 
@@ -402,7 +401,7 @@ class SysSnapshotSavedComponents:
 
     def __init__(self):
         self._components = []
-        for c in SavedComponentsFile.read():
+        for c in MaybeOfflineComponentsFile.read():
             obj = self.Component(c["vendor"], c["model"], c.get("serial", None), c["id"], c["save_id"])
             self._components.append(obj)
 

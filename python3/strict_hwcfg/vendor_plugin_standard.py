@@ -66,7 +66,7 @@ class VendorPluginStandard(VendorPlugin):
                 ret.append((category, info["model"]))
         return ret
 
-    def probe_machine(self, sys_snapshot, model):
+    def probe_machine(self, sys_snapshot, model=None):
         # FIXME
         return None
 
@@ -75,33 +75,37 @@ class VendorPluginStandard(VendorPlugin):
         for componentInfo in self._products["components"]:
             # smart component
             if "class" in componentInfo:
-                componentClass = _getClass(self, componentInfo["class"])
+                clazz = _getClass(self, componentInfo["class"])
                 while True:
                     try:
-                        obj = componentClass(sys_snapshot, self, componentInfo)
-                        assert isinstance(componentClass, VendorPluginStandardComponent)
+                        obj = clazz(sys_snapshot, self, componentInfo)
+                        assert isinstance(clazz, VendorPluginStandardComponent)
                         ret.append(obj)
-                    except componentClass.ProbeFailed:
+                    except clazz.ProbeFailed:
                         # keep probing until failure, which means no more component left
                         break
 
-            # offline component
-            while True:
-                try:
-                    obj = VendorPluginStandardOfflineComponent(sys_snapshot, self, componentInfo)
-                    ret.append(obj)
-                except VendorPluginStandardOfflineComponent.ProbeFailed:
-                    # keep probing until failure, which means no more component left
-                    break
+            # maybe-offline component
+            if "offline-class" in componentInfo:
+                clazz = _getClass(self, componentInfo["offline-class"])
+                while True:
+                    try:
+                        obj = clazz(sys_snapshot, self, componentInfo)
+                        assert isinstance(clazz, VendorPluginStandardOfflineComponent)
+                        ret.append(obj)
+                    except clazz.ProbeFailed:
+                        # keep probing until failure, which means no more component left
+                        break
 
             # dumb component
-            while True:
-                try:
-                    obj = VendorPluginStandardDumbComponent(sys_snapshot, self, componentInfo)
-                    ret.append(obj)
-                except VendorPluginStandardDumbComponent.ProbeFailed:
-                    # keep probing until failure, which means no more component left
-                    break
+            if "class" not in componentInfo and "offline-class" not in componentInfo:
+                while True:
+                    try:
+                        obj = VendorPluginStandardDumbComponent(sys_snapshot, self, componentInfo)
+                        ret.append(obj)
+                    except VendorPluginStandardDumbComponent.ProbeFailed:
+                        # keep probing until failure, which means no more component left
+                        break
 
         return ret
 

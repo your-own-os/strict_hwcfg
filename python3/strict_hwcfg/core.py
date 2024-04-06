@@ -79,23 +79,21 @@ def probe_machine():
         vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
         model = machineInfoDict.get("HARDWARE_MODEL", None)
         if vendor is not None:
-            if model is not None:
-                mObj = VendorUtil.getVendorPlugin(vendor).probe_machine(sysSnapshot, model)
-            else:
+            if model is None:
                 raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in %s" % (MachineInfoFile.PATH))
+            mObj = VendorUtil.getVendorPlugin(vendor).probe_machine(sysSnapshot, model=model)
         else:
             if model is not None:
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in %s" % (MachineInfoFile.PATH))
-            else:
-                # try every vendor one by one
-                for vendorName in VendorUtil.getVendorNames():
-                    mObj = VendorUtil.getVendorPlugin(vendorName).probe_machine(sysSnapshot)
-                    if mObj is not None:
-                        break
-                # fallback to plugin "unknown" if neccessary
-                if mObj is None:
-                    mObj = VendorPluginUnknown().probe_machine(sysSnapshot)
-                    assert mObj is not None
+            # try every vendor one by one
+            for vendorName in VendorUtil.getVendorNames():
+                mObj = VendorUtil.getVendorPlugin(vendorName).probe_machine(sysSnapshot)
+                if mObj is not None:
+                    break
+            # fallback to plugin "unknown" if neccessary
+            if mObj is None:
+                mObj = VendorPluginUnknown().probe_machine(sysSnapshot)
+                assert mObj is not None
 
     # supplement by properties file for components, devices and connectors
     ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)

@@ -27,7 +27,8 @@ import json
 import pathlib
 import functools
 import atomicwrites
-from .types import MachineType, PersistWhenOffline, OfflineReason
+from .types import MachineType
+from .types import OfflineReason
 from .errors import ConfigError
 from .match import MatchMachine, MatchComponent, MatchDevice, MatchConnector
 
@@ -320,7 +321,7 @@ class SeatUdevRule:
         return "/etc/udev/rules.d/72-%s.rules" % (seatName)
 
 
-class SavedComponentsFile:
+class MaybeOfflineComponentsFile:
 
     """
     Example:
@@ -341,7 +342,7 @@ class SavedComponentsFile:
     ]
     """
 
-    PATH = "/etc/udev/saved-components.json"
+    PATH = "/etc/udev/maybe-offline-components.json"
 
     @classmethod
     def read(cls):

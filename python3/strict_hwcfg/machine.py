@@ -22,17 +22,18 @@
 
 
 import os
-import abc
 import pathlib
 from .util import Util
 from .util import MachineIdFile
 from .types import MachineType
 from .types import ComponentType
-from .types import DeviceType, OfflineReason
+from .types import DeviceType
+from .types import OfflineReason
 from .handy import Handy
 from .handy import MachineInfoFile
-from .handy import SavedComponentsFile
-from .handy import SeatUdevRule, ComponentDeviceConnectorPropertiesFile
+from .handy import MaybeOfflineComponentsFile
+from .handy import SeatUdevRule
+from .handy import ComponentDeviceConnectorPropertiesFile
 
 
 class Machine:
@@ -180,7 +181,7 @@ class Machine:
 
         MachineIdFile.saveMachineId(self._id)
         MachineInfoFile.saveMachineName(self._name)
-        SavedComponentsFile.save(self._components)
+        MaybeOfflineComponentsFile.save(self._components)
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready

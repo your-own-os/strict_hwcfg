@@ -214,7 +214,7 @@ def _assertComponentInfo(info):
     info = info.copy()
 
     assert "model" in info
-    info.pop("model")
+    m = info.pop("model")
 
     assert "model_name" in info
     info.pop("model_name")
@@ -231,6 +231,9 @@ def _assertComponentInfo(info):
 
     for connectorInfo in info.pop("connectors", []):
         pass
+
+    if len(info) != 0:
+        print(m)
 
     assert len(info) == 0
 

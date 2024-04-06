@@ -80,7 +80,7 @@ def probe_machine():
         model = machineInfoDict.get("HARDWARE_MODEL", None)
         if vendor is not None:
             if model is not None:
-                mObj = VendorUtil.getVendorPlugin(vendor).probe_machine(sysSnapshot, model, None)
+                mObj = VendorUtil.getVendorPlugin(vendor).probe_machine(sysSnapshot, model)
             else:
                 raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in %s" % (MachineInfoFile.PATH))
         else:

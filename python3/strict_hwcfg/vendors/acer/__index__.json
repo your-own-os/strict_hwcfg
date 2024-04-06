@@ -53,7 +53,7 @@
                     "id": "secondary_hdmi"
                 },
                 {
-                    "connector_type": "male_connector_dp_1_4",
+                    "connector_type": "male_connector_dp_1_4"
                 }
             ]
         }

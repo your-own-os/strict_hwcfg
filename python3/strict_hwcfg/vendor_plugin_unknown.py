@@ -50,7 +50,9 @@ class VendorPluginUnknown(VendorPlugin):
 
         # DIY machine can have components from all vendors
         for vendorName in VendorUtil.getVendorNames():
+            print(vendorName)
             for c in VendorUtil.getVendorPlugin(vendorName).probe_components(sys_snapshot):
+                print("    ", c.componentType, c.id)
                 mObj._addComponent(c)
 
         return mObj

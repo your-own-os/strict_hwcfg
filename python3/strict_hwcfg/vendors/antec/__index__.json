@@ -37,7 +37,7 @@
                     "id": "front_door"
                 }
             ],
-            "connector": [
+            "connectors": [
                 {
                     "connector_type": "male_connector_power_switch"
                 },

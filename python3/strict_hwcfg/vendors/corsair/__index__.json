@@ -10,7 +10,6 @@
             "model_name": "HX1200i",
             "component_type": "power",
             "class": "power.TheComponent",
-            "prober": "udevDev.get('ID_VENDOR_FROM_DATABASE', '') == 'Corsair' and udevDev.get('ID_MODEL_FROM_DATABASE', '') == 'HX1200i Power Supply'",
             "devices": [
                 {
                     "device_type": "hwmon",

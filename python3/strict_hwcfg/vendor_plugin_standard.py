@@ -105,7 +105,7 @@ class VendorPluginStandard(VendorPlugin):
 
         return ret
 
-    def probe_device(self, model, component_id):
+    def probe_devices(self, model, component_id):
         pass
 
 

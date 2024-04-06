@@ -18,6 +18,14 @@ We don't support multi-seat yet, API would comlicate.
 /etc/libinput/local-overrides.quirks
 
 
+
+1. assert ComponentDevice
+2. assert ComponentConnector
+3. VendorPluginStandardDumbComponent
+
+
+
+
 Changing those lines eradicate all the cracking/popping everywhere (removing the comments and substituting the numbers):
 /usr/share/pipewire/pipewire.conf
 default.clock.quantum = 2048 #1024

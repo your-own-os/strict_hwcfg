@@ -123,13 +123,13 @@ class VendorPluginStandardComponent(Component):
             sysSnapshot.saved.use_component_by_save_id(componentSaveId)
 
         # create instance
-        super().__init__(vendorPlugin.get_id(),
-                         componentInfo["model"],
-                         ComponentType(componentInfo["component_type"]),
-                         serial,
-                         componentId,
-                         componentSaveId,
-                         None)
+        super().__init__(vendorPlugin.get_id(),                                 # vendor
+                         componentInfo["model"],                                # model
+                         serial,                                                # serial
+                         ComponentType(componentInfo["component_type"]),        # componentType
+                         componentId,                                           # id
+                         componentSaveId,                                       # saveId
+                         None)                                                  # offlineReason
 
         # add devices
         for componentDeviceInfo in componentInfo.get("devices", []):

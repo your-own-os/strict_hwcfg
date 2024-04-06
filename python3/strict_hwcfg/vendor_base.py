@@ -95,7 +95,6 @@ class VendorUtil:
 
         indexDict = None
         with open(os.path.join(vendorDir, "__index__.json")) as f:
-            print(vendorDir)
             indexDict = json.load(f)
 
         if indexDict["plugin_type"] == "standard":

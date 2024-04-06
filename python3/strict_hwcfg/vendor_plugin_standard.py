@@ -79,7 +79,7 @@ class VendorPluginStandard(VendorPlugin):
                 while True:
                     try:
                         obj = clazz(sys_snapshot, self, componentInfo)
-                        assert isinstance(clazz, VendorPluginStandardComponent)
+                        assert issubclass(clazz, VendorPluginStandardComponent)
                         ret.append(obj)
                     except clazz.ProbeFailed:
                         # keep probing until failure, which means no more component left
@@ -91,7 +91,7 @@ class VendorPluginStandard(VendorPlugin):
                 while True:
                     try:
                         obj = clazz(sys_snapshot, self, componentInfo)
-                        assert isinstance(clazz, VendorPluginStandardOfflineComponent)
+                        assert issubclass(clazz, VendorPluginStandardOfflineComponent)
                         ret.append(obj)
                     except clazz.ProbeFailed:
                         # keep probing until failure, which means no more component left
@@ -139,7 +139,7 @@ class VendorPluginStandardComponent(Component):
             elif "class" in componentDeviceInfo:
                 # smart device
                 clazz = _getClass(vendorPlugin, componentDeviceInfo["class"])
-                assert isinstance(clazz, VendorPluginStandardComponentDevice)
+                assert issubclass(clazz, VendorPluginStandardComponentDevice)
                 obj = clazz(sysSnapshot, componentDeviceInfo, componentId)
             else:
                 # dumb device
@@ -154,9 +154,9 @@ class VendorPluginStandardComponent(Component):
         for componentConnectorInfo in componentInfo.get("connectors", []):
             if "class" in componentConnectorInfo:
                 # smart connector
-                connectorClass = _getClass(vendorPlugin, componentConnectorInfo["class"])
-                assert isinstance(connectorClass, VendorPluginStandardComponentConnector)
-                obj = connectorClass(sysSnapshot, vendorPlugin, componentConnectorInfo, componentId)
+                clazz = _getClass(vendorPlugin, componentConnectorInfo["class"])
+                assert issubclass(clazz, VendorPluginStandardComponentConnector)
+                obj = clazz(sysSnapshot, vendorPlugin, componentConnectorInfo, componentId)
             else:
                 # dumb connector
                 obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),    # connectorType
@@ -237,9 +237,6 @@ def _assertComponentInfo(info):
 
     for connectorInfo in info.pop("connectors", []):
         pass
-
-    if len(info) != 0:
-        print(m)
 
     assert len(info) == 0
 

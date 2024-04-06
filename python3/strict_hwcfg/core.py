@@ -26,7 +26,7 @@ from .types import MachineType
 from .errors import ConfigError
 from .handy import MachineInfoFile, ComponentDeviceConnectorPropertiesFile
 from .snapshot import SysSnapshot
-from .vendor import Vendor, VendorPluginUnknown, VendorUtil
+from .vendor_base import Vendor, VendorPluginUnknown, VendorUtil
 
 
 def get_all_vendors():

@@ -394,17 +394,17 @@ class SavedComponentsFile:
     Example:
     [
         {
-            "save_id": "xxx",
             "vendor": "",
             "model": "",
             "serial": "",
             "id": "",
+            "save_id": "xxx",
         },
         {
-            "save_id": "xxx",
             "vendor": "",
             "model": "",
             "id": "",
+            "save_id": "xxx",
         }
     ]
     """
@@ -434,10 +434,10 @@ class SavedComponentsFile:
             if c.get_save_id() is None:
                 continue
             item = {
-                "save_id": c.get_save_id(),
                 "vendor": c.get_vendor(),
                 "model": c.get_model(),
                 "id": c.get_id(),
+                "save_id": c.get_save_id(),
             }
             if c.get_serial() is not None:
                 item["serial"] = c.get_serial()

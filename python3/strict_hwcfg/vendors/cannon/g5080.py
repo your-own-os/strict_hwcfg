@@ -29,6 +29,9 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+        # FIXME: add network service
+        raise self.ProbeFailed()
+
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,         # serial

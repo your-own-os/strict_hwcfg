@@ -19,11 +19,11 @@ We don't support multi-seat yet, API would comlicate.
 
 
 
-3. VendorPluginStandardDumbComponent
 4. 在每个drm目录中，你可以查看连接到该显卡的显示器设备。使用以下命令：
 ls /sys/class/drm/cardX-*/edid | xargs -I{} sh -c "echo {}; parse-edid < {}"
 将X替换为你所关注的显卡标识符（如"card0"）。该命令将输出连接到cardX的显示器的EDID信息，其中包含了显示器的型号、制造商信息以及连接类型（HDMI、DVI等）。
 用cardX-*作为monitor的id，不能作为saveId，在snapshot中，必须为monitor单开一种类型
+3. VendorPluginStandardDumbComponent
 
 
 Changing those lines eradicate all the cracking/popping everywhere (removing the comments and substituting the numbers):

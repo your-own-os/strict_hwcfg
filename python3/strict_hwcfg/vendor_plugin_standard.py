@@ -84,8 +84,7 @@ class VendorPluginStandard(VendorPlugin):
                 assert issubclass(clazz, VendorPluginStandardComponent)
                 while True:
                     try:
-                        obj = clazz(sys_snapshot, self, componentInfo)
-                        ret.append(obj)
+                        ret.append(clazz(sys_snapshot, self, componentInfo))
                     except clazz.ProbeFailed:
                         # keep probing until failure, which means no more component left
                         break
@@ -98,13 +97,8 @@ class VendorPluginStandard(VendorPlugin):
                     ret.append(clazz(self, componentInfo, c))
 
             # dumb component
-            while True:
-                try:
-                    obj = VendorPluginStandardDumbComponent(sys_snapshot, self, componentInfo)
-                    ret.append(obj)
-                except VendorPluginStandardDumbComponent.ProbeFailed:
-                    # keep probing until failure, which means no more component left
-                    break
+            for c in sys_snapshot.dumb.use_components([lambda x: x.vendor == self.get_id() and x.model == componentInfo["model"]]):
+                ret.append(VendorPluginStandardDumbComponent(self, componentInfo, c))
 
         return ret
 

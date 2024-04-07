@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from ...types import DeviceType, OfflineReason
+from ...types import DeviceType
 from ...machine import Component, Device
 from ...vendor_plugin_standard import VendorPluginStandardComponent
 

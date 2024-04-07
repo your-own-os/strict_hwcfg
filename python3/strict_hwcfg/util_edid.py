@@ -167,11 +167,11 @@ class EdidUtil:
                     continue
                 byte1, byte2 = bytes_data
                 x_res = 8*(int(byte1)+31)
-                aspect_ratio = _ASPECT_RATIOS[(byte2>>6) & 0b11]
+                aspect_ratio = _ASPECT_RATIOS[(byte2 >> 6) & 0b11]
                 y_res = int(x_res * aspect_ratio[1]/aspect_ratio[0])
                 rate = (int(byte2) & 0b00111111) + 60.0
                 resolutions.append((x_res, y_res, rate))
-            except:
+            except BaseException:
                 pass
 
         name: Optional[str] = None

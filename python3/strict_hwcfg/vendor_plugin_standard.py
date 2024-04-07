@@ -248,6 +248,8 @@ def _assertComponentInfo(info):
 
         deviceInfo.pop("class", None)
 
+        if len(deviceInfo) > 0:
+            print(deviceInfo)
         assert len(deviceInfo) == 0
 
     for connectorInfo in info.pop("connectors", []):
@@ -260,6 +262,8 @@ def _assertComponentInfo(info):
 
         connectorInfo.pop("class", None)
 
+        if len(connectorInfo) > 0:
+            print(connectorInfo)
         assert len(connectorInfo) == 0
 
     assert len(info) == 0

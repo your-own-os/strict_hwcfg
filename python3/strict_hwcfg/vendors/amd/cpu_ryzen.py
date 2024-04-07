@@ -29,14 +29,16 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
-        # probe
+        # probe, can not use udev devices here because they lacks model information
         if componentInfo["model"] == "ryzen-2990wx":
-            c = sysSnapshot.cpu.get_core_by_index(0)
+            c = sysSnapshot.cpu.query_core_by_index(0)
             if 'AMD Ryzen Threadripper 2990WX 32-Core Processor' not in c.properties['model name']:
                 raise self.ProbeFailed()
             coreNumber = 64
         else:
             assert False
+
+        # use all cores
         for i in range(0, coreNumber):
             sysSnapshot.cpu.use_core_by_index(i)
 
@@ -58,16 +60,20 @@ class CpuCore(Device):
 
     ProbeFailed = Component.ProbeFailed
 
-    def __init__(self, sysSnapshot, deviceId):
+    def __init__(self, sysSnapshot, coreId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
-                        lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (deviceId),
+                        lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%s' % (coreId),
                     ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(None, None, DeviceType.CPU_CORE, deviceId)
+        super().__init__(None,                  # vendor
+                         None,                  # model
+                         DeviceType.CPU_CORE,   # deviceType
+                         str(coreId),           # id
+                         None)                  # offlineReason
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

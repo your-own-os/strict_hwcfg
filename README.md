@@ -23,7 +23,31 @@ We don't support multi-seat yet, API would comlicate.
 ls /sys/class/drm/cardX-*/edid | xargs -I{} sh -c "echo {}; parse-edid < {}"
 将X替换为你所关注的显卡标识符（如"card0"）。该命令将输出连接到cardX的显示器的EDID信息，其中包含了显示器的型号、制造商信息以及连接类型（HDMI、DVI等）。
 用cardX-*作为monitor的id，不能作为saveId，在snapshot中，必须为monitor单开一种类型
+
+
+1. strict_hwcfg
+     2. 只有部分类型的component、device才会加入saved文件
+        但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
+     1. 测试SysSnapshot
+     2. 搞清楚connector的概念，是否可以把所有的component都堆到machine里，每个connector上加hint，然后统一计算实际connector关系
+        1. connector可以有matcher函数，是每个connector独立，还是没类connector独立？
+     3. 其他模块适配SysSnapshot
+          1. 如何从offline record中还原对象？
+          2. 去掉property？
+          3. 显示器问题解决：
+                 找到显示器的pnp-id，根据id在网上找xml
+                 python-drm
+                  Device.get_resources
+                  Device.connectors
+                 好像是有显示器插入event
+                 /sys/class/drm/*/status
+                 /sys/class/drm/*/edid		型号
+     4. 加上joystick
+     5. 声卡
+
 3. VendorPluginStandardDumbComponent
+
+
 
 
 Changing those lines eradicate all the cracking/popping everywhere (removing the comments and substituting the numbers):

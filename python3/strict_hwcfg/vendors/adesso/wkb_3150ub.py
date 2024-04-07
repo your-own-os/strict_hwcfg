@@ -36,7 +36,7 @@ class Component(VendorPluginStandardComponent):
         if udevDevice is None:
             raise self.ProbeFailed()
         mainDevPath = Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"])
-        mainDev = sysSnapshot.udev.get_device_by_devpath(mainDevPath)
+        mainDev = sysSnapshot.udev.use_device_by_devpath(mainDevPath)
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,

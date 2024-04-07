@@ -254,7 +254,7 @@ def _assertComponentInfo(info):
         connectorInfo = connectorInfo.copy()
 
         assert "connector_type" in connectorInfo
-        connectorInfo.pop("device_type")
+        connectorInfo.pop("connector_type")
 
         connectorInfo.pop("id", None)
 

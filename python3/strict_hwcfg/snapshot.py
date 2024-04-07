@@ -300,6 +300,7 @@ class SysSnapshotMonitor:
             self.used = False
 
     def __init__(self):
+        # FIXME: change to python-drm?
         self._devs = []
         for fullfn in glob.glob("/sys/class/drm/card*/card*/status"):
             if pathlib.Path(fullfn).read_text() == "connected":

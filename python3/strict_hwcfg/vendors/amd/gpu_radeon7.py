@@ -61,7 +61,7 @@ class Component(VendorPluginStandardComponent):
 
 class RenderChip(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device([
                     lambda x: x.dev["DEVPATH"] == componentId + "/drm/renderD128",
@@ -70,7 +70,7 @@ class RenderChip(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+        super().__init__(sysSnapshot, componentDeviceInfo,
                          componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
 
@@ -80,7 +80,7 @@ class RenderChip(VendorPluginStandardComponentDevice):
 
 class SoundChip(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
         assert componentId[-2:] == ".0"
 
         # probe
@@ -91,7 +91,7 @@ class SoundChip(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+        super().__init__(sysSnapshot, componentDeviceInfo,
                          componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
 
@@ -101,7 +101,7 @@ class SoundChip(VendorPluginStandardComponentDevice):
 
 class Connector(VendorPluginStandardComponentConnector):
 
-    def __init__(self, model, deviceType, sysSnapshot, componentConnectorInfo, componentId):
+    def __init__(self, sysSnapshot, componentConnectorInfo, componentId):
         connectorId = componentConnectorInfo["id"]
 
         # probe

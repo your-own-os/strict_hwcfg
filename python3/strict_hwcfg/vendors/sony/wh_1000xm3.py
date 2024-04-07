@@ -36,6 +36,8 @@ class HeadsetComponent(VendorPluginStandardComponent):
                 ])
         if btDev is None:
             raise self.ProbeFailed()
+        if not btDev.is_connected:
+            raise self.ProbeFailed()        # FIXME: should set offline reason
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,

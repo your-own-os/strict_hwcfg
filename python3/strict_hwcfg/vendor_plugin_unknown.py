@@ -52,7 +52,7 @@ class VendorPluginUnknown(VendorPlugin):
         for vendorName in VendorUtil.getVendorNames():
             print(vendorName)
             for c in VendorUtil.getVendorPlugin(vendorName).probe_components(sys_snapshot):
-                print("    ", c.componentType, c.id)
+                print("    ", c.get_type(), c.get_id())
                 mObj._addComponent(c)
 
         return mObj

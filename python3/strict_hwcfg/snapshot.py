@@ -141,11 +141,14 @@ class SysSnapshotCpu:
 
     def query_core_by_index(self, index):
         ret = self._cpuCores[index]
-        assert not ret.used
-        return ret
+        if not ret.used:
+            return ret
+        return None
 
     def use_core_by_index(self, index):
         ret = self.query_core_by_index(index)
+        if ret is None:
+            return None
         ret.used = True
         return ret
 

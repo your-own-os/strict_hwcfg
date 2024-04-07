@@ -55,7 +55,7 @@ class Component(VendorPluginStandardComponent):
 
 class PowerSwitch(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev["SUBSYSTEM"] == 'input',
                         lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
@@ -88,7 +88,7 @@ class PowerSwitch(VendorPluginStandardComponentDevice):
         sysSnapshot.udev.use_devices([lambda x: "LNXPWRBN" in x.dev["DEVPATH"]])
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+        super().__init__(sysSnapshot, componentDeviceInfo,
                          componentId)       # deviceId (same as componentId for this class)
         self._udevInputDev = inputDev
         self._udevEventDev = eventDev
@@ -106,7 +106,7 @@ class PowerSwitch(VendorPluginStandardComponentDevice):
 
 class UsbHostController(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
         if DeviceType(componentDeviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_1:
             usbVer = "3.1"
         elif DeviceType(componentDeviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_0:
@@ -122,7 +122,7 @@ class UsbHostController(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+        super().__init__(sysSnapshot, componentDeviceInfo,
                          udevDevice.dev['DEVPATH'])       # deviceId
         self.__udevDev = udevDevice.dev
 

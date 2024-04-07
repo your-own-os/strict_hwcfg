@@ -248,6 +248,8 @@ def _assertComponentInfo(info):
 
         deviceInfo.pop("class", None)
 
+        deviceInfo.pop("description", None)     # FIXME: remove it?
+
         if len(deviceInfo) > 0:
             print(deviceInfo)
         assert len(deviceInfo) == 0

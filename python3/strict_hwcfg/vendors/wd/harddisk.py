@@ -25,7 +25,7 @@ from ...util import Util
 from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
-class TheComponent(VendorPluginStandardComponent):
+class Component(VendorPluginStandardComponent):
 
     _MODEL_MAP = {
         "hc550-16t": "WDC_WUH721816ALE6L4",

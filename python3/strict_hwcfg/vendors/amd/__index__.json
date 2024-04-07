@@ -9,13 +9,13 @@
             "model": "ryzen-2990wx",
             "model_name": "Ryzen Threadripper 2990WX",
             "component_type": "cpu",
-            "class": "cpu_ryzen.TheComponent"
+            "class": "cpu_ryzen.Component"
         },
         {
             "model": "radeon7",
             "model_name": "Radeon 7",
             "component_type": "graphics_card",
-            "class": "gpu_radeon7.TheComponent",
+            "class": "gpu_radeon7.Component",
             "devices": [
                 {
                     "device_type": "render_chip",

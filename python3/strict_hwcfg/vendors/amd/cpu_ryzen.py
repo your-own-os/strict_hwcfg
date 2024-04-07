@@ -26,7 +26,7 @@ from ...machine import Component, Device
 from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
-class TheComponent(VendorPluginStandardComponent):
+class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
@@ -56,7 +56,7 @@ class TheComponent(VendorPluginStandardComponent):
 
 class CpuCore(Device):
 
-    ProbeFailed = TheComponent.ProbeFailed
+    ProbeFailed = Component.ProbeFailed
 
     def __init__(self, sysSnapshot, deviceId):
         # probe

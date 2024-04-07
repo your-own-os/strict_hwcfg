@@ -9,7 +9,7 @@
             "model": "usb_hub",
             "model_name": "USB Hub",
             "component_type": "usb_hub",
-            "class": "usb_hub.TheComponent",
+            "class": "usb_hub.Component",
             "connectors": [
                 {
                     "connector_type": "male_connector_usb_3_0"

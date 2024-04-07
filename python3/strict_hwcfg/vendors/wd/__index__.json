@@ -7,7 +7,7 @@
             "model": "hc550-16t",
             "model_name": "HC550-16TB",
             "component_type": "harddisk",
-            "class": "harddisk.TheComponent",
+            "class": "harddisk.Component",
             "connectors": [
                 {
                     "connector_type": "male_connector_sata_3"
@@ -18,7 +18,7 @@
             "model": "hc550-18t",
             "model_name": "HC550-18TB",
             "component_type": "harddisk",
-            "class": "harddisk.TheComponent",
+            "class": "harddisk.Component",
             "connectors": [
                 {
                     "connector_type": "male_connector_sata_3"

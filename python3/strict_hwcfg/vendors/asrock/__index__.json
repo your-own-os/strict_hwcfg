@@ -7,7 +7,7 @@
             "model": "x399",
             "model_name": "X399 Professional Gaming",
             "component_type": "mother_board",
-            "class": "x399.TheComponent",
+            "class": "x399.Component",
             "devices": [
                 {
                     "device_type": "power_button",

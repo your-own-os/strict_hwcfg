@@ -27,7 +27,7 @@ from ...handy import Handy
 from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
-class TheComponent(VendorPluginStandardComponent):
+class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe

@@ -9,7 +9,7 @@
             "model": "bt100",
             "model_name": "KY-BT100",
             "component_type": "bluetooth_dongle",
-            "class": "bluetooth.TheComponent",
+            "class": "bluetooth.Component",
             "devices": [
                 {
                     "device_type": "bluetooth_host_controller"

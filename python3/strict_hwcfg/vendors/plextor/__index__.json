@@ -9,7 +9,7 @@
             "model": "px-512m9pegn",
             "model_name": "PX-512M9PeGN",
             "component_type": "harddisk",
-            "class": "harddisk.TheComponent",
+            "class": "harddisk.Component",
             "devices": [
                 {
                     "device_type": "sensor_temperature"

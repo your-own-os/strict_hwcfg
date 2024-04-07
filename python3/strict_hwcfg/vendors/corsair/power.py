@@ -23,9 +23,8 @@
 
 from ...util import Util
 from ...types import DeviceType
-from ...handy import Handy
+from ...machine import Device
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
 
 
 class Component(VendorPluginStandardComponent):
@@ -51,25 +50,36 @@ class Component(VendorPluginStandardComponent):
                          None,         # serial
                          "0",          # componentId
                          None)         # componentSaveId
-        self.__hwmonDev = Handy.componentGetDeviceByType(self, DeviceType.HWMON)
+        self.__mainDevPath = udevDevice.dev["DEVPATH"]
+
+        # add devices programatically
+        self._addDevice(HwmonDevice(sysSnapshot, udevDevice.dev["DEVPATH"]))
+
+    def get_main_devpath(self):
+        return self.__mainDevPath
 
     def get_hwmon_device(self):
-        return self.__hwmonDev
+        return self.get_devices()[0]
 
 
-class HwmonDevice(VendorPluginStandardComponentDevice):
+class HwmonDevice(Device):
 
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
+    ProbeFailed = Component.ProbeFailed
+
+    def __init__(self, sysSnapshot, mainDevPath):
         # probe
-        udevDevice = sysSnapshot.udev.use_first_device_in_device_tree_by_devpath(componentId, [
+        udevDevice = sysSnapshot.udev.use_first_device_in_device_tree_by_devpath(mainDevPath, [
                     lambda x: x.dev['SUBSYSTEM'] == 'hwmon',
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, componentDeviceInfo,
-                         componentId)       # deviceId (same as componentId for this class)
+        super().__init__(None,                                # vendor
+                         None,                                # model
+                         DeviceType.CPU_CORE,                 # deviceType
+                         udevDevice.dev["DEVPATH"],           # id
+                         None)                                # offlineReason
         self.__udevDev = udevDevice.dev
 
     def get_udev_device(self):

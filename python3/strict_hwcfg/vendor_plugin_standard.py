@@ -22,8 +22,13 @@
 
 
 from .vendor_base import VendorPlugin
-from .types import ComponentType, DeviceType, ConnectorType
-from .machine import Component, Device, Connector
+from .types import ComponentType
+from .types import DeviceType
+from .types import ConnectorType
+from .types import OfflineReason
+from .machine import Component
+from .machine import Device
+from .machine import Connector
 
 
 class VendorPluginStandard(VendorPlugin):
@@ -76,10 +81,10 @@ class VendorPluginStandard(VendorPlugin):
             # smart component
             if "class" in componentInfo:
                 clazz = _getClass(self, componentInfo["class"])
+                assert issubclass(clazz, VendorPluginStandardComponent)
                 while True:
                     try:
                         obj = clazz(sys_snapshot, self, componentInfo)
-                        assert issubclass(clazz, VendorPluginStandardComponent)
                         ret.append(obj)
                     except clazz.ProbeFailed:
                         # keep probing until failure, which means no more component left
@@ -88,14 +93,9 @@ class VendorPluginStandard(VendorPlugin):
             # maybe-offline component
             if "offline-class" in componentInfo:
                 clazz = _getClass(self, componentInfo["offline-class"])
-                while True:
-                    try:
-                        obj = clazz(sys_snapshot, self, componentInfo)
-                        assert issubclass(clazz, VendorPluginStandardOfflineComponent)
-                        ret.append(obj)
-                    except clazz.ProbeFailed:
-                        # keep probing until failure, which means no more component left
-                        break
+                assert issubclass(clazz, VendorPluginStandardOfflineComponent)
+                for c in sys_snapshot.saved.use_components([lambda x: x.vendor == self.get_id() and x.model == componentInfo["model"]]):
+                    ret.append(clazz(self, componentInfo, c))
 
             # dumb component
             while True:
@@ -184,6 +184,19 @@ class VendorPluginStandardComponentConnector(Connector):
         super().__init__(ConnectorType(componentConnectorInfo["connector_type"]),   # connectorType
                          connectorId,                                               # id
                          None)                                                      # offlineReason
+
+
+class VendorPluginStandardOfflineComponent(Component):
+
+    def __init__(self, vendorPlugin, componentInfo, offlineComponent):
+        # create instance
+        super().__init__(vendorPlugin.get_id(),                             # vendor
+                         componentInfo["model"],                            # model
+                         offlineComponent.serial,                           # serial
+                         ComponentType(componentInfo["component_type"]),    # componentType
+                         offlineComponent.id,                               # id
+                         offlineComponent.saveId,                           # saveId
+                         OfflineReason.UNKNOWN)                             # offlineReason
 
 
 class VendorPluginStandardDumbComponent(Component):

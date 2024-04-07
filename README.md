@@ -19,8 +19,6 @@ We don't support multi-seat yet, API would comlicate.
 
 
 
-1. assert ComponentDevice
-2. assert ComponentConnector
 3. VendorPluginStandardDumbComponent
 
 

@@ -69,7 +69,7 @@ class HwmonDevice(Device):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device_in_device_tree_by_devpath(mainDevPath, [
                     lambda x: x.dev['SUBSYSTEM'] == 'hwmon',
-                ])
+                ], include_root=False)
         if udevDevice is None:
             raise self.ProbeFailed()
 

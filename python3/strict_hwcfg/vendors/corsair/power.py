@@ -36,14 +36,13 @@ class Component(VendorPluginStandardComponent):
             assert False
 
         # probe
-        udevDevice = sysSnapshot.udev.query_first_device([
+        udevDevice = sysSnapshot.udev.use_first_device([
                     lambda x: x.dev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
                     lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == model,
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
         assert Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"]) == udevDevice.dev["DEVPATH"]
-        sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,

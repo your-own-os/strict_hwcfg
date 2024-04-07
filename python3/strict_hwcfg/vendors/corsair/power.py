@@ -39,12 +39,12 @@ class Component(VendorPluginStandardComponent):
         if udevDevice is None:
             raise self.ProbeFailed()
         assert Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"]) == udevDevice.dev["DEVPATH"]
-        sysSnapshot.udev.use_device_tree(udevDevice)
+        sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,         # serial
-                         None,         # componentId
+                         "0",          # componentId
                          None)         # componentSaveId
         self.__hwmonDev = Handy.componentGetDeviceByType(self, DeviceType.HWMON)
 
@@ -54,7 +54,7 @@ class Component(VendorPluginStandardComponent):
 
 class HwmonDevice(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
         # probe
         udevDevice = sysSnapshot.udev.use_first_device_in_device_tree_by_devpath(componentId, [
                     lambda x: x.dev['SUBSYSTEM'] == 'hwmon',
@@ -63,7 +63,7 @@ class HwmonDevice(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+        super().__init__(sysSnapshot, componentDeviceInfo,
                          componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
 

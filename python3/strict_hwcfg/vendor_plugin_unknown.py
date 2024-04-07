@@ -23,7 +23,7 @@
 
 from .handy import MachineInfoFile
 from .machine import Machine
-from .vendor_base import VendorPlugin, VendorUtil
+from .vendor import VendorPlugin, VendorUtil
 
 
 class VendorPluginUnknown(VendorPlugin):

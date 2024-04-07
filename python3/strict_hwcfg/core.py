@@ -26,7 +26,7 @@ from .types import MachineType
 from .errors import ConfigError
 from .handy import MachineInfoFile, ComponentDeviceConnectorPropertiesFile
 from .snapshot import SysSnapshot
-from .vendor_base import Vendor, VendorUtil
+from .vendor import Vendor, VendorUtil
 from .vendor_plugin_unknown import VendorPluginUnknown
 
 

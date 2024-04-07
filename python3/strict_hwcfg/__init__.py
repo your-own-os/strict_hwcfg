@@ -47,7 +47,7 @@ from .machine import Component
 from .machine import Device
 from .machine import Connector
 
-from .vendor_base import Vendor
+from .vendor import Vendor
 
 from .core import get_all_vendors
 from .core import get_vendor

@@ -21,10 +21,13 @@
 # THE SOFTWARE.
 
 
+import os
 import re
 import dbus
+import glob
 import pyudev
 import pathlib
+from .util_edid import EdidUtil
 from .handy import MaybeOfflineComponentsFile
 from .handy import DumbComponentsFile
 
@@ -291,14 +294,21 @@ class SysSnapshotMonitor:
 
     class Device:
 
-        def __init__(self, card, edid):
-            self.card = card
-            self.model = None
+        def __init__(self, connector, edid):
+            self.connector = connector
+            self.edid = edid
             self.used = False
 
     def __init__(self):
         self._devs = []
-        # FIXME: iterate /sys
+        for fullfn in glob.glob("/sys/class/drm/card*/card*/status"):
+            if pathlib.Path(fullfn).read_text() == "connected":
+                connectorDir = os.path.dirname(fullfn)
+                connector = os.path.basename(connectorDir)
+                edidFullfn = os.path.join(connectorDir, "edid")
+                edidBuf = pathlib.Path(connector, edidFullfn).read_bytes()
+                edid = EdidUtil.parse_edid(edidBuf)
+                self._devs.append(self.Device(connector, edid))
 
     def get_all_devices(self):
         return self._devs

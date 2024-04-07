@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from .vendor_base import VendorPlugin
+from .vendor import VendorPlugin
 from .types import ComponentType
 from .types import DeviceType
 from .types import ConnectorType

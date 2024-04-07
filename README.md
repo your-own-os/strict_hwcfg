@@ -34,6 +34,41 @@ We don't support multi-seat yet, API would comlicate.
 
 
 
+acer
+adesso
+     ComponentType.KEYBOARD /devices/pci0000:40/0000:40:07.1/0000:45:00.3/usb5/5-4
+aliyun
+amd
+     ComponentType.CPU 0
+antec
+asrock
+     ComponentType.MOTHER_BOARD 0
+asus
+cannon
+corsair
+     ComponentType.POWER 0
+hp
+intel
+issc
+logitech
+     ComponentType.MOUSE usb-0000:45:00.3-1.1.1.4/input2:1
+orico
+     ComponentType.BLUETOOTH_DONGLE /devices/pci0000:40/0000:40:07.1/0000:45:00.3/usb5/5-1/5-1.1/5-1.1.4
+plextor
+     ComponentType.HARDDISK /devices/pci0000:40/0000:40:01.1/0000:41:00.0
+realtek
+     ComponentType.USB_HUB /devices/pci0000:40/0000:40:07.1/0000:45:00.3/usb5/5-1
+     ComponentType.USB_HUB /devices/pci0000:40/0000:40:07.1/0000:45:00.3/usb5/5-1/5-1:1.0
+sony
+vivistand
+wd
+     ComponentType.HARDDISK /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata6/host5/target5:0:0
+     ComponentType.HARDDISK /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata7/host6/target6:0:0
+     ComponentType.HARDDISK /devices/pci0000:00/0000:00:01.1/0000:01:00.1/ata8/host7/target7:0:0
+
+
+
+
 
 Changing those lines eradicate all the cracking/popping everywhere (removing the comments and substituting the numbers):
 /usr/share/pipewire/pipewire.conf

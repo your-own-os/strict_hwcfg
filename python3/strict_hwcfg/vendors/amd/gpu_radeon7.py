@@ -31,7 +31,7 @@ class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
-        udevDevice = sysSnapshot.udev.use_first_device([
+        udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
                         lambda x: x.dev.get('ID_MODEL_FROM_DATABASE', '') == 'Vega 20 [Radeon VII]',
                     ])

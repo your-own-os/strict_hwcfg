@@ -210,7 +210,7 @@ class SysSnapshotUdev:
         return None
 
     def use_first_device_in_device_tree_by_dev(self, dev, filter_functions=[], include_root=True):
-        d = self.query_first_device_in_device_tree(dev, filter_functions, include_root)
+        d = self.query_first_device_in_device_tree_by_dev(dev, filter_functions, include_root)
         if d is None:
             return None
         d.used = True
@@ -235,7 +235,7 @@ class SysSnapshotUdev:
         return None
 
     def use_first_device_in_device_tree_by_devpath(self, devpath, filter_functions=[], include_root=True):
-        d = self.query_first_device_in_device_tree(devpath, filter_functions, include_root)
+        d = self.query_first_device_in_device_tree_by_devpath(devpath, filter_functions, include_root)
         if d is None:
             return None
         d.used = True

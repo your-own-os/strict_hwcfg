@@ -31,10 +31,15 @@ from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
 class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+        if componentInfo["model"] == "hx1200i":
+            model = 'HX1200i Power Supply'
+        else:
+            assert False
+
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
-                    lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == 'HX1200i Power Supply',
+                    lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == model,
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()

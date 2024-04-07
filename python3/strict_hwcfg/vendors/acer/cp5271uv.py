@@ -21,7 +21,6 @@
 # THE SOFTWARE.
 
 
-from ...util import Util
 from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
@@ -29,21 +28,14 @@ class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
-        udevDevice = sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev['SUBSYSTEM'] == 'hid',
-                    lambda x: x.dev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
+        dev = sysSnapshot.monitor.use_first_device([
+                    lambda x: x.name == 'CP5271U V"',
                 ])
-        if udevDevice is None:
+        if dev is None:
             raise self.ProbeFailed()
-        mainDevPath = Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"])
-        mainDev = sysSnapshot.udev.get_device_by_devpath(mainDevPath)
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
-                         None,                          # serial
-                         mainDevPath,                   # componentId
-                         udevDevice.dev["HID_PHYS"])    # componentSaveId
-        self.__udevDev = mainDev
-
-    def get_udev_device(self):
-        return self.__udevDev
+                         dev.serial,             # serial
+                         dev.connector,          # componentId
+                         dev.serial)             # componentSaveId

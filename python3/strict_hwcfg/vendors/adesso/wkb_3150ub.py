@@ -29,7 +29,8 @@ class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
-        udevDevice = sysSnapshot.monitor.use_first_device([
+        udevDevice = sysSnapshot.udev.query_first_device([
+                    lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'MOSART Semi. 2.4G Keyboard Mouse',
                 ])
         if udevDevice is None:

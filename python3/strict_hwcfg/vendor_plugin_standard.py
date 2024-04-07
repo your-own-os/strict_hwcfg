@@ -219,7 +219,7 @@ def _assertComponentInfo(info):
     info = info.copy()
 
     assert "model" in info
-    m = info.pop("model")
+    info.pop("model")
 
     assert "model_name" in info
     info.pop("model_name")
@@ -232,10 +232,28 @@ def _assertComponentInfo(info):
     info.pop("class", None)
 
     for deviceInfo in info.pop("devices", []):
-        pass
+        deviceInfo = deviceInfo.copy()
+
+        assert "device_type" in deviceInfo
+        deviceInfo.pop("device_type")
+
+        deviceInfo.pop("id", None)
+
+        deviceInfo.pop("class", None)
+
+        assert len(deviceInfo) == 0
 
     for connectorInfo in info.pop("connectors", []):
-        pass
+        connectorInfo = connectorInfo.copy()
+
+        assert "connector_type" in connectorInfo
+        connectorInfo.pop("device_type")
+
+        connectorInfo.pop("id", None)
+
+        connectorInfo.pop("class", None)
+
+        assert len(connectorInfo) == 0
 
     assert len(info) == 0
 

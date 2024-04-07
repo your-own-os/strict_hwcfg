@@ -44,7 +44,7 @@ ls /sys/class/drm/cardX-*/edid | xargs -I{} sh -c "echo {}; parse-edid < {}"
                  /sys/class/drm/*/edid		型号
      4. 加上joystick
      5. 声卡
-
+2. 画图功能
 3. VendorPluginStandardDumbComponent
 
 

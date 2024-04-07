@@ -35,6 +35,7 @@ class SysSnapshot:
         self._kernelObj = SysSnapshotKernel()
         self._cpuObj = SysSnapshotCpu()
         self._udevObj = SysSnapshotUdev()
+        self._monitorObj = SysSnapshotMonitor()
         self._bluetoothObj = SysSnapshotBluetooth()
         self._localNetworkObj = SysSnapshotLocalNetwork()
         self._savedCompObj = SysSnapshotSavedComponents()
@@ -51,6 +52,10 @@ class SysSnapshot:
     @property
     def udev(self):
         return self._udevObj
+
+    @property
+    def monitor(self):
+        return self._monitorObj
 
     @property
     def bluetooth(self):
@@ -280,6 +285,49 @@ class SysSnapshotUdev:
         for d in ret:
             d.used = True
         return ret
+
+
+class SysSnapshotMonitor:
+
+    class Device:
+
+        def __init__(self, card, edid):
+            self.card = card
+            self.model = None
+            self.used = False
+
+    def __init__(self):
+        self._devs = []
+        # FIXME: iterate /sys
+
+    def get_all_devices(self):
+        return self._devs
+
+    def query_devices(self, filter_functions=[]):
+        ret = []
+        for d in self._devs:
+            if not d.used and not _filteredOut(d, filter_functions):
+                ret.append(d)
+        return ret
+
+    def use_devices(self, filter_functions=[]):
+        ret = self.query_devices(filter_functions)
+        for d in ret:
+            d.used = True
+        return ret
+
+    def query_first_device(self, filter_functions=[]):
+        for d in self._devs:
+            if not d.used and not _filteredOut(d, filter_functions):
+                return d
+        return None
+
+    def use_first_device(self, filter_functions=[]):
+        d = self.query_first_device(filter_functions)
+        if d is None:
+            return None
+        d.used = True
+        return d
 
 
 class SysSnapshotBluetooth:

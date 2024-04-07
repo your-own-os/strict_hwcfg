@@ -264,7 +264,7 @@ def _assertComponentInfo(info):
 
         connectorInfo.pop("class", None)
 
-        deviceInfo.pop("description", None)     # FIXME: remove it?
+        connectorInfo.pop("description", None)     # FIXME: remove it?
 
         if len(connectorInfo) > 0:
             print(connectorInfo)

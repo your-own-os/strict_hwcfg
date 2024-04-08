@@ -63,6 +63,7 @@ class ComponentType(OrderedEnum):
     KEYBOARD = "keyboard"
     MOUSE = "mouse"
     TRACKBALL = "trackball"
+    JOYSTICK = "joystick"
 
     LOUDSPEAKER = "loudspeaker"
     HEADSET = "headset"
@@ -86,7 +87,6 @@ class DeviceType(OrderedEnum):
     CPU_CORE = "cpu_core"
 
     KEYBOARD = "keyboard"
-    JOYSTICK = "joystick"
 
     CAMERA = "camera"
     TREE_DIMENSION_SENSOR = "3d_sensor"

@@ -167,6 +167,12 @@ class SysSnapshotUdev:
                 return d
         return None
 
+    def query_first_device_in_devices(self, devices, filter_functions=[]):
+        for d in devices:
+            if not d.used and not _filteredOut(d, filter_functions):
+                return d
+        return None
+
     def query_device_tree_by_dev(self, device, include_root=True):
         ret = []
         if include_root:

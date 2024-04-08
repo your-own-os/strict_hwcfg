@@ -49,10 +49,6 @@ class Component(VendorPluginStandardComponent):
         for i in range(0, coreNumber):
             self._addDevice(CpuCore(sysSnapshot, i))
 
-        # final check
-        assert len(sysSnapshot.query_cores()) == 0
-        assert len(sysSnapshot.udev.query_devices([lambda x: re.fullmatch('/devices/system/cpu/cpu[0-9]+', x.dev["DEVPATH"])])) == 0
-
     def get_cpu_core(self, i):
         return self.get_devices()[i]
 

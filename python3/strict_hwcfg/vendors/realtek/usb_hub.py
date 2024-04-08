@@ -28,7 +28,7 @@ class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
-        udevDevice = sysSnapshot.udev.use_first_device([
+        udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get('ID_MODEL_FROM_DATABASE', '') == 'RTS5411 Hub'
                     ])
         if udevDevice is None:
@@ -39,3 +39,6 @@ class Component(VendorPluginStandardComponent):
                          None,                       # serial
                          udevDevice.dev['DEVPATH'],  # componentId
                          None)                       # componentSaveId
+
+        # use
+        sysSnapshot.udev.use_device(udevDevice)

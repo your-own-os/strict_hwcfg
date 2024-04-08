@@ -28,7 +28,7 @@ class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
-        udevDevice = sysSnapshot.udev.use_first_device([
+        udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'Logitech M705',
                 ])
@@ -40,3 +40,6 @@ class Component(VendorPluginStandardComponent):
                          None,                               # serial
                          udevDevice.dev['HID_PHYS'],         # componentId
                          udevDevice.dev['HID_PHYS'])         # componentSaveId
+
+        # use
+        sysSnapshot.use_device(udevDevice)

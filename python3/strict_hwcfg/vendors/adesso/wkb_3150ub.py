@@ -36,14 +36,17 @@ class Component(VendorPluginStandardComponent):
         if udevDevice is None:
             raise self.ProbeFailed()
         mainDevPath = Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"])
-        mainDev = sysSnapshot.udev.use_device_tree_by_devpath(mainDevPath)[0]
+        mainDevTree = sysSnapshot.udev.query_device_tree_by_devpath(mainDevPath)
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,                          # serial
                          mainDevPath,                   # componentId
                          udevDevice.dev["HID_PHYS"])    # componentSaveId
-        self.__udevDev = mainDev
+        self.__udevDev = mainDevTree[0]
+
+        # use
+        sysSnapshot.udev.use_devices(mainDevTree)
 
     def get_udev_device(self):
         return self.__udevDev

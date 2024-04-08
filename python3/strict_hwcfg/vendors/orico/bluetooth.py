@@ -34,7 +34,6 @@ class Component(VendorPluginStandardComponent):
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
-        sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
@@ -42,6 +41,9 @@ class Component(VendorPluginStandardComponent):
                          udevDevice.dev['DEVPATH'],                     # componentId
                          udevDevice.dev['ID_USB_SERIAL_SHORT'])         # componentSaveId
         self.__udevDev = udevDevice.dev
+
+        # use
+        sysSnapshot.use_devices(sysSnapshot.udev.query_device_tree_by_dev(udevDevice))
 
     def get_udev_device(self):
         return self.__udevDev

@@ -46,6 +46,9 @@ class Component(VendorPluginStandardComponent):
         self.__powerSwitchDev = Handy.componentGetDeviceByType(self, DeviceType.POWER_BUTTON)
         self.__usbHostControllerDev = Handy.componentGetDeviceByType(self, DeviceType.USB_HOST_CONTROLLER_3_1)
 
+        # use
+        sysSnapshot.udev.use_device(udevDevice)
+
     def get_power_switch(self):
         return self.__powerSwitchDev
 
@@ -56,43 +59,41 @@ class Component(VendorPluginStandardComponent):
 class PowerSwitch(VendorPluginStandardComponentDevice):
 
     def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
-        udevDevice = sysSnapshot.udev.query_first_device([
+        # probe
+        inputDev = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev["SUBSYSTEM"] == 'input',
                         lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
                         lambda x: "input" in os.path.basename(x.dev["DEVPATH"]),
                     ])
-        if udevDevice is not None:
-            inputDev = udevDevice.dev
-        else:
+        if inputDev is None:
             raise self.ProbeFailed()
 
-        udevDevice = sysSnapshot.udev.query_first_device([
+        # probe
+        eventDev = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["SUBSYSTEM"] == 'input',
                     lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
                     lambda x: "event" in os.path.basename(x.dev["DEVPATH"]),
                 ])
-        if udevDevice is not None:
-            eventDev = udevDevice.dev
-        else:
+        if eventDev is None:
             raise self.ProbeFailed()
 
-        udevDevice = sysSnapshot.udev.query_first_device([
+        # probe
+        wakeupDev = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["SUBSYSTEM"] == 'wakeup',
                     lambda x: "LNXPWRBN" in x.dev["DEVPATH"],
                 ])
-        if udevDevice is not None:
-            wakeupDev = udevDevice.dev
-        else:
+        if wakeupDev is None:
             raise self.ProbeFailed()
-
-        sysSnapshot.udev.use_devices([lambda x: "LNXPWRBN" in x.dev["DEVPATH"]])
 
         # create object
         super().__init__(sysSnapshot, componentDeviceInfo,
                          componentId)       # deviceId (same as componentId for this class)
-        self._udevInputDev = inputDev
-        self._udevEventDev = eventDev
-        self._udevWaktupDev = wakeupDev
+        self._udevInputDev = inputDev.dev
+        self._udevEventDev = eventDev.dev
+        self._udevWaktupDev = wakeupDev.dev
+
+        # use
+        sysSnapshot.udev.use_devices(sysSnapshot.udev.query_devices([lambda x: "LNXPWRBN" in x.dev["DEVPATH"]]))
 
     def get_udev_input_device(self):
         return self.__udevInputDev
@@ -114,7 +115,8 @@ class UsbHostController(VendorPluginStandardComponentDevice):
         else:
             assert False
 
-        udevDevice = sysSnapshot.udev.use_first_device([
+        # probe
+        udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("ID_PCI_SUBCLASS_FROM_DATABASE", "") == 'USB controller',
                         lambda x: usbVer in x.dev.get("ID_MODEL_FROM_DATABASE", ""),
                     ])
@@ -125,6 +127,9 @@ class UsbHostController(VendorPluginStandardComponentDevice):
         super().__init__(sysSnapshot, componentDeviceInfo,
                          udevDevice.dev['DEVPATH'])       # deviceId
         self.__udevDev = udevDevice.dev
+
+        # use
+        sysSnapshot.udev.use_device(udevDevice)
 
     def get_udev_device(self):
         return self.__udevDev

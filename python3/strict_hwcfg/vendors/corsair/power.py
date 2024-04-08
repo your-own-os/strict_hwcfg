@@ -36,7 +36,7 @@ class Component(VendorPluginStandardComponent):
             assert False
 
         # probe
-        udevDevice = sysSnapshot.udev.use_first_device([
+        udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("ID_VENDOR_FROM_DATABASE", "") == 'Corsair',
                     lambda x: x.dev.get("ID_MODEL_FROM_DATABASE", "") == model,
                     lambda x: Util.sysDevPathGetMain("usb-device", x.dev["DEVPATH"]) == x.dev["DEVPATH"],
@@ -54,6 +54,9 @@ class Component(VendorPluginStandardComponent):
         # add devices programatically
         self._addDevice(HwmonDevice(sysSnapshot, udevDevice.dev["DEVPATH"]))
 
+        # use
+        sysSnapshot.udev.use_device(udevDevice)
+
     def get_main_devpath(self):
         return self.__mainDevPath
 
@@ -67,7 +70,7 @@ class HwmonDevice(Device):
 
     def __init__(self, sysSnapshot, mainDevPath):
         # probe
-        udevDevice = sysSnapshot.udev.use_first_device_in_device_tree_by_devpath(mainDevPath, [
+        udevDevice = sysSnapshot.udev.query_first_device_in_device_tree_by_devpath(mainDevPath, [
                     lambda x: x.dev['SUBSYSTEM'] == 'hwmon',
                 ], include_root=False)
         if udevDevice is None:
@@ -80,6 +83,9 @@ class HwmonDevice(Device):
                          udevDevice.dev["DEVPATH"],           # id
                          None)                                # offlineReason
         self.__udevDev = udevDevice.dev
+
+        # use
+        sysSnapshot.udev.use_device(udevDevice)
 
     def get_udev_device(self):
         return self.__udevDev

@@ -38,7 +38,7 @@ class Component(VendorPluginStandardComponent):
         if udevDevice is None:
             raise self.ProbeFailed()
         mainDevPath = os.path.dirname(udevDevice.dev["DEVPATH"])
-        sysSnapshot.udev.use_device_tree_by_devpath(mainDevPath)
+        mainDevTree = sysSnapshot.udev.query_device_tree_by_devpath(mainDevPath)
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
@@ -48,6 +48,9 @@ class Component(VendorPluginStandardComponent):
         self.__mainDevPath = mainDevPath
         self.__renderDev = None
         self.__soundDev = None
+
+        # use
+        sysSnapshot.udev.use_devices(mainDevTree, strict=False)
 
     def get_main_devpath(self):
         return self.__mainDevPath
@@ -63,7 +66,7 @@ class RenderChip(VendorPluginStandardComponentDevice):
 
     def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
         # probe
-        udevDevice = sysSnapshot.udev.use_first_device([
+        udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["DEVPATH"] == componentId + "/drm/renderD128",
                 ])
         if udevDevice is None:
@@ -74,6 +77,9 @@ class RenderChip(VendorPluginStandardComponentDevice):
                          componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
 
+        # use
+        sysSnapshot.udev.use_device(udevDevice)
+
     def get_udev_device(self):
         return self.__udevDev
 
@@ -82,10 +88,11 @@ class SoundChip(VendorPluginStandardComponentDevice):
 
     def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
         assert componentId[-2:] == ".0"
+        mainDevPath = componentId[:-2] + ".1"
 
         # probe
-        udevDevice = sysSnapshot.udev.use_first_device([
-                    lambda x: x.dev["DEVPATH"] == componentId[:-2] + ".1/sound/card0",
+        udevDevice = sysSnapshot.udev.query_first_device([
+                    lambda x: x.dev["DEVPATH"] == mainDevPath + "/sound/card0",
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
@@ -94,6 +101,9 @@ class SoundChip(VendorPluginStandardComponentDevice):
         super().__init__(sysSnapshot, componentDeviceInfo,
                          componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
+
+        # use
+        sysSnapshot.udev.use_devices(sysSnapshot.udev.query_device_tree_by_devpath(mainDevPath))
 
     def get_udev_device(self):
         return self.__udevDev
@@ -106,7 +116,7 @@ class Connector(VendorPluginStandardComponentConnector):
 
         # probe
         udevDevice = self._getMachine()._sysSnapshot.udev.query_first_device([
-                        lambda x: x.dev["DEVPATH"] == self._parent.get_id() + "/drm/card0/card0-" + connectorId,
+                        lambda x: x.dev["DEVPATH"] == componentId + "/drm/card0/card0-" + connectorId,
                     ])
         if udevDevice is None:
             raise self.ProbeFailed()
@@ -115,6 +125,9 @@ class Connector(VendorPluginStandardComponentConnector):
         super().__init__(sysSnapshot, componentConnectorInfo,
                          connectorId)       # connectorId
         self.__udevDev = udevDevice.dev
+
+        # use
+        sysSnapshot.udev.use_device(udevDevice)
 
     def get_udev_device(self):
         return self.__udevDev

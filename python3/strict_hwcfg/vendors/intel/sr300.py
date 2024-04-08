@@ -38,7 +38,6 @@ class Component(VendorPluginStandardComponent):
         if udevDevice is None:
             raise self.ProbeFailed()
         assert Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"]) == udevDevice.dev["DEVPATH"]
-        sysSnapshot.udev.use_device_tree_by_dev(udevDevice)
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
@@ -48,6 +47,9 @@ class Component(VendorPluginStandardComponent):
         self.__cameraDev = Handy.componentGetDeviceByType(self, DeviceType.CAMERA)
         self.__sensorDev = Handy.componentGetDeviceByType(self, DeviceType.TREE_DIMENSION_SENSOR)
         self.__microphoneDev = Handy.componentGetDeviceByType(self, DeviceType.MICROPHONE)
+
+        # use
+        sysSnapshot.use_devices(sysSnapshot.udev.query_device_tree_by_dev(udevDevice))
 
     def get_camera_device(self):
         return self.__cameraDev

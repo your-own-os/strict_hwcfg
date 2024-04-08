@@ -28,7 +28,7 @@ class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
-        dev = sysSnapshot.monitor.use_first_device([
+        dev = sysSnapshot.monitor.query_first_device([
                     lambda x: x.name == 'CP5271U V"',
                 ])
         if dev is None:
@@ -39,3 +39,6 @@ class Component(VendorPluginStandardComponent):
                          dev.serial,             # serial
                          dev.connector,          # componentId
                          dev.serial)             # componentSaveId
+
+        # use
+        sysSnapshot.monitor.use_device(dev)

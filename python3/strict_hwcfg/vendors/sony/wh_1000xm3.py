@@ -31,7 +31,7 @@ class HeadsetComponent(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
-        btDev = sysSnapshot.bluetooth.use_first_device([
+        btDev = sysSnapshot.bluetooth.query_first_device([
                     lambda x: x.properties['Name'] == 'WH-1000XM3',
                 ])
         if btDev is None:
@@ -46,6 +46,9 @@ class HeadsetComponent(VendorPluginStandardComponent):
                          None)               # componentSaveId
         self.__touchKeyDev = Handy.componentGetDeviceByType(self, DeviceType.INPUT)
 
+        # use
+        sysSnapshot.bluetooth.use_device(btDev)
+
     def get_mac_address(self):
         return self.get_id()
 
@@ -57,7 +60,7 @@ class TouchKeyDevice(VendorPluginStandardComponentDevice):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
         # probe
-        udevDevice = sysSnapshot.udev.use_first_device([
+        udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
                     lambda x: x.dev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
                     lambda x: x.dev["HID_PHYS"] == componentId,
@@ -69,6 +72,9 @@ class TouchKeyDevice(VendorPluginStandardComponentDevice):
         super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
                          componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
+
+        # use
+        sysSnapshot.udev.use_device(udevDevice)
 
     def get_udev_device(self):
         return self.__udevDev

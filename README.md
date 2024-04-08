@@ -18,16 +18,19 @@ We don't support multi-seat yet, API would comlicate.
 /etc/libinput/local-overrides.quirks
 
 
+1. component支持获取save_info和比较save_info。但我觉得也应该有maybe-offline标志？
+2. 但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
+3. 我觉得fpemud-os-sysman可以开始适配了
+4. printer的network-service
+5. 确认SR300, 加上joystick
+
+
 1. strict_hwcfg
-     2. 只有部分类型的component、device才会加入saved文件
-        但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
-     1. 测试SysSnapshot
      2. 搞清楚connector的概念，是否可以把所有的component都堆到machine里，每个connector上加hint，然后统一计算实际connector关系
         1. connector可以有matcher函数，是每个connector独立，还是没类connector独立？
      3. 其他模块适配SysSnapshot
           1. 如何从offline record中还原对象？
           2. 去掉property？
-     4. 加上joystick
      5. 声卡
 2. 画图功能
 3. VendorPluginStandardDumbComponent

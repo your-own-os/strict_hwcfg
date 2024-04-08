@@ -39,19 +39,24 @@ class Component(VendorPluginStandardComponent):
         assert Util.sysDevPathGetMain("usb-device", usbDevice.dev["DEVPATH"]) == usbDevice.dev["DEVPATH"]
 
         # probe
-        inputDev = sysSnapshot.udev.query_first_device([
+        inputDev = sysSnapshot.udev.query_first_device_in_device_tree_by_dev(usbDevice.dev, [
                         lambda x: re.fullmatch(".*/input[0-9]+$", x.dev["DEVPATH"]),
-                        lambda x: x.dev.get('ID_MODEL', '') == 'XBOX_ACC',
                     ])
         if inputDev is None:
             raise self.ProbeFailed()
 
         # probe
-        eventDev = sysSnapshot.udev.query_first_device([
+        eventDev = sysSnapshot.udev.query_first_device_in_device_tree_by_dev(usbDevice.dev, [
                         lambda x: re.fullmatch(".*/event[0-9]+$", x.dev["DEVPATH"]),
-                        lambda x: x.dev.get('ID_MODEL', '') == 'XBOX_ACC',
                     ])
         if eventDev is None:
+            raise self.ProbeFailed()
+
+        # probe
+        wakeupDev = sysSnapshot.udev.query_first_device_in_device_tree_by_dev(usbDevice.dev, [
+                    lambda x: x.dev["SUBSYSTEM"] == 'wakeup',
+                ])
+        if wakeupDev is None:
             raise self.ProbeFailed()
 
         # create object
@@ -62,11 +67,10 @@ class Component(VendorPluginStandardComponent):
         self.__udevUsbDev = usbDevice.dev
         self.__udevInputDev = inputDev.dev
         self.__udevEventDev = eventDev.dev
+        self.__udevWakeupDev = wakeupDev.dev
 
         # use
         sysSnapshot.udev.use_devices(sysSnapshot.udev.query_device_tree_by_devpath(usbDevice.dev["DEVPATH"]))
-        sysSnapshot.udev.use_device(inputDev)
-        sysSnapshot.udev.use_device(eventDev)
 
     def get_udev_usb_device(self):
         return self._udevUsbDev
@@ -76,3 +80,6 @@ class Component(VendorPluginStandardComponent):
 
     def get_udev_event_device(self):
         return self.__udevEventDev
+
+    def get_udev_wakeup_device(self):
+        return self.__udevWakeupDev

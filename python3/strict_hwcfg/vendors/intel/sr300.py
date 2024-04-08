@@ -42,7 +42,7 @@ class Component(VendorPluginStandardComponent):
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          udevDevice.dev["ID_SERIAL_SHORT"],         # serial
-                         udevDevice.dev["ID_SERIAL_SHORT"],         # componentId
+                         udevDevice.dev["DEVPATH"],                 # componentId
                          udevDevice.dev["ID_SERIAL_SHORT"])         # componentSaveId
         self.__cameraDev = Handy.componentGetDeviceByType(self, DeviceType.CAMERA)
         self.__sensorDev = Handy.componentGetDeviceByType(self, DeviceType.TREE_DIMENSION_SENSOR)

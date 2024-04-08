@@ -93,12 +93,14 @@ class VendorPluginStandard(VendorPlugin):
             if "offline-class" in componentInfo:
                 clazz = _getClass(self, componentInfo["offline-class"])
                 assert issubclass(clazz, VendorPluginStandardOfflineComponent)
-                for c in sys_snapshot.saved.use_components([lambda x: x.vendor == self.get_id() and x.model == componentInfo["model"]]):
+                for c in sys_snapshot.saved.query_components([lambda x: x.vendor == self.get_id() and x.model == componentInfo["model"]]):
                     ret.append(clazz(self, componentInfo, c))
+                    sys_snapshot.saved.use_component(c)
 
             # dumb component
-            for c in sys_snapshot.dumb.use_components([lambda x: x.vendor == self.get_id() and x.model == componentInfo["model"]]):
+            for c in sys_snapshot.dumb.query_components([lambda x: x.vendor == self.get_id() and x.model == componentInfo["model"]]):
                 ret.append(VendorPluginStandardDumbComponent(self, componentInfo, c))
+                sys_snapshot.dumb.use_component(c)
 
         return ret
 

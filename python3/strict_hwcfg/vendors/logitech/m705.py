@@ -38,7 +38,7 @@ class Component(VendorPluginStandardComponent):
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,                               # serial
-                         udevDevice.dev['HID_PHYS'],         # componentId
+                         udevDevice.dev['DEVPATH'],          # componentId
                          udevDevice.dev['HID_PHYS'])         # componentSaveId
 
         # use

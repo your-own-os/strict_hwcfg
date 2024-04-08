@@ -39,21 +39,21 @@ class Component(VendorPluginStandardComponent):
         assert Util.sysDevPathGetMain("usb-device", usbDevice.dev["DEVPATH"]) == usbDevice.dev["DEVPATH"]
 
         # probe
-        inputDev = sysSnapshot.udev.query_first_device_in_device_tree_by_dev(usbDevice.dev, [
+        inputDev = sysSnapshot.udev.query_first_device_in_device_tree_by_dev(usbDevice, [
                         lambda x: re.fullmatch(".*/input[0-9]+$", x.dev["DEVPATH"]),
                     ])
         if inputDev is None:
             raise self.ProbeFailed()
 
         # probe
-        eventDev = sysSnapshot.udev.query_first_device_in_device_tree_by_dev(usbDevice.dev, [
+        eventDev = sysSnapshot.udev.query_first_device_in_device_tree_by_dev(usbDevice, [
                         lambda x: re.fullmatch(".*/event[0-9]+$", x.dev["DEVPATH"]),
                     ])
         if eventDev is None:
             raise self.ProbeFailed()
 
         # probe
-        wakeupDev = sysSnapshot.udev.query_first_device_in_device_tree_by_dev(usbDevice.dev, [
+        wakeupDev = sysSnapshot.udev.query_first_device_in_device_tree_by_dev(usbDevice, [
                     lambda x: x.dev["SUBSYSTEM"] == 'wakeup',
                 ])
         if wakeupDev is None:
@@ -72,7 +72,7 @@ class Component(VendorPluginStandardComponent):
         # use
         sysSnapshot.udev.use_devices(sysSnapshot.udev.query_device_tree_by_devpath(usbDevice.dev["DEVPATH"]))
 
-    def get_udev_usb_device(self):
+    def get_udev_usb_dongle_device(self):
         return self._udevUsbDev
 
     def get_udev_input_device(self):

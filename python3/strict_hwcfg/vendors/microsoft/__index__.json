@@ -1,0 +1,22 @@
+{
+    "vendor_id": "microsoft",
+    "vendor_name": "Microsoft",
+    "plugin_type": "standard",
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "xone-controller",
+            "model_name": "Xbox One Controller",
+            "component_type": "joystick",
+            "class": "xbox_controller.Component",
+            "connectors": [
+                {
+                    "connector_type": "male_connector_usb_3_0"
+                }
+            ]
+        }
+    ],
+    "devices": [
+    ]
+}

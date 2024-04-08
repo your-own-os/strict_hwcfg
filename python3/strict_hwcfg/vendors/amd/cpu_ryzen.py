@@ -21,7 +21,6 @@
 # THE SOFTWARE.
 
 
-import re
 from ...types import DeviceType
 from ...machine import Device
 from ...vendor_plugin_standard import VendorPluginStandardComponent

@@ -160,10 +160,6 @@ class MachineIdFile:
                 f.write(machine_id + "\n")
 
 
-class FakeObject:
-    pass
-
-
 @functools.total_ordering
 class OrderedEnum(enum.Enum):
 

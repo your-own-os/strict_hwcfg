@@ -86,6 +86,7 @@ class DeviceType(OrderedEnum):
     CPU_CORE = "cpu_core"
 
     KEYBOARD = "keyboard"
+    JOYSTICK = "joystick"
 
     CAMERA = "camera"
     TREE_DIMENSION_SENSOR = "3d_sensor"

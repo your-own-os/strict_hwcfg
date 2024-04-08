@@ -19,7 +19,7 @@ We don't support multi-seat yet, API would comlicate.
 
 
 1. component支持获取save_info和比较save_info。但我觉得也应该有maybe-offline标志？
-2. 确认SR300, mouse有错，加上joystick，丰富keyboard的device
+2. 加上joystick，丰富keyboard的device
 3. printer的network-service
 4. 但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
 5. 我觉得fpemud-os-sysman可以开始适配了

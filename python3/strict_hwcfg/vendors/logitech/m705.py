@@ -42,4 +42,4 @@ class Component(VendorPluginStandardComponent):
                          udevDevice.dev['HID_PHYS'])         # componentSaveId
 
         # use
-        sysSnapshot.use_device(udevDevice)
+        sysSnapshot.udev.use_device(udevDevice)

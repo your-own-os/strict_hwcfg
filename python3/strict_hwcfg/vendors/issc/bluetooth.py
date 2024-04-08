@@ -42,7 +42,7 @@ class Component(VendorPluginStandardComponent):
         self.__udevDev = udevDevice.dev
 
         # use
-        sysSnapshot.use_devices(sysSnapshot.udev.query_device_tree_by_dev(udevDevice))
+        sysSnapshot.udev.use_devices(sysSnapshot.udev.query_device_tree_by_dev(udevDevice))
 
     def get_udev_device(self):
         return self.__udevDev

@@ -49,7 +49,7 @@ class Component(VendorPluginStandardComponent):
         self.__microphoneDev = Handy.componentGetDeviceByType(self, DeviceType.MICROPHONE)
 
         # use
-        sysSnapshot.use_devices(sysSnapshot.udev.query_device_tree_by_dev(udevDevice))
+        sysSnapshot.udev.use_devices(sysSnapshot.udev.query_device_tree_by_dev(udevDevice))
 
     def get_camera_device(self):
         return self.__cameraDev

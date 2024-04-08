@@ -115,7 +115,9 @@ class VendorPluginStandardComponent(Component):
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, componentId, componentSaveId):
         # use saved components
         if componentSaveId is not None:
-            sysSnapshot.saved.use_component_by_save_id(componentSaveId)
+            c = sysSnapshot.saved.query_component_by_save_id(componentSaveId)
+            if c is not None:
+                sysSnapshot.saved.use_component(c)
 
         # create instance
         super().__init__(vendorPlugin.get_id(),                             # vendor

@@ -38,6 +38,7 @@ class Component(VendorPluginStandardComponent):
             print("debug1")
             raise self.ProbeFailed()
         assert Util.sysDevPathGetMain("usb-device", usbDevice.dev["DEVPATH"]) == usbDevice.dev["DEVPATH"]
+        print(usbDevice.dev["DEVPATH"])
         mainDevTree = sysSnapshot.udev.query_device_tree_by_dev(usbDevice)
 
         # probe

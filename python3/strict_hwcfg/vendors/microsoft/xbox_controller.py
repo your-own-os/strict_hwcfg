@@ -35,6 +35,7 @@ class Component(VendorPluginStandardComponent):
                     lambda x: x.dev.get('ID_MODEL', '') == 'XBOX_ACC',
                 ])
         if usbDevice is None:
+            print("debug1")
             raise self.ProbeFailed()
         assert Util.sysDevPathGetMain("usb-device", usbDevice.dev["DEVPATH"]) == usbDevice.dev["DEVPATH"]
         mainDevTree = sysSnapshot.udev.query_device_tree_by_dev(usbDevice)
@@ -44,6 +45,7 @@ class Component(VendorPluginStandardComponent):
                         lambda x: re.fullmatch(".*/input[0-9]+$", x.dev["DEVPATH"]),
                     ])
         if inputDev is None:
+            print("debug2")
             raise self.ProbeFailed()
 
         # probe
@@ -51,6 +53,7 @@ class Component(VendorPluginStandardComponent):
                         lambda x: re.fullmatch(".*/event[0-9]+$", x.dev["DEVPATH"]),
                     ])
         if eventDev is None:
+            print("debug3")
             raise self.ProbeFailed()
 
         # probe
@@ -58,6 +61,7 @@ class Component(VendorPluginStandardComponent):
                     lambda x: x.dev["SUBSYSTEM"] == 'wakeup',
                 ])
         if wakeupDev is None:
+            print("debug4")
             raise self.ProbeFailed()
 
         # create object

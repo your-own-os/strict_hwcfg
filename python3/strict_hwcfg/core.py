@@ -108,9 +108,6 @@ def probe_machine():
                 mObj = VendorPluginUnknown().probe_machine(sysSnapshot)
                 assert mObj is not None
 
-    # supplement by properties file for components, devices and connectors
-    MachineHwcfgFile.catProperties().add_properties_to_machine_components_devices_connectors(mObj)
-
     # finish initialization
     mObj.make_ready()
     return mObj

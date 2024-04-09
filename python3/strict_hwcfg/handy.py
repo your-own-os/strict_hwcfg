@@ -471,7 +471,7 @@ class MachineHwcfgFileProperties:
     def __init__(self, parentClass):
         self._p = parentClass
 
-    def add_properties_to_machine_components_devices_connectors(self, machine):
+    def add_properties_for_machine_components_devices_connectors(self, machine):
         data = self._p._read()
 
         # machine
@@ -480,14 +480,38 @@ class MachineHwcfgFileProperties:
             machine._setSerial(v)
 
         # components, devices and connectors
-        mm = MatchMachine()
-        for item in data[self._p._keyComponentProperties]:
-            mm.add_expression("component", item["mactcher"], functools.partial(self._addPropertiesForComponent, item["apply"]))
-        for item in data[self._p._keyDeviceProperties]:
-            mm.add_expression("device", item["mactcher"], functools.partial(self._addPropertiesForDevice, item["apply"]))
-        for item in data[self._p._keyConnectorProperties]:
-            mm.add_expression("connector", item["mactcher"], functools.partial(self._addPropertiesForConnector, item["apply"]))
-        mm.evaluate(machine)
+        if True:
+            def __addPropertiesForComponent(apply, component):
+                if "serial" in apply:
+                    component._setSerial(apply["serial"])
+                if "default_offline_reason" in apply:
+                    if component.get_offline_reason() == OfflineReason.UNKNOWN:
+                        component._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
+                if "name" in apply:
+                    component._setName(apply["name"])
+
+            def __addPropertiesForDevice(apply, device):
+                if "default_offline_reason" in apply:
+                    if device.get_offline_reason() == OfflineReason.UNKNOWN:
+                        device._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
+                if "name" in apply:
+                    device._setName(apply["name"])
+
+            def __addPropertiesForConnector(apply, connector):
+                if "default_offline_reason" in apply:
+                    if connector.get_offline_reason() == OfflineReason.UNKNOWN:
+                        connector._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
+                if "name" in apply:
+                    connector._setName(apply["name"])
+
+            mm = MatchMachine()
+            for item in data[self._p._keyComponentProperties]:
+                mm.add_expression("component", item["mactcher"], functools.partial(__addPropertiesForComponent, item["apply"]))
+            for item in data[self._p._keyDeviceProperties]:
+                mm.add_expression("device", item["mactcher"], functools.partial(__addPropertiesForDevice, item["apply"]))
+            for item in data[self._p._keyConnectorProperties]:
+                mm.add_expression("connector", item["mactcher"], functools.partial(__addPropertiesForConnector, item["apply"]))
+            mm.evaluate(machine)
 
     def machine_add_apply_serial(self, serial):
         assert serial is not None
@@ -511,29 +535,6 @@ class MachineHwcfgFileProperties:
         if self._p._keyMachineProperties in data:
             del data[self._p._keyMachineProperties]
             self._p._save()
-
-    def _addPropertiesForComponent(self, apply, component):
-        if "serial" in apply:
-            component._setSerial(apply["serial"])
-        if "default_offline_reason" in apply:
-            if component.get_offline_reason() == OfflineReason.UNKNOWN:
-                component._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
-        if "name" in apply:
-            component._setName(apply["name"])
-
-    def _addPropertiesForDevice(self, apply, device):
-        if "default_offline_reason" in apply:
-            if device.get_offline_reason() == OfflineReason.UNKNOWN:
-                device._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
-        if "name" in apply:
-            device._setName(apply["name"])
-
-    def _addPropertiesForConnector(self, apply, connector):
-        if "default_offline_reason" in apply:
-            if connector.get_offline_reason() == OfflineReason.UNKNOWN:
-                connector._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
-        if "name" in apply:
-            connector._setName(apply["name"])
 
 
 class SeatUdevRule:

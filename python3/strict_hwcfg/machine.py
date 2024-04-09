@@ -31,9 +31,8 @@ from .types import DeviceType
 from .types import OfflineReason
 from .handy import Handy
 from .handy import MachineInfoFile
-from .handy import MaybeOfflineComponentsFile
+from .handy import MachineHwcfgFile
 from .handy import SeatUdevRule
-from .handy import ComponentDeviceConnectorPropertiesFile
 
 
 class Machine:
@@ -118,31 +117,19 @@ class Machine:
     def make_ready(self):
         assert not self._ready
 
-        # pre check
+        # check
+        assert not MachineUtil.hasDuplicateIds(self)
+
+        # add properties and check
+        MachineHwcfgFile.catProperties().add_properties_for_machine_components_devices_connectors(self)
+        assert not MachineUtil.hasDuplicateNames(self)
+
+        # calculate connections
         pass
 
         # make ready
-        if True:
-            for d in self._devices:
-                ComponentDeviceConnectorPropertiesFile.modify_device(d)
-                d._callEvaluate(self)
-
-            for x in self._connectors:
-                ComponentDeviceConnectorPropertiesFile.modify_connector(x)
-                x._callEvaluate(self)
-
-            # calculate connectors
-            pass
-
-            # make ready
-            self._ready = True
-
-        # post check
-        assert not MachineUtil.hasDuplicateIds(self)
-        assert not MachineUtil.hasDuplicateNames(self)
-
-        # write config file
-        MaybeOfflineComponentsFile.save(self._components)
+        MachineHwcfgFile.catOffline().save(self)
+        self._ready = True
 
     def add_seat(self, seat_name):
         assert self._ready

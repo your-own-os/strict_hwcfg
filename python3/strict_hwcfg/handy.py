@@ -372,13 +372,13 @@ class MachineHwcfgFile:
 class MachineHwcfgFileDumb:
 
     def __init__(self):
-        self._parentClass = MachineHwcfgFile
+        self._p = MachineHwcfgFile
 
 
 class MachineHwcfgFileOffline:
 
     def __init__(self):
-        self._parentClass = MachineHwcfgFile
+        self._p = MachineHwcfgFile
 
     @classmethod
     def save(cls, components):
@@ -451,25 +451,42 @@ class MachineHwcfgFileProperties:
         """
 
     def __init__(self):
-        self._parentClass = MachineHwcfgFile
+        self._p = MachineHwcfgFile
 
     def add_properties_to_machine_components_devices_connectors(self, machine):
-        data = self._parentClass._read()
+        data = self._p._read()
 
         mm = MatchMachine()
-        for item in data[self._parentClass._keyComponentProperties]:
+        for item in data[self._p._keyComponentProperties]:
             mm.add_expression("component", item["mactcher"], functools.partial(self._addPropertiesForComponent, item))
-        for item in data[self._parentClass._keyDeviceProperties]:
+        for item in data[self._p._keyDeviceProperties]:
             mm.add_expression("device", item["mactcher"], functools.partial(self._addPropertiesForDevice, item))
-        for item in data[self._parentClass._keyConnectorProperties]:
+        for item in data[self._p._keyConnectorProperties]:
             mm.add_expression("connector", item["mactcher"], functools.partial(self._addPropertiesForConnector, item))
         mm.evaluate(machine)
 
     def machine_add_apply_serial(self, serial):
-        assert False
+        assert serial is not None
+
+        data = self._p._read()
+
+        data[self._p._keyMachineProperties] = [
+            {
+                "apply": {
+                    "serial": serial
+                }
+            }
+        ]
+
+        self._p._save()
 
     def machine_remove_apply_serial(self):
-        assert False
+        data = self._p._read()
+
+        if self._p._keyMachineProperties in data:
+            del data[self._p._keyMachineProperties]
+
+        self._p._save()
 
     def modify_component(cls, component):
         cls._read()

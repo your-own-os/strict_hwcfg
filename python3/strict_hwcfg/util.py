@@ -24,6 +24,7 @@
 import os
 import re
 import enum
+import shutil
 import pathlib
 import functools
 import subprocess
@@ -31,6 +32,19 @@ import atomicwrites
 
 
 class Util:
+
+    @staticmethod
+    def forceDelete(path):
+        if os.path.islink(path):
+            os.remove(path)
+        elif os.path.isfile(path):
+            os.remove(path)
+        elif os.path.isdir(path):
+            shutil.rmtree(path)
+        elif os.path.lexists(path):
+            os.remove(path)             # other type of file, such as device node
+        else:
+            pass                        # path does not exist, do nothing
 
     @staticmethod
     def generateMachineId():
@@ -150,13 +164,11 @@ class MachineIdFile:
     @classmethod
     def saveMachineId(cls, machine_id):
         if machine_id is None:
-            if not os.path.exists(cls.PATH):
-                return
-            os.unlink(cls.PATH)
+            Util.forceDelete(cls.PATH)
         else:
             if os.path.exists(cls.PATH) and machine_id == pathlib.Path(cls.PATH).read_text().strip("\n"):
                 return
-            with atomicwrites.atomic_write('/etc/machine-id', overwrite=True) as f:
+            with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
                 f.write(machine_id + "\n")
 
 

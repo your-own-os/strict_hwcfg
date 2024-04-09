@@ -78,6 +78,8 @@ def init_machine_assembled(machine_type, machine_id):
 
     MachineInfoFile.saveChassisType(machine_type)
 
+    MachineHwcfgFile.catProperties().machine_remove_apply_serial()
+
 
 def probe_machine():
     machineInfoDict = MachineInfoFile.getMachineInfo()

@@ -60,8 +60,8 @@ class Machine:
         if self._machineType is not None:
             assert isinstance(self._machineType, MachineType)
 
-        # read:  self.get_id()
-        # write: not allowed
+        # read:      self.get_id()
+        # write:     not allowed
         self._id = MachineIdFile.readMachineId()    # self._id can be None
 
         # read:      self.get_components(), self.get_devices(), self.get_connectors()
@@ -78,7 +78,7 @@ class Machine:
 
         # read:      self.get_name()
         # write:     self.set_name()
-        self._name = None
+        self._name = MachineInfoFile.getMachineName()
 
     def get_vendor(self):
         # returns vendor id
@@ -109,7 +109,11 @@ class Machine:
         return self._seats
 
     def get_name(self):
-        return self._name
+        # make Machine, Component, Device, Connector have same behavior
+        if self._ready:
+            return self._name
+        else:
+            return None
 
     def make_ready(self):
         assert not self._ready
@@ -131,12 +135,14 @@ class Machine:
             pass
 
             # make ready
-            self._name = MachineInfoFile.getMachineName()
             self._ready = True
 
         # post check
         assert not MachineUtil.hasDuplicateIds(self)
         assert not MachineUtil.hasDuplicateNames(self)
+
+        # write config file
+        MaybeOfflineComponentsFile.save(self._components)
 
     def add_seat(self, seat_name):
         assert self._ready
@@ -175,13 +181,6 @@ class Machine:
 
         # write config file
         MachineInfoFile.saveMachineName(self._name)
-
-    def flush(self):
-        assert self._ready
-
-        MachineIdFile.saveMachineId(self._id)
-        MachineInfoFile.saveMachineName(self._name)
-        MaybeOfflineComponentsFile.save(self._components)
 
     def check(self, auto_fix=False, error_callback=None):
         assert self._ready

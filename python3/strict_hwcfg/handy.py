@@ -24,7 +24,6 @@
 import os
 import re
 import json
-import pathlib
 import functools
 import atomicwrites
 from .util import Util
@@ -498,14 +497,23 @@ class MachineHwcfgFileProperties:
     def _addPropertiesForComponent(self, apply, component):
         if "serial" in apply:
             component._setSerial(apply["serial"])
+        if "default_offline_reason" in apply:
+            if component.get_offline_reason() == OfflineReason.UNKNOWN:
+                component._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
         if "name" in apply:
             component._setName(apply["name"])
 
     def _addPropertiesForDevice(self, apply, device):
+        if "default_offline_reason" in apply:
+            if device.get_offline_reason() == OfflineReason.UNKNOWN:
+                device._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
         if "name" in apply:
             device._setName(apply["name"])
 
     def _addPropertiesForConnector(self, apply, connector):
+        if "default_offline_reason" in apply:
+            if connector.get_offline_reason() == OfflineReason.UNKNOWN:
+                connector._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
         if "name" in apply:
             connector._setName(apply["name"])
 

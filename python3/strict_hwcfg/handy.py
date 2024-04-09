@@ -319,32 +319,20 @@ class MachineHwcfgFile:
 
     PATH = "/etc/machine-hwcfg"
 
-    _machineHwCfgData = None            # cache for this file
-    _catDumb = "dumb-components"
-    _catOffline = "maybe-offline-components"
-    _catMachineProperties = "machine-properties"
-    _catComponentProperties = "component-properties"
-    _catDeviceProperties = "device-properties"
-    _catConnectorProperties = "connector-properties"
-    _objDict = {}
+    catDumb       = MachineHwcfgFileDumb()
+    catOffline    = MachineHwcfgFileOffline()
+    catProperties = MachineHwcfgFileProperties()
 
-    @classmethod
-    def catDumb(cls):
-        if cls._catDumb not in cls._objDict is None:
-            cls._objDict[cls._catDumb] = MachineHwcfgFileDumb(cls)
-        return cls._dumbObj[cls._catDumb]
+    # json keys
+    _keyDumb                = "dumb-components"
+    _keyOffline             = "maybe-offline-components"
+    _keyMachineProperties   = "machine-properties"
+    _keyComponentProperties = "component-properties"
+    _keyDeviceProperties    = "device-properties"
+    _keyConnectorProperties = "connector-properties"
 
-    @classmethod
-    def catOffline(cls):
-        if cls._catOffline not in cls._objDict is None:
-            cls._objDict[cls._catOffline] = MachineHwcfgFileOffline(cls)
-        return cls._dumbObj[cls._catOffline]
-
-    @classmethod
-    def catProperties(cls):
-        if cls._catProperty not in cls._objDict is None:
-            cls._objDict[cls._catProperty] = MachineHwcfgFileProperties(cls)
-        return cls._dumbObj[cls._catProperty]
+    # cache for this file
+    _machineHwCfgData = None
 
     @classmethod
     def _read(cls):
@@ -357,12 +345,12 @@ class MachineHwcfgFile:
                     if True:
                         # check
                         keys = list(data.keys())
-                        keys.pop(cls._catDumb, None)
-                        keys.pop(cls._catOffline, None)
-                        keys.pop(cls._catMachineProperties, None)
-                        keys.pop(cls._catComponentProperties, None)
-                        keys.pop(cls._catDeviceProperties, None)
-                        keys.pop(cls._catConnectorProperties, None)
+                        keys.pop(cls._keyDumb, None)
+                        keys.pop(cls._keyOffline, None)
+                        keys.pop(cls._keyMachineProperties, None)
+                        keys.pop(cls._keyComponentProperties, None)
+                        keys.pop(cls._keyDeviceProperties, None)
+                        keys.pop(cls._keyConnectorProperties, None)
                         if len(keys) != 0:
                             raise ConfigError("Invalid content in %s" % (cls.PATH))
                     cls._machineHwCfgData = data
@@ -383,14 +371,14 @@ class MachineHwcfgFile:
 
 class MachineHwcfgFileDumb:
 
-    def __init__(self, parentClass):
-        self._parentClass = parentClass
+    def __init__(self):
+        self._parentClass = MachineHwcfgFile
 
 
 class MachineHwcfgFileOffline:
 
-    def __init__(self, parentClass):
-        self._parentClass = parentClass
+    def __init__(self):
+        self._parentClass = MachineHwcfgFile
 
     @classmethod
     def save(cls, components):
@@ -462,18 +450,18 @@ class MachineHwcfgFileProperties:
         }
         """
 
-    def __init__(self, parentClass):
-        self._parentClass = parentClass
+    def __init__(self):
+        self._parentClass = MachineHwcfgFile
 
     def add_properties_to_machine_components_devices_connectors(self, machine):
         data = self._parentClass._read()
 
         mm = MatchMachine()
-        for item in data[self._parentClass._catComponentProperties]:
+        for item in data[self._parentClass._keyComponentProperties]:
             mm.add_expression("component", item["mactcher"], functools.partial(self._addPropertiesForComponent, item))
-        for item in data[self._parentClass._catDeviceProperties]:
+        for item in data[self._parentClass._keyDeviceProperties]:
             mm.add_expression("device", item["mactcher"], functools.partial(self._addPropertiesForDevice, item))
-        for item in data[self._parentClass._catConnectorProperties]:
+        for item in data[self._parentClass._keyConnectorProperties]:
             mm.add_expression("connector", item["mactcher"], functools.partial(self._addPropertiesForConnector, item))
         mm.evaluate(machine)
 
@@ -541,6 +529,7 @@ class MachineHwcfgFileProperties:
     def _addPropertiesForConnector(cls, item, connector):
         if "name" in item:
             connector.set_name(item["name"], pre_ready_call=True)
+
 
 class SeatUdevRule:
 

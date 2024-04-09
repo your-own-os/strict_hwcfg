@@ -67,6 +67,8 @@ def init_machine_branded(vendor, model, serial, machine_id):
 def init_machine_assembled(machine_type, machine_id):
     assert isinstance(machine_type, MachineType)
 
+    if machine_id == "random":
+        machine_id = Util.generateMachineId()
     MachineIdFile.saveMachineId(machine_id)
 
     MachineInfoFile.saveMachineInfo({

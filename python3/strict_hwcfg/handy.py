@@ -456,6 +456,12 @@ class MachineHwcfgFileProperties:
     def add_properties_to_machine_components_devices_connectors(self, machine):
         data = self._p._read()
 
+        # machine
+        v = data.get(self._p._keyMachineProperties, {}).get("apply", {}).get("serial", None)
+        if v is not None:
+            machine._setSerial(v)
+
+        # components, devices and connectors
         mm = MatchMachine()
         for item in data[self._p._keyComponentProperties]:
             mm.add_expression("component", item["mactcher"], functools.partial(self._addPropertiesForComponent, item))

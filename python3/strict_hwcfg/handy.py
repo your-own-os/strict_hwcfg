@@ -295,27 +295,6 @@ class MachineInfoFile:
 
 class MachineHwcfgFile:
 
-    """
-    Example:
-        {
-            "maybe-offline-components: [
-                {
-                    "vendor": "",
-                    "model": "",
-                    "serial": "",
-                    "id": "",
-                    "save_id": "xxx",
-                },
-                {
-                    "vendor": "",
-                    "model": "",
-                    "id": "",
-                    "save_id": "xxx",
-                }
-            ],
-        }
-    """
-
     PATH = "/etc/machine-hwcfg"
 
     # sub objects
@@ -394,6 +373,27 @@ class MachineHwcfgFileDumb:
 
 
 class MachineHwcfgFileOffline:
+
+    """
+    Example:
+        {
+            "maybe-offline-components: [
+                {
+                    "vendor": "",
+                    "model": "",
+                    "serial": "",
+                    "id": "",
+                    "save_id": "xxx",
+                },
+                {
+                    "vendor": "",
+                    "model": "",
+                    "id": "",
+                    "save_id": "xxx",
+                }
+            ],
+        }
+    """
 
     def __init__(self, parentClass):
         self._p = parentClass

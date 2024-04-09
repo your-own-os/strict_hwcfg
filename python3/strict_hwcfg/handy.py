@@ -27,6 +27,7 @@ import json
 import pathlib
 import functools
 import atomicwrites
+from .util import Util
 from .types import MachineType
 from .types import OfflineReason
 from .errors import ConfigError
@@ -293,6 +294,125 @@ class MachineInfoFile:
         })
 
 
+class MachineHwcfgFile:
+
+    """
+    Example:
+        {
+            "maybe-offline-components: [
+                {
+                    "vendor": "",
+                    "model": "",
+                    "serial": "",
+                    "id": "",
+                    "save_id": "xxx",
+                },
+                {
+                    "vendor": "",
+                    "model": "",
+                    "id": "",
+                    "save_id": "xxx",
+                }
+            ],
+        }
+    """
+
+    PATH = "/etc/machine-hwcfg"
+
+    _machineHwCfgData = None            # cache for this file
+    _catDumb = "dumb-components"
+    _catOffline = "maybe-offline-components"
+    _catProperty = "machine-component-device-connector-properties"
+    _objDict = {}
+
+    @property
+    @classmethod
+    def dumb(cls):
+        if cls._catDumb not in cls._objDict is None:
+            cls._objDict[cls._catDumb] = MachineHwcfgFileDumb(cls)
+        return cls._dumbObj[cls._catDumb]
+
+    @property
+    @classmethod
+    def offline(cls):
+        if cls._catOffline not in cls._objDict is None:
+            cls._objDict[cls._catOffline] = MachineHwcfgFileDumb(cls)
+        return cls._dumbObj[cls._catOffline]
+
+    @property
+    @classmethod
+    def property(cls):
+        if cls._catProperty not in cls._objDict is None:
+            cls._objDict[cls._catProperty] = MachineHwcfgFileDumb(cls)
+        return cls._dumbObj[cls._catProperty]
+
+    @classmethod
+    def save(cls):
+        assert cls._machineHwCfgData is not None
+
+        if len(cls._machineHwCfgData) == 0:
+            Util.forceDelete(cls.PATH)
+        else:
+            with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
+                json.dump(cls._machineHwCfgData, f)
+
+    @classmethod
+    def _read(cls, ):
+        if cls._machineHwCfgData is not None:
+            if not os.path.exists(cls.PATH):
+                cls._machineHwCfgData = {}
+            else:
+                with open(cls.PATH) as f:
+                    data = json.load(f)
+                    if len(data) != 3:
+                        raise ConfigError("Invalid content in %s" % (cls.PATH))
+                    if cls._catDumb not in data:
+                        raise ConfigError("Invalid content in %s" % (cls.PATH))
+                    if cls._catOffline not in data:
+                        raise ConfigError("Invalid content in %s" % (cls.PATH))
+                    if cls._catProperty not in data:
+                        raise ConfigError("Invalid content in %s" % (cls.PATH))
+                    cls._machineHwCfgData = data
+
+        return cls._machineHwCfgData
+
+
+class MachineHwcfgFileDumb:
+
+    def __init__(self, parentClass):
+        self._parentClass = parentClass
+
+
+class MachineHwcfgFileOffline:
+
+    def __init__(self, parentClass):
+        self._parentClass = parentClass
+
+    @classmethod
+    def save(cls, components):
+        data = []
+        for c in components:
+            if c.get_save_id() is None:
+                continue
+            item = {
+                "vendor": c.get_vendor(),
+                "model": c.get_model(),
+                "id": c.get_id(),
+                "save_id": c.get_save_id(),
+            }
+            if c.get_serial() is not None:
+                item["serial"] = c.get_serial()
+            data.append()
+        with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
+            json.dump(data, f)
+
+
+class MachineHwcfgFileProperties:
+
+    def __init__(self, parentClass):
+        self._parentClass = parentClass
+
+
 class SeatUdevRule:
 
     @classmethod
@@ -322,25 +442,6 @@ class SeatUdevRule:
 
 
 class MaybeOfflineComponentsFile:
-
-    """
-    Example:
-    [
-        {
-            "vendor": "",
-            "model": "",
-            "serial": "",
-            "id": "",
-            "save_id": "xxx",
-        },
-        {
-            "vendor": "",
-            "model": "",
-            "id": "",
-            "save_id": "xxx",
-        }
-    ]
-    """
 
     PATH = "/etc/udev/maybe-offline-components.json"
 

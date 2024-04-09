@@ -743,3 +743,50 @@ class DumbComponentsFile:
 
         if objStr is not None:
             raise ConfigError("invalid content in file %s" % (cls.PATH))
+
+
+
+    def modify_component(cls, component):
+        cls._read()
+
+        m = MatchComponent()
+        for item in data["component"]:
+            m.add_expression(item["mactcher"], functools.partial(cls._modifyComponent, item))
+        m.evaluate(component)
+
+        return component
+
+    def modify_device(cls, device):
+        cls._read()
+
+        m = MatchDevice()
+        for item in data["device"]:
+            m.add_expression(item["mactcher"], functools.partial(cls._modifyDevice, item))
+        m.evaluate(device)
+
+        return device
+
+    def modify_connector(cls, connector):
+        cls._read()
+
+        m = MatchConnector()
+        for item in data["connector"]:
+            m.add_expression(item["mactcher"], functools.partial(cls._modifyConnector, item))
+        m.evaluate(connector)
+
+        return connector
+
+    def _modifyComponent(cls, item, component):
+        if "is_dumb" in item:
+            if not item["is_dumb"]:
+                raise ConfigError("invalid component found in file %s" % (cls.PATH))
+            component.set_dumb(pre_ready_call=True)
+
+        if "default_offline_reason" in item:
+            if not isinstance(item["default_offline_reason"], OfflineReason):
+                raise ConfigError("invalid component found in file %s" % (cls.PATH))
+            component.set_default_offline_reason(item["default_offline_reason"], pre_ready_call=True)
+
+    def _modifyConnector(cls, item, connector):
+        if "peer_connector_matcher" in item:
+            connector.set_peer_connector_matcher(item["peer_connector_matcher"], pre_ready_call=True)

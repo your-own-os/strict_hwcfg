@@ -464,11 +464,11 @@ class MachineHwcfgFileProperties:
         # components, devices and connectors
         mm = MatchMachine()
         for item in data[self._p._keyComponentProperties]:
-            mm.add_expression("component", item["mactcher"], functools.partial(self._addPropertiesForComponent, item))
+            mm.add_expression("component", item["mactcher"], functools.partial(self._addPropertiesForComponent, item["apply"]))
         for item in data[self._p._keyDeviceProperties]:
-            mm.add_expression("device", item["mactcher"], functools.partial(self._addPropertiesForDevice, item))
+            mm.add_expression("device", item["mactcher"], functools.partial(self._addPropertiesForDevice, item["apply"]))
         for item in data[self._p._keyConnectorProperties]:
-            mm.add_expression("connector", item["mactcher"], functools.partial(self._addPropertiesForConnector, item))
+            mm.add_expression("connector", item["mactcher"], functools.partial(self._addPropertiesForConnector, item["apply"]))
         mm.evaluate(machine)
 
     def machine_add_apply_serial(self, serial):
@@ -494,64 +494,19 @@ class MachineHwcfgFileProperties:
             del data[self._p._keyMachineProperties]
             self._p._save()
 
-    def modify_component(cls, component):
-        cls._read()
+    def _addPropertiesForComponent(self, apply, component):
+        if "serial" in apply:
+            component._setSerial(apply["serial"])
+        if "name" in apply:
+            component._setName(apply["name"])
 
-        m = MatchComponent()
-        for item in data["component"]:
-            m.add_expression(item["mactcher"], functools.partial(cls._modifyComponent, item))
-        m.evaluate(component)
+    def _addPropertiesForDevice(self, apply, device):
+        if "name" in apply:
+            device._setName(apply["name"])
 
-        return component
-
-    def modify_device(cls, device):
-        cls._read()
-
-        m = MatchDevice()
-        for item in data["device"]:
-            m.add_expression(item["mactcher"], functools.partial(cls._modifyDevice, item))
-        m.evaluate(device)
-
-        return device
-
-    def modify_connector(cls, connector):
-        cls._read()
-
-        m = MatchConnector()
-        for item in data["connector"]:
-            m.add_expression(item["mactcher"], functools.partial(cls._modifyConnector, item))
-        m.evaluate(connector)
-
-        return connector
-
-    def _modifyComponent(cls, item, component):
-        if "is_dumb" in item:
-            if not item["is_dumb"]:
-                raise ConfigError("invalid component found in file %s" % (cls.PATH))
-            component.set_dumb(pre_ready_call=True)
-
-        if "default_offline_reason" in item:
-            if not isinstance(item["default_offline_reason"], OfflineReason):
-                raise ConfigError("invalid component found in file %s" % (cls.PATH))
-            component.set_default_offline_reason(item["default_offline_reason"], pre_ready_call=True)
-
-    def _modifyConnector(cls, item, connector):
-        if "peer_connector_matcher" in item:
-            connector.set_peer_connector_matcher(item["peer_connector_matcher"], pre_ready_call=True)
-
-    def _addPropertiesForComponent(cls, item, component):
-        if "serial" in item:
-            component.set_serial(item["serial"], pre_ready_call=True)
-        if "name" in item:
-            component.set_name(item["name"], pre_ready_call=True)
-
-    def _addPropertiesForDevice(item, device):
-        if "name" in item:
-            device.set_name(item["name"], pre_ready_call=True)
-
-    def _addPropertiesForConnector(cls, item, connector):
-        if "name" in item:
-            connector.set_name(item["name"], pre_ready_call=True)
+    def _addPropertiesForConnector(self, apply, connector):
+        if "name" in apply:
+            connector._setName(apply["name"])
 
 
 class SeatUdevRule:

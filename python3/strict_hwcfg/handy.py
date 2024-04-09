@@ -351,14 +351,14 @@ class MachineHwcfgFile:
             else:
                 with open(cls.PATH) as f:
                     data = json.load(f)
-                    if len(data) != 3:
-                        raise ConfigError("Invalid content in %s" % (cls.PATH))
-                    if cls._catDumb not in data:
-                        raise ConfigError("Invalid content in %s" % (cls.PATH))
-                    if cls._catOffline not in data:
-                        raise ConfigError("Invalid content in %s" % (cls.PATH))
-                    if cls._catProperty not in data:
-                        raise ConfigError("Invalid content in %s" % (cls.PATH))
+                    if True:
+                        # check
+                        keys = list(data.keys())
+                        keys.pop(cls._catDumb, None)
+                        keys.pop(cls._catOffline, None)
+                        keys.pop(cls._catProperty, None)
+                        if len(keys) != 0:
+                            raise ConfigError("Invalid content in %s" % (cls.PATH))
                     cls._machineHwCfgData = data
 
         return cls._machineHwCfgData

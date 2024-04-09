@@ -14,7 +14,7 @@ We don't support multi-seat yet, API would comlicate.
 涉及配置文件：
 /etc/machine-id
 /etc/machine-info
-/etc/machine-hwcfg                 *
+/etc/machine-hwcfg
 
 /etc/libinput/local-overrides.quirks
 

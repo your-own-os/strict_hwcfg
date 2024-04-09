@@ -473,11 +473,11 @@ class MachineHwcfgFileProperties:
         newValue = [
             {
                 "apply": {
-                    "serial": serial
+                    "serial": serial,
                 }
             }
         ]
-        if self._p._keyMachineProperties in not data or data[self._p._keyMachineProperties] != newValue:
+        if self._p._keyMachineProperties not in data or data[self._p._keyMachineProperties] != newValue:
             data[self._p._keyMachineProperties] = newValue
             self._p._save()
 

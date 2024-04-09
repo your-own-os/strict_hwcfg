@@ -276,8 +276,9 @@ class Component:
         # write: not allowed
         self._saveId = saveId           # self._saveId can be None
 
-        # read:  self.is_online(), self.get_offline_reason()
-        # write: not allowed
+        # read:      self.is_online(), self.get_offline_reason()
+        # write:     not allowed
+        # pre-ready: self._setOfflineReason()
         self._offlineReason = offlineReason
         if self._offlineReason is not None:
             assert isinstance(self._offlineReason, OfflineReason)
@@ -385,6 +386,13 @@ class Component:
         self._connectors.append(connector)
         connector._parent = self
 
+    def _setOfflineReason(self, offlineReason):
+        assert self._offlineReason == OfflineReason.UNKNOWN
+        assert isinstance(offlineReason, OfflineReason)
+        assert offlineReason != OfflineReason.UNKNOWN
+
+        self._offlineReason = offlineReason
+
     def _setName(self, name):
         assert not self._readyCheck()
         assert self._name is None
@@ -429,8 +437,9 @@ class Device:
         self._id = id
         assert self._id is not None
 
-        # read:  self.is_online(), self.get_offline_reason()
-        # write: not allowed
+        # read:      self.is_online(), self.get_offline_reason()
+        # write:     not allowed
+        # pre-ready: self._setOfflineReason()
         self._offlineReason = offlineReason
         if self._offlineReason is not None:
             assert isinstance(self._offlineReason, OfflineReason)
@@ -486,6 +495,13 @@ class Device:
         # FIXME: record to file
         pass
 
+    def _setOfflineReason(self, offlineReason):
+        assert self._offlineReason == OfflineReason.UNKNOWN
+        assert isinstance(offlineReason, OfflineReason)
+        assert offlineReason not in [OfflineReason.UNKNOWN, OfflineReason.REMOVED]
+
+        self._offlineReason = offlineReason
+
     def _setName(self, name):
         assert not self._readyCheck()
 
@@ -525,16 +541,15 @@ class Connector:
         self._id = id
         assert self._id is not None
 
-        # read:  self.is_online(), self.is_disabled(), self.get_offline_reason()
-        #        Can do the above operation only when this device is attached to component or machine
-        # write: not allowed
+        # read:      self.is_online(), self.is_disabled(), self.get_offline_reason()
+        # write:     not allowed
+        # pre-ready: self._setOfflineReason()
         self._offlineReason = offlineReason
         if self._offlineReason is not None:
             assert isinstance(self._offlineReason, OfflineReason)
             assert self._offlineReason not in [OfflineReason.REMOVED]
 
         # read:      self.get_name()
-        #            Can do the above operation only when machine is ready
         # write:     self.set_name()
         # pre-ready: self._setName()
         self._name = None
@@ -591,6 +606,13 @@ class Connector:
 
         # FIXME: record to file
         pass
+
+    def _setOfflineReason(self, offlineReason):
+        assert self._offlineReason == OfflineReason.UNKNOWN
+        assert isinstance(offlineReason, OfflineReason)
+        assert offlineReason not in [OfflineReason.UNKNOWN, OfflineReason.REMOVED]
+
+        self._offlineReason = offlineReason
 
     def _setName(self, name):
         assert not self._readyCheck()

@@ -325,39 +325,26 @@ class MachineHwcfgFile:
     _catProperty = "machine-component-device-connector-properties"
     _objDict = {}
 
-    @property
     @classmethod
-    def dumb(cls):
+    def catDumb(cls):
         if cls._catDumb not in cls._objDict is None:
             cls._objDict[cls._catDumb] = MachineHwcfgFileDumb(cls)
         return cls._dumbObj[cls._catDumb]
 
-    @property
     @classmethod
-    def offline(cls):
+    def catOffline(cls):
         if cls._catOffline not in cls._objDict is None:
             cls._objDict[cls._catOffline] = MachineHwcfgFileDumb(cls)
         return cls._dumbObj[cls._catOffline]
 
-    @property
     @classmethod
-    def property(cls):
+    def catProperty(cls):
         if cls._catProperty not in cls._objDict is None:
             cls._objDict[cls._catProperty] = MachineHwcfgFileDumb(cls)
         return cls._dumbObj[cls._catProperty]
 
     @classmethod
-    def save(cls):
-        assert cls._machineHwCfgData is not None
-
-        if len(cls._machineHwCfgData) == 0:
-            Util.forceDelete(cls.PATH)
-        else:
-            with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
-                json.dump(cls._machineHwCfgData, f)
-
-    @classmethod
-    def _read(cls, ):
+    def _load(cls):
         if cls._machineHwCfgData is not None:
             if not os.path.exists(cls.PATH):
                 cls._machineHwCfgData = {}
@@ -375,6 +362,16 @@ class MachineHwcfgFile:
                     cls._machineHwCfgData = data
 
         return cls._machineHwCfgData
+
+    @classmethod
+    def _save(cls):
+        assert cls._machineHwCfgData is not None
+
+        if len(cls._machineHwCfgData) == 0:
+            Util.forceDelete(cls.PATH)
+        else:
+            with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
+                json.dump(cls._machineHwCfgData, f)
 
 
 class MachineHwcfgFileDumb:

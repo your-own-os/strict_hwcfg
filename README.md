@@ -10,6 +10,7 @@ If we want to have a controlled and user-friendly environment, we must adopt the
 We don't support multi-seat yet, API would comlicate.
 
 去掉networkd的udev变量：ID_NET_LINK_FILE
+通过snapshot，为udev等加check，是否可以把fpemud-os-sysman的check移植一些过来？
 
 涉及配置文件：
 /etc/machine-id

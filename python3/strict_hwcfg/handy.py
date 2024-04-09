@@ -31,7 +31,6 @@ from .util import Expression
 from .types import MachineType
 from .types import OfflineReason
 from .errors import ConfigError
-from .match import MatchMachine, MatchComponent, MatchDevice, MatchConnector
 
 
 class Handy:
@@ -319,9 +318,10 @@ class MachineHwcfgFile:
 
     PATH = "/etc/machine-hwcfg"
 
-    catDumb       = MachineHwcfgFileDumb()
-    catOffline    = MachineHwcfgFileOffline()
-    catProperties = MachineHwcfgFileProperties()
+    # sub objects
+    _catDumb = None
+    _catOffline = None
+    _catProperties = None
 
     # json keys
     _keyDumb                = "dumb-components"
@@ -333,6 +333,24 @@ class MachineHwcfgFile:
 
     # cache for this file
     _machineHwCfgData = None
+
+    @classmethod
+    def catDumb(cls):
+        if cls._catDumb is None:
+            cls._catDumb = MachineHwcfgFileDumb(cls)
+        return cls._catDumb
+
+    @classmethod
+    def catOffline(cls):
+        if cls._catOffline is None:
+            cls._catOffline = MachineHwcfgFileOffline(cls)
+        return cls._catOffline
+
+    @classmethod
+    def catProperties(cls):
+        if cls._catProperties is None:
+            cls._catProperties = MachineHwcfgFileProperties(cls)
+        return cls._catProperties
 
     @classmethod
     def _read(cls):
@@ -371,14 +389,14 @@ class MachineHwcfgFile:
 
 class MachineHwcfgFileDumb:
 
-    def __init__(self):
-        self._p = MachineHwcfgFile
+    def __init__(self, parentClass):
+        self._p = parentClass
 
 
 class MachineHwcfgFileOffline:
 
-    def __init__(self):
-        self._p = MachineHwcfgFile
+    def __init__(self, parentClass):
+        self._p = parentClass
 
     @classmethod
     def save(cls, components):
@@ -450,8 +468,8 @@ class MachineHwcfgFileProperties:
         }
         """
 
-    def __init__(self):
-        self._p = MachineHwcfgFile
+    def __init__(self, parentClass):
+        self._p = parentClass
 
     def add_properties_to_machine_components_devices_connectors(self, machine):
         data = self._p._read()

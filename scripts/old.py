@@ -684,3 +684,62 @@ class DumbComponentsFile:
         os.makedirs(os.path.dirname(fullfn), exist_ok=True)
         with open(fullfn, "w") as f:
             f.write(buf)
+
+
+
+
+
+    @classmethod
+    def _read(cls):
+        if cls._DATA_MAP is not None:
+            return
+
+        cls._DATA_MAP = {
+            "component": [],
+            "device": [],
+            "connector": []
+        }
+
+        if not os.path.exists(cls.PATH):
+            return
+
+        lines = pathlib.Path(cls.PATH).read_text().split("\n")
+        objStr = None
+        for i in range(0, len(lines)):
+            line = lines[i].strip()
+
+            if line == "{":
+                if objStr is not None:
+                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
+                objStr = line + "\n"
+                continue
+
+            if line == "}":
+                if objStr is None:
+                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
+                objStr += line + "\n"
+                obj = json.loads(objStr)
+                if "match_component" in obj:
+                    obj["match"] = obj.pop("match_component")
+                    cls._DATA_MAP["component"].append(obj)
+                elif "match_device" in obj:
+                    obj["match"] = obj.pop("match_device")
+                    cls._DATA_MAP["device"].append(obj)
+                elif "match_connector" in obj:
+                    obj["match"] = obj.pop("match_connector")
+                    cls._DATA_MAP["connector"].append(obj)
+                else:
+                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
+                objStr = None
+                continue
+
+            if objStr is None:
+                if line == "" or line.startswith("#"):
+                    continue
+                else:
+                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
+
+            objStr += line + "\n"
+
+        if objStr is not None:
+            raise ConfigError("invalid content in file %s" % (cls.PATH))

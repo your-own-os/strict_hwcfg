@@ -21,12 +21,15 @@
 # THE SOFTWARE.
 
 
-from .util import Util, MachineIdFile
-from .types import MachineType
+from .util import Util
+from .util import MachineIdFile
 from .errors import ConfigError
-from .handy import MachineInfoFile, ComponentDeviceConnectorPropertiesFile
+from .types import MachineType
+from .handy import MachineInfoFile
+from .handy import MachineHwcfgFile
 from .snapshot import SysSnapshot
-from .vendor import Vendor, VendorUtil
+from .vendor import Vendor
+from .vendor import VendorUtil
 from .vendor_plugin_unknown import VendorPluginUnknown
 
 
@@ -41,31 +44,37 @@ def get_vendor(vendor_id):
     return Vendor(VendorUtil.getVendorPlugin(vendor_id))
 
 
-def generate_machine_id():
-    return Util.generateMachineId()
-
-
 def init_machine_branded(vendor, model, serial, machine_id):
     assert vendor in VendorUtil.getVendorNames()
     assert model is not None
+
+    if machine_id == "random":
+        machine_id = Util.generateMachineId()
+    MachineIdFile.saveMachineId(machine_id)
 
     MachineInfoFile.saveMachineInfo({
         "HARDWARE_VENDOR": vendor,
         "HARDWARE_MODEL": model,
         "CHASSIS": None,
     })
-    MachineIdFile.saveMachineId(machine_id)
+
+    if serial is not None:
+        MachineHwcfgFile.catProperties().machine_add_apply_serial(serial)
+    else:
+        MachineHwcfgFile.catProperties().machine_remove_apply_serial()
 
 
 def init_machine_assembled(machine_type, machine_id):
     assert isinstance(machine_type, MachineType)
 
+    MachineIdFile.saveMachineId(machine_id)
+
     MachineInfoFile.saveMachineInfo({
         "HARDWARE_VENDOR": None,
         "HARDWARE_MODEL": None,
     })
+
     MachineInfoFile.saveChassisType(machine_type)
-    MachineIdFile.saveMachineId(machine_id)
 
 
 def probe_machine():
@@ -96,7 +105,7 @@ def probe_machine():
                 assert mObj is not None
 
     # supplement by properties file for components, devices and connectors
-    ComponentDeviceConnectorPropertiesFile.add_properties_to_components_devices_connectors(mObj)
+    MachineHwcfgFile.catProperties().add_properties_to_machine_components_devices_connectors(mObj)
 
     # finish initialization
     mObj.make_ready()

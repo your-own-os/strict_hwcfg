@@ -347,7 +347,7 @@ class MachineHwcfgFile:
         return cls._dumbObj[cls._catProperty]
 
     @classmethod
-    def _load(cls):
+    def _read(cls):
         if cls._machineHwCfgData is not None:
             if not os.path.exists(cls.PATH):
                 cls._machineHwCfgData = {}
@@ -371,7 +371,8 @@ class MachineHwcfgFile:
 
     @classmethod
     def _save(cls):
-        assert cls._machineHwCfgData is not None
+        if cls._machineHwCfgData is None:
+            cls._read()
 
         if len(cls._machineHwCfgData) == 0:
             Util.forceDelete(cls.PATH)
@@ -417,13 +418,10 @@ class MachineHwcfgFileProperties:
         {
             "machine-properties": [
                 {
-                    "match": "xxx",
                     "apply": {
                         "serial": "xxx",
-                        "default_offline_reason": "xxx",
-                        "name": "xxx",
                     }
-                },
+                }
             ],
             "component-properties": [
                 {
@@ -434,15 +432,21 @@ class MachineHwcfgFileProperties:
                         "name": "xxx",
                     }
                 },
-            ]
+                {
+                    ...
+                }
+            ],
             "device-properties": [
                 {
                     "match": "xxx",
                     "apply": {
                         "name": "xxx"
                     }
+                },
+                {
+                    ...
                 }
-            ]
+            ],
             "connector-properties": [
                 {
                     "match": "xxx",
@@ -450,6 +454,9 @@ class MachineHwcfgFileProperties:
                         "peer_connector_matcher": "xxx",
                         "name": "xxx",
                     }
+                },
+                {
+                    ...
                 }
             ]
         }
@@ -458,111 +465,54 @@ class MachineHwcfgFileProperties:
     def __init__(self, parentClass):
         self._parentClass = parentClass
 
-    PATH = "/etc/udev/component-device-connector-properties.json"
-    _DATA_MAP = None
+    def add_properties_to_machine_components_devices_connectors(self, machine):
+        data = self._parentClass._read()
 
-    @classmethod
+        mm = MatchMachine()
+        for item in data[self._parentClass._catComponentProperties]:
+            mm.add_expression("component", item["mactcher"], functools.partial(self._addPropertiesForComponent, item))
+        for item in data[self._parentClass._catDeviceProperties]:
+            mm.add_expression("device", item["mactcher"], functools.partial(self._addPropertiesForDevice, item))
+        for item in data[self._parentClass._catConnectorProperties]:
+            mm.add_expression("connector", item["mactcher"], functools.partial(self._addPropertiesForConnector, item))
+        mm.evaluate(machine)
+
+    def machine_add_apply_serial(self, serial):
+        assert False
+
+    def machine_remove_apply_serial(self):
+        assert False
+
     def modify_component(cls, component):
         cls._read()
 
         m = MatchComponent()
-        for item in cls._DATA_MAP["component"]:
+        for item in data["component"]:
             m.add_expression(item["mactcher"], functools.partial(cls._modifyComponent, item))
         m.evaluate(component)
 
         return component
 
-    @classmethod
     def modify_device(cls, device):
         cls._read()
 
         m = MatchDevice()
-        for item in cls._DATA_MAP["device"]:
+        for item in data["device"]:
             m.add_expression(item["mactcher"], functools.partial(cls._modifyDevice, item))
         m.evaluate(device)
 
         return device
 
-    @classmethod
     def modify_connector(cls, connector):
         cls._read()
 
         m = MatchConnector()
-        for item in cls._DATA_MAP["connector"]:
+        for item in data["connector"]:
             m.add_expression(item["mactcher"], functools.partial(cls._modifyConnector, item))
         m.evaluate(connector)
 
         return connector
 
-    @classmethod
-    def add_properties_to_components_devices_connectors(cls, machine):
-        cls._read()
-
-        m = MatchMachine()
-        for item in cls._DATA_MAP["component"]:
-            m.add_expression("component", item["mactcher"], functools.partial(cls._addPropertiesForComponent, item))
-        for item in cls._DATA_MAP["device"]:
-            m.add_expression("device", item["mactcher"], functools.partial(cls._addPropertiesForDevice, item))
-        for item in cls._DATA_MAP["connector"]:
-            m.add_expression("connector", item["mactcher"], functools.partial(cls._addPropertiesForConnector, item))
-        m.evaluate(machine)
-
-    @classmethod
-    def _read(cls):
-        if cls._DATA_MAP is not None:
-            return
-
-        cls._DATA_MAP = {
-            "component": [],
-            "device": [],
-            "connector": []
-        }
-
-        if not os.path.exists(cls.PATH):
-            return
-
-        lines = pathlib.Path(cls.PATH).read_text().split("\n")
-        objStr = None
-        for i in range(0, len(lines)):
-            line = lines[i].strip()
-
-            if line == "{":
-                if objStr is not None:
-                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
-                objStr = line + "\n"
-                continue
-
-            if line == "}":
-                if objStr is None:
-                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
-                objStr += line + "\n"
-                obj = json.loads(objStr)
-                if "match_component" in obj:
-                    obj["match"] = obj.pop("match_component")
-                    cls._DATA_MAP["component"].append(obj)
-                elif "match_device" in obj:
-                    obj["match"] = obj.pop("match_device")
-                    cls._DATA_MAP["device"].append(obj)
-                elif "match_connector" in obj:
-                    obj["match"] = obj.pop("match_connector")
-                    cls._DATA_MAP["connector"].append(obj)
-                else:
-                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
-                objStr = None
-                continue
-
-            if objStr is None:
-                if line == "" or line.startswith("#"):
-                    continue
-                else:
-                    raise ConfigError("invalid line %d in file %s" % (i, cls.PATH))
-
-            objStr += line + "\n"
-
-        if objStr is not None:
-            raise ConfigError("invalid content in file %s" % (cls.PATH))
-
-    @classmethod
     def _modifyComponent(cls, item, component):
         if "is_dumb" in item:
             if not item["is_dumb"]:
@@ -574,28 +524,20 @@ class MachineHwcfgFileProperties:
                 raise ConfigError("invalid component found in file %s" % (cls.PATH))
             component.set_default_offline_reason(item["default_offline_reason"], pre_ready_call=True)
 
-    @classmethod
-    def _modifyDevice(cls, item, device):
-        pass
-
-    @classmethod
     def _modifyConnector(cls, item, connector):
         if "peer_connector_matcher" in item:
             connector.set_peer_connector_matcher(item["peer_connector_matcher"], pre_ready_call=True)
 
-    @classmethod
     def _addPropertiesForComponent(cls, item, component):
         if "serial" in item:
             component.set_serial(item["serial"], pre_ready_call=True)
         if "name" in item:
             component.set_name(item["name"], pre_ready_call=True)
 
-    @staticmethod
     def _addPropertiesForDevice(item, device):
         if "name" in item:
             device.set_name(item["name"], pre_ready_call=True)
 
-    @classmethod
     def _addPropertiesForConnector(cls, item, connector):
         if "name" in item:
             connector.set_name(item["name"], pre_ready_call=True)

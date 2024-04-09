@@ -470,23 +470,23 @@ class MachineHwcfgFileProperties:
 
         data = self._p._read()
 
-        data[self._p._keyMachineProperties] = [
+        newValue = [
             {
                 "apply": {
                     "serial": serial
                 }
             }
         ]
-
-        self._p._save()
+        if self._p._keyMachineProperties in not data or data[self._p._keyMachineProperties] != newValue:
+            data[self._p._keyMachineProperties] = newValue
+            self._p._save()
 
     def machine_remove_apply_serial(self):
         data = self._p._read()
 
         if self._p._keyMachineProperties in data:
             del data[self._p._keyMachineProperties]
-
-        self._p._save()
+            self._p._save()
 
     def modify_component(cls, component):
         cls._read()

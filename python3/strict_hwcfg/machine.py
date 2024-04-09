@@ -158,7 +158,7 @@ class Machine:
         if name is not None:
             assert MachineInfoFile.checkMachineName(name)
 
-        # do set
+        # do work
         if name == self._name:
             return
         self._name = name

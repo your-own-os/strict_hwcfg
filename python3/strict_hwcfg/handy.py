@@ -322,7 +322,10 @@ class MachineHwcfgFile:
     _machineHwCfgData = None            # cache for this file
     _catDumb = "dumb-components"
     _catOffline = "maybe-offline-components"
-    _catProperty = "machine-component-device-connector-properties"
+    _catMachineProperties = "machine-properties"
+    _catComponentProperties = "component-properties"
+    _catDeviceProperties = "device-properties"
+    _catConnectorProperties = "connector-properties"
     _objDict = {}
 
     @classmethod
@@ -334,13 +337,13 @@ class MachineHwcfgFile:
     @classmethod
     def catOffline(cls):
         if cls._catOffline not in cls._objDict is None:
-            cls._objDict[cls._catOffline] = MachineHwcfgFileDumb(cls)
+            cls._objDict[cls._catOffline] = MachineHwcfgFileOffline(cls)
         return cls._dumbObj[cls._catOffline]
 
     @classmethod
-    def catProperty(cls):
+    def catProperties(cls):
         if cls._catProperty not in cls._objDict is None:
-            cls._objDict[cls._catProperty] = MachineHwcfgFileDumb(cls)
+            cls._objDict[cls._catProperty] = MachineHwcfgFileProperties(cls)
         return cls._dumbObj[cls._catProperty]
 
     @classmethod
@@ -356,7 +359,10 @@ class MachineHwcfgFile:
                         keys = list(data.keys())
                         keys.pop(cls._catDumb, None)
                         keys.pop(cls._catOffline, None)
-                        keys.pop(cls._catProperty, None)
+                        keys.pop(cls._catMachineProperties, None)
+                        keys.pop(cls._catComponentProperties, None)
+                        keys.pop(cls._catDeviceProperties, None)
+                        keys.pop(cls._catConnectorProperties, None)
                         if len(keys) != 0:
                             raise ConfigError("Invalid content in %s" % (cls.PATH))
                     cls._machineHwCfgData = data
@@ -406,104 +412,51 @@ class MachineHwcfgFileOffline:
 
 class MachineHwcfgFileProperties:
 
-    def __init__(self, parentClass):
-        self._parentClass = parentClass
-
-
-class SeatUdevRule:
-
-    @classmethod
-    def generate(cls, seatName, components, devices):
-        assert seatName == "seat-main"
-
-        fullfn = cls._fullfn(seatName)
-
-        buf = ""
-        if True:
-            buf += "# seat\n"
-            buf += 'TAG=="seat", ENV{ID_SEAT}="%s"\n' % (seatName)
-            buf += "\n"
-            buf += "\n"
-
-        return (fullfn, buf)
-
-    @classmethod
-    def write(cls, seatName, components, devices):
-        fullfn, buf = cls.generate(seatName, components, devices)
-        with open(fullfn, "w") as f:
-            f.write(buf)
-
-    @staticmethod
-    def _fullfn(seatName):
-        return "/etc/udev/rules.d/72-%s.rules" % (seatName)
-
-
-class MaybeOfflineComponentsFile:
-
-    PATH = "/etc/udev/maybe-offline-components.json"
-
-    @classmethod
-    def read(cls):
-        if not os.path.exists(cls.PATH):
-            return []
-
-        # read
-        data = None
-        with open(cls.PATH) as f:
-            data = json.load(f)
-
-        # check
-        pass
-
-        # return
-        return data
-
-    @classmethod
-    def save(cls, components):
-        data = []
-        for c in components:
-            if c.get_save_id() is None:
-                continue
-            item = {
-                "vendor": c.get_vendor(),
-                "model": c.get_model(),
-                "id": c.get_id(),
-                "save_id": c.get_save_id(),
-            }
-            if c.get_serial() is not None:
-                item["serial"] = c.get_serial()
-            data.append()
-        with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
-            json.dump(data, f)
-
-
-class DumbComponentsFile(MaybeOfflineComponentsFile):
-
-    PATH = "/etc/udev/dumb-components.json"
-
-
-class ComponentDeviceConnectorPropertiesFile:
-
     """
     Example:
-        [component]
         {
-            "match_component": "xxx",
-            "serial": "xxx",
-            "is_dumb": true,
-            "default_offline_reason": "xxx",
-            "name": "xxx",
+            "machine-properties": [
+                {
+                    "match": "xxx",
+                    "apply": {
+                        "serial": "xxx",
+                        "default_offline_reason": "xxx",
+                        "name": "xxx",
+                    }
+                },
+            ],
+            "component-properties": [
+                {
+                    "match": "xxx",
+                    "apply": {
+                        "serial": "xxx",
+                        "default_offline_reason": "xxx",
+                        "name": "xxx",
+                    }
+                },
+            ]
+            "device-properties": [
+                {
+                    "match": "xxx",
+                    "apply": {
+                        "name": "xxx"
+                    }
+                }
+            ]
+            "connector-properties": [
+                {
+                    "match": "xxx",
+                    "apply": {
+                        "peer_connector_matcher": "xxx",
+                        "name": "xxx",
+                    }
+                }
+            ]
         }
-        {
-            "match_device": "xxx",
-            "name": "xxx"
-        }
-        {
-            "match_connector": "xxx",
-            "peer_connector_matcher": "xxx",
-            "name": "xxx",
-        }
-    """
+        """
+
+    def __init__(self, parentClass):
+        self._parentClass = parentClass
 
     PATH = "/etc/udev/component-device-connector-properties.json"
     _DATA_MAP = None
@@ -646,3 +599,74 @@ class ComponentDeviceConnectorPropertiesFile:
     def _addPropertiesForConnector(cls, item, connector):
         if "name" in item:
             connector.set_name(item["name"], pre_ready_call=True)
+
+class SeatUdevRule:
+
+    @classmethod
+    def generate(cls, seatName, components, devices):
+        assert seatName == "seat-main"
+
+        fullfn = cls._fullfn(seatName)
+
+        buf = ""
+        if True:
+            buf += "# seat\n"
+            buf += 'TAG=="seat", ENV{ID_SEAT}="%s"\n' % (seatName)
+            buf += "\n"
+            buf += "\n"
+
+        return (fullfn, buf)
+
+    @classmethod
+    def write(cls, seatName, components, devices):
+        fullfn, buf = cls.generate(seatName, components, devices)
+        with open(fullfn, "w") as f:
+            f.write(buf)
+
+    @staticmethod
+    def _fullfn(seatName):
+        return "/etc/udev/rules.d/72-%s.rules" % (seatName)
+
+
+class MaybeOfflineComponentsFile:
+
+    PATH = "/etc/udev/maybe-offline-components.json"
+
+    @classmethod
+    def read(cls):
+        if not os.path.exists(cls.PATH):
+            return []
+
+        # read
+        data = None
+        with open(cls.PATH) as f:
+            data = json.load(f)
+
+        # check
+        pass
+
+        # return
+        return data
+
+    @classmethod
+    def save(cls, components):
+        data = []
+        for c in components:
+            if c.get_save_id() is None:
+                continue
+            item = {
+                "vendor": c.get_vendor(),
+                "model": c.get_model(),
+                "id": c.get_id(),
+                "save_id": c.get_save_id(),
+            }
+            if c.get_serial() is not None:
+                item["serial"] = c.get_serial()
+            data.append()
+        with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
+            json.dump(data, f)
+
+
+class DumbComponentsFile(MaybeOfflineComponentsFile):
+
+    PATH = "/etc/udev/dumb-components.json"

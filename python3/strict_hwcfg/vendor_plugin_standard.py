@@ -73,7 +73,15 @@ class VendorPluginStandard(VendorPlugin):
         return ret
 
     def probe_machine(self, sys_snapshot, model=None):
-        # FIXME
+        for machineInfo in self._products["machines"]:
+            # smart machine
+            if "class" in machineInfo:
+                clazz = _getClass(self, machineInfo["class"])
+                assert issubclass(clazz, VendorPluginStandardMachine)
+                try:
+                    return clazz(sys_snapshot, self, machineInfo)
+                except clazz.ProbeFailed:
+                    pass
         return None
 
     def probe_components(self, sys_snapshot):
@@ -248,9 +256,7 @@ def _assertComponentInfo(info):
     assert "model" in info
     info.pop("model")
 
-    assert "model_name" in info
-    info.pop("model_name")
-
+    info.pop("model_name", None)
     info.pop("block_name", None)
 
     assert "component_type" in info

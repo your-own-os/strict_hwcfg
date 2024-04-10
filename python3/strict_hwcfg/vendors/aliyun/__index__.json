@@ -1,5 +1,12 @@
 {
     "vendor_id": "aliyun",
     "vendor_name": "Aliyun",
-    "plugin_type": "standard"
+    "plugin_type": "standard",
+    "machines": [
+        {
+            "model": "ecs.t1.small",
+            "machine_type": "server",
+            "class": "wkb_3150ub.Machine"
+        }
+    ]
 }

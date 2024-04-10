@@ -27,13 +27,13 @@ from .util import OrderedEnum
 
 class MachineType(OrderedEnum):
 
-    COMPUTER = enum.auto()
-    LAPTOP = enum.auto()
-    TABLET = enum.auto()
-    HANDSET = enum.auto()
-    SERVER = enum.auto()
-    VM = enum.auto()
-    CONTAINER = enum.auto()
+    COMPUTER = "computer"
+    LAPTOP = "laptop"
+    TABLET = "tablet"
+    HANDSET = "handset"
+    SERVER = "server"
+    VM = "vm"
+    CONTAINER = "container"
 
 
 class ComponentType(OrderedEnum):

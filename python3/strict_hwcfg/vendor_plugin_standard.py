@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+from .errors import ConfigError
 from .vendor import VendorPlugin
 from .types import ComponentType
 from .types import DeviceType
@@ -99,6 +100,8 @@ class VendorPluginStandard(VendorPlugin):
 
             # dumb component
             for c in sys_snapshot.dumb.query_components([lambda x: x.vendor == self.get_id() and x.model == componentInfo["model"]]):
+                if not componentInfo.get("allow_dumb", False):
+                    raise ConfigError("invalid dumb component found")
                 ret.append(VendorPluginStandardDumbComponent(self, componentInfo, c))
                 sys_snapshot.dumb.use_component(c)
 
@@ -198,27 +201,40 @@ class VendorPluginStandardOfflineComponent(Component):
 
 
 class VendorPluginStandardDumbComponent(Component):
-    pass
-    # dumbComponents = sys_snapshot.dumb.use_components([
-    #                     lambda x: x["vendor"] == componentInfo["vendor"],
-    #                     lambda x: x["model"] == componentInfo["model"],
-    #                 ])
-    # for c in dumbComponents:
-    #     obj = Component(self.get_id(),
-    #                     c["model"],
-    #                     c.get("serial", None),
-    #                     ComponentType(c["component_type"]),
-    #                     c["id"],                                # id
-    #                     None,                                   # saveId
-    #                     None)                                   # offlineReason
 
-    #     obj = Component(self.get_id(),
-    #                     c["model"],
-    #                     c.get("serial", None),
-    #                     ComponentType(c["component_type"]),
-    #                     c["id"],                                # id
-    #                     None,                                   # saveId
-    #                     None)                                   # offlineReason
+    ProbeFailed = VendorPluginStandard.ProbeFailed
+
+    def __init__(self, vendorPlugin, componentInfo, dumbComponent):
+        # create instance
+        super().__init__(vendorPlugin.get_id(),                             # vendor
+                         componentInfo["model"],                            # model
+                         dumbComponent.get("serial", None),                 # serial
+                         ComponentType(componentInfo["component_type"]),    # componentType
+                         dumbComponent.get("id", "default"),                # id
+                         None,                                              # saveId
+                         None)                                              # offlineReason
+
+        # add devices
+        for componentDeviceInfo in componentInfo.get("devices", []):
+            if "model" in componentDeviceInfo:
+                # FIXME: go to the corresponding vendor
+                assert False
+            else:
+                # dumb device
+                obj = Device(None,                                              # vendor
+                             None,                                              # model
+                             DeviceType(componentDeviceInfo["device_type"]),    # deviceType
+                             componentDeviceInfo.get("id", "default"),          # id
+                             None)                                              # offlineReason
+            self._addDevice(obj)
+
+        # add connectors
+        for componentConnectorInfo in componentInfo.get("connectors", []):
+            # dumb connector
+            obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),    # connectorType
+                            componentConnectorInfo.get("id", "default"),                # id
+                            None)                                                       # offlineReason
+            self._addConnector(obj)
 
 
 def _assertMachineInfo(info):

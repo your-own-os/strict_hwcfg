@@ -256,6 +256,8 @@ def _assertComponentInfo(info):
     assert "component_type" in info
     info.pop("component_type")
 
+    info.pop("allow_dumb", None)
+
     info.pop("class", None)
 
     for deviceInfo in info.pop("devices", []):

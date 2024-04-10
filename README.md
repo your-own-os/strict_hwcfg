@@ -22,9 +22,8 @@ We don't support multi-seat yet, API would comlicate.
 
 1. 加dumb设备
 2. fpemud-os-sysman可以开始适配了
-3. 加上joystick，丰富keyboard的device
+3. 丰富keyboard的device
 4. 解决硬盘连接硬盘盒的问题
-5. SR300开机不识别的问题
 6. printer的network-service
 7. 声卡
 

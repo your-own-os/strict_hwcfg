@@ -33,7 +33,7 @@ def usage():
     print('   strict_hwcfg device INDEX set [--name=NAME]')
     print('   strict_hwcfg connector INDEX set [--name=NAME]')
     print('')
-    print('   strict_hwcfg list-components')
+    print('   strict_hwcfg list-components [--verbose]')
     print('   strict_hwcfg component INDEX list-devices')
     print('   strict_hwcfg component INDEX list-connectors')
     print('   strict_hwcfg component INDEX set [--name=NAME]')
@@ -56,7 +56,7 @@ def machineListDevices():
     machine = strict_hwcfg.probe()
 
     print("Index          Device Id              Name           Status")
-    tlist = sorted(machine.get_devices(), key=lambda x: x.get_device_type())
+    tlist = sorted(machine.get_devices(), key=lambda x: x.get_type())
     for i, d in enumerate(tlist):
         strIndex = str(i)
         strId = d.get_id() if d.get_id() is not None else ""
@@ -86,7 +86,7 @@ def machineListConnectors():
     machine = strict_hwcfg.probe()
 
     print("Index          Connector Id           Name           Status")
-    tlist = sorted(machine.get_connectors(), key=lambda x: x.get_connector_type())
+    tlist = sorted(machine.get_connectors(), key=lambda x: x.get_type())
     for i, x in enumerate(tlist):
         strIndex = str(i)
         strId = x.get_id() if x.get_id() is not None else ""
@@ -105,10 +105,14 @@ def machineListConnectors():
 
 
 def machineListComponents():
+    bVerbose = False
+    if len(sys.argv) >= 3 and sys.argv[2] == "--verbose":
+        bVerbose = True
+
     machine = strict_hwcfg.probe()
 
     print("Index          Component Type         Component Id                               Name           Status")
-    tlist = sorted(machine.get_components(), key=lambda x: x.get_component_type())
+    tlist = sorted(machine.get_components(), key=lambda x: x.get_type())
     for i, c in enumerate(tlist):
         strIndex = str(i)
         strType = c.get_type().value

@@ -192,7 +192,7 @@ class SysSnapshotUdev:
         return _queryFirst(ret, filter_functions)
 
     def query_first_device_in_device_tree_by_devpath(self, devpath, filter_functions=[], include_root=True):
-        ret = self.query_device_by_devpath(devpath, include_root)
+        ret = self.query_device_tree_by_devpath(devpath, include_root)
         return _queryFirst(ret, filter_functions)
 
     def query_device_by_devpath(self, devpath):

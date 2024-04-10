@@ -20,7 +20,6 @@ We don't support multi-seat yet, API would comlicate.
 /etc/libinput/local-overrides.quirks
 
 
-1. 加dumb设备
 2. fpemud-os-sysman可以开始适配了
 3. 丰富keyboard的device
 4. 解决硬盘连接硬盘盒的问题
@@ -64,11 +63,6 @@ strict_hwcfg：
 *3. 对于可插拔（removable）部件、可disable（disableable）部件（通过硬件或bios）、dumb部件，会单独记录。这样才能和probe到的信息一起生成完整的硬件表，能probe尽量probe。
 *4. 不处理插拔事件，先获取硬件全量快照，在快照中操作。
 *5. 不可以修改硬件配置, change is the responsiblility of project richman
-
-
-component/device/connector只能靠解析出来，不可修改
-对于dumb类component，会采用另外的接口维护
-vendor要负责解析和消耗saved、dumb component
 
 
 

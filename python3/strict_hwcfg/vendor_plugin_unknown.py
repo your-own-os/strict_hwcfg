@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+import platform
 from .handy import MachineInfoFile
 from .machine import Machine
 from .vendor import VendorPlugin, VendorUtil
@@ -44,7 +45,7 @@ class VendorPluginUnknown(VendorPlugin):
                        None,                                # model
                        None,                                # serial
                        MachineInfoFile.getChassisType(),    # machineType
-                       "amd64")                             # arch
+                       platform.machine())                  # arch
 
         # DIY machine have no device and connector of its own, we don't probe for them
         pass

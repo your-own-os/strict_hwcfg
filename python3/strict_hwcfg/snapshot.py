@@ -168,7 +168,7 @@ class SysSnapshotUdev:
             ret.append(device)
             assert not device.used
         for d in self._devs:
-            if not d.dev["DEVPATH"].startswith(d.dev["DEVPATH"] + "/"):
+            if not d.dev["DEVPATH"].startswith(device.dev["DEVPATH"] + "/"):
                 continue
             assert not d.used
             ret.append(d)
@@ -194,15 +194,12 @@ class SysSnapshotUdev:
             ret.append(device)
             assert not device.used
         for d in self._devs:
-            if not d.dev["DEVPATH"].startswith(d.dev["DEVPATH"] + "/"):
+            if not d.dev["DEVPATH"].startswith(device.dev["DEVPATH"] + "/"):
                 continue
             assert not d.used
             ret.append(d)
 
-        for d in ret:
-            if not d.used and not _filteredOut(d, filter_functions):
-                return d
-        return None
+        return _queryFirst(ret, filter_functions)
 
     def query_first_device_in_device_tree_by_devpath(self, devpath, filter_functions=[], include_root=True):
         ret = []
@@ -217,10 +214,7 @@ class SysSnapshotUdev:
                 assert not d.used
                 ret.append(d)
 
-        for d in ret:
-            if not d.used and not _filteredOut(d, filter_functions):
-                return d
-        return None
+        return _queryFirst(ret, filter_functions)
 
     def query_device_by_devpath(self, devpath):
         return _querySingle(self._devs, [lambda x: x.dev["DEVPATH"] == devpath])

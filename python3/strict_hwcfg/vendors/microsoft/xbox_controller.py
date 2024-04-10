@@ -53,9 +53,9 @@ class Component(VendorPluginStandardComponent):
         # create object
         if inputDev is not None and eventDev is not None and wakeupDev is not None:
             super().__init__(sysSnapshot, vendorPlugin, componentInfo,
-                            None,                      # serial
-                            usbDevice.dev["DEVPATH"],  # componentId
-                            None)                      # componentSaveId
+                             None,                      # serial
+                             usbDevice.dev["DEVPATH"],  # componentId
+                             None)                      # componentSaveId
             self.__udevUsbDev = usbDevice.dev
             self.__udevInputDev = inputDev.dev
             self.__udevEventDev = eventDev.dev

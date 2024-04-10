@@ -119,54 +119,63 @@ class DeviceType(OrderedEnum):
 
 class ConnectorType(OrderedEnum):
 
-    MALE_CONNECTOR_CPU = "male_connector_cpu"
+    MALE_CONNECTOR_CPU   = "male_connector_cpu"
     FEMALE_CONNECTOR_CPU = "female_connector_cpu"
 
-    MALE_CONNECTOR_POWER_SWITH = "male_connector_power_switch"
-    MALE_CONNECTOR_RESET_SWITH = "male_connector_reset_switch"
+    MALE_CONNECTOR_DDR    = "male_connector_ddr"
+    MALE_CONNECTOR_DDR2   = "male_connector_ddr2"
+    MALE_CONNECTOR_DDR3   = "male_connector_ddr3"
+    MALE_CONNECTOR_DDR4   = "male_connector_ddr4"
+    FEMALE_CONNECTOR_DDR  = "female_connector_ddr"
+    FEMALE_CONNECTOR_DDR2 = "female_connector_ddr2"
+    FEMALE_CONNECTOR_DDR3 = "female_connector_ddr3"
+    FEMALE_CONNECTOR_DDR4 = "female_connector_ddr4"
+
+    MALE_CONNECTOR_POWER_SWITH   = "male_connector_power_switch"
+    MALE_CONNECTOR_RESET_SWITH   = "male_connector_reset_switch"
     FEMALE_CONNECTOR_POWER_SWITH = "female_connector_power_switch"                  # we define needle as female connector for power switch
     FEMALE_CONNECTOR_RESET_SWITH = "female_connector_reset_switch"                  # we define needle as female connector for reset switch
 
-    MALE_CONNECTOR_TRS_3_5_AUDIO = "male_connector_trs_3_5_audio"
-    MALE_CONNECTOR_TRS_3_5_MICROPHONE = "male_connector_trs_3_5_microphone"
-    MALE_CONNECTOR_TRS_3_5_COMBO = "male_connector_trs_3_5_combo"
-    FEMALE_CONNECTOR_TRS_3_5_AUDIO = "female_connector_trs_3_5_audio"               # 3.5mm audio jack
+    MALE_CONNECTOR_TRS_3_5_AUDIO        = "male_connector_trs_3_5_audio"
+    MALE_CONNECTOR_TRS_3_5_MICROPHONE   = "male_connector_trs_3_5_microphone"
+    MALE_CONNECTOR_TRS_3_5_COMBO        = "male_connector_trs_3_5_combo"
+    FEMALE_CONNECTOR_TRS_3_5_AUDIO      = "female_connector_trs_3_5_audio"          # 3.5mm audio jack
     FEMALE_CONNECTOR_TRS_3_5_MICROPHONE = "female_connector_trs_3_5_microphone"
-    FEMALE_CONNECTOR_TRS_3_5_COMBO = "female_connector_trs_3_5_combo"
+    FEMALE_CONNECTOR_TRS_3_5_COMBO      = "female_connector_trs_3_5_combo"
 
-    MALE_CONNECTOR_PCI_2 = "male_connector_pci_2"
-    MALE_CONNECTOR_PCI_3 = "male_connector_pci_3"
-    MALE_CONNECTOR_PCI_4 = "male_connector_pci_4"
+    MALE_CONNECTOR_PCI_2   = "male_connector_pci_2"
+    MALE_CONNECTOR_PCI_3   = "male_connector_pci_3"
+    MALE_CONNECTOR_PCI_4   = "male_connector_pci_4"
     FEMALE_CONNECTOR_PCI_2 = "female_connector_pci_2"
     FEMALE_CONNECTOR_PCI_3 = "female_connector_pci_3"
     FEMALE_CONNECTOR_PCI_4 = "female_connector_pci_4"
 
-    MALE_CONNECTOR_SATA_3 = "male_connector_sata_3"
+    MALE_CONNECTOR_SATA_3   = "male_connector_sata_3"
     FEMALE_CONNECTOR_SATA_3 = "female_connector_sata_3"
 
-    MALE_CONNECTOR_USB_2_0 = "male_connector_usb_2_0"
-    MALE_CONNECTOR_USB_3_0 = "male_connector_usb_3_0"
+    MALE_CONNECTOR_USB_2_0   = "male_connector_usb_2_0"
+    MALE_CONNECTOR_USB_3_0   = "male_connector_usb_3_0"
     FEMALE_CONNECTOR_USB_2_0 = "female_connector_usb_2_0"          # we can have male_connector, female_connector and combo_connector
     FEMALE_CONNECTOR_USB_3_0 = "female_connector_usb_3_0"          # we think there's no standalone cable, cable must be part of a component, so that we can only focus on connector
 
-    MALE_CONNECTOR_HDMI_1_4 = "male_connector_hdmi_1_4"
+    MALE_CONNECTOR_HDMI_1_4   = "male_connector_hdmi_1_4"
     FEMALE_CONNECTOR_HDMI_2_0 = "male_connector_hdmi_2_0"
 
-    MALE_CONNECTOR_DP_1_4 = "male_connector_dp_1_4"
-    MALE_CONNECTOR_DP_2_0 = "male_connector_dp_2_0"
+    MALE_CONNECTOR_DP_1_4   = "male_connector_dp_1_4"
+    MALE_CONNECTOR_DP_2_0   = "male_connector_dp_2_0"
     FEMALE_CONNECTOR_DP_1_4 = "female_connector_dp_1_4"
     FEMALE_CONNECTOR_DP_2_0 = "female_connector_dp_2_0"
 
-    MALE_CONNECTOR_BLUETOOTH_2_0 = "male_connector_bluetooth_2_0"
-    MALE_CONNECTOR_BLUETOOTH_4_2 = "male_connector_bluetooth_4_2"
-    MALE_CONNECTOR_BLUETOOTH_5_0 = "male_connector_bluetooth_5_0"
+    MALE_CONNECTOR_BLUETOOTH_2_0   = "male_connector_bluetooth_2_0"
+    MALE_CONNECTOR_BLUETOOTH_4_2   = "male_connector_bluetooth_4_2"
+    MALE_CONNECTOR_BLUETOOTH_5_0   = "male_connector_bluetooth_5_0"
     FEMALE_CONNECTOR_BLUETOOTH_2_0 = "female_connector_bluetooth_2_0"
     FEMALE_CONNECTOR_BLUETOOTH_4_2 = "female_connector_bluetooth_4_2"
     FEMALE_CONNECTOR_BLUETOOTH_5_0 = "female_connector_bluetooth_5_0"
 
-    ETHERNET_PORT_TE = "ethernet_port_te"           # 10M ethernet
-    ETHERNET_PORT_FE = "ethernet_port_fe"           # 100M ethernet
-    ETHERNET_PORT_GE = "ethernet_port_ge"           # 1000M ethernet
+    ETHERNET_PORT_TE  = "ethernet_port_te"          # 10M ethernet
+    ETHERNET_PORT_FE  = "ethernet_port_fe"          # 100M ethernet
+    ETHERNET_PORT_GE  = "ethernet_port_ge"          # 1000M ethernet
     ETHERNET_PORT_TGE = "ethernet_port_tge"         # 10000M ethernet
     ETHERNET_PORT_FGE = "ethernet_port_fge"         # 40000M ethernet
     ETHERNET_PORT_HGE = "ethernet_port_hge"         # 100000M ethernet

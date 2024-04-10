@@ -61,7 +61,7 @@ class TouchKeyDevice(VendorPluginStandardComponentDevice):
     def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev['SUBSYSTEM'] == 'hid',
+                    lambda x: x.dev['SUBSYSTEM'] == 'input',
                     lambda x: x.dev["NAME"] == 'WH-1000XM3 (AVRCP)',
                     lambda x: x.dev["PHYS"] == componentId,
                 ])

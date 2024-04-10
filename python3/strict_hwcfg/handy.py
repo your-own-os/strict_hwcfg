@@ -352,14 +352,14 @@ class MachineHwcfgFile:
                     data = json.load(f)
                     if True:
                         # check
-                        keys = list(data.keys())
-                        keys.pop(cls._keyDumb, None)
-                        keys.pop(cls._keyOffline, None)
-                        keys.pop(cls._keyMachineProperties, None)
-                        keys.pop(cls._keyComponentProperties, None)
-                        keys.pop(cls._keyDeviceProperties, None)
-                        keys.pop(cls._keyConnectorProperties, None)
-                        if len(keys) != 0:
+                        data2 = data.copy()
+                        data2.pop(cls._keyDumb, None)
+                        data2.pop(cls._keyOffline, None)
+                        data2.pop(cls._keyMachineProperties, None)
+                        data2.pop(cls._keyComponentProperties, None)
+                        data2.pop(cls._keyDeviceProperties, None)
+                        data2.pop(cls._keyConnectorProperties, None)
+                        if len(data2) != 0:
                             raise ConfigError("Invalid content in %s" % (cls.PATH))
                     cls._machineHwCfgData = data
 
@@ -412,16 +412,16 @@ class MachineHwcfgFileDumb:
             data = self._p._read()
             if self._p._catDumb in data:
                 for c in data[self._p._catDumb]:
-                    cc = list(c.keys())
-                    if "vendor" in cc or "model" in cc:
-                        if cc.pop("vendor", None) is None or cc.pop("model", None) is None or "component_type" in cc:
+                    c2 = c.copy()
+                    if "vendor" in c2 or "model" in c2:
+                        if c2.pop("vendor", None) is None or c2.pop("model", None) is None or "component_type" in c2:
                             raise ConfigError("Invalid dumb component in %s" % (self._p.PATH))
-                        cc.pop("serial", None)
+                        c2.pop("serial", None)
                     else:
-                        if cc.pop("component_type", None) is None or "serial" in cc:
+                        if c2.pop("component_type", None) is None or "serial" in c2:
                             raise ConfigError("Invalid dumb component in %s" % (self._p.PATH))
-                    cc.pop("id", None)
-                    if len(cc) > 0:
+                    c2.pop("id", None)
+                    if len(c2) > 0:
                         raise ConfigError("Invalid dumb component in %s" % (self._p.PATH))
 
                     if any([isinstance(x, str) for x in c.values()]):

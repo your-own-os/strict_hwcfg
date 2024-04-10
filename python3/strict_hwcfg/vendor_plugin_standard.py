@@ -288,8 +288,6 @@ def _assertComponentInfo(info):
 
         assert len(connectorInfo) == 0
 
-    if len(info) > 0:
-        print(info)
     assert len(info) == 0
 
 

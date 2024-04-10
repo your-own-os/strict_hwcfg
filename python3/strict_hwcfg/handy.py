@@ -492,15 +492,19 @@ class MachineHwcfgFileProperties:
 
             def __addPropertiesForDevice(apply, device):
                 if "default_offline_reason" in apply:
+                    offlineReason = OfflineReason(apply["default_offline_reason"])
+                    assert offlineReason != OfflineReason.REMOVED
                     if not device.is_online() and device.get_offline_reason() == OfflineReason.UNKNOWN:
-                        device._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
+                        device._setOfflineReason(offlineReason)
                 if "name" in apply:
                     device._setName(apply["name"])
 
             def __addPropertiesForConnector(apply, connector):
                 if "default_offline_reason" in apply:
+                    offlineReason = OfflineReason(apply["default_offline_reason"])
+                    assert offlineReason != OfflineReason.REMOVED
                     if not connector.is_online() and connector.get_offline_reason() == OfflineReason.UNKNOWN:
-                        connector._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
+                        connector._setOfflineReason(offlineReason)
                 if "name" in apply:
                     connector._setName(apply["name"])
 

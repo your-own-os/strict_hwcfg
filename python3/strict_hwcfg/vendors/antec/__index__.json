@@ -9,6 +9,7 @@
             "model": "p101s",
             "model_name": "P101-S",
             "component_type": "chassis",
+            "allow_dumb": true,
             "devices": [
                 {
                     "device_type": "power_button"
@@ -18,15 +19,15 @@
                 },
                 {
                     "device_type": "fan",
-                    "id": "front_1"
+                    "id": "front_upper"
                 },
                 {
                     "device_type": "fan",
-                    "id": "front_2"
+                    "id": "front_middle"
                 },
                 {
                     "device_type": "fan",
-                    "id": "front_3"
+                    "id": "front_lower"
                 },
                 {
                     "device_type": "fan",

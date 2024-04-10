@@ -9,7 +9,12 @@
             "model": "ryzen-2990wx",
             "model_name": "Ryzen Threadripper 2990WX",
             "component_type": "cpu",
-            "class": "cpu_ryzen.Component"
+            "class": "cpu_ryzen.Component",
+            "connectors": [
+                {
+                    "connector_type": "male_connector_cpu"
+                }
+            ]
         },
         {
             "model": "radeon7",

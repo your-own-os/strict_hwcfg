@@ -119,6 +119,9 @@ class DeviceType(OrderedEnum):
 
 class ConnectorType(OrderedEnum):
 
+    MALE_CONNECTOR_CPU = "male_connector_cpu"
+    FEMALE_CONNECTOR_CPU = "female_connector_cpu"
+
     MALE_CONNECTOR_POWER_SWITH = "male_connector_power_switch"
     MALE_CONNECTOR_RESET_SWITH = "male_connector_reset_switch"
     FEMALE_CONNECTOR_POWER_SWITH = "female_connector_power_switch"                  # we define needle as female connector for power switch

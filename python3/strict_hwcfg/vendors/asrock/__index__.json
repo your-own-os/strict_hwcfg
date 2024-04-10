@@ -52,6 +52,9 @@
             ],
             "connectors": [
                 {
+                    "connector_type": "female_connector_cpu"
+                },
+                {
                     "connector_type": "female_connector_pci_3",
                     "id": "1"
                 },

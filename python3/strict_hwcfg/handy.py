@@ -540,6 +540,7 @@ class MachineHwcfgFileProperties:
         else:
             return False
 
+
 class SeatUdevRule:
 
     @classmethod

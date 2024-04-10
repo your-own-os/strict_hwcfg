@@ -263,7 +263,7 @@ class SysSnapshotBluetooth:
                 properties = dev_props['org.bluez.Device1']
                 profiles = None
                 if properties['Connected']:
-                    device = dbus.Interface(bus.get_object('org.bluez', dev_path), 'org.bluez.Device1')
+                    # device = dbus.Interface(bus.get_object('org.bluez', dev_path), 'org.bluez.Device1')
                     profiles = properties['UUIDs']
                 dev = self.Device(properties['Address'], properties['Connected'], properties, profiles)
                 self._devs.append(dev)

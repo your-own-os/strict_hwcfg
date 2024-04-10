@@ -6,6 +6,11 @@
     ],
     "components": [
         {
+            "model": "i7-4600u",
+            "model_name": "i7-4600U",
+            "component_type": "cpu"
+        },
+        {
             "model": "sr300",
             "model_name": "SR300",
             "component_type": "webcam",

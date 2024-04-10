@@ -23,10 +23,12 @@
 
 from .errors import ConfigError
 from .vendor import VendorPlugin
+from .types import MachineType
 from .types import ComponentType
 from .types import DeviceType
 from .types import ConnectorType
 from .types import OfflineReason
+from .machine import Machine
 from .machine import Component
 from .machine import Device
 from .machine import Connector

@@ -26,7 +26,7 @@ We don't support multi-seat yet, API would comlicate.
 4. 解决硬盘连接硬盘盒的问题
 6. printer的network-service
 7. 声卡
-
+8. fan has weak.strong property
 
 
 

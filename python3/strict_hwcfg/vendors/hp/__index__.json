@@ -1,5 +1,43 @@
 {
     "vendor_id": "hp",
     "vendor_name": "HP",
-    "plugin_type": "standard"
+    "plugin_type": "standard",
+    "machines": [
+        {
+            "model": "e820g1",
+            "model_name": "HP EliteBook 820 G1",
+            "machine_type": "laptop",
+            "class": "hp.Machine"
+        },
+        {
+            "model": "e820g3",
+            "model_name": "HP EliteBook 820 G3",
+            "machine_type": "laptop",
+            "class": "hp.Machine"
+        },
+        {
+            "model": "e840g1",
+            "model_name": "HP EliteBook 840 G1",
+            "machine_type": "laptop",
+            "class": "hp.Machine",
+            "components": [
+                {
+                    "vendor": "intel",
+                    "model": "i7-4600u"
+                }
+            ]
+        },
+        {
+            "model": "e840g3",
+            "model_name": "HP EliteBook 840 G3",
+            "machine_type": "laptop",
+            "class": "hp.Machine"
+        },
+        {
+            "model": "e850g1",
+            "model_name": "HP EliteBook 850 G1",
+            "machine_type": "laptop",
+            "class": "hp.Machine"
+        }
+    ]
 }

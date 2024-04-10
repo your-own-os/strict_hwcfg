@@ -1,5 +1,12 @@
 {
     "vendor_id": "asus",
     "vendor_name": "ASUS",
-    "plugin_type": "standard"
+    "plugin_type": "standard",
+    "machines": [
+        {
+            "model": "t300chi",
+            "machine_type": "tablet",
+            "class": "asus.Machine"
+        }
+    ]
 }

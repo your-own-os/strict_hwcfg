@@ -116,13 +116,6 @@ class Machine:
         else:
             return None
 
-    def get_arch(self):
-        # make Machine, Component, Device, Connector have same behavior
-        if self._ready:
-            return self._name
-        else:
-            return None
-
     def make_ready(self):
         assert not self._ready
 

@@ -111,7 +111,7 @@ def machineListComponents():
 
     machine = strict_hwcfg.probe()
 
-    print("Index          Component Type         Component Id                                                   Name           Status")
+    print("Index          Component Type         Component Id                                                                       Name           Status")
     tlist = sorted(machine.get_components(), key=lambda x: x.get_type())
     for i, c in enumerate(tlist):
         strIndex = str(i)
@@ -136,7 +136,7 @@ def machineListComponents():
         buf += strType
         buf += " " * (23 - len(strType))
         buf += strId
-        buf += " " * (63 - len(strId))
+        buf += " " * (83 - len(strId))
         buf += strName
         buf += " " * (15 - len(strName))
         buf += strStatus

@@ -344,7 +344,7 @@ class MachineHwcfgFile:
 
     @classmethod
     def _read(cls):
-        if cls._machineHwCfgData is not None:
+        if cls._machineHwCfgData is None:
             if not os.path.exists(cls.PATH):
                 cls._machineHwCfgData = {}
             else:

@@ -510,23 +510,27 @@ class MachineHwcfgFileOffline:
     def __init__(self, parentClass):
         self._p = parentClass
 
+    def read(self):
+        return []
+
     @classmethod
-    def save(cls, components):
-        data = []
-        for c in components:
-            if c.get_save_id() is None:
-                continue
-            item = {
-                "vendor": c.get_vendor(),
-                "model": c.get_model(),
-                "id": c.get_id(),
-                "save_id": c.get_save_id(),
-            }
-            if c.get_serial() is not None:
-                item["serial"] = c.get_serial()
-            data.append()
-        with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
-            json.dump(data, f)
+    def flush(cls, machine):
+        # data = []
+        # for c in components:
+        #     if c.get_save_id() is None:
+        #         continue
+        #     item = {
+        #         "vendor": c.get_vendor(),
+        #         "model": c.get_model(),
+        #         "id": c.get_id(),
+        #         "save_id": c.get_save_id(),
+        #     }
+        #     if c.get_serial() is not None:
+        #         item["serial"] = c.get_serial()
+        #     data.append()
+        # with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
+        #     json.dump(data, f)
+        return False
 
 
 class MachineHwcfgFileProperties:

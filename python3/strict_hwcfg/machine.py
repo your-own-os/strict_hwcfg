@@ -128,7 +128,8 @@ class Machine:
         pass
 
         # make ready
-        MachineHwcfgFile.catOffline().save(self)
+        if MachineHwcfgFile.catOffline().flush(self):
+            MachineHwcfgFile.save()
         self._ready = True
 
     def add_seat(self, seat_name):

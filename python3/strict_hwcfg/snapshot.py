@@ -28,8 +28,7 @@ import glob
 import pyudev
 import pathlib
 from .util_edid import EdidUtil
-from .handy import MaybeOfflineComponentsFile
-from .handy import DumbComponentsFile
+from .handy import MachineHwcfgFile
 
 
 class SysSnapshot:
@@ -383,7 +382,7 @@ class SysSnapshotSavedComponents:
 
     def __init__(self):
         self._components = []
-        for c in MaybeOfflineComponentsFile.read():
+        for c in MachineHwcfgFile.catOffline().read():
             obj = self.Component(c["vendor"], c["model"], c.get("serial", None), c["id"], c["save_id"])
             self._components.append(obj)
 
@@ -418,9 +417,7 @@ class SysSnapshotDumbComponents:
             self.used = False
 
     def __init__(self):
-        self._components = []
-        for c in DumbComponentsFile.read():
-            self._components.append(self.Component(c))
+        self._components = [self.Component(x) for x in MachineHwcfgFile.catDumb().read()]
 
     def query_components(self, filter_functions=[]):
         ret = []

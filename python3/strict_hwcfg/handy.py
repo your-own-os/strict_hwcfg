@@ -485,21 +485,21 @@ class MachineHwcfgFileProperties:
                 if "serial" in apply:
                     component._setSerial(apply["serial"])
                 if "default_offline_reason" in apply:
-                    if component.get_offline_reason() == OfflineReason.UNKNOWN:
+                    if not component.is_online() and component.get_offline_reason() == OfflineReason.UNKNOWN:
                         component._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
                 if "name" in apply:
                     component._setName(apply["name"])
 
             def __addPropertiesForDevice(apply, device):
                 if "default_offline_reason" in apply:
-                    if device.get_offline_reason() == OfflineReason.UNKNOWN:
+                    if not device.is_online() and device.get_offline_reason() == OfflineReason.UNKNOWN:
                         device._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
                 if "name" in apply:
                     device._setName(apply["name"])
 
             def __addPropertiesForConnector(apply, connector):
                 if "default_offline_reason" in apply:
-                    if connector.get_offline_reason() == OfflineReason.UNKNOWN:
+                    if not connector.is_online() and connector.get_offline_reason() == OfflineReason.UNKNOWN:
                         connector._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
                 if "name" in apply:
                     connector._setName(apply["name"])

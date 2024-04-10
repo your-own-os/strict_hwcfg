@@ -314,10 +314,8 @@ class Component:
         return (self._offlineReason is None)
 
     def get_offline_reason(self):
-        if self._offlineReason is None:
-            assert False
-        else:
-            return self._offlineReason
+        assert self._offlineReason is not None
+        return self._offlineReason
 
     def get_devices(self):
         return self._devices
@@ -459,10 +457,8 @@ class Device:
         return (self._offlineReason is None)
 
     def get_offline_reason(self):
-        if self._offlineReason is None:
-            assert False
-        else:
-            return self._offlineReason
+        assert self._offlineReason is not None
+        return self._offlineReason
 
     def get_name(self):
         return self._name
@@ -566,10 +562,8 @@ class Connector:
         return (self._offlineReason is None)
 
     def get_offline_reason(self):
-        if self._offlineReason is None:
-            assert False
-        else:
-            return self._offlineReason
+        assert self._offlineReason is not None
+        return self._offlineReason
 
     def get_name(self):
         return self._name

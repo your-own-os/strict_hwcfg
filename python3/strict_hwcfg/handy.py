@@ -332,6 +332,17 @@ class MachineHwcfgFile:
         return cls._catProperties
 
     @classmethod
+    def save(cls):
+        if cls._machineHwCfgData is None:
+            cls._read()
+
+        if len(cls._machineHwCfgData) == 0:
+            Util.forceDelete(cls.PATH)
+        else:
+            with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
+                json.dump(cls._machineHwCfgData, f)
+
+    @classmethod
     def _read(cls):
         if cls._machineHwCfgData is not None:
             if not os.path.exists(cls.PATH):
@@ -354,19 +365,27 @@ class MachineHwcfgFile:
 
         return cls._machineHwCfgData
 
-    @classmethod
-    def save(cls):
-        if cls._machineHwCfgData is None:
-            cls._read()
-
-        if len(cls._machineHwCfgData) == 0:
-            Util.forceDelete(cls.PATH)
-        else:
-            with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
-                json.dump(cls._machineHwCfgData, f)
-
 
 class MachineHwcfgFileDumb:
+
+    """
+    Example:
+        {
+            "dumb-components: [
+                {
+                    "vendor": "",
+                    "model": "",
+                    "serial": "",
+                    "id": "",
+                },
+                {
+                    "vendor": "",
+                    "model": "",
+                    "id": "",
+                }
+            ],
+        }
+    """
 
     def __init__(self, parentClass):
         self._p = parentClass
@@ -446,6 +465,7 @@ class MachineHwcfgFileProperties:
                 {
                     "match": "xxx",
                     "apply": {
+                        "default_offline_reason": "xxx",
                         "name": "xxx"
                     }
                 },
@@ -457,6 +477,7 @@ class MachineHwcfgFileProperties:
                 {
                     "match": "xxx",
                     "apply": {
+                        "default_offline_reason": "xxx",
                         "peer_connector_matcher": "xxx",
                         "name": "xxx",
                     }

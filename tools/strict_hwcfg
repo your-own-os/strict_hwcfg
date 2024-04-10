@@ -119,12 +119,16 @@ def machineListComponents():
         strId = c.get_id() if c.get_id() is not None else ""
         strName = c.get_name() if c.get_name() is not None else ""
 
-        if c.is_disabled():
-            strStatus = "Disabled"
-        elif c.is_removed():
+        if c.is_online():
+            strStatus = "Online"
+        elif c.get_offline_reason() == OfflineReason.REMOVED:
             strStatus = "Removed"
+        elif c.get_offline_reason().is_disabled():
+            strStatus = "Disabled"
+        elif c.get_offline_reason().is_suspended():
+            strStatus = "Suspended"
         else:
-            strStatus = ""
+            strStatus = "Offline"
 
         buf = ""
         buf += strIndex

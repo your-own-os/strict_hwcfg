@@ -81,8 +81,7 @@ vendor要负责解析和消耗saved、dumb component
 
 
 两套match
-一套用于match udev, bluetooth等系统设备，vendor内都是这一套match，用于自动发现component和device
-另一套用于match component/device，配置文件中都是这一套match
+另一套用于match component/device，配置文件中都是这一套match，这套match可能需要分phrase1，phrase2等层次
 
 
 

@@ -43,7 +43,8 @@ class VendorPluginUnknown(VendorPlugin):
         mObj = Machine(None,                                # vendor
                        None,                                # model
                        None,                                # serial
-                       MachineInfoFile.getChassisType())    # machineType
+                       MachineInfoFile.getChassisType(),    # machineType
+                       "amd64")                             # arch
 
         # DIY machine have no device and connector of its own, we don't probe for them
         pass

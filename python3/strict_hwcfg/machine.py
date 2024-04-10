@@ -37,12 +37,11 @@ from .handy import SeatUdevRule
 
 class Machine:
 
-    def __init__(self, vendor, model, serial, machineType):
+    def __init__(self, vendor, model, serial, machineType, arch):
         # ready state
         self._ready = False
 
         # read:      self.get_vendor(), self.get_model(), self.get_serial()
-        # write:     not allowed
         # pre-ready: self._setSerial()
         self._vendor = vendor
         self._model = model
@@ -53,18 +52,18 @@ class Machine:
             assert self._model is None
             assert self._serial is None
 
-        # read:  self.get_type()
-        # write: not allowed
+        # read: self.get_type()
         self._machineType = machineType
         if self._machineType is not None:
             assert isinstance(self._machineType, MachineType)
 
-        # read:      self.get_id()
-        # write:     not allowed
+        # read: self.get_arch()
+        self._arch = arch
+
+        # read: self.get_id()
         self._id = MachineIdFile.readMachineId()    # self._id can be None
 
         # read:      self.get_components(), self.get_devices(), self.get_connectors()
-        # write:     not allowed
         # pre-ready: self._addComponent(), self._addDevice(), self._addConnector()
         self._components = []
         self._devices = []
@@ -75,8 +74,8 @@ class Machine:
         # pre-ready: self._addSeat()
         self._seats = []
 
-        # read:      self.get_name()
-        # write:     self.set_name()
+        # read:  self.get_name()
+        # write: self.set_name()
         self._name = MachineInfoFile.getMachineName()
 
     def get_vendor(self):
@@ -91,6 +90,9 @@ class Machine:
 
     def get_type(self):
         return self._machineType
+
+    def get_arch(self):
+        return self._arch
 
     def get_id(self):
         return self._id
@@ -108,6 +110,13 @@ class Machine:
         return self._seats
 
     def get_name(self):
+        # make Machine, Component, Device, Connector have same behavior
+        if self._ready:
+            return self._name
+        else:
+            return None
+
+    def get_arch(self):
         # make Machine, Component, Device, Connector have same behavior
         if self._ready:
             return self._name

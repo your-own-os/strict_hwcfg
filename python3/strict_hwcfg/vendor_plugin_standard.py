@@ -119,6 +119,27 @@ class VendorPluginStandard(VendorPlugin):
         pass
 
 
+class VendorPluginStandardMachine(Machine):
+
+    ProbeFailed = VendorPluginStandard.ProbeFailed
+
+    def __init__(self, sysSnapshot, vendorPlugin, machineInfo, serial):
+        # create instance
+        super().__init__(vendorPlugin.get_id(),                       # vendor
+                         machineInfo["model"],                        # model
+                         serial,                                      # serial
+                         MachineType(machineInfo["machine_type"]))    # machineType
+
+        # add components
+        pass
+
+        # add devices
+        pass
+
+        # add connectors
+        pass
+
+
 class VendorPluginStandardComponent(Component):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed

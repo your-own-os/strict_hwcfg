@@ -413,19 +413,14 @@ class SysSnapshotDumbComponents:
 
     class Component:
 
-        def __init__(self, vendor, model, serial, id, save_id):
-            self.vendor = vendor
-            self.model = model
-            self.serial = serial
-            self.id = id
-            self.save_id = save_id
+        def __init__(self, data):
+            self.data = data
             self.used = False
 
     def __init__(self):
         self._components = []
         for c in DumbComponentsFile.read():
-            obj = self.Component(c["vendor"], c["model"], c.get("serial", None), c["id"], c["save_id"])
-            self._components.append(obj)
+            self._components.append(self.Component(c))
 
     def query_components(self, filter_functions=[]):
         ret = []

@@ -99,10 +99,10 @@ class VendorPluginStandard(VendorPlugin):
                     sys_snapshot.saved.use_component(c)
 
             # dumb component
-            for c in sys_snapshot.dumb.query_components([lambda x: x.get("vendor", None) == self.get_id() and x.get("model", None) == componentInfo["model"]]):
+            for c in sys_snapshot.dumb.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
                 if not componentInfo.get("allow_dumb", False):
                     raise ConfigError("invalid dumb component found")
-                ret.append(VendorPluginStandardDumbComponent(self, componentInfo, c))
+                ret.append(VendorPluginStandardDumbComponent(self, componentInfo, c.data))
                 sys_snapshot.dumb.use_component(c)
 
         return ret
@@ -204,13 +204,13 @@ class VendorPluginStandardDumbComponent(Component):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, vendorPlugin, componentInfo, dumbComponent):
+    def __init__(self, vendorPlugin, componentInfo, dumbComponentData):
         # create instance
         super().__init__(vendorPlugin.get_id(),                             # vendor
                          componentInfo["model"],                            # model
-                         dumbComponent.get("serial", None),                 # serial
+                         dumbComponentData.get("serial", None),             # serial
                          ComponentType(componentInfo["component_type"]),    # componentType
-                         dumbComponent.get("id", "default"),                # id
+                         dumbComponentData.get("id", "default"),            # id
                          None,                                              # saveId
                          None)                                              # offlineReason
 

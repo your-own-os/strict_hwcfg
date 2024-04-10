@@ -67,6 +67,7 @@ def init_machine_branded(vendor, model, serial, machine_id):
     if bChanged:
         MachineHwcfgFile.save()
 
+
 def init_machine_assembled(machine_type, machine_id):
     assert isinstance(machine_type, MachineType)
 
@@ -85,7 +86,13 @@ def init_machine_assembled(machine_type, machine_id):
         MachineHwcfgFile.save()
 
 
-def probe_machine():
+def reset_machine():
+    Util.forceDelete(MachineIdFile.PATH)
+    Util.forceDelete(MachineInfoFile.PATH)
+    Util.forceDelete(MachineHwcfgFile.PATH)
+
+
+def probe():
     machineInfoDict = MachineInfoFile.getMachineInfo()
     sysSnapshot = SysSnapshot()
 
@@ -113,15 +120,14 @@ def probe_machine():
                 assert mObj is not None
 
     # add dumb component without vendor/model
-    for c in sysSnapshot.dumb.query_components([lambda x: "vendor" not in x or "model" not in "x"]):
-        assert "vendor" not in c and "model" not in c and "serial" not in c
-        mObj._addComponent(Component(None,                                  # vendor
-                                     None,                                  # model
-                                     None,                                  # serial
-                                     ComponentType(c["component_type"]),    # componentType
-                                     c.get("id", "default"),                # id
-                                     None,                                  # saveId
-                                     None))                                 # offlineReason
+    for c in sysSnapshot.dumb.query_components([lambda x: "vendor" not in x.data or "model" not in x.data]):
+        mObj._addComponent(Component(None,                                       # vendor
+                                     None,                                       # model
+                                     None,                                       # serial
+                                     ComponentType(c.data["component_type"]),    # componentType
+                                     c.data.get("id", "default"),                # id
+                                     None,                                       # saveId
+                                     None))                                      # offlineReason
         sysSnapshot.dumb.use_component(c)
 
     # finish initialization

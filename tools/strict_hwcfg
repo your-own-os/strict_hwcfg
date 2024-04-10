@@ -53,7 +53,7 @@ def die(msg):
 
 
 def machineListDevices():
-    machine = strict_hwcfg.probe_machine()
+    machine = strict_hwcfg.probe()
 
     print("Index          Device Id              Name           Status")
     tlist = sorted(machine.get_devices(), key=lambda x: x.get_device_type())
@@ -83,7 +83,7 @@ def machineSetConnector():
 
 
 def machineListConnectors():
-    machine = strict_hwcfg.probe_machine()
+    machine = strict_hwcfg.probe()
 
     print("Index          Connector Id           Name           Status")
     tlist = sorted(machine.get_connectors(), key=lambda x: x.get_connector_type())
@@ -105,7 +105,7 @@ def machineListConnectors():
 
 
 def machineListComponents():
-    machine = strict_hwcfg.probe_machine()
+    machine = strict_hwcfg.probe()
 
     print("Index          Component Type         Component Id                               Name           Status")
     tlist = sorted(machine.get_components(), key=lambda x: x.get_component_type())
@@ -140,7 +140,7 @@ def doListComponentDevices():
 
 
 def doAddDumbComponent():
-    machine = strict_hwcfg.probe_machine()
+    machine = strict_hwcfg.probe()
     c = strict_hwcfg.Component(None, None, None, strict_hwcfg.ComponentType())
     machine.add_component(c)
 

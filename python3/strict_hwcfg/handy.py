@@ -393,11 +393,11 @@ class MachineHwcfgFileDumb:
                     "model": ""
                 },
                 {
-                    "component-type": "fan",
+                    "component_type": "fan",
                     "id": ""
                 },
                 {
-                    "component-type": "fan"
+                    "component_type": "fan"
                 }
             ],
         }
@@ -405,6 +405,83 @@ class MachineHwcfgFileDumb:
 
     def __init__(self, parentClass):
         self._p = parentClass
+        self._cache = None
+
+    def read(self):
+        if self._cache is None:
+            data = self._p._read()
+            if self._p._catDumb in data:
+                for c in data[self._p._catDumb]:
+                    cc = list(c.keys())
+                    if "vendor" in cc or "model" in cc:
+                        if cc.pop("vendor", None) is None or cc.pop("model", None) is None or "component_type" in cc:
+                            raise ConfigError("Invalid dumb component in %s" % (self._p.PATH))
+                        cc.pop("serial", None)
+                    else:
+                        if cc.pop("component_type", None) is None or "serial" in cc:
+                            raise ConfigError("Invalid dumb component in %s" % (self._p.PATH))
+                    cc.pop("id", None)
+                    if len(cc) > 0:
+                        raise ConfigError("Invalid dumb component in %s" % (self._p.PATH))
+
+                    if any([isinstance(x, str) for x in c.values()]):
+                        raise ConfigError("Invalid dumb component in %s" % (self._p.PATH))
+
+                self._cache = data[self._p._catDumb]
+
+        return self._cache if self._cache is not None else []
+
+    def add_dumb_component_branded(self, vendor, model, serial=None, id=None):
+        self._fillCache()
+
+        c = {
+            "vendor": vendor,
+            "model": model,
+        }
+        if serial is not None:
+            c["serial"] = serial
+        if id is not None:
+            c["id"] = id
+        self._cache.append(c)
+
+    def add_dumb_component_assembled(self, component_type, id=None):
+        self._fillCache()
+
+        c = {
+            "component_type": component_type,
+        }
+        if id is not None:
+            c["id"] = id
+        self._cache.append(c)
+
+    def remove_dumb_component(self, **kwargs):
+        assert self._cache is not None
+
+        if "model" in kwargs:
+            assert "vendor" in kwargs
+
+        for i in reversed(range(len(self._cache))):
+            c = self._cache[i]
+            bMatch = True
+            for k, v in kwargs.items():
+                if k not in c:
+                    bMatch = False
+                    break
+                if c[k] != v:
+                    bMatch = False
+                    break
+            if bMatch:
+                self._cache.pop(i)
+
+        if len(self._cache) == 0:
+            del self._p._read()[self._p._catDumb]
+            self._cache = None
+
+    def _fillCache(self):
+        if self._cache is None:
+            data = self._p._read()
+            data[self._p._catDumb] = []
+            self._cache = data[self._p._catDumb]
 
 
 class MachineHwcfgFileOffline:

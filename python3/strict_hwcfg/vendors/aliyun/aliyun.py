@@ -22,25 +22,20 @@
 
 
 from ...util import Util
-from ...machine import Machine
-from .handy import VendorPlugin
 from ...vendor_plugin_standard import VendorPluginStandardMachine
 
 
 class Machine(VendorPluginStandardMachine):
 
     def __init__(self, sysSnapshot, vendorPlugin, machineInfo):
-        manu = Util.dmiDecodeWithCache("system-manufacturer")
-        if manu != "Alibaba Cloud":
+        # probe
+        if Util.dmiDecodeWithCache("system-manufacturer") != "Alibaba Cloud":
+            raise self.ProbeFailed()
+        if Util.getMachineInfoWithCache("ALIYUN-HWNAME") != machineInfo["model"]:
             raise self.ProbeFailed()
         assert Util.dmiDecodeWithCache("system-product-name") == "Alibaba Cloud ECS"
 
-        sn = Util.dmiDecodeWithCache("system-serial-number")
-
-        model = Util.getMachineInfoWithCache("ALIYUN-HWNAME")
-        if model != machineInfo["model"]:
-            raise self.ProbeFailed()
-
+        # create object
         super().__init__(sysSnapshot, vendorPlugin, machineInfo,
-                         sn,                                        # serial
-                         platform.machine())                        # arch
+                         Util.dmiDecodeWithCache("system-serial-number"),   # serial
+                         platform.machine())                                # arch

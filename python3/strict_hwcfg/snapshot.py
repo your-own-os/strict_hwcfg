@@ -122,10 +122,10 @@ class SysSnapshotCpu:
         except ValueError:
             raise SystemError("invalid content in /proc/cpuinfo")
 
-    def query_cores(self, filter_functions=[]):
+    def query_cores(self):
         ret = []
         for core in self._cpuCores:
-            if not core.used and not _filteredOut(core, filter_functions):
+            if not core.used:
                 ret.append(core)
         return ret
 
@@ -154,23 +154,13 @@ class SysSnapshotUdev:
         self._devs = [self.Device(x) for x in pyudev.Context().list_devices()]
 
     def query_devices(self, filter_functions=[]):
-        ret = []
-        for d in self._devs:
-            if not d.used and not _filteredOut(d, filter_functions):
-                ret.append(d)
-        return ret
+        return _queryAll(self._devs, filter_functions)
 
     def query_first_device(self, filter_functions=[]):
-        for d in self._devs:
-            if not d.used and not _filteredOut(d, filter_functions):
-                return d
-        return None
+        return _queryFirst(self._devs, filter_functions)
 
     def query_first_device_in_devices(self, devices, filter_functions=[]):
-        for d in devices:
-            if not d.used and not _filteredOut(d, filter_functions):
-                return d
-        return None
+        return _queryFirst(devices, filter_functions)
 
     def query_device_tree_by_dev(self, device, include_root=True):
         ret = []
@@ -233,10 +223,7 @@ class SysSnapshotUdev:
         return None
 
     def query_device_by_devpath(self, devpath):
-        for d in self._devs:
-            if not d.used and d.dev["DEVPATH"] == devpath:
-                return d
-        return None
+        return _querySingle(self._devs, [lambda x: x.dev["DEVPATH"] == devpath])
 
     def use_devices(self, devices, strict=True):
         _useMultiple(devices, strict)
@@ -267,17 +254,10 @@ class SysSnapshotMonitor:
                 self._devs.append(self.Device(connector, edid))
 
     def query_devices(self, filter_functions=[]):
-        ret = []
-        for d in self._devs:
-            if not d.used and not _filteredOut(d, filter_functions):
-                ret.append(d)
-        return ret
+        return _queryAll(self._devs, filter_functions)
 
     def query_first_device(self, filter_functions=[]):
-        for d in self._devs:
-            if not d.used and not _filteredOut(d, filter_functions):
-                return d
-        return None
+        return _queryFirst(self._devs, filter_functions)
 
     def use_devices(self, devices, strict=True):
         _useMultiple(devices, strict)
@@ -316,23 +296,13 @@ class SysSnapshotBluetooth:
                 self._devs.append(dev)
 
     def query_devices(self, filter_functions=[]):
-        ret = []
-        for dev in self._devs:
-            if not dev.used and not _filteredOut(dev, filter_functions):
-                ret.append(dev)
-        return ret
+        return _queryAll(self._devs, filter_functions)
 
     def query_first_device(self, filter_functions=[]):
-        for dev in self._devs:
-            if not dev.used and not _filteredOut(dev, filter_functions):
-                return dev
-        return None
+        return _queryFirst(self._devs, filter_functions)
 
     def query_device_by_mac_address(self, mac_address):
-        for dev in self._devs:
-            if not dev.used and dev.mac_address == mac_address:
-                return dev
-        assert False
+        return _querySingle(self._devs, [lambda x: x.mac_address == mac_address])
 
     def use_devices(self, devices, strict=True):
         _useMultiple(devices, strict)
@@ -349,17 +319,10 @@ class SysSnapshotLocalNetwork:
             self.used = False
 
     def query_services(self, filter_functions=[]):
-        ret = []
-        for dev in self._services:
-            if not dev.used and not _filteredOut(dev, filter_functions):
-                ret.append(dev)
-        return ret
+        return _queryAll(self._services, filter_functions)
 
     def query_first_service(self, filter_functions=[]):
-        for dev in self._services:
-            if not dev.used and not _filteredOut(dev, filter_functions):
-                return dev
-        return None
+        return _queryFirst(self._services, filter_functions)
 
     def use_services(self, services, strict=True):
         _useMultiple(services, strict)
@@ -387,19 +350,10 @@ class SysSnapshotSavedComponents:
             self._components.append(obj)
 
     def query_components(self, filter_functions=[]):
-        ret = []
-        for c in self._components:
-            if not c.used and not _filteredOut(c, filter_functions):
-                ret.append(c)
-        return ret
+        return _queryAll(self._components, filter_functions)
 
     def query_component_by_save_id(self, save_id):
-        ret = None
-        for c in self._components:
-            if not c.used and c.save_id == save_id:
-                assert ret is None
-                ret = c
-        return ret
+        return _querySingle(self._components, [lambda x: x.save_id == save_id])
 
     def use_components(self, components, strict=True):
         _useMultiple(components, strict)
@@ -420,19 +374,7 @@ class SysSnapshotDumbComponents:
         self._components = [self.Component(x) for x in MachineHwcfgFile.catDumb().read()]
 
     def query_components(self, filter_functions=[]):
-        ret = []
-        for c in self._components:
-            if not c.used and not _filteredOut(c, filter_functions):
-                ret.append(c)
-        return ret
-
-    def query_component_by_save_id(self, save_id):
-        ret = None
-        for c in self._components:
-            if not c.used and c.save_id == save_id:
-                assert ret is None
-                ret = c
-        return ret
+        return _queryAll(self._components, filter_functions)
 
     def use_components(self, components, strict=True):
         _useMultiple(components, strict)
@@ -447,6 +389,30 @@ def _filteredOut(item, filter_functions):
         if not func(item):
             return True
     return False
+
+
+def _queryAll(itemList, filterFunctionList):
+    ret = []
+    for item in itemList:
+        if not item.used and not _filteredOut(item, filterFunctionList):
+            ret.append(item)
+    return ret
+
+
+def _queryFirst(itemList, filterFunctionList):
+    for item in itemList:
+        if not item.used and not _filteredOut(item, filterFunctionList):
+            return item
+    return None
+
+
+def _querySingle(itemList, filterFunctionList):
+    ret = None
+    for item in itemList:
+        if not item.used and not _filteredOut(item, filterFunctionList):
+            assert ret is None
+            ret = item
+    return ret
 
 
 def _useMultiple(itemList, strict):

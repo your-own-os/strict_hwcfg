@@ -99,7 +99,7 @@ class VendorPluginStandard(VendorPlugin):
                     sys_snapshot.saved.use_component(c)
 
             # dumb component
-            for c in sys_snapshot.dumb.query_components([lambda x: x.vendor == self.get_id() and x.model == componentInfo["model"]]):
+            for c in sys_snapshot.dumb.query_components([lambda x: x.get("vendor", None) == self.get_id() and x.get("model", None) == componentInfo["model"]]):
                 if not componentInfo.get("allow_dumb", False):
                     raise ConfigError("invalid dumb component found")
                 ret.append(VendorPluginStandardDumbComponent(self, componentInfo, c))

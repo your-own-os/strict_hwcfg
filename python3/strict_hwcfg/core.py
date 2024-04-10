@@ -25,9 +25,11 @@ from .util import Util
 from .util import MachineIdFile
 from .errors import ConfigError
 from .types import MachineType
+from .types import ComponentType
 from .handy import MachineInfoFile
 from .handy import MachineHwcfgFile
 from .snapshot import SysSnapshot
+from .machine import Component
 from .vendor import Vendor
 from .vendor import VendorUtil
 from .vendor_plugin_unknown import VendorPluginUnknown
@@ -109,6 +111,18 @@ def probe_machine():
             if mObj is None:
                 mObj = VendorPluginUnknown().probe_machine(sysSnapshot)
                 assert mObj is not None
+
+    # add dumb component without vendor/model
+    for c in sysSnapshot.dumb.query_components([lambda x: "vendor" not in x or "model" not in "x"]):
+        assert "vendor" not in c and "model" not in c and "serial" not in c
+        mObj._addComponent(Component(None,                                  # vendor
+                                     None,                                  # model
+                                     None,                                  # serial
+                                     ComponentType(c["component_type"]),    # componentType
+                                     c.get("id", "default"),                # id
+                                     None,                                  # saveId
+                                     None))                                 # offlineReason
+        sysSnapshot.dumb.use_component(c)
 
     # finish initialization
     mObj.make_ready()

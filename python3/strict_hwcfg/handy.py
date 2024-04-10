@@ -376,12 +376,28 @@ class MachineHwcfgFileDumb:
                     "vendor": "",
                     "model": "",
                     "serial": "",
-                    "id": "",
+                    "id": ""
                 },
                 {
                     "vendor": "",
                     "model": "",
-                    "id": "",
+                    "serial": ""
+                },
+                {
+                    "vendor": "",
+                    "model": "",
+                    "id": ""
+                },
+                {
+                    "vendor": "",
+                    "model": ""
+                },
+                {
+                    "component-type": "fan",
+                    "id": ""
+                },
+                {
+                    "component-type": "fan"
                 }
             ],
         }

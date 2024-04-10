@@ -109,7 +109,7 @@ def probe():
         else:
             if model is not None:
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in %s" % (MachineInfoFile.PATH))
-            # try every vendor one by one
+            # try each vendor one by one
             for vendorName in VendorUtil.getVendorNames():
                 mObj = VendorUtil.getVendorPlugin(vendorName).probe_machine(sysSnapshot)
                 if mObj is not None:

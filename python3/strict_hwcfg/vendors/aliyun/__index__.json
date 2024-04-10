@@ -6,7 +6,7 @@
         {
             "model": "ecs.t1.small",
             "machine_type": "server",
-            "class": "wkb_3150ub.Machine"
+            "class": "aliyun.Machine"
         }
     ]
 }

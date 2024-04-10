@@ -58,7 +58,7 @@ class HeadsetComponent(VendorPluginStandardComponent):
 
 class TouchKeyDevice(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
@@ -69,7 +69,7 @@ class TouchKeyDevice(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentDeviceInfo,
+        super().__init__(sysSnapshot, componentDeviceInfo,
                          componentId)       # deviceId (same as componentId for this class)
         self.__udevDev = udevDevice.dev
 

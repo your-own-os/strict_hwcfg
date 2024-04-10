@@ -143,7 +143,7 @@ class VendorPluginStandardComponent(Component):
                 obj = Device(None,                                              # vendor
                              None,                                              # model
                              DeviceType(componentDeviceInfo["device_type"]),    # deviceType
-                             componentDeviceInfo.get("id", "0"),                # id
+                             componentDeviceInfo.get("id", "default"),          # id
                              None)                                              # offlineReason
             self._addDevice(obj)
 
@@ -157,7 +157,7 @@ class VendorPluginStandardComponent(Component):
             else:
                 # dumb connector
                 obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),    # connectorType
-                                componentConnectorInfo.get("id", "0"),                      # id
+                                componentConnectorInfo.get("id", "default"),                # id
                                 None)                                                       # offlineReason
             self._addConnector(obj)
 

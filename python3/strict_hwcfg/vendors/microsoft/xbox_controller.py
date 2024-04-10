@@ -43,6 +43,9 @@ class Component(VendorPluginStandardComponent):
         print("debug1")
         for dev in mainDevTree:
             print(dev.dev["DEVPATH"])
+        print("debug1")
+        for dev in sysSnapshot.udev.query_devices():
+            print(dev.dev["DEVPATH"])
 
         # probe
         inputDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [

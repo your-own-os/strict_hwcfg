@@ -35,54 +35,42 @@ class Component(VendorPluginStandardComponent):
                     lambda x: x.dev.get('ID_MODEL', '') == 'XBOX_ACC',
                 ])
         if usbDevice is None:
-            print("debug1")
             raise self.ProbeFailed()
         assert Util.sysDevPathGetMain("usb-device", usbDevice.dev["DEVPATH"]) == usbDevice.dev["DEVPATH"]
-        print(usbDevice.dev["DEVPATH"])
         mainDevTree = sysSnapshot.udev.query_device_tree_by_dev(usbDevice)
-        print("debug1")
-        for dev in mainDevTree:
-            print(dev.dev["DEVPATH"])
-        print("debug1")
-        for dev in sysSnapshot.udev.query_devices():
-            print(dev.dev["DEVPATH"])
 
         # probe
         inputDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
                         lambda x: re.fullmatch(".*/input[0-9]+$", x.dev["DEVPATH"]),
                     ])
-        if inputDev is None:
-            print("debug2")
-            raise self.ProbeFailed()
-
-        # probe
         eventDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
                         lambda x: re.fullmatch(".*/event[0-9]+$", x.dev["DEVPATH"]),
                     ])
-        if eventDev is None:
-            print("debug3")
-            raise self.ProbeFailed()
-
-        # probe
         wakeupDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
                     lambda x: x.dev["SUBSYSTEM"] == 'wakeup',
                 ])
-        if wakeupDev is None:
-            print("debug4")
-            raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
-                         None,                      # serial
-                         usbDevice.dev["DEVPATH"],  # componentId
-                         None)                      # componentSaveId
-        self.__udevUsbDev = usbDevice.dev
-        self.__udevInputDev = inputDev.dev
-        self.__udevEventDev = eventDev.dev
-        self.__udevWakeupDev = wakeupDev.dev
+        if inputDev is not None and eventDev is not None and wakeupDev is not None:
+            super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                            None,                      # serial
+                            usbDevice.dev["DEVPATH"],  # componentId
+                            None)                      # componentSaveId
+            self.__udevUsbDev = usbDevice.dev
+            self.__udevInputDev = inputDev.dev
+            self.__udevEventDev = eventDev.dev
+            self.__udevWakeupDev = wakeupDev.dev
 
-        # use
-        sysSnapshot.udev.use_devices(mainDevTree)
+            # use
+            sysSnapshot.udev.use_devices(mainDevTree)
+            return
+
+        # create offline object
+        if inputDev is None and eventDev is None and wakeupDev is None:
+            raise self.ProbeFailed()
+
+        # error
+        assert False
 
     def get_udev_usb_dongle_device(self):
         return self._udevUsbDev

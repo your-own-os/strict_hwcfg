@@ -357,7 +357,6 @@ class SysSnapshotDumbComponents:
 
 
 def _filteredOut(item, filter_functions):
-    assert len(filter_functions) > 0
     for func in filter_functions:
         if not func(item):
             return True

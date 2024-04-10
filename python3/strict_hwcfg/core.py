@@ -59,10 +59,11 @@ def init_machine_branded(vendor, model, serial, machine_id):
     })
 
     if serial is not None:
-        MachineHwcfgFile.catProperties().machine_add_apply_serial(serial)
+        bChanged = MachineHwcfgFile.catProperties().machine_add_apply_serial(serial)
     else:
-        MachineHwcfgFile.catProperties().machine_remove_apply_serial()
-
+        bChanged = MachineHwcfgFile.catProperties().machine_remove_apply_serial()
+    if bChanged:
+        MachineHwcfgFile.save()
 
 def init_machine_assembled(machine_type, machine_id):
     assert isinstance(machine_type, MachineType)
@@ -78,7 +79,8 @@ def init_machine_assembled(machine_type, machine_id):
 
     MachineInfoFile.saveChassisType(machine_type)
 
-    MachineHwcfgFile.catProperties().machine_remove_apply_serial()
+    if MachineHwcfgFile.catProperties().machine_remove_apply_serial():
+        MachineHwcfgFile.save()
 
 
 def probe_machine():

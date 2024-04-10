@@ -355,7 +355,7 @@ class MachineHwcfgFile:
         return cls._machineHwCfgData
 
     @classmethod
-    def _save(cls):
+    def save(cls):
         if cls._machineHwCfgData is None:
             cls._read()
 
@@ -527,15 +527,18 @@ class MachineHwcfgFileProperties:
         ]
         if self._p._keyMachineProperties not in data or data[self._p._keyMachineProperties] != newValue:
             data[self._p._keyMachineProperties] = newValue
-            self._p._save()
+            return True
+        else:
+            return False
 
     def machine_remove_apply_serial(self):
         data = self._p._read()
 
         if self._p._keyMachineProperties in data:
             del data[self._p._keyMachineProperties]
-            self._p._save()
-
+            return True
+        else:
+            return False
 
 class SeatUdevRule:
 

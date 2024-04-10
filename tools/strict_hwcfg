@@ -111,10 +111,12 @@ def machineListComponents():
 
     machine = strict_hwcfg.probe()
 
-    print("Index          Component Type         Component Id                                                                       Name           Status")
+    print("Index  Vendor     Model     Component Type         Component Id                                                                       Name           Status")
     tlist = sorted(machine.get_components(), key=lambda x: x.get_type())
     for i, c in enumerate(tlist):
         strIndex = str(i)
+        strVendor = c.get_vendor()
+        strModel = c.get_model()
         strType = c.get_type().value
         strId = c.get_id() if c.get_id() is not None else ""
         strName = c.get_name() if c.get_name() is not None else ""
@@ -132,7 +134,11 @@ def machineListComponents():
 
         buf = ""
         buf += strIndex
-        buf += " " * (15 - len(strIndex))
+        buf += " " * (7 - len(strIndex))
+        buf += strVendor
+        buf += " " * (11 - len(strVendor))
+        buf += strModel
+        buf += " " * (10 - len(strModel))
         buf += strType
         buf += " " * (23 - len(strType))
         buf += strId

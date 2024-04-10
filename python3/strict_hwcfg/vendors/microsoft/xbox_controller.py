@@ -67,6 +67,11 @@ class Component(VendorPluginStandardComponent):
 
         # create offline object
         if inputDev is None and eventDev is None and wakeupDev is None:
+            self.__udevUsbDev = usbDevice.dev
+            self.__udevInputDev = None
+            self.__udevEventDev = None
+            self.__udevWakeupDev = None
+
             raise self.ProbeFailed()
 
         # error

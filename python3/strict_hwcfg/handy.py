@@ -340,7 +340,7 @@ class MachineHwcfgFile:
             Util.forceDelete(cls.PATH)
         else:
             with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
-                json.dump(cls._machineHwCfgData, f)
+                json.dump(cls._machineHwCfgData, f, indent=4)
 
     @classmethod
     def _read(cls):

@@ -182,6 +182,9 @@ class ConnectorType(OrderedEnum):
 
     WIFI_ATTENNA = "wifi_attenna"                   # not very sure
 
+    MALE_CONNECTOR_FAN_CPU   = "male_connector_fan_cpu"
+    FEMALE_CONNECTOR_FAN_CPU = "female_connector_fan_cpu"
+
     def is_male_connector(self):
         if self.value.startswith("male_connector_"):
             return True

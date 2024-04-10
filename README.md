@@ -10,7 +10,7 @@ If we want to have a controlled and user-friendly environment, we must adopt the
 We don't support multi-seat yet, API would comlicate.
 
 去掉networkd的udev变量：ID_NET_LINK_FILE
-通过snapshot，为udev等加check，是否可以把fpemud-os-sysman的check移植一些过来？
+通过snapshot，为udev等加check（例如上面这个），是否可以把fpemud-os-sysman的check移植一些过来？
 
 涉及配置文件：
 /etc/machine-id
@@ -20,11 +20,12 @@ We don't support multi-seat yet, API would comlicate.
 /etc/libinput/local-overrides.quirks
 
 
-1. component支持获取save_info和比较save_info。但我觉得也应该有maybe-offline标志？
 2. 加上joystick，丰富keyboard的device
 3. printer的network-service
-4. 但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
-5. 我觉得fpemud-os-sysman可以开始适配了
+5. 声卡
+6. fpemud-os-sysman可以开始适配了
+
+
 
 
 1. strict_hwcfg
@@ -33,9 +34,9 @@ We don't support multi-seat yet, API would comlicate.
      3. 其他模块适配SysSnapshot
           1. 如何从offline record中还原对象？
           2. 去掉property？
-     5. 声卡
+     4. 但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
 2. 画图功能
-3. VendorPluginStandardDumbComponent
+1. component支持获取save_info和比较save_info。但我觉得也应该有maybe-offline标志？
 
 
 Changing those lines eradicate all the cracking/popping everywhere (removing the comments and substituting the numbers):

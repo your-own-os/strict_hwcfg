@@ -12,6 +12,9 @@
             "class": "cpu_ryzen.Component",
             "connectors": [
                 {
+                    "connector_type": "female_connector_fan_cpu"
+                },
+                {
                     "connector_type": "male_connector_cpu"
                 }
             ]

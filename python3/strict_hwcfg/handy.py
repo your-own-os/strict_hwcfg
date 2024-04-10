@@ -627,11 +627,11 @@ class MachineHwcfgFileProperties:
                     connector._setName(apply["name"])
 
             mm = MatchMachine()
-            for item in data[self._p._keyComponentProperties]:
+            for item in data.get(self._p._keyComponentProperties, []):
                 mm.add_expression("component", item["mactcher"], functools.partial(__addPropertiesForComponent, item["apply"]))
-            for item in data[self._p._keyDeviceProperties]:
+            for item in data.get(self._p._keyDeviceProperties, []):
                 mm.add_expression("device", item["mactcher"], functools.partial(__addPropertiesForDevice, item["apply"]))
-            for item in data[self._p._keyConnectorProperties]:
+            for item in data.get(self._p._keyConnectorProperties, []):
                 mm.add_expression("connector", item["mactcher"], functools.partial(__addPropertiesForConnector, item["apply"]))
             mm.evaluate(machine)
 

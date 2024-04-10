@@ -62,8 +62,8 @@ class TouchKeyDevice(VendorPluginStandardComponentDevice):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
-                    lambda x: x.dev["HID_NAME"] == 'WH-1000XM3 (AVRCP)',
-                    lambda x: x.dev["HID_PHYS"] == componentId,
+                    lambda x: x.dev["NAME"] == 'WH-1000XM3 (AVRCP)',
+                    lambda x: x.dev["PHYS"] == componentId,
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()

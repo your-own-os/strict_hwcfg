@@ -19,7 +19,7 @@ We don't support multi-seat yet, API would comlicate.
 
 /etc/libinput/local-overrides.quirks
 
-
+"class" > "component_class"
 1. offline-class改名，并适配
     1. 如何从offline record中还原对象？
     4. 但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况

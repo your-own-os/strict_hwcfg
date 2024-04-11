@@ -65,16 +65,12 @@ class Component(VendorPluginStandardComponent):
                          mainDevPath,  # id
                          None,         # offlineReason
                          None)         # saveInfo
-        self.__mainDevPath = mainDevPath
         self.__renderDev = rendererDev.dev
         self.__audioDev = audioDev.dev
 
         # use
         sysSnapshot.udev.use_devices(audioDevTree)
         sysSnapshot.udev.use_devices(mainDevTree)       # we don't use rendererDev since it is in mainDevTree
-
-    def get_main_devpath(self):
-        return self.__mainDevPath
 
     def get_renderer_udev_device(self):
         return self.__renderDev

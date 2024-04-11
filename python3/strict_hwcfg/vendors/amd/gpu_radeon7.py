@@ -104,3 +104,13 @@ class Connector(VendorPluginStandardComponentConnector):
 
     def get_udev_device(self):
         return self.__udevDev
+
+# FIXME
+# should add properties:
+# AMD Radeon VII, https://www.amd.com/en/products/graphics/amd-radeon-vii
+# return {
+#     "mem": 16 * 1024 * 1024 * 1024,                # 16GiB
+#     "fp64": int(3.46 * 1024),                      # 3.46 TFLOPs
+#     "fp32": int(13.8 * 1024),                      # 13.8 TFLOPs
+#     "fp16": int(27.7 * 1024),                      # 27.7 TFLOPs
+# }

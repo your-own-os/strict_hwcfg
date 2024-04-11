@@ -493,16 +493,14 @@ class MachineHwcfgFileSaved:
                 {
                     "vendor": "",
                     "model": "",
-                    "serial": "",
-                    "id": "",
-                    "save_id": "xxx",
+                    "save_info": {},
+                    ...
                 },
                 {
-                    "vendor": "",
-                    "model": "",
-                    "id": "",
-                    "save_id": "xxx",
-                }
+                    "component_type": "xxx",
+                    "save_info": {},
+                    ...
+                },
             ],
         }
     """

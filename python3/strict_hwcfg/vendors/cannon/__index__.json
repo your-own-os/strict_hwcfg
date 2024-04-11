@@ -8,8 +8,8 @@
             "model": "g5080",
             "model_name": "G5080",
             "component_type": "printer",
-            "need_save": true,
             "class": "g5080.Component",
+            "saved_component_class": "g5080.SavedComponent",
             "connectors": [
                 {
                     "connector_type": "wifi"

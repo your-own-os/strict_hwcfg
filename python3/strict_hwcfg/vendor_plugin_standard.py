@@ -96,9 +96,9 @@ class VendorPluginStandard(VendorPlugin):
                 while True:
                     try:
                         obj = clazz(sys_snapshot, self, componentInfo)
-                        if componentInfo.get("need_save", False):
+                        if "saved_component_class" in componentInfo:
                             # use saved components
-                            c = sys_snapshot.saved.query_component_by_save_info(obj._getSaveInfo())
+                            c = sys_snapshot.saved.query_component_by_save_info(self.get_id(), componentInfo["model"], None, obj._getSaveInfo())
                             if c is not None:
                                 sys_snapshot.saved.use_component(c)
                         else:
@@ -109,8 +109,8 @@ class VendorPluginStandard(VendorPlugin):
                         break
 
             # saved component
-            if "offline-class" in componentInfo:
-                clazz = _getClass(self, componentInfo["offline-class"])
+            if "saved_component_class" in componentInfo:
+                clazz = _getClass(self, componentInfo["saved_component_class"])
                 assert issubclass(clazz, VendorPluginStandardOfflineComponent)
                 for c in sys_snapshot.saved.query_components([lambda x: x.vendor == self.get_id() and x.model == componentInfo["model"]]):
                     ret.append(clazz(self, componentInfo, c))
@@ -288,10 +288,11 @@ def _assertComponentInfo(info):
     info.pop("component_type")
 
     allowDumb = info.pop("allow_dumb", False)
-    needSave = info.pop("need_save", False)
-    assert not (allowDumb and needSave)
 
     info.pop("class", None)
+
+    savedComponentClass = info.pop("saved_component_class", None)
+    assert not (allowDumb and savedComponentClass is not None)
 
     for deviceInfo in info.pop("devices", []):
         deviceInfo = deviceInfo.copy()

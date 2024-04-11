@@ -20,12 +20,16 @@ We don't support multi-seat yet, API would comlicate.
 /etc/libinput/local-overrides.quirks
 
 
+1. offline-class改名，并适配
+    1. 如何从offline record中还原对象？
+    4. 但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
+    1. component支持获取save_info和比较save_info。但我觉得也应该有maybe-offline标志？
 2. fpemud-os-sysman可以开始适配了
 3. 丰富keyboard的device
 4. 解决硬盘连接硬盘盒的问题
 6. printer的network-service
 7. 声卡
-8. fan has weak.strong property
+8. fan has weak.strong property, graphics_card has tfops property
 
 
 
@@ -33,11 +37,8 @@ We don't support multi-seat yet, API would comlicate.
      2. 搞清楚connector的概念，是否可以把所有的component都堆到machine里，每个connector上加hint，然后统一计算实际connector关系
         1. connector可以有matcher函数，是每个connector独立，还是没类connector独立？
      3. 其他模块适配SysSnapshot
-          1. 如何从offline record中还原对象？
           2. 去掉property？
-     4. 但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
 2. 画图功能
-1. component支持获取save_info和比较save_info。但我觉得也应该有maybe-offline标志？
 
 
 Changing those lines eradicate all the cracking/popping everywhere (removing the comments and substituting the numbers):
@@ -60,10 +61,8 @@ https://github.com/Ryochan7/sc-controller
 strict_hwcfg：
 *1. 顾名思义，仅操作配置；如果配置保存在硬件里，可以操作硬件；写配置只写文件，读配置可以结合udev api，也只能结合udev api，因为需要udev hwdb中的信息
 *2. 所有外设由管理员管理，管理员负责为外设命名，外设属于seat不属于用户，由管理员配置一个外设固定属于某个seat或多个seat或所有seat。谁登录了seat，谁对该seat的外设有权限。即把电脑变成一台高级网吧电脑。
-*3. 对于可插拔（removable）部件、可disable（disableable）部件（通过硬件或bios）、dumb部件，会单独记录。这样才能和probe到的信息一起生成完整的硬件表，能probe尽量probe。
-*4. 不处理插拔事件，先获取硬件全量快照，在快照中操作。
 *5. 不可以修改硬件配置, change is the responsiblility of project richman
-
+*6. 只有全局类运维工具才应该使用strict_hwcfg，业务应用都应该直接访问udev等，udev等中应该包含足够的信息
 
 
 2. 能运行，并且生成seat-main的udev rule，sysman做适配

@@ -48,12 +48,9 @@ class Component(VendorPluginStandardComponent):
         eventDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
                         lambda x: re.fullmatch(".*/event[0-9]+$", x.dev["DEVPATH"]),
                     ])
-        wakeupDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
-                    lambda x: x.dev["SUBSYSTEM"] == 'wakeup',
-                ])
 
-        # create object
-        if inputDev is not None and eventDev is not None and wakeupDev is not None:
+        # create online object
+        if inputDev is not None and eventDev is not None:
             super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                              None,                      # serial
                              usbDevice.dev["DEVPATH"],  # componentId
@@ -62,20 +59,26 @@ class Component(VendorPluginStandardComponent):
             self.__udevUsbDev = usbDevice.dev
             self.__udevInputDev = inputDev.dev
             self.__udevEventDev = eventDev.dev
-            self.__udevWakeupDev = wakeupDev.dev
 
             # use
             sysSnapshot.udev.use_devices(mainDevTree)
             return
 
         # create offline object
-        if inputDev is None and eventDev is None and wakeupDev is None:
+        if inputDev is None and eventDev is None:
+            super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                             None,                      # serial
+                             usbDevice.dev["DEVPATH"],  # componentId
+                             OfflineReason.REMOVED,     # offlineReason
+                             None)                      # componentSaveInfo
+
             self.__udevUsbDev = usbDevice.dev
             self.__udevInputDev = None
             self.__udevEventDev = None
-            self.__udevWakeupDev = None
 
-            raise self.ProbeFailed()
+            # use
+            sysSnapshot.udev.use_devices(mainDevTree)
+            return
 
         # error
         assert False
@@ -88,9 +91,6 @@ class Component(VendorPluginStandardComponent):
 
     def get_udev_event_device(self):
         return self.__udevEventDev
-
-    def get_udev_wakeup_device(self):
-        return self.__udevWakeupDev
 
 
 class SavedComponent(VendorPluginStandardSavedComponent):

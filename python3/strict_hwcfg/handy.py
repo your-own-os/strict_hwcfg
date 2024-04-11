@@ -509,26 +509,59 @@ class MachineHwcfgFileSaved:
         self._p = parentClass
 
     def read(self):
-        return []
+        data = self._p._read()
+        if self._p._catSaved in data:
+            return data[self._p._catSaved]
+        else:
+            return []
 
-    @classmethod
-    def flush(cls, machine):
-        # data = []
-        # for c in components:
-        #     if c.get_save_id() is None:
-        #         continue
-        #     item = {
-        #         "vendor": c.get_vendor(),
-        #         "model": c.get_model(),
-        #         "id": c.get_id(),
-        #         "save_id": c.get_save_id(),
-        #     }
-        #     if c.get_serial() is not None:
-        #         item["serial"] = c.get_serial()
-        #     data.append()
-        # with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
-        #     json.dump(data, f)
-        return False
+    def flush(self, machine):
+        data = self._p._read()
+
+        if len(machine.get_components()) == 0:
+            # same
+            if self._p._catSaved not in data:
+                return False
+
+            # modified
+            del data[self._p._catSaved]
+            return True
+        else:
+            # generate savedComponentInfoData list
+            savedComponentInfoDataList = []
+            for c in machine.get_components():
+                if c.get_save_info() is None:
+                    continue
+
+                if c.get_vendor() is not None:
+                    item = {
+                        "vendor": c.get_vendor(),
+                        "model": c.get_model(),
+                    }
+                else:
+                    item = {
+                        "component_type": c.get_type(),
+                    }
+                if c.get_serial() is not None:
+                    item["serial"] = c.get_serial()
+                item["save_info"] = c.get_save_info()
+
+                savedComponentInfoDataList.append(item)
+
+            # same
+            if self._p._catSaved in data:
+                tlist = list(data[self._p._catSaved])
+                try:
+                    for savedComponentInfoData in savedComponentInfoDataList:
+                        tlist.remove(savedComponentInfoData)
+                    if len(tlist) == 0:
+                        return False
+                except ValueError:
+                    pass
+
+            # modified
+            data[self._p._catSaved] = savedComponentInfoDataList
+            return True
 
 
 class MachineHwcfgFileProperties:

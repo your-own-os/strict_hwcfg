@@ -99,7 +99,7 @@ def probe():
     # get machine object
     mObj = None
     if True:
-        # use vendor and model in /etc/machine-info (which is a part of systemd-hostnamed)
+        # use vendor and model in /etc/machine-info
         vendor = machineInfoDict.get("HARDWARE_VENDOR", None)
         model = machineInfoDict.get("HARDWARE_MODEL", None)
         if vendor is not None:

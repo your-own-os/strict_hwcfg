@@ -46,7 +46,8 @@ class Component(VendorPluginStandardComponent):
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          udevDevice.dev["ID_SERIAL"],                                           # serial
                          Util.sysDevPathGetMain("sata-target", udevDevice.dev["DEVPATH"]),      # id
-                         udevDevice.dev["ID_SERIAL"])                                           # saveId
+                         None,                                                                  # offlineReason
+                         None)                                                                  # saveInfo
         self.__udevDev = udevDevice.dev
 
         # use

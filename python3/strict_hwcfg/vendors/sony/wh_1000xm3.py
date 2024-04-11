@@ -21,11 +21,8 @@
 # THE SOFTWARE.
 
 
-from ...types import DeviceType
 from ...types import OfflineReason
-from ...handy import Handy
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
 from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
 
 
@@ -39,21 +36,33 @@ class HeadsetComponent(VendorPluginStandardComponent):
         if btDev is None:
             raise self.ProbeFailed()
 
-        # create online/offline object
         if btDev.is_connected:
+            # probe
+            touchKeyDev = sysSnapshot.udev.query_first_device([
+                        lambda x: x.dev["SUBSYSTEM"] == "input",
+                        lambda x: x.dev.get("NAME", "") == "WH-1000XM3 (AVRCP)",
+                        lambda x: x.dev.get("PHYS", "") == btDev.mac_address,
+                    ])
+            if touchKeyDev is None:
+                raise self.ProbeFailed()
+
+            # create online object
             super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                             None,               # serial
                             btDev.mac_address,  # id
                             None,               # offlineReason
                             None)               # saveInfo
-            self.__touchKeyDev = Handy.componentGetDeviceByType(self, DeviceType.INPUT)
+            self.__touchKeyDev = touchKeyDev
+
+            # use
+            sysSnapshot.udev.use_device(touchKeyDev)
         else:
+            # create offline object
             super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                             None,                                # serial
                             btDev.mac_address,                   # id
                             OfflineReason.REMOVED,               # offlineReason
                             None)                                # saveInfo
-            self.__touchKeyDev = None
 
         # use
         sysSnapshot.bluetooth.use_device(btDev)
@@ -61,36 +70,15 @@ class HeadsetComponent(VendorPluginStandardComponent):
     def get_mac_address(self):
         return self.get_id()
 
-    def get_touch_key_device(self):
+    def get_touch_key_udev_device(self):
         return self.__touchKeyDev
 
+    def __getattr__(self, name):
+        if name == "get_touch_key_udev_device" and not self.is_online():
+            # ugly, from PEP-562, a string which is same as system error message
+            raise AttributeError(f"module {__name__} has no attribute {name}")
 
-class TouchKeyDevice(VendorPluginStandardComponentDevice):
-
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason):
-        # FIXME
-        assert componentOfflineReason is None
-
-        # probe
-        udevDevice = sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev["SUBSYSTEM"] == "input",
-                    lambda x: x.dev.get("NAME", "") == "WH-1000XM3 (AVRCP)",
-                    lambda x: x.dev.get("PHYS", "") == componentId,
-                ])
-        if udevDevice is None:
-            raise self.ProbeFailed()
-
-        # create object
-        super().__init__(sysSnapshot, componentDeviceInfo,
-                         componentId,       # deviceId (same as componentId for this class)
-                         None)              # offlineReason
-        self.__udevDev = udevDevice.dev
-
-        # use
-        sysSnapshot.udev.use_device(udevDevice)
-
-    def get_udev_device(self):
-        return self.__udevDev
+        return getattr(self, name)
 
 
 class SavedComponent(VendorPluginStandardSavedComponent):

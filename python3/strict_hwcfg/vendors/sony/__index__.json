@@ -16,10 +16,6 @@
                 },
                 {
                     "device_type": "microphone"
-                },
-                {
-                    "device_type": "input",
-                    "class": "wh_1000xm3.TouchKeyDevice"
                 }
             ],
             "connectors": [

@@ -64,7 +64,9 @@ class Component(VendorPluginStandardComponent):
 
 class RenderChip(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason):
+        assert componentOfflineReason is None
+
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["DEVPATH"] == componentId + "/drm/renderD128",
@@ -86,8 +88,10 @@ class RenderChip(VendorPluginStandardComponentDevice):
 
 class SoundChip(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason):
         assert componentId[-2:] == ".0"
+        assert componentOfflineReason is None
+
         mainDevPath = componentId[:-2] + ".1"
 
         # probe
@@ -111,7 +115,9 @@ class SoundChip(VendorPluginStandardComponentDevice):
 
 class Connector(VendorPluginStandardComponentConnector):
 
-    def __init__(self, sysSnapshot, componentConnectorInfo, componentId):
+    def __init__(self, sysSnapshot, componentConnectorInfo, componentId, componentOfflineReason):
+        assert componentOfflineReason is None
+
         connectorId = componentConnectorInfo["id"]
 
         # probe

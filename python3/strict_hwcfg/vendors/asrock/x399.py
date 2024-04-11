@@ -58,7 +58,9 @@ class Component(VendorPluginStandardComponent):
 
 class PowerSwitch(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason):
+        assert componentOfflineReason is None
+
         # probe
         inputDev = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev["SUBSYSTEM"] == 'input',
@@ -107,7 +109,9 @@ class PowerSwitch(VendorPluginStandardComponentDevice):
 
 class UsbHostController(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason):
+        assert componentOfflineReason is None
+
         if DeviceType(componentDeviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_1:
             usbVer = "3.1"
         elif DeviceType(componentDeviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_0:

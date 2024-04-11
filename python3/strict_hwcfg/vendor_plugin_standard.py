@@ -154,14 +154,14 @@ class VendorPluginStandardComponent(Component):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, componentId, componentSaveInfo):
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, componentId, componentOfflineReason, componentSaveInfo):
         # create instance
         super().__init__(vendorPlugin.get_id(),                             # vendor
                          componentInfo["model"],                            # model
                          serial,                                            # serial
                          ComponentType(componentInfo["component_type"]),    # componentType
                          componentId,                                       # id
-                         None,                                              # offlineReason
+                         componentOfflineReason,                            # offlineReason
                          componentSaveInfo)                                 # saveInfo
 
         # add devices
@@ -173,14 +173,14 @@ class VendorPluginStandardComponent(Component):
                 # smart device
                 clazz = _getClass(vendorPlugin, componentDeviceInfo["class"])
                 assert issubclass(clazz, VendorPluginStandardComponentDevice)
-                obj = clazz(sysSnapshot, componentDeviceInfo, componentId)
+                obj = clazz(sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason)
             else:
                 # dumb device
-                obj = Device(None,                                              # vendor
-                             None,                                              # model
-                             DeviceType(componentDeviceInfo["device_type"]),    # deviceType
-                             componentDeviceInfo.get("id", "default"),          # id
-                             None)                                              # offlineReason
+                obj = Device(None,                                                                   # vendor
+                             None,                                                                   # model
+                             DeviceType(componentDeviceInfo["device_type"]),                         # deviceType
+                             componentDeviceInfo.get("id", "default"),                               # id
+                             None if componentOfflineReason is None else OfflineReason.POWER_OFF)    # offlineReason
             self._addDevice(obj)
 
         # add connectors
@@ -189,12 +189,12 @@ class VendorPluginStandardComponent(Component):
                 # smart connector
                 clazz = _getClass(vendorPlugin, componentConnectorInfo["class"])
                 assert issubclass(clazz, VendorPluginStandardComponentConnector)
-                obj = clazz(sysSnapshot, vendorPlugin, componentConnectorInfo, componentId)
+                obj = clazz(sysSnapshot, vendorPlugin, componentConnectorInfo, componentId, componentOfflineReason)
             else:
                 # dumb connector
-                obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),    # connectorType
-                                componentConnectorInfo.get("id", "default"),                # id
-                                None)                                                       # offlineReason
+                obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),             # connectorType
+                                componentConnectorInfo.get("id", "default"),                         # id
+                                None if componentOfflineReason is None else OfflineReason.POWER_OFF) # offlineReason
             self._addConnector(obj)
 
 
@@ -202,22 +202,22 @@ class VendorPluginStandardComponentDevice(Device):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, componentDeviceInfo, deviceId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, deviceId, offlineReason):
         super().__init__(None,                                              # vendor
                          None,                                              # model
                          DeviceType(componentDeviceInfo["device_type"]),    # deviceType
                          deviceId,                                          # id
-                         None)                                              # offlineReason
+                         offlineReason)                                     # offlineReason
 
 
 class VendorPluginStandardComponentConnector(Connector):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, componentConnectorInfo, connectorId):
+    def __init__(self, sysSnapshot, componentConnectorInfo, connectorId, offlineReason):
         super().__init__(ConnectorType(componentConnectorInfo["connector_type"]),   # connectorType
                          connectorId,                                               # id
-                         None)                                                      # offlineReason
+                         offlineReason)                                             # offlineReason
 
 
 class VendorPluginStandardSavedComponent(Component):

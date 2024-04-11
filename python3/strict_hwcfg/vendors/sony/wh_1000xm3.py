@@ -60,7 +60,10 @@ class HeadsetComponent(VendorPluginStandardComponent):
 
 class TouchKeyDevice(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId):
+    def __init__(self, sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason):
+        # FIXME
+        assert componentOfflineReason is None
+
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev["SUBSYSTEM"] == "input",

@@ -27,12 +27,12 @@ from .util import OrderedEnum
 
 class MachineType(OrderedEnum):
 
-    COMPUTER = "computer"
-    LAPTOP = "laptop"
-    TABLET = "tablet"
-    HANDSET = "handset"
-    SERVER = "server"
-    VM = "vm"
+    COMPUTER  = "computer"
+    LAPTOP    = "laptop"
+    TABLET    = "tablet"
+    HANDSET   = "handset"
+    SERVER    = "server"
+    VM        = "vm"
     CONTAINER = "container"
 
 
@@ -238,13 +238,3 @@ class OfflineReason(enum.Enum):
             OfflineReason.SUSPENDED_BY_BIOS,
             OfflineReason.SUSPENDED_BY_USERSPACE_CONFIG,
         ]
-
-
-class KernelConfigType(enum.Enum):
-    ENABLE = enum.auto()
-    DISABLE = enum.auto()
-
-
-class KernelCmdlineParameterType(enum.Enum):
-    ENABLE = enum.auto()
-    DISABLE = enum.auto()

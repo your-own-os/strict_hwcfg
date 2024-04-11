@@ -31,7 +31,7 @@ class Component(VendorPluginStandardComponent):
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
         dev = sysSnapshot.monitor.query_first_device([
-                    lambda x: x.name == 'CP5271U V"',
+                    lambda x: x.name == componentInfo["model_name"],
                 ])
         if dev is None:
             raise self.ProbeFailed()

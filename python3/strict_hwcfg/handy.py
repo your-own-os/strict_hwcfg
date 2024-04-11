@@ -497,6 +497,13 @@ class MachineHwcfgFileSaved:
                     ...
                 },
                 {
+                    "vendor": "",
+                    "model": "",
+                    "serial": "",
+                    "save_info": {},
+                    ...
+                },
+                {
                     "component_type": "xxx",
                     "save_info": {},
                     ...

@@ -222,14 +222,14 @@ class VendorPluginStandardComponentConnector(Connector):
 
 class VendorPluginStandardSavedComponent(Component):
 
-    def __init__(self, vendorPlugin, componentInfo, savedComponent):
+    def __init__(self, vendorPlugin, componentInfo, savedComponent, offlineReason):
         # create instance
         super().__init__(vendorPlugin.get_id(),                             # vendor
                          componentInfo["model"],                            # model
                          savedComponent.get("serial", None),                # serial
                          ComponentType(componentInfo["component_type"]),    # componentType
                          savedComponent.get("id", None),                    # id
-                         OfflineReason.UNKNOWN,                             # offlineReason
+                         offlineReason,                                     # offlineReason
                          savedComponent.get["save_info"])                   # saveInfo
 
 

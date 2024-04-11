@@ -88,3 +88,12 @@ class Component(VendorPluginStandardComponent):
 
     def get_udev_wakeup_device(self):
         return self.__udevWakeupDev
+
+
+class SavedComponent(VendorPluginStandardSavedComponent):
+
+    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
+
+        # create object
+        super().__init__(vendorPlugin, componentInfo, savedComponentData,
+                         OfflineReason.UNKNOWN)         # offlineReason

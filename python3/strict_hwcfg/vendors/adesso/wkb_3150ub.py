@@ -50,3 +50,12 @@ class Component(VendorPluginStandardComponent):
 
     def get_udev_device(self):
         return self.__udevDev
+
+
+class SavedComponent(VendorPluginStandardSavedComponent):
+
+    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
+
+        # create object
+        super().__init__(vendorPlugin, componentInfo, savedComponentData,
+                         OfflineReason.UNKNOWN)         # offlineReason

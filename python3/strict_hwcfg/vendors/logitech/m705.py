@@ -45,3 +45,12 @@ class Component(VendorPluginStandardComponent):
 
         # use
         sysSnapshot.udev.use_devices(sysSnapshot.udev.query_device_tree_by_devpath(mainDevPath))
+
+
+class SavedComponent(VendorPluginStandardSavedComponent):
+
+    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
+
+        # create object
+        super().__init__(vendorPlugin, componentInfo, savedComponentData,
+                         OfflineReason.UNKNOWN)         # offlineReason

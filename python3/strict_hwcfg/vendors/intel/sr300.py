@@ -59,3 +59,12 @@ class Component(VendorPluginStandardComponent):
 
     def get_microphone_device(self):
         return self.__microphoneDev
+
+
+class SavedComponent(VendorPluginStandardSavedComponent):
+
+    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
+
+        # create object
+        super().__init__(vendorPlugin, componentInfo, savedComponentData,
+                         OfflineReason.UNKNOWN)         # offlineReason

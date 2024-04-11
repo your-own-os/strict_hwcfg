@@ -35,3 +35,12 @@ class Component(VendorPluginStandardComponent):
                          None,         # serial
                          None,         # componentId
                          None)         # componentSaveId
+
+
+class SavedComponent(VendorPluginStandardSavedComponent):
+
+    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
+
+        # create object
+        super().__init__(vendorPlugin, componentInfo, savedComponentData,
+                         OfflineReason.UNKNOWN)         # offlineReason

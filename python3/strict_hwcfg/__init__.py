@@ -38,6 +38,8 @@ __version__ = "0.0.1"
 from .types import MachineType
 from .types import ComponentType
 from .types import DeviceType
+from .types import ConnectorType
+from .types import OfflineReason
 
 from .errors import ConfigError
 from .errors import CheckError

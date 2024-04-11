@@ -123,7 +123,7 @@ def machineListComponents():
 
         if c.is_online():
             strStatus = "Online"
-        elif c.get_offline_reason() == OfflineReason.REMOVED:
+        elif c.get_offline_reason() == strict_hwcfg.OfflineReason.REMOVED:
             strStatus = "Removed"
         elif c.get_offline_reason().is_disabled():
             strStatus = "Disabled"

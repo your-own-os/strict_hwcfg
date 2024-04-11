@@ -98,11 +98,11 @@ class VendorPluginStandard(VendorPlugin):
                         obj = clazz(sys_snapshot, self, componentInfo)
                         if "saved_component_class" in componentInfo:
                             # use saved components
-                            c = sys_snapshot.saved.query_component_by_save_info(self.get_id(), componentInfo["model"], None, obj._getSaveInfo())
+                            c = sys_snapshot.saved.query_component_by_save_info(self.get_id(), componentInfo["model"], None, obj.get_save_info())
                             if c is not None:
                                 sys_snapshot.saved.use_component(c)
                         else:
-                             assert obj._getSaveInfo() is None
+                            assert obj.get_save_info() is None
                         ret.append(obj)
                     except clazz.ProbeFailed:
                         # keep probing until failure, which means no more component left
@@ -192,9 +192,9 @@ class VendorPluginStandardComponent(Component):
                 obj = clazz(sysSnapshot, vendorPlugin, componentConnectorInfo, componentId, componentOfflineReason)
             else:
                 # dumb connector
-                obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),             # connectorType
-                                componentConnectorInfo.get("id", "default"),                         # id
-                                None if componentOfflineReason is None else OfflineReason.POWER_OFF) # offlineReason
+                obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),                # connectorType
+                                componentConnectorInfo.get("id", "default"),                            # id
+                                None if componentOfflineReason is None else OfflineReason.POWER_OFF)    # offlineReason
             self._addConnector(obj)
 
 

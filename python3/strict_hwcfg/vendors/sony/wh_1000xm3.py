@@ -95,6 +95,4 @@ class SavedComponent(VendorPluginStandardSavedComponent):
                          OfflineReason.UNKNOWN)         # offlineReason
 
 
-
 # FIXME: get profile
-

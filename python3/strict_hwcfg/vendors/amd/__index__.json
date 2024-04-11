@@ -23,16 +23,6 @@
             "model_name": "Radeon 7",
             "component_type": "graphics_card",
             "class": "gpu_radeon7.Component",
-            "devices": [
-                {
-                    "device_type": "render_chip",
-                    "class": "gpu_radeon7.RenderChip"
-                },
-                {
-                    "device_type": "sound_chip",
-                    "class": "gpu_radeon7.SoundChip"
-                }
-            ],
             "connectors": [
                 {
                     "connector_type": "female_connector_dp_1_4",

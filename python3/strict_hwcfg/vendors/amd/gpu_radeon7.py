@@ -40,6 +40,26 @@ class Component(VendorPluginStandardComponent):
         mainDevPath = os.path.dirname(udevDevice.dev["DEVPATH"])
         mainDevTree = sysSnapshot.udev.query_device_tree_by_devpath(mainDevPath)
 
+        # probe renderer device
+        rendererDev = sysSnapshot.udev.query_first_device([
+                    lambda x: x.dev["DEVPATH"] == mainDevPath + "/drm/renderD128",
+                ])
+        if rendererDev is None:
+            raise self.ProbeFailed()
+
+        # probe audio device
+        audioDev = None
+        audioDevTree = None
+        if True:
+            assert mainDevPath[-2:] == ".0"
+            audioDevPath = mainDevPath[:-2] + ".1"
+            audioDevTree = sysSnapshot.udev.query_device_tree_by_devpath(audioDevPath)
+            audioDev = sysSnapshot.udev.query_first_device_in_devices(audioDevTree, [
+                        lambda x: x.dev["DEVPATH"] == audioDevPath + "/sound/card0",
+                    ])
+            if audioDev is None:
+                raise self.ProbeFailed()
+
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,         # serial
@@ -47,73 +67,21 @@ class Component(VendorPluginStandardComponent):
                          None,         # offlineReason
                          None)         # saveInfo
         self.__mainDevPath = mainDevPath
-        self.__renderDev = None
-        self.__soundDev = None
+        self.__renderDev = rendererDev.dev
+        self.__audioDev = audioDev.dev
 
         # use
-        sysSnapshot.udev.use_devices(mainDevTree, strict=False)
+        sysSnapshot.udev.use_devices(audioDevTree)
+        sysSnapshot.udev.use_devices(mainDevTree)       # we don't use rendererDev since it is in mainDevTree
 
     def get_main_devpath(self):
         return self.__mainDevPath
 
-    def get_render_device(self):
+    def get_renderer_udev_device(self):
         return self.__renderDev
 
-    def get_audio_device(self):
-        return self.__soundDev
-
-
-class RenderChip(VendorPluginStandardComponentDevice):
-
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason):
-        assert componentOfflineReason is None
-
-        # probe
-        udevDevice = sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev["DEVPATH"] == componentId + "/drm/renderD128",
-                ])
-        if udevDevice is None:
-            raise self.ProbeFailed()
-
-        # create object
-        super().__init__(sysSnapshot, componentDeviceInfo,
-                         componentId,       # deviceId (same as componentId for this class)
-                         None)              # offlineReason
-        self.__udevDev = udevDevice.dev
-
-        # use
-        sysSnapshot.udev.use_device(udevDevice)
-
-    def get_udev_device(self):
-        return self.__udevDev
-
-
-class SoundChip(VendorPluginStandardComponentDevice):
-
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason):
-        assert componentId[-2:] == ".0"
-        assert componentOfflineReason is None
-
-        mainDevPath = componentId[:-2] + ".1"
-
-        # probe
-        udevDevice = sysSnapshot.udev.query_first_device([
-                    lambda x: x.dev["DEVPATH"] == mainDevPath + "/sound/card0",
-                ])
-        if udevDevice is None:
-            raise self.ProbeFailed()
-
-        # create object
-        super().__init__(sysSnapshot, componentDeviceInfo,
-                         componentId,       # deviceId (same as componentId for this class)
-                         None)              # offlineReason
-        self.__udevDev = udevDevice.dev
-
-        # use
-        sysSnapshot.udev.use_devices(sysSnapshot.udev.query_device_tree_by_devpath(mainDevPath))
-
-    def get_udev_device(self):
-        return self.__udevDev
+    def get_audio_udev_device(self):
+        return self.__audioDev
 
 
 class Connector(VendorPluginStandardComponentConnector):

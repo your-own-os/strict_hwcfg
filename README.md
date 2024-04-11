@@ -21,7 +21,7 @@ We don't support multi-seat yet, API would comlicate.
 
 "class" > "component_class"
 1. offline-class改名，并适配
-    1. 如何从offline record中还原对象？
+    1. 如何从offline record中还原对象？通过saved_component_class
     4. 但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
     1. component支持获取save_info和比较save_info。但我觉得也应该有maybe-offline标志？
 2. fpemud-os-sysman可以开始适配了

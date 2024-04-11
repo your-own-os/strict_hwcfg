@@ -111,8 +111,8 @@ class VendorPluginStandard(VendorPlugin):
             # saved component
             if "saved_component_class" in componentInfo:
                 clazz = _getClass(self, componentInfo["saved_component_class"])
-                assert issubclass(clazz, VendorPluginStandardOfflineComponent)
-                for c in sys_snapshot.saved.query_components([lambda x: x.vendor == self.get_id() and x.model == componentInfo["model"]]):
+                assert issubclass(clazz, VendorPluginStandardSavedComponent)
+                for c in sys_snapshot.saved.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
                     ret.append(clazz(self, componentInfo, c))
                     sys_snapshot.saved.use_component(c)
 
@@ -220,7 +220,7 @@ class VendorPluginStandardComponentConnector(Connector):
                          None)                                                      # offlineReason
 
 
-class VendorPluginStandardOfflineComponent(Component):
+class VendorPluginStandardSavedComponent(Component):
 
     def __init__(self, vendorPlugin, componentInfo, savedComponent):
         # create instance

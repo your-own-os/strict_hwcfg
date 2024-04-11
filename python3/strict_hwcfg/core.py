@@ -130,6 +130,12 @@ def probe():
                                      None))                                      # saveInfo
         sysSnapshot.dumb.use_component(c)
 
+    # saved components and dumb components should be exhausted
+    if len(sysSnapshot.saved.query_components()) > 0:
+        raise ConfigError("redundant saved component exists")
+    if len(sysSnapshot.dumb.query_components()) > 0:
+        raise ConfigError("redundant dumb component exists")
+
     # finish initialization
     mObj.make_ready()
     return mObj

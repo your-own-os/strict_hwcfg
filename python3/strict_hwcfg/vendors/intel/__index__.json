@@ -13,6 +13,7 @@
             "model": "sr300",
             "model_name": "SR300",
             "component_type": "webcam",
+            "need_save": true,
             "class": "sr300.Component",
             "devices": [
                 {

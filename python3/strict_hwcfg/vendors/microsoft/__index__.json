@@ -8,6 +8,7 @@
             "model": "xone-controller",
             "model_name": "Xbox One Controller",
             "component_type": "joystick",
+            "need_save": true,
             "class": "xbox_controller.Component",
             "connectors": [
                 {

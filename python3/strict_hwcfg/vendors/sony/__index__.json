@@ -8,6 +8,7 @@
             "model": "wh-1000xm3",
             "model_name": "WH-1000XM3",
             "component_type": "headset",
+            "need_save": true,
             "class": "wh_1000xm3.HeadsetComponent",
             "devices": [
                 {

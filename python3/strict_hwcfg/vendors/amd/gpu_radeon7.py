@@ -76,7 +76,8 @@ class RenderChip(VendorPluginStandardComponentDevice):
 
         # create object
         super().__init__(sysSnapshot, componentDeviceInfo,
-                         componentId)       # deviceId (same as componentId for this class)
+                         componentId,       # deviceId (same as componentId for this class)
+                         None)              # offlineReason
         self.__udevDev = udevDevice.dev
 
         # use
@@ -103,7 +104,8 @@ class SoundChip(VendorPluginStandardComponentDevice):
 
         # create object
         super().__init__(sysSnapshot, componentDeviceInfo,
-                         componentId)       # deviceId (same as componentId for this class)
+                         componentId,       # deviceId (same as componentId for this class)
+                         None)              # offlineReason
         self.__udevDev = udevDevice.dev
 
         # use
@@ -129,7 +131,8 @@ class Connector(VendorPluginStandardComponentConnector):
 
         # create object
         super().__init__(sysSnapshot, componentConnectorInfo,
-                         connectorId)       # connectorId
+                         connectorId,       # connectorId
+                         None)              # offlineReason
         self.__udevDev = udevDevice.dev
 
         # use

@@ -75,7 +75,8 @@ class TouchKeyDevice(VendorPluginStandardComponentDevice):
 
         # create object
         super().__init__(sysSnapshot, componentDeviceInfo,
-                         componentId)       # deviceId (same as componentId for this class)
+                         componentId,       # deviceId (same as componentId for this class)
+                         None)              # offlineReason
         self.__udevDev = udevDevice.dev
 
         # use

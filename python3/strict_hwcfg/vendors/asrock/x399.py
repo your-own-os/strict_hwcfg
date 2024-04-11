@@ -89,7 +89,8 @@ class PowerSwitch(VendorPluginStandardComponentDevice):
 
         # create object
         super().__init__(sysSnapshot, componentDeviceInfo,
-                         componentId)       # deviceId (same as componentId for this class)
+                         componentId,       # deviceId (same as componentId for this class)
+                         None)              # offlineReason
         self._udevInputDev = inputDev.dev
         self._udevEventDev = eventDev.dev
         self._udevWaktupDev = wakeupDev.dev
@@ -129,7 +130,8 @@ class UsbHostController(VendorPluginStandardComponentDevice):
 
         # create object
         super().__init__(sysSnapshot, componentDeviceInfo,
-                         udevDevice.dev['DEVPATH'])       # deviceId
+                         udevDevice.dev['DEVPATH'],       # deviceId
+                         None)                            # offlineReason
         self.__udevDev = udevDevice.dev
 
         # use

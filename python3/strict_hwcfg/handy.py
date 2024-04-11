@@ -641,7 +641,7 @@ class MachineHwcfgFileProperties:
                 if "serial" in apply:
                     component._setSerial(apply["serial"])
                 if "default_offline_reason" in apply:
-                    if not component.is_online() and component.get_offline_reason() == OfflineReason.UNKNOWN:
+                    if component.get_offline_reason() == OfflineReason.UNKNOWN:
                         component._setOfflineReason(OfflineReason(apply["default_offline_readon"]))
                 if "name" in apply:
                     component._setName(apply["name"])
@@ -650,7 +650,7 @@ class MachineHwcfgFileProperties:
                 if "default_offline_reason" in apply:
                     offlineReason = OfflineReason(apply["default_offline_reason"])
                     assert offlineReason != OfflineReason.REMOVED
-                    if not device.is_online() and device.get_offline_reason() == OfflineReason.UNKNOWN:
+                    if device.get_offline_reason() == OfflineReason.UNKNOWN:
                         device._setOfflineReason(offlineReason)
                 if "name" in apply:
                     device._setName(apply["name"])
@@ -659,7 +659,7 @@ class MachineHwcfgFileProperties:
                 if "default_offline_reason" in apply:
                     offlineReason = OfflineReason(apply["default_offline_reason"])
                     assert offlineReason != OfflineReason.REMOVED
-                    if not connector.is_online() and connector.get_offline_reason() == OfflineReason.UNKNOWN:
+                    if connector.get_offline_reason() == OfflineReason.UNKNOWN:
                         connector._setOfflineReason(offlineReason)
                 if "name" in apply:
                     connector._setName(apply["name"])

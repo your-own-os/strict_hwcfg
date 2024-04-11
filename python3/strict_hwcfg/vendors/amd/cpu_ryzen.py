@@ -42,7 +42,8 @@ class Component(VendorPluginStandardComponent):
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,         # serial
                          "0",          # componentId
-                         None)         # componentSaveId
+                         None,         # offlineReason
+                         None)         # componentSaveInfo
 
         # add devices programatically
         for i in range(0, coreNumber):

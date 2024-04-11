@@ -36,7 +36,8 @@ class Component(VendorPluginStandardComponent):
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,         # serial
                          None,         # componentId
-                         None)         # componentSaveId
+                         None,         # offlineReason
+                         None)         # componentSaveInfo
 
 
 class SavedComponent(VendorPluginStandardSavedComponent):

@@ -38,7 +38,8 @@ class Component(VendorPluginStandardComponent):
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,                       # serial
                          udevDevice.dev['DEVPATH'],  # componentId
-                         None)                       # componentSaveId
+                         None,                       # offlineReason
+                         None)                       # componentSaveInfo
 
         # use
         sysSnapshot.udev.use_device(udevDevice)

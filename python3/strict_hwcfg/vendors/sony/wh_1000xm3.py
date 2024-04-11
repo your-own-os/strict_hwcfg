@@ -45,7 +45,8 @@ class HeadsetComponent(VendorPluginStandardComponent):
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,               # serial
                          btDev.mac_address,  # componentId
-                         None)               # componentSaveId
+                         None,               # offlineReason
+                         None)               # componentSaveInfo
         self.__touchKeyDev = Handy.componentGetDeviceByType(self, DeviceType.INPUT)
 
         # use

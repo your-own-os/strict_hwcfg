@@ -57,7 +57,8 @@ class Component(VendorPluginStandardComponent):
             super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                              None,                      # serial
                              usbDevice.dev["DEVPATH"],  # componentId
-                             None)                      # componentSaveId
+                             None,                      # offlineReason
+                             None)                      # componentSaveInfo
             self.__udevUsbDev = usbDevice.dev
             self.__udevInputDev = inputDev.dev
             self.__udevEventDev = eventDev.dev

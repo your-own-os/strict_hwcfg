@@ -44,7 +44,8 @@ class Component(VendorPluginStandardComponent):
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,                          # serial
                          mainDevPath,                   # componentId
-                         udevDevice.dev["HID_PHYS"])    # componentSaveId
+                         None,                          # offlineReason
+                         udevDevice.dev["HID_PHYS"])    # componentSaveInfo
         self.__udevDev = mainDevTree[0]
 
         # use

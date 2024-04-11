@@ -46,7 +46,8 @@ class Component(VendorPluginStandardComponent):
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          udevDevice.dev["ID_SERIAL_SHORT"],                                  # serial
                          Util.sysDevPathGetMain("pci-device-r", udevDevice.dev["DEVPATH"]),  # componentId
-                         udevDevice.dev["ID_SERIAL_SHORT"])                                  # componentSaveId
+                         None,                                                               # offlineReason
+                         udevDevice.dev["ID_SERIAL_SHORT"])                                  # componentSaveInfo
         self.__udevDev = udevDevice.dev
 
         # use

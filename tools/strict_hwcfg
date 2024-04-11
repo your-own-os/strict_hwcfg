@@ -115,8 +115,8 @@ def machineListComponents():
     tlist = sorted(machine.get_components(), key=lambda x: x.get_type())
     for i, c in enumerate(tlist):
         strIndex = str(i)
-        strVendor = c.get_vendor()
-        strModel = c.get_model()
+        strVendor = c.get_vendor() if c.get_vendor() is not None else "unknown"
+        strModel = c.get_model() if c.get_model() is not None else "unknown"
         strType = c.get_type().value
         strId = c.get_id() if c.get_id() is not None else ""
         strName = c.get_name() if c.get_name() is not None else ""

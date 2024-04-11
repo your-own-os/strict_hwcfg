@@ -285,7 +285,9 @@ def _assertComponentInfo(info):
     assert "component_type" in info
     info.pop("component_type")
 
-    info.pop("allow_dumb", None)
+    allowDumb = info.pop("allow_dumb", False)
+    needSave = info.pop("need_save", False)
+    assert not (allowDumb and needSave)
 
     info.pop("class", None)
 

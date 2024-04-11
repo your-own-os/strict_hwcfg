@@ -148,12 +148,9 @@ class VendorPluginStandardComponent(Component):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, componentId, componentSaveId):
-        # use saved components
-        if componentSaveId is not None:
-            c = sysSnapshot.saved.query_component_by_save_id(componentSaveId)
-            if c is not None:
-                sysSnapshot.saved.use_component(c)
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, componentId, componentSaveInfo):
+        if componentSaveInfo is not None:
+            assert componentInfo.get("need_save", False)
 
         # create instance
         super().__init__(vendorPlugin.get_id(),                             # vendor
@@ -161,8 +158,8 @@ class VendorPluginStandardComponent(Component):
                          serial,                                            # serial
                          ComponentType(componentInfo["component_type"]),    # componentType
                          componentId,                                       # id
-                         componentSaveId,                                   # saveId
-                         None)                                              # offlineReason
+                         None,                                              # offlineReason
+                         componentSaveInfo)                                 # saveInfo
 
         # add devices
         for componentDeviceInfo in componentInfo.get("devices", []):
@@ -222,15 +219,15 @@ class VendorPluginStandardComponentConnector(Connector):
 
 class VendorPluginStandardOfflineComponent(Component):
 
-    def __init__(self, vendorPlugin, componentInfo, offlineComponent):
+    def __init__(self, vendorPlugin, componentInfo, savedComponent):
         # create instance
         super().__init__(vendorPlugin.get_id(),                             # vendor
                          componentInfo["model"],                            # model
-                         offlineComponent.serial,                           # serial
+                         savedComponent.get("serial", None),                # serial
                          ComponentType(componentInfo["component_type"]),    # componentType
-                         offlineComponent.id,                               # id
-                         offlineComponent.saveId,                           # saveId
-                         OfflineReason.UNKNOWN)                             # offlineReason
+                         savedComponent.get("id", None),                    # id
+                         OfflineReason.UNKNOWN,                             # offlineReason
+                         savedComponent.get["save_info"])                   # saveInfo
 
 
 class VendorPluginStandardDumbComponent(Component):
@@ -244,8 +241,8 @@ class VendorPluginStandardDumbComponent(Component):
                          dumbComponentData.get("serial", None),             # serial
                          ComponentType(componentInfo["component_type"]),    # componentType
                          dumbComponentData.get("id", "default"),            # id
-                         None,                                              # saveId
-                         None)                                              # offlineReason
+                         None,                                              # offlineReason
+                         None)                                              # saveInfo
 
         # add devices
         for componentDeviceInfo in componentInfo.get("devices", []):

@@ -235,7 +235,7 @@ class Machine:
 
 class Component:
 
-    def __init__(self, vendor, model, serial, componentType, id, saveInfo, offlineReason):
+    def __init__(self, vendor, model, serial, componentType, id, offlineReason, saveInfo):
         # parent machine
         self._parent = None
 

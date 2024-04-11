@@ -126,8 +126,8 @@ def probe():
                                      None,                                       # serial
                                      ComponentType(c.data["component_type"]),    # componentType
                                      c.data.get("id", "default"),                # id
-                                     None,                                       # saveId
-                                     None))                                      # offlineReason
+                                     None,                                       # offlineReason
+                                     None))                                      # saveInfo
         sysSnapshot.dumb.use_component(c)
 
     # finish initialization

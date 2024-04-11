@@ -8,7 +8,7 @@
             "model": "wkb-3150ub",
             "model_name": "WKB-3150UB",
             "component_type": "keyboard",
-            "class": "wkb_3150ub.Component",
+            "component_class": "wkb_3150ub.Component",
             "saved_component_class": "wkb_3150ub.SavedComponent",
             "connectors": [
                 {

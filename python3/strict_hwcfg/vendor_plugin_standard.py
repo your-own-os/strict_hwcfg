@@ -90,8 +90,8 @@ class VendorPluginStandard(VendorPlugin):
         ret = []
         for componentInfo in self._products["components"]:
             # smart component
-            if "class" in componentInfo:
-                clazz = _getClass(self, componentInfo["class"])
+            if "component_class" in componentInfo:
+                clazz = _getClass(self, componentInfo["component_class"])
                 assert issubclass(clazz, VendorPluginStandardComponent)
                 while True:
                     try:
@@ -287,11 +287,10 @@ def _assertComponentInfo(info):
     assert "component_type" in info
     info.pop("component_type")
 
-    allowDumb = info.pop("allow_dumb", False)
-
-    info.pop("class", None)
-
+    info.pop("component_class", None)
     savedComponentClass = info.pop("saved_component_class", None)
+
+    allowDumb = info.pop("allow_dumb", False)
     assert not (allowDumb and savedComponentClass is not None)
 
     for deviceInfo in info.pop("devices", []):

@@ -410,8 +410,8 @@ class MachineHwcfgFileDumb:
     def read(self):
         if self._cache is None:
             data = self._p._read()
-            if self._p._catDumb in data:
-                for c in data[self._p._catDumb]:
+            if self._p._keyDumb in data:
+                for c in data[self._p._keyDumb]:
                     c2 = c.copy()
                     if "vendor" in c2 or "model" in c2:
                         if c2.pop("vendor", None) is None or c2.pop("model", None) is None or "component_type" in c2:
@@ -427,7 +427,7 @@ class MachineHwcfgFileDumb:
                     if any([isinstance(x, str) for x in c.values()]):
                         raise ConfigError("Invalid dumb component in %s" % (self._p.PATH))
 
-                self._cache = data[self._p._catDumb]
+                self._cache = data[self._p._keyDumb]
 
         return self._cache if self._cache is not None else []
 
@@ -474,14 +474,14 @@ class MachineHwcfgFileDumb:
                 self._cache.pop(i)
 
         if len(self._cache) == 0:
-            del self._p._read()[self._p._catDumb]
+            del self._p._read()[self._p._keyDumb]
             self._cache = None
 
     def _fillCache(self):
         if self._cache is None:
             data = self._p._read()
-            data[self._p._catDumb] = []
-            self._cache = data[self._p._catDumb]
+            data[self._p._keyDumb] = []
+            self._cache = data[self._p._keyDumb]
 
 
 class MachineHwcfgFileSaved:
@@ -517,8 +517,8 @@ class MachineHwcfgFileSaved:
 
     def read(self):
         data = self._p._read()
-        if self._p._catSaved in data:
-            return data[self._p._catSaved]
+        if self._p._keySaved in data:
+            return data[self._p._keySaved]
         else:
             return []
 
@@ -527,11 +527,11 @@ class MachineHwcfgFileSaved:
 
         if len(machine.get_components()) == 0:
             # same
-            if self._p._catSaved not in data:
+            if self._p._keySaved not in data:
                 return False
 
             # modified
-            del data[self._p._catSaved]
+            del data[self._p._keySaved]
             return True
         else:
             # generate savedComponentInfoData list
@@ -556,8 +556,8 @@ class MachineHwcfgFileSaved:
                 savedComponentInfoDataList.append(item)
 
             # same
-            if self._p._catSaved in data:
-                tlist = list(data[self._p._catSaved])
+            if self._p._keySaved in data:
+                tlist = list(data[self._p._keySaved])
                 try:
                     for savedComponentInfoData in savedComponentInfoDataList:
                         tlist.remove(savedComponentInfoData)
@@ -567,7 +567,7 @@ class MachineHwcfgFileSaved:
                     pass
 
             # modified
-            data[self._p._catSaved] = savedComponentInfoDataList
+            data[self._p._keySaved] = savedComponentInfoDataList
             return True
 
 

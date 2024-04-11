@@ -1,7 +1,6 @@
 {
     "vendor_id": "orico",
     "vendor_name": "ORICO",
-    "plugin_type": "standard",
     "machines": [
     ],
     "components": [

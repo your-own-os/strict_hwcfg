@@ -1,7 +1,6 @@
 {
     "vendor_id": "asus",
     "vendor_name": "ASUS",
-    "plugin_type": "standard",
     "machines": [
         {
             "model": "t300chi",

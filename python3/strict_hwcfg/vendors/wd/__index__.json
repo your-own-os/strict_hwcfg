@@ -1,7 +1,6 @@
 {
     "vendor_id": "wd",
     "vendor_name": "Western Digital",
-    "plugin_type": "standard",
     "components": [
         {
             "model": "hc550-16t",

@@ -1,7 +1,6 @@
 {
     "vendor_id": "sony",
     "vendor_name": "Sony",
-    "plugin_type": "standard",
     "machines": [
     ],
     "components": [

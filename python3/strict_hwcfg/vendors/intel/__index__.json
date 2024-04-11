@@ -1,7 +1,6 @@
 {
     "vendor_id": "intel",
     "vendor_name": "Intel",
-    "plugin_type": "standard",
     "machines": [
     ],
     "components": [

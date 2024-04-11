@@ -1,7 +1,6 @@
 {
     "vendor_id": "realtek",
     "vendor_name": "Realtek",
-    "plugin_type": "standard",
     "machines": [
     ],
     "components": [

@@ -89,23 +89,13 @@ class VendorUtil:
         if vendorName == "unknown":
             from .vendor_plugin_unknown import VendorPluginUnknown
             return VendorPluginUnknown()
+        else:
+            selfDir = os.path.dirname(os.path.realpath(__file__))
+            vendorDir = os.path.join(selfDir, "vendors", vendorName)
 
-        selfDir = os.path.dirname(os.path.realpath(__file__))
-        vendorDir = os.path.join(selfDir, "vendors", vendorName)
+            indexDict = None
+            with open(os.path.join(vendorDir, "__index__.json")) as f:
+                indexDict = json.load(f)
 
-        indexDict = None
-        with open(os.path.join(vendorDir, "__index__.json")) as f:
-            indexDict = json.load(f)
-
-        if indexDict["plugin_type"] == "standard":
             from .vendor_plugin_standard import VendorPluginStandard
             return VendorPluginStandard(vendorDir, indexDict)
-
-        if indexDict["plugin_type"] == "custom":
-            try:
-                exec("from .vendors.%s import VendorPluginImpl" % (vendorName))
-                return eval("VendorPluginImpl()")
-            except ModuleNotFoundError:
-                assert False
-
-        assert False

@@ -1,7 +1,6 @@
 {
     "vendor_id": "logitech",
     "vendor_name": "Logitech",
-    "plugin_type": "standard",
     "machines": [
     ],
     "components": [

@@ -1,7 +1,6 @@
 {
     "vendor_id": "antec",
     "vendor_name": "Antec",
-    "plugin_type": "standard",
     "machines": [
     ],
     "components": [

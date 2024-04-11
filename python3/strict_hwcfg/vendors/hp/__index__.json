@@ -1,7 +1,6 @@
 {
     "vendor_id": "hp",
     "vendor_name": "HP",
-    "plugin_type": "standard",
     "machines": [
         {
             "model": "e820g1",

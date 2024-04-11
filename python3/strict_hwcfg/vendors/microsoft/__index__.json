@@ -1,7 +1,6 @@
 {
     "vendor_id": "microsoft",
     "vendor_name": "Microsoft",
-    "plugin_type": "standard",
     "machines": [
     ],
     "components": [

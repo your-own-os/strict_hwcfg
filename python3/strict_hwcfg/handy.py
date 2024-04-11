@@ -425,6 +425,7 @@ class MachineHwcfgFileDumb:
                         raise ConfigError("Invalid dumb component in %s" % (self._p.PATH))
 
                     if any([isinstance(x, str) for x in c.values()]):
+                        print([x.__class__ for x in c.values()])
                         raise ConfigError("Invalid dumb component in %s" % (self._p.PATH))
 
                 self._cache = data[self._p._keyDumb]

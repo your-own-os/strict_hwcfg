@@ -38,16 +38,22 @@ class HeadsetComponent(VendorPluginStandardComponent):
                 ])
         if btDev is None:
             raise self.ProbeFailed()
-        if not btDev.is_connected:
-            raise self.ProbeFailed()        # FIXME: should set offline reason
 
-        # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
-                         None,               # serial
-                         btDev.mac_address,  # componentId
-                         None,               # offlineReason
-                         None)               # componentSaveInfo
-        self.__touchKeyDev = Handy.componentGetDeviceByType(self, DeviceType.INPUT)
+        # create online/offline object
+        if btDev.is_connected:
+            super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                            None,               # serial
+                            btDev.mac_address,  # id
+                            None,               # offlineReason
+                            None)               # saveInfo
+            self.__touchKeyDev = Handy.componentGetDeviceByType(self, DeviceType.INPUT)
+        else:
+            super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                            None,                                # serial
+                            btDev.mac_address,                   # id
+                            OfflineReason.REMOVED,               # offlineReason
+                            None)                                # saveInfo
+            self.__touchKeyDev = None
 
         # use
         sysSnapshot.bluetooth.use_device(btDev)

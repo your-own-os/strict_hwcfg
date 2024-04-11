@@ -38,9 +38,9 @@ class Component(VendorPluginStandardComponent):
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,                                          # serial
-                         udevDevice.dev['DEVPATH'],                     # componentId
+                         udevDevice.dev['DEVPATH'],                     # id
                          None,                                          # offlineReason
-                         udevDevice.dev['ID_USB_SERIAL_SHORT'])         # componentSaveInfo
+                         None)                                          # saveInfo
         self.__udevDev = udevDevice.dev
 
         # use

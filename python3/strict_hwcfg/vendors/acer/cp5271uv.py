@@ -39,9 +39,9 @@ class Component(VendorPluginStandardComponent):
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          dev.serial,             # serial
-                         dev.connector,          # componentId
+                         dev.connector,          # id
                          None,                   # offlineReason
-                         dev.serial)             # componentSaveInfo
+                         dev.serial)             # saveInfo
 
         # use
         sysSnapshot.monitor.use_device(dev)

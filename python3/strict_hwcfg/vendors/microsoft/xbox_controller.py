@@ -53,9 +53,9 @@ class Component(VendorPluginStandardComponent):
         if inputDev is not None and eventDev is not None:
             super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                              None,                      # serial
-                             usbDevice.dev["DEVPATH"],  # componentId
+                             usbDevice.dev["DEVPATH"],  # id
                              None,                      # offlineReason
-                             None)                      # componentSaveInfo
+                             None)                      # saveInfo
             self.__udevUsbDev = usbDevice.dev
             self.__udevInputDev = inputDev.dev
             self.__udevEventDev = eventDev.dev
@@ -68,9 +68,9 @@ class Component(VendorPluginStandardComponent):
         if inputDev is None and eventDev is None:
             super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                              None,                      # serial
-                             usbDevice.dev["DEVPATH"],  # componentId
+                             usbDevice.dev["DEVPATH"],  # id
                              OfflineReason.REMOVED,     # offlineReason
-                             None)                      # componentSaveInfo
+                             None)                      # saveInfo
 
             self.__udevUsbDev = usbDevice.dev
             self.__udevInputDev = None

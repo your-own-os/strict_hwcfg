@@ -47,9 +47,9 @@ class Component(VendorPluginStandardComponent):
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,         # serial
-                         "0",          # componentId
+                         "0",          # id
                          None,         # offlineReason
-                         None)         # componentSaveInfo
+                         None)         # saveInfo
         self.__mainDevPath = udevDevice.dev["DEVPATH"]
 
         # add devices programatically

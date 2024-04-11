@@ -43,9 +43,9 @@ class Component(VendorPluginStandardComponent):
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,         # serial
-                         mainDevPath,  # componentId
+                         mainDevPath,  # id
                          None,         # offlineReason
-                         None)         # componentSaveInfo
+                         None)         # saveInfo
         self.__mainDevPath = mainDevPath
         self.__renderDev = None
         self.__soundDev = None

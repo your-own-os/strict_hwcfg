@@ -41,9 +41,9 @@ class Component(VendorPluginStandardComponent):
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,         # serial
-                         "0",          # componentId
+                         "0",          # id
                          None,         # offlineReason
-                         None)         # componentSaveInfo
+                         None)         # saveInfo
         self.__powerSwitchDev = Handy.componentGetDeviceByType(self, DeviceType.POWER_BUTTON)
         self.__usbHostControllerDev = Handy.componentGetDeviceByType(self, DeviceType.USB_HOST_CONTROLLER_3_1)
 

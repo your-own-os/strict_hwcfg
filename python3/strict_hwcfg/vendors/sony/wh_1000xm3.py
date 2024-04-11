@@ -48,10 +48,10 @@ class HeadsetComponent(VendorPluginStandardComponent):
 
             # create online object
             super().__init__(sysSnapshot, vendorPlugin, componentInfo,
-                            None,               # serial
-                            btDev.mac_address,  # id
-                            None,               # offlineReason
-                            None)               # saveInfo
+                             None,               # serial
+                             btDev.mac_address,  # id
+                             None,               # offlineReason
+                             None)               # saveInfo
             self.__touchKeyDev = touchKeyDev
 
             # use
@@ -59,10 +59,10 @@ class HeadsetComponent(VendorPluginStandardComponent):
         else:
             # create offline object
             super().__init__(sysSnapshot, vendorPlugin, componentInfo,
-                            None,                                # serial
-                            btDev.mac_address,                   # id
-                            OfflineReason.REMOVED,               # offlineReason
-                            None)                                # saveInfo
+                             None,                                # serial
+                             btDev.mac_address,                   # id
+                             OfflineReason.REMOVED,               # offlineReason
+                             None)                                # saveInfo
 
         # use
         sysSnapshot.bluetooth.use_device(btDev)

@@ -23,7 +23,6 @@
 
 import os
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
 from ...vendor_plugin_standard import VendorPluginStandardComponentConnector
 
 

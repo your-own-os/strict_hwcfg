@@ -321,10 +321,10 @@ class SysSnapshotSavedComponents:
     def query_component_by_save_info(self, vendor, model, component_type, save_info):
         if vendor is not None and model is not None:
             assert component_type is None
-            return _querySingle(self._components, [lambda x: x.get("vendor", None) == vendor and x.get("model", None) == model and x["save_info"] == save_info])
+            return _querySingle(self._components, [lambda x: x.data.get("vendor", None) == vendor and x.data.get("model", None) == model and x.data["save_info"] == save_info])
         else:
             assert vendor is None and model is None and component_type is not None
-            return _querySingle(self._components, [lambda x: x.get("component_type", None) == component_type.value and x["save_info"] == save_info])
+            return _querySingle(self._components, [lambda x: x.data.get("component_type", None) == component_type.value and x.data["save_info"] == save_info])
 
     def use_components(self, components, strict=True):
         _useMultiple(components, strict)

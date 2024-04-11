@@ -318,8 +318,8 @@ class SysSnapshotSavedComponents:
     def query_components(self, filter_functions=[]):
         return _queryAll(self._components, filter_functions)
 
-    def query_component_by_save_id(self, save_id):
-        return _querySingle(self._components, [lambda x: x.save_id == save_id])
+    def query_component_by_save_info(self, save_info):
+        return _querySingle(self._components, [lambda x: x["save_info"] == save_info])
 
     def use_components(self, components, strict=True):
         _useMultiple(components, strict)

@@ -790,12 +790,3 @@ class DumbComponentsFile:
     def _modifyConnector(cls, item, connector):
         if "peer_connector_matcher" in item:
             connector.set_peer_connector_matcher(item["peer_connector_matcher"], pre_ready_call=True)
-
-
-
-
-
-        # use saved components
-            c = sysSnapshot.saved.query_component_by_save_id(componentSaveInfo)
-            if c is not None:
-                sysSnapshot.saved.use_component(c)

@@ -96,7 +96,13 @@ class VendorPluginStandard(VendorPlugin):
                 while True:
                     try:
                         obj = clazz(sys_snapshot, self, componentInfo)
-                        # FIXME: comsume saved-component
+                        if componentInfo.get("need_save", False):
+                            # use saved components
+                            c = sys_snapshot.saved.query_component_by_save_info(obj._getSaveInfo())
+                            if c is not None:
+                                sys_snapshot.saved.use_component(c)
+                        else:
+                             assert obj._getSaveInfo() is None
                         ret.append(obj)
                     except clazz.ProbeFailed:
                         # keep probing until failure, which means no more component left
@@ -149,9 +155,6 @@ class VendorPluginStandardComponent(Component):
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, componentId, componentSaveInfo):
-        if componentSaveInfo is not None:
-            assert componentInfo.get("need_save", False)
-
         # create instance
         super().__init__(vendorPlugin.get_id(),                             # vendor
                          componentInfo["model"],                            # model

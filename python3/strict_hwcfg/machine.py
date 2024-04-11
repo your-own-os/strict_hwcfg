@@ -235,12 +235,11 @@ class Machine:
 
 class Component:
 
-    def __init__(self, vendor, model, serial, componentType, id, saveId, offlineReason):
+    def __init__(self, vendor, model, serial, componentType, id, saveInfo, offlineReason):
         # parent machine
         self._parent = None
 
         # read:      self.get_vendor(), self.get_model(), self.get_serial()
-        # write:     not allowed
         # pre-ready: self._setSerial()
         self._vendor = vendor
         self._model = model
@@ -251,29 +250,21 @@ class Component:
             assert self._model is None
             assert self._serial is None
 
-        # read:  self.get_type()
-        # write: not allowed
+        # read: self.get_type()
         self._componentType = componentType
         assert isinstance(self._componentType, ComponentType)
 
-        # read:  self.get_id()
-        # write: not allowed
+        # read: self.get_id()
         self._id = id
         assert self._id is not None
 
-        # read:  self.get_save_id()
-        # write: not allowed
-        self._saveId = saveId           # self._saveId can be None
-
         # read:      self.is_online(), self.get_offline_reason()
-        # write:     not allowed
         # pre-ready: self._setOfflineReason()
         self._offlineReason = offlineReason
         if self._offlineReason is not None:
             assert isinstance(self._offlineReason, OfflineReason)
 
         # read:      self.get_devices(), self.get_connectors()
-        # write:     not allowed
         # pre-ready: self._addDevice(), self._addConnector()
         self._devices = []
         self._connectors = []
@@ -283,10 +274,12 @@ class Component:
         self._seat = None
 
         # read:      self.get_name()
-        #            Can do the above operation only when machine is ready
         # write:     self.set_name()
         # pre-ready: self._setName()
         self._name = None
+
+        # internal: self._getSaveInfo()
+        self._saveInfo = saveInfo
 
     @property
     def parent(self):
@@ -385,6 +378,9 @@ class Component:
         assert self._name is None
 
         self._name = name
+
+    def _getSaveInfo(self):
+        return self._saveInfo
 
     def _getMachine(self):
         if self._parent is None:

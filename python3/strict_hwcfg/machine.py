@@ -130,7 +130,7 @@ class Machine:
         pass
 
         # make ready
-        if MachineHwcfgFile.catOffline().flush(self):
+        if MachineHwcfgFile.catSaved().flush(self):
             MachineHwcfgFile.save()
         self._ready = True
 

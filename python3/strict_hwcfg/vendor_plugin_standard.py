@@ -95,12 +95,14 @@ class VendorPluginStandard(VendorPlugin):
                 assert issubclass(clazz, VendorPluginStandardComponent)
                 while True:
                     try:
-                        ret.append(clazz(sys_snapshot, self, componentInfo))
+                        obj = clazz(sys_snapshot, self, componentInfo)
+                        # FIXME: comsume saved-component
+                        ret.append(obj)
                     except clazz.ProbeFailed:
                         # keep probing until failure, which means no more component left
                         break
 
-            # maybe-offline component
+            # saved component
             if "offline-class" in componentInfo:
                 clazz = _getClass(self, componentInfo["offline-class"])
                 assert issubclass(clazz, VendorPluginStandardOfflineComponent)

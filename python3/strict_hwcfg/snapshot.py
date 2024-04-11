@@ -318,7 +318,7 @@ class SysSnapshotSavedComponents:
 
     def __init__(self):
         self._components = []
-        for c in MachineHwcfgFile.catOffline().read():
+        for c in MachineHwcfgFile.catSaved().read():
             obj = self.Component(c["vendor"], c["model"], c.get("serial", None), c["id"], c["save_id"])
             self._components.append(obj)
 

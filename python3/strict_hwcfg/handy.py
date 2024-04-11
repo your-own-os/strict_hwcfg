@@ -299,12 +299,12 @@ class MachineHwcfgFile:
 
     # sub objects
     _catDumb = None
-    _catOffline = None
+    _catSaved = None
     _catProperties = None
 
     # json keys
     _keyDumb                = "dumb-components"
-    _keyOffline             = "maybe-offline-components"
+    _keySaved               = "saved-components"
     _keyMachineProperties   = "machine-properties"
     _keyComponentProperties = "component-properties"
     _keyDeviceProperties    = "device-properties"
@@ -320,10 +320,10 @@ class MachineHwcfgFile:
         return cls._catDumb
 
     @classmethod
-    def catOffline(cls):
-        if cls._catOffline is None:
-            cls._catOffline = MachineHwcfgFileOffline(cls)
-        return cls._catOffline
+    def catSaved(cls):
+        if cls._catSaved is None:
+            cls._catSaved = MachineHwcfgFileSaved(cls)
+        return cls._catSaved
 
     @classmethod
     def catProperties(cls):
@@ -354,7 +354,7 @@ class MachineHwcfgFile:
                         # check
                         data2 = data.copy()
                         data2.pop(cls._keyDumb, None)
-                        data2.pop(cls._keyOffline, None)
+                        data2.pop(cls._keySaved, None)
                         data2.pop(cls._keyMachineProperties, None)
                         data2.pop(cls._keyComponentProperties, None)
                         data2.pop(cls._keyDeviceProperties, None)
@@ -484,12 +484,12 @@ class MachineHwcfgFileDumb:
             self._cache = data[self._p._catDumb]
 
 
-class MachineHwcfgFileOffline:
+class MachineHwcfgFileSaved:
 
     """
     Example:
         {
-            "maybe-offline-components: [
+            "saved-components: [
                 {
                     "vendor": "",
                     "model": "",
@@ -689,45 +689,6 @@ class SeatUdevRule:
     @staticmethod
     def _fullfn(seatName):
         return "/etc/udev/rules.d/72-%s.rules" % (seatName)
-
-
-class MaybeOfflineComponentsFile:
-
-    PATH = "/etc/udev/maybe-offline-components.json"
-
-    @classmethod
-    def read(cls):
-        if not os.path.exists(cls.PATH):
-            return []
-
-        # read
-        data = None
-        with open(cls.PATH) as f:
-            data = json.load(f)
-
-        # check
-        pass
-
-        # return
-        return data
-
-    @classmethod
-    def save(cls, components):
-        data = []
-        for c in components:
-            if c.get_save_id() is None:
-                continue
-            item = {
-                "vendor": c.get_vendor(),
-                "model": c.get_model(),
-                "id": c.get_id(),
-                "save_id": c.get_save_id(),
-            }
-            if c.get_serial() is not None:
-                item["serial"] = c.get_serial()
-            data.append()
-        with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
-            json.dump(data, f)
 
 
 class MatchMachine:

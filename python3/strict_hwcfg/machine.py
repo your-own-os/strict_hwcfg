@@ -302,9 +302,8 @@ class Component:
     def get_id(self):
         return self._id
 
-    def get_save_id(self):
-        # None means this component does not need to be saved
-        return self._saveId
+    def get_save_info(self):
+        return self._saveInfo
 
     def is_online(self):
         return (self._offlineReason is None)

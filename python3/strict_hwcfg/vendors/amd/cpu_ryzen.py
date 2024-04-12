@@ -58,7 +58,7 @@ class Component(VendorPluginStandardComponent):
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,         # serial
-                         "0",          # id
+                         "primary",    # id
                          None,         # offlineReason
                          None)         # saveInfo
         self._cores = coreDevList

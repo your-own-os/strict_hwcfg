@@ -21,8 +21,6 @@
 # THE SOFTWARE.
 
 
-from ...types import DeviceType
-from ...machine import Device
 from ...vendor_plugin_standard import VendorPluginStandardComponent
 
 
@@ -38,48 +36,35 @@ class Component(VendorPluginStandardComponent):
         else:
             assert False
 
+        # probe each core
+        coreDevList = []
+        for i in range(0, coreNumber):
+            cpuCore = sysSnapshot.cpu.query_core_by_index(i)
+            if cpuCore is None:
+                raise self.ProbeFailed()
+
+            udevDevice = sysSnapshot.udev.query_first_device([
+                            lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%d' % (i),
+                        ])
+            if udevDevice is None:
+                raise self.ProbeFailed()
+
+            coreDevList.append(udevDevice.udev)
+
+            # use
+            sysSnapshot.cpu.use_core(cpuCore)
+            sysSnapshot.udev.use_device(udevDevice)
+
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,         # serial
                          "0",          # id
                          None,         # offlineReason
                          None)         # saveInfo
+        self._cores = coreDevList
 
-        # add devices programatically
-        for i in range(0, coreNumber):
-            self._addDevice(CpuCore(sysSnapshot, i))
+    def get_cpu_core_count(self):
+        return len(self._cores)
 
-    def get_cpu_core(self, i):
-        return self.get_devices()[i]
-
-
-class CpuCore(Device):
-
-    ProbeFailed = Component.ProbeFailed
-
-    def __init__(self, sysSnapshot, coreId):
-        # probe
-        cpuCore = sysSnapshot.cpu.query_core_by_index(coreId)
-        if cpuCore is None:
-            raise self.ProbeFailed()
-
-        udevDevice = sysSnapshot.udev.query_first_device([
-                        lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%d' % (coreId),
-                    ])
-        if udevDevice is None:
-            raise self.ProbeFailed()
-
-        # create object
-        super().__init__(None,                  # vendor
-                         None,                  # model
-                         DeviceType.CPU_CORE,   # deviceType
-                         str(coreId),           # id
-                         None)                  # offlineReason
-        self.__udevDev = udevDevice.dev
-
-        # use
-        sysSnapshot.cpu.use_core(cpuCore)
-        sysSnapshot.udev.use_device(udevDevice)
-
-    def get_udev_device(self):
-        return self.__udevDev
+    def get_cpu_core_udev_device(self, i):
+        return self._cores[i]

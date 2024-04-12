@@ -8,7 +8,7 @@
             "model": "cp5271uv",
             "model_name": "CP5271U V",
             "component_type": "monitor",
-            "class": "cp5271uv.Component",
+            "component_class": "cp5271uv.Component",
             "saved_component_class": "cp5271uv.SavedComponent",
             "devices": [
                 {

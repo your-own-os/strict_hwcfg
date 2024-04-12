@@ -49,7 +49,7 @@ class Component(VendorPluginStandardComponent):
             if udevDevice is None:
                 raise self.ProbeFailed()
 
-            coreDevList.append(udevDevice.udev)
+            coreDevList.append(udevDevice.dev)
 
             # use
             sysSnapshot.cpu.use_core(cpuCore)

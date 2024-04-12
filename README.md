@@ -20,7 +20,6 @@ We don't support multi-seat yet, API would comlicate.
 /etc/libinput/local-overrides.quirks
 
 4. 但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
-2. fpemud-os-sysman可以开始适配了
 3. 丰富keyboard的device
 4. 解决硬盘连接硬盘盒的问题
 6. printer的network-service

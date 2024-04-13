@@ -195,7 +195,7 @@ class Machine:
         # fpemud-os: kill CONFIG_VT, use seat-main instead of seat0
         # should be removed after logind can use seat0
         if True:
-            fullfn, buf = SeatUdevRule.generate()
+            fullfn, buf = SeatUdevRule.generate("seat-main", [], [])
             if not os.path.exists(fullfn) or pathlib.Path(fullfn).read_text() != buf:
                 if auto_fix:
                     with open(fullfn, "w") as f:

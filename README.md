@@ -19,6 +19,8 @@ We don't support multi-seat yet, API would comlicate.
 
 /etc/libinput/local-overrides.quirks
 
+1. component order
+2. component check, and some async check for component category
 4. 但所有类型的component、device都该有not-exist状态。用于vendor说有，但实际没有的情况
 3. 丰富keyboard的device
 4. 解决硬盘连接硬盘盒的问题

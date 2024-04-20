@@ -45,7 +45,7 @@ class HeadsetComponent(VendorPluginStandardComponent):
                         lambda x: x.dev.get("PHYS", "") == btDev.mac_address,
                     ])
             if touchKeyDev is None:
-                # FIXME: sometimes PHYS is assigned the mac-address of blue-dongle, udev bug or bluetooth bug?
+                # FIXME: sometimes PHYS is assigned the mac-address of bluetooth-dongle, udev bug or bluetooth bug?
                 touchKeyDevList = sysSnapshot.udev.query_devices([
                             lambda x: x.dev["SUBSYSTEM"] == "input",
                             lambda x: x.dev.get("NAME", "") == "WH-1000XM3 (AVRCP)",

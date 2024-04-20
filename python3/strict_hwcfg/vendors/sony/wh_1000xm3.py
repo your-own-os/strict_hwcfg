@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+from ...util import Util
 from ...types import OfflineReason
 from ...vendor_plugin_standard import VendorPluginStandardComponent
 from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
@@ -44,7 +45,16 @@ class HeadsetComponent(VendorPluginStandardComponent):
                         lambda x: x.dev.get("PHYS", "") == btDev.mac_address,
                     ])
             if touchKeyDev is None:
-                raise self.ProbeFailed()
+                # FIXME: sometimes PHYS is assigned the mac-address of blue-dongle, udev bug or bluetooth bug?
+                touchKeyDevList = sysSnapshot.udev.query_devices([
+                            lambda x: x.dev["SUBSYSTEM"] == "input",
+                            lambda x: x.dev.get("NAME", "") == "WH-1000XM3 (AVRCP)",
+                        ])
+                if len(touchKeyDevList) == 0:
+                    raise self.ProbeFailed()
+                if len(touchKeyDevList) > 1:        # we only supports one headset if this udev bug or bluetooth bug exists
+                    raise self.ProbeFailed()
+                touchKeyDev = touchKeyDevList[0]
 
             # create online object
             super().__init__(sysSnapshot, vendorPlugin, componentInfo,

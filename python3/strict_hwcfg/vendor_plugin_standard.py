@@ -228,7 +228,7 @@ class VendorPluginStandardSavedComponent(Component):
                          componentInfo["model"],                            # model
                          savedComponentData.get("serial", None),            # serial
                          ComponentType(componentInfo["component_type"]),    # componentType
-                         savedComponentData.get("id", None),                # id
+                         savedComponentData.get("id", "default"),           # id
                          offlineReason,                                     # offlineReason
                          savedComponentData["save_info"])                   # saveInfo
 

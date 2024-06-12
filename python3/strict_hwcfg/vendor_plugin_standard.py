@@ -113,7 +113,7 @@ class VendorPluginStandard(VendorPlugin):
                 clazz = _getClass(self, componentInfo["saved_component_class"])
                 assert issubclass(clazz, VendorPluginStandardSavedComponent)
                 for c in sys_snapshot.saved.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
-                    ret.append(clazz(self, componentInfo, c))
+                    ret.append(clazz(self, componentInfo, c.data))
                     sys_snapshot.saved.use_component(c)
 
             # dumb component
@@ -222,15 +222,15 @@ class VendorPluginStandardComponentConnector(Connector):
 
 class VendorPluginStandardSavedComponent(Component):
 
-    def __init__(self, vendorPlugin, componentInfo, savedComponent, offlineReason):
+    def __init__(self, vendorPlugin, componentInfo, savedComponentData, offlineReason):
         # create instance
         super().__init__(vendorPlugin.get_id(),                             # vendor
                          componentInfo["model"],                            # model
-                         savedComponent.get("serial", None),                # serial
+                         savedComponentData.get("serial", None),            # serial
                          ComponentType(componentInfo["component_type"]),    # componentType
-                         savedComponent.get("id", None),                    # id
+                         savedComponentData.get("id", None),                # id
                          offlineReason,                                     # offlineReason
-                         savedComponent.get["save_info"])                   # saveInfo
+                         savedComponentData["save_info"])                   # saveInfo
 
 
 class VendorPluginStandardDumbComponent(Component):

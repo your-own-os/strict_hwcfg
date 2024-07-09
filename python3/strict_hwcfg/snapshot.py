@@ -23,6 +23,7 @@
 
 import os
 import re
+import cups
 import dbus
 import glob
 import pyudev
@@ -39,6 +40,7 @@ class SysSnapshot:
         self._udevObj = SysSnapshotUdev()
         self._monitorObj = SysSnapshotMonitor()
         self._bluetoothObj = SysSnapshotBluetooth()
+        self._cupsObj = SysSnapshotCups()
         self._localNetworkObj = SysSnapshotLocalNetwork()
         self._savedCompObj = SysSnapshotSavedComponents()
         self._dumbCompObj = SysSnapshotDumbComponents()
@@ -282,6 +284,42 @@ class SysSnapshotBluetooth:
 
     def use_device(self, device):
         _useSingle(device)
+
+
+class SysSnapshotCups:
+
+    class Device:
+
+        def __init__(self, url):
+            self.url = url
+            self.used = False
+
+    def __init__(self):
+        self._devs = []
+        try:
+            conn = cups.Connection()
+            printers = conn.getPrinters()
+            for printer in printers:
+                dev = self.Device(printers[printer]["device-uri"])
+                self._devs.append(dev)
+        except RuntimeError:
+            pass
+
+    def query_devices(self, filter_functions=[]):
+        return _queryAll(self._devs, filter_functions)
+
+    def query_first_device(self, filter_functions=[]):
+        return _queryFirst(self._devs, filter_functions)
+
+    def query_device_by_mac_address(self, mac_address):
+        return _querySingle(self._devs, [lambda x: x.mac_address == mac_address])
+
+    def use_devices(self, devices, strict=True):
+        _useMultiple(devices, strict)
+
+    def use_device(self, device):
+        _useSingle(device)
+
 
 
 class SysSnapshotLocalNetwork:

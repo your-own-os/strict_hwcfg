@@ -254,21 +254,23 @@ class SysSnapshotBluetooth:
 
     def __init__(self):
         self._devs = []
-
-        bus = dbus.SystemBus()
-        obj = bus.get_object('org.bluez', '/')
-        if obj is not None:
-            manager = dbus.Interface(obj, 'org.freedesktop.DBus.ObjectManager')
-            for dev_path, dev_props in manager.GetManagedObjects().items():
-                if 'org.bluez.Device1' not in dev_props.keys():
-                    continue
-                properties = dev_props['org.bluez.Device1']
-                profiles = None
-                if properties['Connected']:
-                    # device = dbus.Interface(bus.get_object('org.bluez', dev_path), 'org.bluez.Device1')
-                    profiles = properties['UUIDs']
-                dev = self.Device(properties['Address'], properties['Connected'], properties, profiles)
-                self._devs.append(dev)
+        try:
+            bus = dbus.SystemBus()
+            obj = bus.get_object('org.bluez', '/')
+            if obj is not None:
+                manager = dbus.Interface(obj, 'org.freedesktop.DBus.ObjectManager')
+                for dev_path, dev_props in manager.GetManagedObjects().items():
+                    if 'org.bluez.Device1' not in dev_props.keys():
+                        continue
+                    properties = dev_props['org.bluez.Device1']
+                    profiles = None
+                    if properties['Connected']:
+                        # device = dbus.Interface(bus.get_object('org.bluez', dev_path), 'org.bluez.Device1')
+                        profiles = properties['UUIDs']
+                    dev = self.Device(properties['Address'], properties['Connected'], properties, profiles)
+                    self._devs.append(dev)
+        except dbus.exceptions.DBusException:
+            pass
 
     def query_devices(self, filter_functions=[]):
         return _queryAll(self._devs, filter_functions)

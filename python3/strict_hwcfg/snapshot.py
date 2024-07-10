@@ -270,6 +270,7 @@ class SysSnapshotBluetooth:
                     dev = self.Device(properties['Address'], properties['Connected'], properties, profiles)
                     self._devs.append(dev)
         except dbus.exceptions.DBusException:
+            # dbus does not exist, whith means no bluetooth device
             pass
 
     def query_devices(self, filter_functions=[]):
@@ -305,6 +306,7 @@ class SysSnapshotCups:
                 dev = self.Device(printers[printer]["device-uri"])
                 self._devs.append(dev)
         except RuntimeError:
+            # cups daemon is not running, whith means no printer
             pass
 
     def query_devices(self, filter_functions=[]):

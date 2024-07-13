@@ -24,6 +24,7 @@
 import os
 import re
 import enum
+import random
 import shutil
 import pathlib
 import functools
@@ -48,8 +49,7 @@ class Util:
 
     @staticmethod
     def generateMachineId():
-        # FIXME: generate machine id by hardward information and random
-        return "0" * 32
+        return ''.join(random.choice('0123456789abcdef') for _ in range(32))
 
     @staticmethod
     def checkMachineId(machine_id):
@@ -155,19 +155,27 @@ class MachineIdFile:
     PATH = "/etc/machine-id"
 
     @classmethod
-    def readMachineId(cls):
+    def check(cls):
+        buf = cls.read()
+        return buf is not None and Util.checkMachineId(buf)
+
+    @classmethod
+    def read(cls):
         if os.path.exists(cls.PATH):
             return pathlib.Path(cls.PATH).read_text().strip("\n")
         else:
             return None
 
     @classmethod
-    def saveMachineId(cls, machine_id):
+    def generate(cls):
+        cls.save(Util.generateMachineId())
+
+    @classmethod
+    def save(cls, machine_id):
         if machine_id is None:
             Util.forceDelete(cls.PATH)
         else:
-            if os.path.exists(cls.PATH) and machine_id == pathlib.Path(cls.PATH).read_text().strip("\n"):
-                return
+            assert Util.checkMachineId(machine_id)
             with atomicwrites.atomic_write(cls.PATH, overwrite=True) as f:
                 f.write(machine_id + "\n")
 

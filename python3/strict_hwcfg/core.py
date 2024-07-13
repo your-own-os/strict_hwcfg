@@ -50,9 +50,11 @@ def init_machine_branded(vendor, model, serial, machine_id):
     assert vendor in VendorUtil.getVendorNames()
     assert model is not None
 
-    if machine_id == "random":
-        machine_id = Util.generateMachineId()
-    MachineIdFile.saveMachineId(machine_id)
+    if not MachineIdFile.check():
+        if machine_id == "random":
+            MachineIdFile.generate()
+        else:
+            MachineIdFile.save(machine_id)
 
     MachineInfoFile.saveMachineInfo({
         "HARDWARE_VENDOR": vendor,
@@ -71,9 +73,11 @@ def init_machine_branded(vendor, model, serial, machine_id):
 def init_machine_assembled(machine_type, machine_id):
     assert isinstance(machine_type, MachineType)
 
-    if machine_id == "random":
-        machine_id = Util.generateMachineId()
-    MachineIdFile.saveMachineId(machine_id)
+    if not MachineIdFile.check():
+        if machine_id == "random":
+            MachineIdFile.generate()
+        else:
+            MachineIdFile.save(machine_id)
 
     MachineInfoFile.saveMachineInfo({
         "HARDWARE_VENDOR": None,

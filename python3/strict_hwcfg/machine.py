@@ -61,7 +61,7 @@ class Machine:
         self._arch = arch
 
         # read: self.get_id()
-        self._id = MachineIdFile.readMachineId()    # self._id can be None
+        self._id = MachineIdFile.read()    # self._id can be None
 
         # read:      self.get_components(), self.get_devices(), self.get_connectors()
         # pre-ready: self._addComponent(), self._addDevice(), self._addConnector()

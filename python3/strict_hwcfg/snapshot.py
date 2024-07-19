@@ -307,8 +307,7 @@ class SysSnapshotPrinter:
         self._devs = []
         try:
             conn = cups.Connection()
-            printers = conn.getPrinters()
-            for name, info in printers:
+            for name, info in conn.getPrinters().items():
                 dev = self.Device(name, info["make_and_model"], info["device-uri"])
                 self._devs.append(dev)
         except RuntimeError:

@@ -308,7 +308,7 @@ class SysSnapshotPrinter:
         try:
             conn = cups.Connection()
             for name, info in conn.getPrinters().items():
-                dev = self.Device(name, info["make-and-model"], info["device-uri"])
+                dev = self.Device(name, info["printer-make-and-model"], info["device-uri"])
                 self._devs.append(dev)
         except RuntimeError:
             # cups daemon is not running, which means no printer

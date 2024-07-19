@@ -12,7 +12,7 @@
             "saved_component_class": "g5080.SavedComponent",
             "connectors": [
                 {
-                    "connector_type": "wifi"
+                    "connector_type": "wifi_attenna"
                 },
                 {
                     "connector_type": "male_connector_usb_3_0"

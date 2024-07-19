@@ -40,7 +40,7 @@ class SysSnapshot:
         self._udevObj = SysSnapshotUdev()
         self._monitorObj = SysSnapshotMonitor()
         self._bluetoothObj = SysSnapshotBluetooth()
-        self._cupsObj = SysSnapshotPrinter()
+        self._printerObj = SysSnapshotPrinter()
         self._localNetworkObj = SysSnapshotLocalNetwork()
         self._savedCompObj = SysSnapshotSavedComponents()
         self._dumbCompObj = SysSnapshotDumbComponents()
@@ -63,7 +63,7 @@ class SysSnapshot:
 
     @property
     def printer(self):
-        return self._cupsObj
+        return self._printerObj
 
     @property
     def bluetooth(self):
@@ -308,10 +308,10 @@ class SysSnapshotPrinter:
         try:
             conn = cups.Connection()
             for name, info in conn.getPrinters().items():
-                dev = self.Device(name, info["make_and_model"], info["device-uri"])
+                dev = self.Device(name, info["make-and-model"], info["device-uri"])
                 self._devs.append(dev)
         except RuntimeError:
-            # cups daemon is not running, whith means no printer
+            # cups daemon is not running, which means no printer
             pass
 
     def query_devices(self, filter_functions=[]):

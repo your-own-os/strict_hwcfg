@@ -40,7 +40,7 @@ class SysSnapshot:
         self._udevObj = SysSnapshotUdev()
         self._monitorObj = SysSnapshotMonitor()
         self._bluetoothObj = SysSnapshotBluetooth()
-        self._cupsObj = SysSnapshotCups()
+        self._cupsObj = SysSnapshotPrinter()
         self._localNetworkObj = SysSnapshotLocalNetwork()
         self._savedCompObj = SysSnapshotSavedComponents()
         self._dumbCompObj = SysSnapshotDumbComponents()
@@ -60,6 +60,10 @@ class SysSnapshot:
     @property
     def monitor(self):
         return self._monitorObj
+
+    @property
+    def printer(self):
+        return self._cupsObj
 
     @property
     def bluetooth(self):
@@ -289,11 +293,13 @@ class SysSnapshotBluetooth:
         _useSingle(device)
 
 
-class SysSnapshotCups:
+class SysSnapshotPrinter:
 
     class Device:
 
-        def __init__(self, url):
+        def __init__(self, name, make_and_model, url):
+            self.name = name
+            self.make_and_model = make_and_model
             self.url = url
             self.used = False
 
@@ -302,8 +308,8 @@ class SysSnapshotCups:
         try:
             conn = cups.Connection()
             printers = conn.getPrinters()
-            for printer in printers:
-                dev = self.Device(printers[printer]["device-uri"])
+            for name, info in printers:
+                dev = self.Device(name, info["make_and_model"], info["device-uri"])
                 self._devs.append(dev)
         except RuntimeError:
             # cups daemon is not running, whith means no printer
@@ -323,7 +329,6 @@ class SysSnapshotCups:
 
     def use_device(self, device):
         _useSingle(device)
-
 
 
 class SysSnapshotLocalNetwork:

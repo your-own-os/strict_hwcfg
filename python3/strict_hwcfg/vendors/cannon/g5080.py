@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+import re
 from ...types import OfflineReason
 from ...vendor_plugin_standard import VendorPluginStandardComponent
 from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
@@ -29,15 +30,28 @@ from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
 class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
-        # FIXME: add network service
-        raise self.ProbeFailed()
+        # probe
+        dev = sysSnapshot.printer.query_first_device([
+                    lambda x: "G5080 series" in x.make_and_model,
+                ])
+        if dev is None:
+            raise self.ProbeFailed()
+
+        # try to find sn
+        sn = None
+        m = re.search(r"\?uuid=(.\S+)", dev.url)
+        if m is not None:
+            sn = m.group(1)
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
-                         None,         # serial
-                         None,         # id
-                         None,         # offlineReason
-                         None)         # saveInfo
+                         sn,                     # serial
+                         dev.name,               # id
+                         None,                   # offlineReason
+                         sn)                     # saveInfo
+
+        # use
+        sysSnapshot.printer.use_device(dev)
 
 
 class SavedComponent(VendorPluginStandardSavedComponent):

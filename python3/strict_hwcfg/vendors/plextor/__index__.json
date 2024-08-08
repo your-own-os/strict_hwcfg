@@ -19,6 +19,22 @@
                     "connector_type": "male_connector_pci_3"
                 }
             ]
+        },
+        {
+            "model": "px-1tm9pegn",
+            "model_name": "PX-1TM9PeGN",
+            "component_type": "harddisk",
+            "component_class": "harddisk.Component",
+            "devices": [
+                {
+                    "device_type": "sensor_temperature"
+                }
+            ],
+            "connectors": [
+                {
+                    "connector_type": "male_connector_pci_3"
+                }
+            ]
         }
     ],
     "devices": [

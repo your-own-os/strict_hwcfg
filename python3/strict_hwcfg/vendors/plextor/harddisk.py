@@ -29,7 +29,7 @@ class Component(VendorPluginStandardComponent):
 
     _MODEL_MAP = {
         "px-512m9pegn": "PLEXTOR_PX-512M9PeGN",
-        "px-1tm9pegn": "PLEXTOR_PX-1TM9PeGN +",
+        "px-1tm9pegn": "PLEXTOR PX-1TM9PGN +",
     }
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):

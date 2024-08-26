@@ -10,8 +10,8 @@
             "component_type": "cpu"
         },
         {
-            "model": "i7-6500",
-            "model_name": "i7-6500",
+            "model": "i7-6500u",
+            "model_name": "i7-6500u",
             "component_type": "cpu",
             "component_class": "cpu_intel.Component",
             "connectors": [

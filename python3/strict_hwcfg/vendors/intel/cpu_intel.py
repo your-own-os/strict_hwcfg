@@ -1,0 +1,70 @@
+#!/usr/bin/python3
+
+# Copyright (c) 2020-2021 Fpemud <fpemud@sina.com>
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+
+from ...vendor_plugin_standard import VendorPluginStandardComponent
+
+
+class Component(VendorPluginStandardComponent):
+
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+        # probe, can not use udev devices here because they lack model information
+        if componentInfo["model"] == "i7-6500u":
+            c = sysSnapshot.cpu.query_core_by_index(0)
+            if c is None or 'Intel(R) Core(TM) i7-6500U CPU' not in c.properties['model name']:
+                raise self.ProbeFailed()
+            coreNumber = 4
+        else:
+            assert False
+
+        # probe each core
+        coreDevList = []
+        for i in range(0, coreNumber):
+            cpuCore = sysSnapshot.cpu.query_core_by_index(i)
+            if cpuCore is None:
+                raise self.ProbeFailed()
+
+            udevDevice = sysSnapshot.udev.query_first_device([
+                            lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%d' % (i),
+                        ])
+            if udevDevice is None:
+                raise self.ProbeFailed()
+
+            coreDevList.append(udevDevice.dev)
+
+            # use
+            sysSnapshot.cpu.use_core(cpuCore)
+            sysSnapshot.udev.use_device(udevDevice)
+
+        # create object
+        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                         None,         # serial
+                         "primary",    # id
+                         None,         # offlineReason
+                         None)         # saveInfo
+        self._cores = coreDevList
+
+    def get_cpu_core_count(self):
+        return len(self._cores)
+
+    def get_cpu_core_udev_device(self, i):
+        return self._cores[i]

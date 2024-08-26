@@ -10,6 +10,20 @@
             "component_type": "cpu"
         },
         {
+            "model": "i7-6500",
+            "model_name": "i7-6500",
+            "component_type": "cpu",
+            "component_class": "cpu_intel.Component",
+            "connectors": [
+                {
+                    "connector_type": "female_connector_fan_cpu"
+                },
+                {
+                    "connector_type": "male_connector_cpu"
+                }
+            ]
+        },
+        {
             "model": "sr300",
             "model_name": "SR300",
             "component_type": "webcam",

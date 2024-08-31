@@ -1,0 +1,26 @@
+{
+    "vendor_id": "samsung",
+    "vendor_name": "SamSung",
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "xxxx",
+            "model_name": "xxxx",
+            "component_type": "harddisk",
+            "component_class": "harddisk.Component",
+            "devices": [
+                {
+                    "device_type": "sensor_temperature"
+                }
+            ],
+            "connectors": [
+                {
+                    "connector_type": "male_connector_pci_3"
+                }
+            ]
+        }
+    ],
+    "devices": [
+    ]
+}

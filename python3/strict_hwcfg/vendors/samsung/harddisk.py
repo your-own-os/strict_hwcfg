@@ -28,8 +28,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 class Component(VendorPluginStandardComponent):
 
     _MODEL_MAP = {
-        "pxxx": "xxxx",
-        "pxzxxx": "xxxx",
+        "pm871b-256gb": "SAMSUNG_MZNLN256HAJQ-000H1",
     }
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
@@ -56,7 +55,3 @@ class Component(VendorPluginStandardComponent):
 
     def get_udev_device(self):
         return self.__udevDev
-
-
-# FIXME: sensor device should have a class
-# E: DEVPATH=/devices/pci0000:40/0000:40:01.1/0000:41:00.0/nvme/nvme0/hwmon0

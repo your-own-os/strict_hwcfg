@@ -1,19 +1,14 @@
 {
     "vendor_id": "samsung",
-    "vendor_name": "SamSung",
+    "vendor_name": "Samsung",
     "machines": [
     ],
     "components": [
         {
-            "model": "xxxx",
-            "model_name": "xxxx",
+            "model": "pm871b-256gb",
+            "model_name": "PM871b-256GB",
             "component_type": "harddisk",
             "component_class": "harddisk.Component",
-            "devices": [
-                {
-                    "device_type": "sensor_temperature"
-                }
-            ],
             "connectors": [
                 {
                     "connector_type": "male_connector_pci_3"

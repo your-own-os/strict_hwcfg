@@ -18,19 +18,22 @@
             "model": "e840g1",
             "model_name": "HP EliteBook 840 G1",
             "machine_type": "laptop",
-            "class": "hp.Machine",
-            "components": [
-                {
-                    "vendor": "intel",
-                    "model": "i7-4600u"
-                }
-            ]
+            "class": "hp.Machine"
         },
         {
             "model": "e840g3",
             "model_name": "HP EliteBook 840 G3",
             "machine_type": "laptop",
-            "class": "hp.Machine"
+            "class": "hp.Machine",
+            "components": [
+                {
+                    "vendor": "intel",
+                    "model": "i7-4600u"
+                },
+                {
+                    "component_type": "fan"
+                }
+            ]
         },
         {
             "model": "e850g1",

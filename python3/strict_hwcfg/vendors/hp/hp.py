@@ -21,7 +21,6 @@
 # THE SOFTWARE.
 
 
-import platform
 from ...util import Util
 from ...vendor_plugin_standard import VendorPluginStandardMachine
 
@@ -37,5 +36,4 @@ class Machine(VendorPluginStandardMachine):
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, machineInfo,
-                         Util.dmiDecodeWithCache("system-serial-number"),   # serial
-                         platform.machine())                                # arch
+                         Util.dmiDecodeWithCache("system-serial-number"))   # serial

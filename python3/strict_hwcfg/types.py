@@ -159,7 +159,7 @@ class ConnectorType(OrderedEnum):
     FEMALE_CONNECTOR_USB_3_0 = "female_connector_usb_3_0"          # we think there's no standalone cable, cable must be part of a component, so that we can only focus on connector
 
     MALE_CONNECTOR_HDMI_2_0   = "male_connector_hdmi_2_0"
-    FEMALE_CONNECTOR_HDMI_2_0 = "male_connector_hdmi_2_0"
+    FEMALE_CONNECTOR_HDMI_2_0 = "female_connector_hdmi_2_0"
 
     MALE_CONNECTOR_DP_1_4   = "male_connector_dp_1_4"
     MALE_CONNECTOR_DP_2_0   = "male_connector_dp_2_0"

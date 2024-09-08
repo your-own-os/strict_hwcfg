@@ -69,8 +69,8 @@ class Component(VendorPluginStandardComponent):
         self.__audioDev = audioDev.dev
 
         # use
-        sysSnapshot.udev.use_devices(audioDevTree)
         sysSnapshot.udev.use_devices(mainDevTree)       # we don't use rendererDev since it is in mainDevTree
+        sysSnapshot.udev.use_devices(audioDevTree)
 
     def get_renderer_udev_device(self):
         return self.__renderDev
@@ -99,8 +99,8 @@ class Connector(VendorPluginStandardComponentConnector):
                          None)              # offlineReason
         self.__udevDev = udevDevice.dev
 
-        # use
-        sysSnapshot.udev.use_device(udevDevice)
+        # we don't use it since it is in mainDevTree
+        pass
 
     def get_udev_device(self):
         return self.__udevDev

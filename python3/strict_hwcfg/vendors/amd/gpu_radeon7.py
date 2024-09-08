@@ -87,7 +87,7 @@ class Connector(VendorPluginStandardComponentConnector):
         connectorId = componentConnectorInfo["id"]
 
         # probe
-        udevDevice = self._getMachine()._sysSnapshot.udev.query_first_device([
+        udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev["DEVPATH"] == componentId + "/drm/card0/card0-" + connectorId,
                     ])
         if udevDevice is None:

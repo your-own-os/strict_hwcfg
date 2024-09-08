@@ -189,7 +189,7 @@ class VendorPluginStandardComponent(Component):
                 # smart connector
                 clazz = _getClass(vendorPlugin, componentConnectorInfo["class"])
                 assert issubclass(clazz, VendorPluginStandardComponentConnector)
-                obj = clazz(sysSnapshot, vendorPlugin, componentConnectorInfo, self.get_id(), self.get_offline_reason())
+                obj = clazz(sysSnapshot, componentConnectorInfo, self.get_id(), self.get_offline_reason())
             else:
                 # dumb connector
                 obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType

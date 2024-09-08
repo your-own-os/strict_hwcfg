@@ -36,7 +36,7 @@ class Component(VendorPluginStandardComponent):
                     ])
         if udevDevice is None:
             raise self.ProbeFailed()
-        mainDevPath = os.path.dirname(udevDevice.dev["DEVPATH"])
+        mainDevPath = udevDevice.dev["DEVPATH"]
         mainDevTree = sysSnapshot.udev.query_device_tree_by_devpath(mainDevPath)
 
         # probe renderer device

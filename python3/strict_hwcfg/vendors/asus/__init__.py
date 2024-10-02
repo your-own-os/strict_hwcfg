@@ -73,30 +73,30 @@
 #     def component_get_spec(self, model, block):
 #         assert False
 
-    # def _hwSpec(self):
-    #     ret = {
-    #     }
+# def _hwSpec(self):
+#     ret = {
+#     }
 
-    #     if self.model == "T300CHI":
-    #         return ret
-    #     assert False
+#     if self.model == "T300CHI":
+#         return ret
+#     assert False
 
-    # def _chassisType(self):
-    #     if self.model == "T300CHI":
-    #         return Chassis.TABLET
-    #     assert False
+# def _chassisType(self):
+#     if self.model == "T300CHI":
+#         return Chassis.TABLET
+#     assert False
 
-    # def _changeList(self, origHwDict, hwDict):
-    #     return []
+# def _changeList(self, origHwDict, hwDict):
+#     return []
 
-    # def _kernelCfgRules(self):
-    #     ret = _Util.kernelCfgRules()
-    #     if self.model == "T300CHI":
-    #         ret = _Util.kernelCfgRulesForOnlyNewestIntelCpu(ret)
-    #         return ret
-    #     assert False
+# def _kernelCfgRules(self):
+#     ret = _Util.kernelCfgRules()
+#     if self.model == "T300CHI":
+#         ret = _Util.kernelCfgRulesForOnlyNewestIntelCpu(ret)
+#         return ret
+#     assert False
 
-    # def _useFlags(self):
-    #     ret = _Util.getUseFlags("amd64")
-    #     ret.update(_Util.getUseFlags2())
-    #     return ret
+# def _useFlags(self):
+#     ret = _Util.getUseFlags("amd64")
+#     ret.update(_Util.getUseFlags2())
+#     return ret

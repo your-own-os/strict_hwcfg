@@ -21,8 +21,6 @@
 # THE SOFTWARE.
 
 
-import platform
-from ...util import Util
 from ...vendor_plugin_standard import VendorPluginStandardMachine
 
 
@@ -30,13 +28,19 @@ class Machine(VendorPluginStandardMachine):
 
     def __init__(self, sysSnapshot, vendorPlugin, machineInfo):
         # probe
-        if Util.dmiDecodeWithCache("system-manufacturer") != "Alibaba Cloud":
+        udevDevice = sysSnapshot.udev.query_first_device([
+                    lambda x: x.dev.get("DEVPATH", "") == '/devices/virtual/dmi/id',
+                    lambda x: x.dev.get("ID_MODEL", "") == 'Alibaba Cloud ECS',
+                ])
+        if udevDevice is None:
             raise self.ProbeFailed()
-        if Util.getMachineInfoWithCache("ALIYUN-HWNAME") != machineInfo["model"]:
-            raise self.ProbeFailed()
-        assert Util.dmiDecodeWithCache("system-product-name") == "Alibaba Cloud ECS"
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, machineInfo,
-                         Util.dmiDecodeWithCache("system-serial-number"),   # serial
-                         platform.machine())                                # arch
+        super().__init__(sysSnapshot, vendorPlugin, machineInfo, None)   # serial
+
+        # probe
+        # if Util.dmiDecodeWithCache("system-manufacturer") != "Alibaba Cloud":
+        #     raise self.ProbeFailed()
+        # if Util.getMachineInfoWithCache("ALIYUN-HWNAME") != machineInfo["model"]:
+        #     raise self.ProbeFailed()
+        # assert Util.dmiDecodeWithCache("system-product-name") == "Alibaba Cloud ECS"

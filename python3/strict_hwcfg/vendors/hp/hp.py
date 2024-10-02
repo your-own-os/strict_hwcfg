@@ -21,7 +21,6 @@
 # THE SOFTWARE.
 
 
-from ...util import Util
 from ...vendor_plugin_standard import VendorPluginStandardMachine
 
 
@@ -29,11 +28,13 @@ class Machine(VendorPluginStandardMachine):
 
     def __init__(self, sysSnapshot, vendorPlugin, machineInfo):
         # probe
-        if Util.dmiDecodeWithCache("system-manufacturer") not in ["Hewlett-Packard", "HP"]:
-            raise self.ProbeFailed()
-        if Util.dmiDecodeWithCache("system-product-name") != machineInfo["model"].replace("HP ", ""):
+        udevDevice = sysSnapshot.udev.query_first_device([
+                    lambda x: x.dev.get("DEVPATH", "") == '/devices/virtual/dmi/id',
+                    lambda x: x.dev.get("ID_MODEL", "") == 'HP EliteBook 840 G3',
+                ])
+        if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, machineInfo,
-                         Util.dmiDecodeWithCache("system-serial-number"))   # serial
+                         udevDevice.udev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"))   # serial

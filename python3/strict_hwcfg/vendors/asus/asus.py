@@ -21,8 +21,6 @@
 # THE SOFTWARE.
 
 
-import platform
-from ...util import Util
 from ...vendor_plugin_standard import VendorPluginStandardMachine
 
 
@@ -34,12 +32,13 @@ class Machine(VendorPluginStandardMachine):
         ]
 
         # probe
-        if Util.dmiDecodeWithCache("system-manufacturer") not in manuStrList:
-            raise self.ProbeFailed()
-        if Util.dmiDecodeWithCache("system-product-name") != machineInfo["model_name"]:
+        udevDevice = sysSnapshot.udev.query_first_device([
+                    lambda x: x.dev.get("DEVPATH", "") == '/devices/virtual/dmi/id',
+                    lambda x: x.dev.get("ID_MODEL", "") in manuStrList,
+                ])
+        if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, machineInfo,
-                         Util.dmiDecodeWithCache("system-serial-number"),   # serial
-                         platform.machine())                                # arch
+                         udevDevice.udev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"))   # serial

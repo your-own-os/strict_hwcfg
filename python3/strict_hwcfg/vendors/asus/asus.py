@@ -21,7 +21,6 @@
 # THE SOFTWARE.
 
 
-import platform
 from ...vendor_plugin_standard import VendorPluginStandardMachine
 
 
@@ -42,5 +41,4 @@ class Machine(VendorPluginStandardMachine):
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, machineInfo,
-                         udevDevice.dev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"),   # serial
-                         platform.machine())
+                         udevDevice.dev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"))   # serial

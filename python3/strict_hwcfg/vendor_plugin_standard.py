@@ -21,6 +21,7 @@
 # THE SOFTWARE.
 
 
+import platform
 from .errors import ConfigError
 from .vendor import VendorPlugin
 from .types import MachineType
@@ -138,7 +139,8 @@ class VendorPluginStandardMachine(Machine):
         super().__init__(vendorPlugin.get_id(),                       # vendor
                          machineInfo["model"],                        # model
                          serial,                                      # serial
-                         MachineType(machineInfo["machine_type"]))    # machineType
+                         MachineType(machineInfo["machine_type"]),    # machineType
+                         platform.machine())                          # arch
 
         # add components
         pass

@@ -23,16 +23,9 @@
 
 import platform
 from .errors import ConfigError
-from .vendor import VendorPlugin
-from .types import MachineType
-from .types import ComponentType
-from .types import DeviceType
-from .types import ConnectorType
-from .types import OfflineReason
-from .machine import Machine
-from .machine import Component
-from .machine import Device
-from .machine import Connector
+from .vendor import VendorPlugin, VendorUtil
+from .types import MachineType, ComponentType, DeviceType, ConnectorType, OfflineReason
+from .machine import Machine, Component, Device, Connector
 
 
 class VendorPluginStandard(VendorPlugin):
@@ -76,16 +69,25 @@ class VendorPluginStandard(VendorPlugin):
         return ret
 
     def probe_machine(self, sys_snapshot, model=None):
+        mObj = None
+
         for machineInfo in self._products["machines"]:
             # smart machine
             if "class" in machineInfo:
                 clazz = _getClass(self, machineInfo["class"])
                 assert issubclass(clazz, VendorPluginStandardMachine)
                 try:
-                    return clazz(sys_snapshot, self, machineInfo)
+                    mObj = clazz(sys_snapshot, self, machineInfo)
+                    break
                 except clazz.ProbeFailed:
                     pass
-        return None
+
+        if mObj is not None:
+            for vendorName in VendorUtil.getVendorNames():
+                for c in VendorUtil.getVendorPlugin(vendorName).probe_components(sys_snapshot):
+                    mObj._addComponent(c)
+
+        return mObj
 
     def probe_components(self, sys_snapshot):
         ret = []

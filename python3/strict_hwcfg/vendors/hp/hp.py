@@ -37,4 +37,4 @@ class Machine(VendorPluginStandardMachine):
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, machineInfo,
-                         udevDevice.udev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"))   # serial
+                         udevDevice.dev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"))   # serial

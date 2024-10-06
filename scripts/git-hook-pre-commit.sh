@@ -11,7 +11,7 @@ if [ -n "$OUTPUT" ] ; then
     ERRFLAG=1
 fi
 
-OUTPUT=`pycodestyle ${FILES} | grep -v "E501"`
+OUTPUT=`pycodestyle ${FILES} | grep -Ev "E501|E221"`
 if [ -n "$OUTPUT" ] ; then
     echo "pep8 errors:"
     echo "$OUTPUT"

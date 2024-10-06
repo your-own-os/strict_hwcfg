@@ -63,7 +63,9 @@ class ComponentType(OrderedEnum):
     KEYBOARD = "keyboard"
     MOUSE = "mouse"
     TRACKBALL = "trackball"
-    JOYSTICK = "joystick"
+    FLIGHT_STICK = "flight_stick"
+    STEERING_WHEEL = "steering_wheel"
+    GAMEPAD = "gamepad"
 
     LOUDSPEAKER = "loudspeaker"
     HEADSET = "headset"

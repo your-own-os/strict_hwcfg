@@ -22,6 +22,7 @@
 
 
 import re
+import enum
 from ...util import Util
 from ...types import OfflineReason
 from ...vendor_plugin_standard import VendorPluginStandardComponent
@@ -29,6 +30,11 @@ from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
 
 
 class Component(VendorPluginStandardComponent):
+
+    class KeyboardType(enum.Enum):
+        MICROSOFT_CHATPAD = "microsoft-chatpad"
+        DOBE_TY_538 = "dobe-ty-538"
+        DOBE_TY_586 = "dobe-ty-586"
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
@@ -87,14 +93,13 @@ class Component(VendorPluginStandardComponent):
     def widgets(self):
         return self._widgets.keys()
 
-    @property
-    def keymap_sources(self):
+    def get_keymap_sources(self, with_keyboard=True):
         return self._keyMapSources.keys()
 
-    def get_widget_name(self, id):
+    def get_widget_description(self, id):
         return self._widgets[id]
 
-    def get_map_source_name(self, id):
+    def get_keymap_source_description(self, id):
         return self._keyMapSources[id]
 
     def get_udev_usb_dongle_device(self):
@@ -105,6 +110,18 @@ class Component(VendorPluginStandardComponent):
 
     def get_udev_event_device(self):
         return self.__udevEventDev
+
+    def get_keyboard(self):
+        return None
+
+    def get_keyboard_udev_usb_dongle_device(self):
+        return None
+
+    def get_keyboard_udev_input_device(self):
+        return None
+
+    def get_keyboard_udev_event_device(self):
+        return None
 
     _widgets = {
         "left-stick": "Left Stick",

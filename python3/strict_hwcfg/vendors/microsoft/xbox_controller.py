@@ -83,6 +83,20 @@ class Component(VendorPluginStandardComponent):
         # error
         assert False
 
+    @property
+    def widgets(self):
+        return self._widgets.keys()
+
+    @property
+    def keymap_sources(self):
+        return self._keyMapSources.keys()
+
+    def get_widget_name(self, id):
+        return self._widgets[id]
+
+    def get_map_source_name(self, id):
+        return self._keyMapSources[id]
+
     def get_udev_usb_dongle_device(self):
         return self._udevUsbDev
 
@@ -91,6 +105,57 @@ class Component(VendorPluginStandardComponent):
 
     def get_udev_event_device(self):
         return self.__udevEventDev
+
+    _widgets = {
+        "left-stick": "Left Stick",
+        "right-stick": "Right Stick",
+        "d-pad": "Directional Pad",
+        "a-button": "A Button",
+        "b-button": "B Button",
+        "x-button": "X Button",
+        "y-button": "Y Button",
+        "view-button": "View Button",
+        "menu-button": "Menu Button",
+        "xbox-button": "Xbox Button",
+        "left-bumper": "Left Bumper",
+        "right-bumper": "Right Bumper",
+        "left-trigger": "Left Trigger",
+        "right-trigger": "Right Trigger",
+    }
+
+    _keyMapSources = {
+        "left-stick-x": "Left Stick X-axis",
+        "left-stick-y": "Left Stick Y-axis",
+        "left-stick-x-left": "Left Stick X-axis Left",
+        "left-stick-x-right": "Left Stick X-axis Right",
+        "left-stick-y-up": "Left Stick Y-axis Up",
+        "left-stick-y-downs": "Left Stick Y-axis Down",
+        "left-stick-click": "Left Stick Click",
+        "right-stick-x": "Right Stick X-axis",
+        "right-stick-y": "Right Stick Y-axis",
+        "right-stick-x-left": "Right Stick X-axis Left",
+        "right-stick-x-right": "Right Stick X-axis Right",
+        "right-stick-y-up": "Right Stick Y-axis Up",
+        "right-stick-y-down": "Right Stick Y-axis Down",
+        "right-stick-click": "Right Stick Click",
+        "d-pad-x": "Directional Pad Left/Right",
+        "d-pad-y": "Directional Pad Up/Down",
+        "d-pad-left": "Directional Pad Left",
+        "d-pad-right": "Directional Pad Right",
+        "d-pad-up": "Directional Pad Up",
+        "d-pad-down": "Directional Pad Down",
+        "a-button": "A Button",
+        "b-button": "B Button",
+        "x-button": "X Button",
+        "y-button": "Y Button",
+        "view-button": "View Button",
+        "menu-button": "Menu Button",
+        "xbox-button": "Xbox Button",
+        "left-bumper": "Left Bumper",
+        "right-bumper": "Right Bumper",
+        "left-trigger": "Left Trigger",
+        "right-trigger": "Right Trigger",
+    }
 
 
 class SavedComponent(VendorPluginStandardSavedComponent):

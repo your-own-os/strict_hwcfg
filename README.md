@@ -106,5 +106,5 @@ strict_hwcfg：
 
 # 如果要写作python表达式格式之外的表达式，参考：https://github.com/axiacore/py-expression-eval
 
-https://askubuntu.com/questions/984450/webcams-not-working-on-a-dell-latitude-5285
+https://forum.manjaro.org/t/dell-7285-webcam-ipu3-cio2-not-working/25177
 

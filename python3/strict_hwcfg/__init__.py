@@ -59,3 +59,25 @@ from .core import init_machine_assembled
 from .core import reset_machine
 
 from .core import probe
+
+
+__all__ = [
+    "MachineType",
+    "ComponentType",
+    "DeviceType",
+    "ConnectorType",
+    "OfflineReason",
+    "ConfigError",
+    "CheckError",
+    "Machine",
+    "Component",
+    "Device",
+    "Connector",
+    "Vendor",
+    get_all_vendors,
+    get_vendor,
+    init_machine_branded,
+    init_machine_assembled,
+    reset_machine,
+    probe,
+]

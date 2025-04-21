@@ -5,6 +5,20 @@
     ],
     "components": [
         {
+            "model": "ryzen-1920xx",
+            "model_name": "Ryzen Threadripper 1920X",
+            "component_type": "cpu",
+            "component_class": "cpu_ryzen.Component",
+            "connectors": [
+                {
+                    "connector_type": "female_connector_fan_cpu"
+                },
+                {
+                    "connector_type": "male_connector_cpu"
+                }
+            ]
+        },
+        {
             "model": "ryzen-2990wx",
             "model_name": "Ryzen Threadripper 2990WX",
             "component_type": "cpu",

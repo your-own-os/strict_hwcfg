@@ -28,7 +28,12 @@ class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe, can not use udev devices here because they lack model information
-        if componentInfo["model"] == "ryzen-2990wx":
+        if componentInfo["model"] == "ryzen-1920x":
+            c = sysSnapshot.cpu.query_core_by_index(0)
+            if c is None or 'AMD Ryzen Threadripper 1920X 12-Core Processor' not in c.properties['model name']:
+                raise self.ProbeFailed()
+            coreNumber = 24
+        elif componentInfo["model"] == "ryzen-2990wx":
             c = sysSnapshot.cpu.query_core_by_index(0)
             if c is None or 'AMD Ryzen Threadripper 2990WX 32-Core Processor' not in c.properties['model name']:
                 raise self.ProbeFailed()

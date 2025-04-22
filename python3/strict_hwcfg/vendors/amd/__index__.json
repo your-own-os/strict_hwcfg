@@ -5,7 +5,7 @@
     ],
     "components": [
         {
-            "model": "ryzen-1920xx",
+            "model": "ryzen-1920x",
             "model_name": "Ryzen Threadripper 1920X",
             "component_type": "cpu",
             "component_class": "cpu_ryzen.Component",

@@ -28,15 +28,16 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 class Component(VendorPluginStandardComponent):
 
     _MODEL_MAP = {
-        "hc550-16t": "WDC_WUH721816ALE6L4",
-        "hc550-18t": "WDC_WUH721818ALE6L4",
+        "WDC_WUH721816ALE6L4": "hc550-16t",
+        "WDC_WUH721818ALE6L4": "hc550-18t",
+        "WUH721818ALE6L4":     "hc550-18t",
     }
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("DEVTYPE", "") == 'disk',
-                        lambda x: x.dev.get("ID_MODEL", "") == self._MODEL_MAP[componentInfo["model"]],
+                        lambda x: self._MODEL_MAP[x.dev.get("ID_MODEL", "")] == componentInfo["model"],
                         lambda x: "ID_SERIAL" in x.dev,
                     ])
         if udevDevice is None:

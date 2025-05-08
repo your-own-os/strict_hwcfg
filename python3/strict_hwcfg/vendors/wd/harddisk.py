@@ -37,7 +37,7 @@ class Component(VendorPluginStandardComponent):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("DEVTYPE", "") == 'disk',
-                        lambda x: self._MODEL_MAP[x.dev.get("ID_MODEL", "")] == componentInfo["model"],
+                        lambda x: self._MODEL_MAP.get(x.dev.get("ID_MODEL", ""), None) == componentInfo["model"],
                         lambda x: "ID_SERIAL" in x.dev,
                     ])
         if udevDevice is None:

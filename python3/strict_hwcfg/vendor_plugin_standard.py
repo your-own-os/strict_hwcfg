@@ -201,6 +201,12 @@ class VendorPluginStandardComponent(Component):
                                 None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
             self._addConnector(obj)
 
+        # add property methods
+        for k, v in componentInfo.get("properties", {}).items():
+            funcName = "get_" + k
+            assert not hasattr(self, funcName)
+            setattr(self, funcName, lambda v=v: v)
+
 
 class VendorPluginStandardComponentDevice(Device):
 
@@ -286,7 +292,6 @@ def _assertComponentInfo(info):
     info.pop("model")
 
     info.pop("model_name", None)
-    info.pop("block_name", None)
 
     assert "component_type" in info
     info.pop("component_type")
@@ -324,6 +329,8 @@ def _assertComponentInfo(info):
         connectorInfo.pop("description", None)     # FIXME: remove it?
 
         assert len(connectorInfo) == 0
+
+    info.pop("properties", None)
 
     assert len(info) == 0
 

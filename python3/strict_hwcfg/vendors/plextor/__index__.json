@@ -18,7 +18,10 @@
                 {
                     "connector_type": "male_connector_pci_3"
                 }
-            ]
+            ],
+            "properties": {
+                "write_safety": "safe-uncached"
+            }
         },
         {
             "model": "px-1tm9pegn",
@@ -34,7 +37,10 @@
                 {
                     "connector_type": "male_connector_pci_3"
                 }
-            ]
+            ],
+            "properties": {
+                "write_safety": "safe-uncached"
+            }
         }
     ],
     "devices": [

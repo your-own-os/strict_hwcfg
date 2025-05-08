@@ -55,6 +55,3 @@ class Component(VendorPluginStandardComponent):
 
     def get_udev_device(self):
         return self.__udevDev
-
-# FIXME
-# should add properties, such as size

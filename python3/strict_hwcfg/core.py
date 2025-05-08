@@ -141,5 +141,5 @@ def probe():
         raise ConfigError("redundant dumb component exists")
 
     # finish initialization
-    mObj.make_ready()
+    mObj._makeReady()
     return mObj

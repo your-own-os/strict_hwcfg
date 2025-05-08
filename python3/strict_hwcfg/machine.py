@@ -116,24 +116,6 @@ class Machine:
         else:
             return None
 
-    def make_ready(self):
-        assert not self._ready
-
-        # check
-        assert not MachineUtil.hasDuplicateIds(self)
-
-        # add properties and check
-        MachineHwcfgFile.catProperties().add_properties_for_machine_components_devices_connectors(self)
-        assert not MachineUtil.hasDuplicateNames(self)
-
-        # calculate connections
-        pass
-
-        # make ready
-        if MachineHwcfgFile.catSaved().flush(self):
-            MachineHwcfgFile.save()
-        self._ready = True
-
     def add_seat(self, seat_name):
         assert self._ready
 
@@ -231,6 +213,24 @@ class Machine:
 
         self._connectors.append(connector)
         connector._parent = self
+
+    def _makeReady(self):
+        assert not self._ready
+
+        # check
+        assert not MachineUtil.hasDuplicateIds(self)
+
+        # add properties and check
+        MachineHwcfgFile.catProperties().add_properties_for_machine_components_devices_connectors(self)
+        assert not MachineUtil.hasDuplicateNames(self)
+
+        # calculate connections
+        pass
+
+        # make ready
+        if MachineHwcfgFile.catSaved().flush(self):
+            MachineHwcfgFile.save()
+        self._ready = True
 
 
 class Component:

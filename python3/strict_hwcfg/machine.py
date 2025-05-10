@@ -78,8 +78,8 @@ class Machine:
         # write: self.set_name()
         self._name = MachineInfoFile.getMachineName()
 
-        # read:  self.get_bad_memory_ranges()
-        self._badMemoryRanges = []
+        # read: self.get_bad_memory_ranges()
+        self._badMemoryRanges = []              # FIXME: should read from /etc/machine.hwcfg
 
     def get_vendor(self):
         # returns vendor id

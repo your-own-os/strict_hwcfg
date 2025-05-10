@@ -78,6 +78,9 @@ class Machine:
         # write: self.set_name()
         self._name = MachineInfoFile.getMachineName()
 
+        # read:  self.get_bad_memory_ranges()
+        self._badMemoryRanges = []
+
     def get_vendor(self):
         # returns vendor id
         return self._vendor
@@ -115,6 +118,12 @@ class Machine:
             return self._name
         else:
             return None
+
+    def get_bad_memory_ranges(self):
+        # in theory, bad memory should be located on memory component
+        # but many times bad memory only appears for "whole memory" (eg: multi-channel)
+        # so we make it a global property
+        return self._badMemoryRanges
 
     def add_seat(self, seat_name):
         assert self._ready

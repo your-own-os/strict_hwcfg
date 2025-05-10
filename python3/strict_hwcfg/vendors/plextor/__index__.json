@@ -20,7 +20,7 @@
                 }
             ],
             "properties": {
-                "write_safety": "safe"
+                "write_safety": "safe-uncached"
             }
         },
         {
@@ -39,7 +39,7 @@
                 }
             ],
             "properties": {
-                "write_safety": "safe"
+                "write_safety": "safe-uncached"
             }
         }
     ],

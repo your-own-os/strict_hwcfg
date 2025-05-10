@@ -108,3 +108,10 @@ strict_hwcfg：
 
 https://forum.manjaro.org/t/dell-7285-webcam-ipu3-cio2-not-working/25177
 
+
+掉电保护：
+三星 970 EVO Plus（2TB）和西数 WD RED SN700（1TB）都没有问题。（怎么做到的？）
+SK 海力士 Gold P31（2TB）和 Sabrent Rocket（512GB）有问题
+金士顿NV1 没有问题（怎么做到的？）
+s3700通过大电容解决？
+

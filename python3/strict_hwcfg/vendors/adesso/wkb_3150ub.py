@@ -46,7 +46,7 @@ class Component(VendorPluginStandardComponent):
                          mainDevPath,                   # id
                          None,                          # offlineReason
                          udevDevice.dev["HID_PHYS"])    # saveInfo
-        self.__udevDev = mainDevTree[0]
+        self.__udevDev = mainDevTree[0].dev
 
         # use
         sysSnapshot.udev.use_devices(mainDevTree)

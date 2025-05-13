@@ -82,12 +82,12 @@ class HeadsetComponent(VendorPluginStandardComponent):
     def get_touch_key_udev_device(self):
         return self.__touchKeyDev
 
-    def __getattr__(self, name):
+    def __getattribute__(self, name):
         if name == "get_touch_key_udev_device" and not self.is_online():
             # ugly, from PEP-562, a string which is same as system error message
             raise AttributeError(f"module {__name__} has no attribute {name}")
 
-        return getattr(self, name)
+        return super().__getattribute__(name)
 
 
 class SavedComponent(VendorPluginStandardSavedComponent):

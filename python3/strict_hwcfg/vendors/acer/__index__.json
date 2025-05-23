@@ -55,7 +55,15 @@
                 {
                     "connector_type": "male_connector_dp_1_4"
                 }
-            ]
+            ],
+            "properties": {
+                "height": "374.7mm",
+                "width": "629mm",
+                "depth": "86.3mm",
+                "aspect_ratio": "16:10",
+                "screen_diagonal": "27in",
+                "screen_resolution": "2560x1440",
+            }
         }
     ],
     "devices": [

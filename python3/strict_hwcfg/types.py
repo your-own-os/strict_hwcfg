@@ -74,6 +74,10 @@ class ComponentType(OrderedEnum):
     USB_HUB = "usb_hub"
     PRINTER = "printer"
 
+    LAPTOP_MONITOR = "laptop_monitor"
+    LAPTOP_KEYBOARD = "laptop_keyboard"
+    LAPTOP_MOUSE = "laptop_mouse"
+
     TABLE = "table"
 
 

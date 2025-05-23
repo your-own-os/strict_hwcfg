@@ -58,10 +58,16 @@ class ComponentType(OrderedEnum):
     PUMP = "pump"
 
     MONITOR = "monitor"
+    INTEGRATED_MONITOR = "integrated_monitor"
+
     WEBCAM = "webcam"
 
     KEYBOARD = "keyboard"
+    INTEGRATED_KEYBOARD = "integrated_keyboard"
+
     MOUSE = "mouse"
+    INTEGRATED_MOUSE = "integrated_mouse"
+
     TRACKBALL = "trackball"
     FLIGHT_STICK = "flight_stick"
     STEERING_WHEEL = "steering_wheel"
@@ -73,10 +79,6 @@ class ComponentType(OrderedEnum):
 
     USB_HUB = "usb_hub"
     PRINTER = "printer"
-
-    LAPTOP_MONITOR = "laptop_monitor"
-    LAPTOP_KEYBOARD = "laptop_keyboard"
-    LAPTOP_MOUSE = "laptop_mouse"
 
     TABLE = "table"
 

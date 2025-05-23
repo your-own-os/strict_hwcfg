@@ -19,7 +19,7 @@
         {
             "model": "dell-7285-screen",
             "model_name": "Dell 7285 laptop screen",
-            "component_type": "laptop_monitor",
+            "component_type": "integrated_monitor",
             "class": "dell.LaptopScreen",
             "properties": {
                 "aspect_ratio": "3:2",

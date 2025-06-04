@@ -7,25 +7,24 @@
             "model_name": "Dell Latitude 7285",
             "machine_type": "laptop",
             "class": "dell.Machine",
-            "components": [
+            "devices": [
                 {
                     "vendor": "intel",
-                    "model": "i5-5y75"
+                    "model": "i5-7y57"
+                },
+                {
+                    "vendor": "dell",
+                    "model": "dell-7285-screen",
+                    "model_name": "Dell 7285 laptop screen",
+                    "component_type": "integrated_monitor",
+                    "class": "dell.LaptopScreen",
+                    "properties": {
+                        "aspect_ratio": "3:2",
+                        "screen_diagonal": "12.3in",
+                        "resolution": "2880x1920"
+                    }
                 }
             ]
         }
-    ],
-    "components": [
-        {
-            "model": "dell-7285-screen",
-            "model_name": "Dell 7285 laptop screen",
-            "component_type": "integrated_monitor",
-            "class": "dell.LaptopScreen",
-            "properties": {
-                "aspect_ratio": "3:2",
-                "screen_diagonal": "12.3in",
-                "resolution": "2880x1920"
-            }
-        }
-    ],
+    ]
 }

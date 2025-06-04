@@ -3,7 +3,7 @@
     "vendor_name": "Dell",
     "machines": [
         {
-            "model": "7285",
+            "model": "latitude-7285-i5-16g",
             "model_name": "Dell Latitude 7285",
             "machine_type": "laptop",
             "class": "dell.Machine",
@@ -25,6 +25,24 @@
                     }
                 }
             ]
+        },
+        {
+            "model": "latitude-7285-i5-8g",
+            "model_name": "Dell Latitude 7285",
+            "machine_type": "laptop",
+            "class": "dell.Machine"
+        },
+        {
+            "model": "latitude-7285-i7-16g",
+            "model_name": "Dell Latitude 7285",
+            "machine_type": "laptop",
+            "class": "dell.Machine"
+        },
+        {
+            "model": "latitude-7285-i7-8g",
+            "model_name": "Dell Latitude 7285",
+            "machine_type": "laptop",
+            "class": "dell.Machine"
         }
     ]
 }

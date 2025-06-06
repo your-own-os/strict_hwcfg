@@ -461,9 +461,14 @@ def _assertComponentInfo(info, modelSet):
         assert "device_type" in deviceInfo
         deviceInfo.pop("device_type")
 
+        if "vendor" in deviceInfo:
+            assert "model" in deviceInfo
+            deviceInfo.pop("vendor")
+            deviceInfo.pop("model")
+
         deviceInfo.pop("id", None)
 
-        deviceInfo.pop("class", None)
+        deviceInfo.pop("device_class", None)
 
         deviceInfo.pop("description", None)     # FIXME: remove it?
 
@@ -477,7 +482,7 @@ def _assertComponentInfo(info, modelSet):
 
         connectorInfo.pop("id", None)
 
-        connectorInfo.pop("class", None)
+        connectorInfo.pop("connector_class", None)
 
         connectorInfo.pop("description", None)     # FIXME: remove it?
 

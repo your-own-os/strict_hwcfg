@@ -80,7 +80,7 @@ class HwmonDevice(Device):
         # create object
         super().__init__(None,                                # vendor
                          None,                                # model
-                         DeviceType.CPU_CORE,                 # deviceType
+                         DeviceType.HWMON,                    # deviceType
                          udevDevice.dev["DEVPATH"],           # id
                          None)                                # offlineReason
         self.__udevDev = udevDevice.dev

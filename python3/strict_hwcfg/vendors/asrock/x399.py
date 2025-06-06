@@ -50,10 +50,12 @@ class Component(VendorPluginStandardComponent):
         # use
         sysSnapshot.udev.use_device(udevDevice)
 
-    def get_power_switch(self):
+    @property
+    def power_switch(self):
         return self.__powerSwitchDev
 
-    def get_usb_host_controller_usb_3_1(self):
+    @property
+    def usb_host_controller_usb_3_1(self):
         return self.__usbHostControllerDev
 
 

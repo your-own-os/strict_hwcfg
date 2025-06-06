@@ -148,10 +148,67 @@ class VendorPluginStandardMachine(Machine):
         pass
 
         # add devices
-        pass
+        for machineDeviceInfo in machineInfo.get("devices", []):
+            if "count" in machineDeviceInfo:
+                for i in range(0, machineDeviceInfo["count"]):
+                    if "model" in machineDeviceInfo:
+                        # FIXME: go to the corresponding vendor
+                        assert False
+                    elif "class" in machineDeviceInfo:
+                        # smart device
+                        clazz = _getClass(vendorPlugin, machineDeviceInfo["class"])
+                        assert issubclass(clazz, VendorPluginStandardMachineDevice)
+                        obj = clazz(sysSnapshot, vendorPlugin, self, machineDeviceInfo, i)
+                    else:
+                        # dumb device
+                        obj = Device(None,                                                             # vendor
+                                     None,                                                             # model
+                                     DeviceType(machineDeviceInfo["device_type"]),                     # deviceType
+                                     machineDeviceInfo.get("id", str(i)),                              # id, FIMXE, componentConnectInfo["id"] should have like %d
+                                     None)                                                             # offlineReason
+                    self._addDevice(obj)
+            else:
+                if "model" in machineDeviceInfo:
+                    # FIXME: go to the corresponding vendor
+                    assert False
+                elif "class" in machineDeviceInfo:
+                    # smart device
+                    clazz = _getClass(vendorPlugin, machineDeviceInfo["class"])
+                    assert issubclass(clazz, VendorPluginStandardMachineDevice)
+                    obj = clazz(sysSnapshot, vendorPlugin, self, machineDeviceInfo)
+                else:
+                    # dumb device
+                    obj = Device(None,                                                                 # vendor
+                                 None,                                                                 # model
+                                 DeviceType(machineDeviceInfo["device_type"]),                         # deviceType
+                                 machineDeviceInfo.get("id", "default"),                               # id
+                                 None)                                                                 # offlineReason
+                self._addDevice(obj)
 
         # add connectors
         pass
+
+
+class VendorPluginStandardMachineDevice(Device):
+
+    ProbeFailed = VendorPluginStandard.ProbeFailed
+
+    def __init__(self, sysSnapshot, vendorPlugin, machine, machineDeviceInfo, deviceId, offlineReason):
+        super().__init__(machineDeviceInfo.get("vendor", None),           # vendor
+                         machineDeviceInfo.get("model", None),            # model
+                         DeviceType(machineDeviceInfo["device_type"]),    # deviceType
+                         deviceId,                                        # id
+                         offlineReason)                                   # offlineReason
+
+
+class VendorPluginStandardMachineConnector(Connector):
+
+    ProbeFailed = VendorPluginStandard.ProbeFailed
+
+    def __init__(self, sysSnapshot, vendorPlugin, machine, machineConnectorInfo, connectorId, offlineReason):
+        super().__init__(ConnectorType(machineConnectorInfo["connector_type"]),   # connectorType
+                         connectorId,                                             # id
+                         offlineReason)                                           # offlineReason
 
 
 class VendorPluginStandardComponent(Component):

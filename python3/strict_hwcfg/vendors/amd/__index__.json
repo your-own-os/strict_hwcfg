@@ -9,6 +9,13 @@
             "model_name": "Ryzen Threadripper 1920X",
             "component_type": "cpu",
             "component_class": "cpu_ryzen.Component",
+            "devices": [
+                {
+                    "device_type": "cpu_core",
+                    "device_class": "cpu_ryzen.CpuCore",
+                    "count": 24
+                }
+            ],
             "connectors": [
                 {
                     "connector_type": "female_connector_fan_cpu"
@@ -23,6 +30,13 @@
             "model_name": "Ryzen Threadripper 2990WX",
             "component_type": "cpu",
             "component_class": "cpu_ryzen.Component",
+            "devices": [
+                {
+                    "device_type": "cpu_core",
+                    "device_class": "cpu_ryzen.CpuCore",
+                    "count": 64
+                }
+            ],
             "connectors": [
                 {
                     "connector_type": "female_connector_fan_cpu"

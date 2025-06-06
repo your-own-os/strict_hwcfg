@@ -58,7 +58,6 @@ class ComponentType(OrderedEnum):
     PUMP = "pump"
 
     MONITOR = "monitor"
-    INTEGRATED_MONITOR = "integrated_monitor"
 
     WEBCAM = "webcam"
 

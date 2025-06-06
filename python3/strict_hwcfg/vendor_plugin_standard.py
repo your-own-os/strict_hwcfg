@@ -170,22 +170,41 @@ class VendorPluginStandardComponent(Component):
 
         # add devices
         for componentDeviceInfo in componentInfo.get("devices", []):
-            if "model" in componentDeviceInfo:
-                # FIXME: go to the corresponding vendor
-                assert False
-            elif "class" in componentDeviceInfo:
-                # smart device
-                clazz = _getClass(vendorPlugin, componentDeviceInfo["class"])
-                assert issubclass(clazz, VendorPluginStandardComponentDevice)
-                obj = clazz(sysSnapshot, componentDeviceInfo, self.get_id(), self.get_offline_reason())
+            if "count" in componentDeviceInfo:
+                for i in range(0, componentDeviceInfo["count"]):
+                    if "model" in componentDeviceInfo:
+                        # FIXME: go to the corresponding vendor
+                        assert False
+                    elif "class" in componentDeviceInfo:
+                        # smart device
+                        clazz = _getClass(vendorPlugin, componentDeviceInfo["class"])
+                        assert issubclass(clazz, VendorPluginStandardComponentDevice)
+                        obj = clazz(sysSnapshot, vendorPlugin, self, componentDeviceInfo, i)
+                    else:
+                        # dumb device
+                        obj = Device(None,                                                               # vendor
+                                     None,                                                               # model
+                                     DeviceType(componentDeviceInfo["device_type"]),                     # deviceType
+                                     componentDeviceInfo.get("id", str(i)),                              # id
+                                     None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
+                    self._addDevice(obj)
             else:
-                # dumb device
-                obj = Device(None,                                                                   # vendor
-                             None,                                                                   # model
-                             DeviceType(componentDeviceInfo["device_type"]),                         # deviceType
-                             componentDeviceInfo.get("id", "default"),                               # id
-                             None if self.is_online() else OfflineReason.POWER_OFF)                  # offlineReason
-            self._addDevice(obj)
+                if "model" in componentDeviceInfo:
+                    # FIXME: go to the corresponding vendor
+                    assert False
+                elif "class" in componentDeviceInfo:
+                    # smart device
+                    clazz = _getClass(vendorPlugin, componentDeviceInfo["class"])
+                    assert issubclass(clazz, VendorPluginStandardComponentDevice)
+                    obj = clazz(sysSnapshot, vendorPlugin, self, componentDeviceInfo)
+                else:
+                    # dumb device
+                    obj = Device(None,                                                                   # vendor
+                                 None,                                                                   # model
+                                 DeviceType(componentDeviceInfo["device_type"]),                         # deviceType
+                                 componentDeviceInfo.get("id", "default"),                               # id
+                                 None if self.is_online() else OfflineReason.POWER_OFF)                  # offlineReason
+                self._addDevice(obj)
 
         # add connectors
         for componentConnectorInfo in componentInfo.get("connectors", []):
@@ -193,7 +212,7 @@ class VendorPluginStandardComponent(Component):
                 # smart connector
                 clazz = _getClass(vendorPlugin, componentConnectorInfo["class"])
                 assert issubclass(clazz, VendorPluginStandardComponentConnector)
-                obj = clazz(sysSnapshot, componentConnectorInfo, self.get_id(), self.get_offline_reason())
+                obj = clazz(sysSnapshot, componentConnectorInfo, self)
             else:
                 # dumb connector
                 obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
@@ -212,9 +231,9 @@ class VendorPluginStandardComponentDevice(Device):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, componentDeviceInfo, deviceId, offlineReason):
-        super().__init__(None,                                              # vendor
-                         None,                                              # model
+    def __init__(self, sysSnapshot, vendorPlugin, component, componentDeviceInfo, deviceId, offlineReason):
+        super().__init__(componentDeviceInfo.get("vendor", None),           # vendor
+                         componentDeviceInfo.get("model", None),            # model
                          DeviceType(componentDeviceInfo["device_type"]),    # deviceType
                          deviceId,                                          # id
                          offlineReason)                                     # offlineReason

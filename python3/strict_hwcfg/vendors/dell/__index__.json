@@ -9,14 +9,7 @@
             "class": "dell.Machine",
             "devices": [
                 {
-                    "vendor": "intel",
-                    "model": "i5-7y57"
-                },
-                {
-                    "vendor": "dell",
-                    "model": "dell-7285-screen",
-                    "model_name": "Dell 7285 laptop screen",
-                    "component_type": "integrated_monitor",
+                    "device_type": "screen",
                     "class": "dell.LaptopScreen",
                     "properties": {
                         "aspect_ratio": "3:2",

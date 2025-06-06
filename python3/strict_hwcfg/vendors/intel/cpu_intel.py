@@ -21,9 +21,8 @@
 # THE SOFTWARE.
 
 
-from ...types import DeviceType
-from ...machine import Device
 from ...vendor_plugin_standard import VendorPluginStandardComponent
+from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
 
 
 class Component(VendorPluginStandardComponent):
@@ -34,7 +33,6 @@ class Component(VendorPluginStandardComponent):
             c = sysSnapshot.cpu.query_core_by_index(0)
             if c is None or 'Intel(R) Core(TM) i7-6500U CPU' not in c.properties['model name']:
                 raise self.ProbeFailed()
-            coreNumber = 4
         else:
             assert False
 
@@ -45,18 +43,14 @@ class Component(VendorPluginStandardComponent):
                          None,                                      # offlineReason
                          None)                                      # saveInfo
 
-        # probe each core
-        for i in range(0, coreNumber):
-            self._addDevice(CpuCore(vendorPlugin.get_id(), componentInfo["model"], i))
-
     @property
     def cores(self):
         return self.get_devices()
 
 
-class CpuCore(Device):
+class CpuCore(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, vendor, model, i):
+    def __init__(self, sysSnapshot, vendorPlugin, component, componentDeviceInfo, i=0):
         # probe
         cpuCore = sysSnapshot.cpu.query_core_by_index(i)
         if cpuCore is None:
@@ -70,9 +64,9 @@ class CpuCore(Device):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(vendor, model, DeviceType.CPU_CORE,
-                         str(i),            # deviceId (same as componentId for this class)
-                         None)              # offlineReason
+        super().__init__(sysSnapshot, vendorPlugin, component, componentDeviceInfo,
+                         str(i),                                                            # deviceId
+                         None)                                                              # offlineReason
         self._udevDev = udevDevice.dev
 
         # use

@@ -7,13 +7,35 @@
         {
             "model": "i7-4600u",
             "model_name": "i7-4600U",
-            "component_type": "cpu"
+            "component_type": "cpu",
+            "devices": [
+                {
+                    "device_type": "cpu_core",
+                    "device_class": "cpu_intel.CpuCore",
+                    "count": 4
+                }
+            ],
+            "connectors": [
+                {
+                    "connector_type": "female_connector_fan_cpu"
+                },
+                {
+                    "connector_type": "male_connector_cpu"
+                }
+            ]
         },
         {
             "model": "i7-6500u",
             "model_name": "i7-6500u",
             "component_type": "cpu",
             "component_class": "cpu_intel.Component",
+            "devices": [
+                {
+                    "device_type": "cpu_core",
+                    "device_class": "cpu_intel.CpuCore",
+                    "count": 4
+                }
+            ],
             "connectors": [
                 {
                     "connector_type": "female_connector_fan_cpu"
@@ -48,5 +70,10 @@
         }
     ],
     "devices": [
+        {
+            "model": "i5-7y57",
+            "model_name": "i5-7Y57",
+            "device_type": "cpu_core"
+        }
     ]
 }

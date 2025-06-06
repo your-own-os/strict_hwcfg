@@ -61,8 +61,8 @@ class Component(VendorPluginStandardComponent):
 
 class PowerSwitch(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason):
-        assert componentOfflineReason is None
+    def __init__(self, sysSnapshot, vendorPlugin, component, componentDeviceInfo):
+        assert component.get_offline_reason() is None
 
         # probe
         inputDev = sysSnapshot.udev.query_first_device([
@@ -91,9 +91,9 @@ class PowerSwitch(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, componentDeviceInfo,
-                         componentId,       # deviceId (same as componentId for this class)
-                         None)              # offlineReason
+        super().__init__(sysSnapshot, vendorPlugin, component, componentDeviceInfo,
+                         component.get_id(),                                                # deviceId (same as componentId for this class)
+                         None)                                                              # offlineReason
         self._udevInputDev = inputDev.dev
         self._udevEventDev = eventDev.dev
         self._udevWaktupDev = wakeupDev.dev
@@ -113,8 +113,8 @@ class PowerSwitch(VendorPluginStandardComponentDevice):
 
 class UsbHostController(VendorPluginStandardComponentDevice):
 
-    def __init__(self, sysSnapshot, componentDeviceInfo, componentId, componentOfflineReason):
-        assert componentOfflineReason is None
+    def __init__(self, sysSnapshot, vendorPlugin, component, componentDeviceInfo):
+        assert component.get_offline_reason() is None
 
         if DeviceType(componentDeviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_1:
             usbVer = "3.1"
@@ -132,9 +132,9 @@ class UsbHostController(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, componentDeviceInfo,
-                         udevDevice.dev['DEVPATH'],       # deviceId
-                         None)                            # offlineReason
+        super().__init__(sysSnapshot, vendorPlugin, component, componentDeviceInfo,
+                         udevDevice.dev['DEVPATH'],                                         # deviceId
+                         None)                                                              # offlineReason
         self.__udevDev = udevDevice.dev
 
         # use

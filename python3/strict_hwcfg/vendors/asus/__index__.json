@@ -5,7 +5,7 @@
         {
             "model": "t300chi",
             "machine_type": "tablet",
-            "class": "asus.Machine"
+            "machine_class": "asus.Machine"
         }
     ]
 }

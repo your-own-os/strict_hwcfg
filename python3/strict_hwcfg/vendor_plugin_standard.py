@@ -100,8 +100,8 @@ class VendorPluginStandard(VendorPlugin):
 
         for machineInfo in self._products["machines"]:
             # smart machine
-            if "class" in machineInfo:
-                clazz = _getClass(self, machineInfo["class"])
+            if "machine_class" in machineInfo:
+                clazz = _getClass(self, machineInfo["machine_class"])
                 assert issubclass(clazz, VendorPluginStandardMachine)
                 try:
                     mObj = clazz(sys_snapshot, self, machineInfo)
@@ -189,9 +189,9 @@ class VendorPluginStandardMachine(Machine):
                         realVendorPlugin = vendorPlugin
                         realMachineDeviceInfo = machineDeviceInfo
 
-                    if "class" in realMachineDeviceInfo:
+                    if "device_class" in realMachineDeviceInfo:
                         # smart device
-                        clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["class"])
+                        clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
                         assert issubclass(clazz, VendorPluginStandardMachineDevice)
                         obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo, i)
                     else:
@@ -214,9 +214,9 @@ class VendorPluginStandardMachine(Machine):
                     realVendorPlugin = vendorPlugin
                     realMachineDeviceInfo = machineDeviceInfo
 
-                if "class" in realMachineDeviceInfo:
+                if "device_class" in realMachineDeviceInfo:
                     # smart device
-                    clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["class"])
+                    clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
                     assert issubclass(clazz, VendorPluginStandardMachineDevice)
                     obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo)
                 else:
@@ -283,9 +283,9 @@ class VendorPluginStandardComponent(Component):
                         realVendorPlugin = vendorPlugin
                         realComponentDeviceInfo = componentDeviceInfo
 
-                    if "class" in realComponentDeviceInfo:
+                    if "device_class" in realComponentDeviceInfo:
                         # smart device
-                        clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["class"])
+                        clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
                         assert issubclass(clazz, VendorPluginStandardComponentDevice)
                         obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo, i)
                     else:
@@ -308,9 +308,9 @@ class VendorPluginStandardComponent(Component):
                     realVendorPlugin = vendorPlugin
                     realComponentDeviceInfo = componentDeviceInfo
 
-                if "class" in realComponentDeviceInfo:
+                if "device_class" in realComponentDeviceInfo:
                     # smart device
-                    clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["class"])
+                    clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
                     assert issubclass(clazz, VendorPluginStandardComponentDevice)
                     obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo)
                 else:
@@ -326,9 +326,9 @@ class VendorPluginStandardComponent(Component):
         for componentConnectorInfo in componentInfo.get("connectors", []):
             if "count" in componentConnectorInfo:
                 for i in range(0, componentConnectorInfo["count"]):
-                    if "class" in componentConnectorInfo:
+                    if "connector_class" in componentConnectorInfo:
                         # smart connector
-                        clazz = _getClass(vendorPlugin, componentConnectorInfo["class"])
+                        clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
                         assert issubclass(clazz, VendorPluginStandardComponentConnector)
                         obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo, i)
                     else:
@@ -338,9 +338,9 @@ class VendorPluginStandardComponent(Component):
                                         None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
                     self._addConnector(obj)
             else:
-                if "class" in componentConnectorInfo:
+                if "connector_class" in componentConnectorInfo:
                     # smart connector
-                    clazz = _getClass(vendorPlugin, componentConnectorInfo["class"])
+                    clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
                     assert issubclass(clazz, VendorPluginStandardComponentConnector)
                     obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo)
                 else:
@@ -436,6 +436,11 @@ def _assertMachineInfo(info, modelSet):
     assert info["model"] not in modelSet
     info.pop("model")
 
+    info.pop("machine_class", None)
+
+    # FIXME
+    # assert len(info) == 0
+
 
 def _assertComponentInfo(info, modelSet):
     info = info.copy()
@@ -504,10 +509,17 @@ def _assertDeviceInfo(info, modelSet):
     assert info["model"] not in modelSet
     info.pop("model")
 
+    info.pop("device_class", None)
+
+    # FIXME
+    # assert len(info) == 0
+
 
 def _assertConnectorInfo(info, modelSet):
+    info.pop("device_class", None)
+
     # FIXME
-    pass
+    # assert len(info) == 0
 
 
 def _getClass(vendorPlugin, className):

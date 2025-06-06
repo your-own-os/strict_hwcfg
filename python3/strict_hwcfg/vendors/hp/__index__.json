@@ -6,25 +6,25 @@
             "model": "e820g1",
             "model_name": "HP EliteBook 820 G1",
             "machine_type": "laptop",
-            "class": "hp.Machine"
+            "machine_class": "hp.Machine"
         },
         {
             "model": "e820g3",
             "model_name": "HP EliteBook 820 G3",
             "machine_type": "laptop",
-            "class": "hp.Machine"
+            "machine_class": "hp.Machine"
         },
         {
             "model": "e840g1",
             "model_name": "HP EliteBook 840 G1",
             "machine_type": "laptop",
-            "class": "hp.Machine"
+            "machine_class": "hp.Machine"
         },
         {
             "model": "e840g3",
             "model_name": "HP EliteBook 840 G3",
             "machine_type": "laptop",
-            "class": "hp.Machine",
+            "machine_class": "hp.Machine",
             "components": [
                 {
                     "vendor": "intel",
@@ -39,7 +39,7 @@
             "model": "e850g1",
             "model_name": "HP EliteBook 850 G1",
             "machine_type": "laptop",
-            "class": "hp.Machine"
+            "machine_class": "hp.Machine"
         }
     ]
 }

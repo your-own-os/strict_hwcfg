@@ -55,22 +55,22 @@
                 {
                     "connector_type": "female_connector_dp_1_4",
                     "id": "DP-1",
-                    "class": "gpu_radeon7.Connector"
+                    "connector_class": "gpu_radeon7.Connector"
                 },
                 {
                     "connector_type": "female_connector_dp_1_4",
                     "id": "DP-2",
-                    "class": "gpu_radeon7.Connector"
+                    "connector_class": "gpu_radeon7.Connector"
                 },
                 {
                     "connector_type": "female_connector_dp_1_4",
                     "id": "DP-3",
-                    "class": "gpu_radeon7.Connector"
+                    "connector_class": "gpu_radeon7.Connector"
                 },
                 {
                     "connector_type": "female_connector_hdmi_2_0",
                     "id": "HDMI-A-1",
-                    "class": "gpu_radeon7.Connector"
+                    "connector_class": "gpu_radeon7.Connector"
                 }
             ]
         }

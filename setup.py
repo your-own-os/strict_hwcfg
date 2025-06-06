@@ -2,12 +2,7 @@
 
 import sys
 import distutils.util
-try:
-    # First try to load most advanced setuptools setup.
-    from setuptools import setup
-except:
-    # Fall back if setuptools is not installed.
-    from distutils.core import setup
+from setuptools import setup
 
 # check linux platform
 platform = distutils.util.get_platform()

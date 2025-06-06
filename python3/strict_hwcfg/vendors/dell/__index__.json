@@ -9,6 +9,12 @@
             "class": "dell.Machine",
             "devices": [
                 {
+                    "vendor": "intel",
+                    "model": "i5-7y57",
+                    "device_type": "cpu_core",
+                    "count": 4
+                },
+                {
                     "device_type": "screen",
                     "class": "dell.LaptopScreen",
                     "properties": {

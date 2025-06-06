@@ -73,7 +73,7 @@
         {
             "model": "i5-7y57",
             "model_name": "i5-7Y57",
-            "device_type": "cpu_core"
+            "device_type": "cpu_intel.CpuCore"
         }
     ]
 }

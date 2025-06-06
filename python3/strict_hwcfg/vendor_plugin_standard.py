@@ -183,6 +183,7 @@ class VendorPluginStandardMachine(Machine):
                         realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
                         assert isinstance(realVendorPlugin, VendorPluginStandard)
                         realMachineDeviceInfo = realVendorPlugin.get_device_info(machineDeviceInfo["model"])
+                        assert machineDeviceInfo.get("device_type", realMachineDeviceInfo["device_type"]) == realMachineDeviceInfo["device_type"]
                     else:
                         assert "model" not in machineDeviceInfo
                         realVendorPlugin = vendorPlugin
@@ -207,6 +208,7 @@ class VendorPluginStandardMachine(Machine):
                     realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
                     assert isinstance(realVendorPlugin, VendorPluginStandard)
                     realMachineDeviceInfo = realVendorPlugin.get_device_info(machineDeviceInfo["model"])
+                    assert machineDeviceInfo.get("device_type", realMachineDeviceInfo["device_type"]) == realMachineDeviceInfo["device_type"]
                 else:
                     assert "model" not in machineDeviceInfo
                     realVendorPlugin = vendorPlugin
@@ -275,6 +277,7 @@ class VendorPluginStandardComponent(Component):
                         realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
                         assert isinstance(realVendorPlugin, VendorPluginStandard)
                         realComponentDeviceInfo = realVendorPlugin.get_device_info(componentDeviceInfo["model"])
+                        assert componentDeviceInfo.get("device_type", realComponentDeviceInfo["device_type"]) == realComponentDeviceInfo["device_type"]
                     else:
                         assert "model" not in componentDeviceInfo
                         realVendorPlugin = vendorPlugin
@@ -299,6 +302,7 @@ class VendorPluginStandardComponent(Component):
                     realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
                     assert isinstance(realVendorPlugin, VendorPluginStandard)
                     realComponentDeviceInfo = realVendorPlugin.get_device_info(componentDeviceInfo["model"])
+                    assert componentDeviceInfo.get("device_type", realComponentDeviceInfo["device_type"]) == realComponentDeviceInfo["device_type"]
                 else:
                     assert "model" not in componentDeviceInfo
                     realVendorPlugin = vendorPlugin

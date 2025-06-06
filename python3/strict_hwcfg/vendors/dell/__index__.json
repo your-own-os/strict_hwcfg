@@ -11,6 +11,7 @@
                 {
                     "vendor": "intel",
                     "model": "i5-7y57",
+                    "device_type": "cpu_core",
                     "count": 4
                 },
                 {
@@ -28,19 +29,70 @@
             "model": "latitude-7285-i5-8g",
             "model_name": "Dell Latitude 7285",
             "machine_type": "laptop",
-            "class": "dell.Machine"
+            "class": "dell.Machine",
+            "devices": [
+                {
+                    "vendor": "intel",
+                    "model": "i5-7y57",
+                    "device_type": "cpu_core",
+                    "count": 4
+                },
+                {
+                    "device_type": "screen",
+                    "class": "dell.LaptopScreen",
+                    "properties": {
+                        "aspect_ratio": "3:2",
+                        "screen_diagonal": "12.3in",
+                        "resolution": "2880x1920"
+                    }
+                }
+            ]
         },
         {
             "model": "latitude-7285-i7-16g",
             "model_name": "Dell Latitude 7285",
             "machine_type": "laptop",
-            "class": "dell.Machine"
-        },
+            "class": "dell.Machine",
+            "devices": [
+                {
+                    "vendor": "intel",
+                    "model": "i7-7y75",
+                    "device_type": "cpu_core",
+                    "count": 4
+                },
+                {
+                    "device_type": "screen",
+                    "class": "dell.LaptopScreen",
+                    "properties": {
+                        "aspect_ratio": "3:2",
+                        "screen_diagonal": "12.3in",
+                        "resolution": "2880x1920"
+                    }
+                }
+            ]
+       },
         {
             "model": "latitude-7285-i7-8g",
             "model_name": "Dell Latitude 7285",
             "machine_type": "laptop",
-            "class": "dell.Machine"
+            "class": "dell.Machine",
+            "devices": [
+                {
+                    "vendor": "intel",
+                    "model": "i7-7y75",
+                    "device_type": "cpu_core",
+                    "count": 4
+                },
+                {
+                    "device_type": "screen",
+                    "class": "dell.LaptopScreen",
+                    "properties": {
+                        "aspect_ratio": "3:2",
+                        "screen_diagonal": "12.3in",
+                        "resolution": "2880x1920"
+                    }
+                }
+            ]
         }
     ]
 }

@@ -472,6 +472,8 @@ def _assertComponentInfo(info, modelSet):
 
         deviceInfo.pop("description", None)     # FIXME: remove it?
 
+        deviceInfo.pop("count", None)
+
         assert len(deviceInfo) == 0
 
     for connectorInfo in info.pop("connectors", []):
@@ -485,6 +487,8 @@ def _assertComponentInfo(info, modelSet):
         connectorInfo.pop("connector_class", None)
 
         connectorInfo.pop("description", None)     # FIXME: remove it?
+
+        connectorInfo.pop("count", None)
 
         assert len(connectorInfo) == 0
 

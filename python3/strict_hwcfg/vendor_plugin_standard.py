@@ -185,7 +185,7 @@ class VendorPluginStandardComponent(Component):
                         obj = Device(None,                                                               # vendor
                                      None,                                                               # model
                                      DeviceType(componentDeviceInfo["device_type"]),                     # deviceType
-                                     componentDeviceInfo.get("id", str(i)),                              # id
+                                     componentDeviceInfo.get("id", str(i)),                              # id, FIMXE, componentConnectInfo["id"] should have like %d
                                      None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
                     self._addDevice(obj)
             else:
@@ -208,17 +208,31 @@ class VendorPluginStandardComponent(Component):
 
         # add connectors
         for componentConnectorInfo in componentInfo.get("connectors", []):
-            if "class" in componentConnectorInfo:
-                # smart connector
-                clazz = _getClass(vendorPlugin, componentConnectorInfo["class"])
-                assert issubclass(clazz, VendorPluginStandardComponentConnector)
-                obj = clazz(sysSnapshot, componentConnectorInfo, self)
+            if "count" in componentConnectorInfo:
+                for i in range(0, componentConnectorInfo["count"]):
+                    if "class" in componentConnectorInfo:
+                        # smart connector
+                        clazz = _getClass(vendorPlugin, componentConnectorInfo["class"])
+                        assert issubclass(clazz, VendorPluginStandardComponentConnector)
+                        obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo, i)
+                    else:
+                        # dumb connector
+                        obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
+                                        componentConnectorInfo.get("id", str(i)),                           # id, FIMXE, componentConnectInfo["id"] should have like %d
+                                        None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
+                    self._addConnector(obj)
             else:
-                # dumb connector
-                obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
-                                componentConnectorInfo.get("id", "default"),                        # id
-                                None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
-            self._addConnector(obj)
+                if "class" in componentConnectorInfo:
+                    # smart connector
+                    clazz = _getClass(vendorPlugin, componentConnectorInfo["class"])
+                    assert issubclass(clazz, VendorPluginStandardComponentConnector)
+                    obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo)
+                else:
+                    # dumb connector
+                    obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
+                                    componentConnectorInfo.get("id", "default"),                        # id
+                                    None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
+                self._addConnector(obj)
 
         # add property methods
         for k, v in componentInfo.get("properties", {}).items():
@@ -243,7 +257,7 @@ class VendorPluginStandardComponentConnector(Connector):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, componentConnectorInfo, connectorId, offlineReason):
+    def __init__(self, sysSnapshot, vendorPlugin, component, componentConnectorInfo, connectorId, offlineReason):
         super().__init__(ConnectorType(componentConnectorInfo["connector_type"]),   # connectorType
                          connectorId,                                               # id
                          offlineReason)                                             # offlineReason

@@ -80,20 +80,20 @@ class Component(VendorPluginStandardComponent):
 
 class Connector(VendorPluginStandardComponentConnector):
 
-    def __init__(self, sysSnapshot, componentConnectorInfo, componentId, componentOfflineReason):
-        assert componentOfflineReason is None
+    def __init__(self, sysSnapshot, vendorPlugin, component, componentConnectorInfo):
+        assert component.get_offline_reason() is None
 
         connectorId = componentConnectorInfo["id"]
 
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
-                        lambda x: x.dev["DEVPATH"] == componentId + "/drm/card0/card0-" + connectorId,
+                        lambda x: x.dev["DEVPATH"] == component.get_id() + "/drm/card0/card0-" + connectorId,
                     ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, componentConnectorInfo,
+        super().__init__(sysSnapshot, vendorPlugin, component, componentConnectorInfo,
                          connectorId,       # connectorId
                          None)              # offlineReason
         self.__udevDev = udevDevice.dev

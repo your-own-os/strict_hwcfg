@@ -151,38 +151,48 @@ class VendorPluginStandardMachine(Machine):
         for machineDeviceInfo in machineInfo.get("devices", []):
             if "count" in machineDeviceInfo:
                 for i in range(0, machineDeviceInfo["count"]):
-                    if "model" in machineDeviceInfo:
+                    if "vendor" in machineDeviceInfo:
+                        assert "model" in machineDeviceInfo
+
                         # FIXME: go to the corresponding vendor
                         assert False
-                    elif "class" in machineDeviceInfo:
+                    else:
+                        assert "model" not in machineDeviceInfo
+
+                        if "class" in machineDeviceInfo:
+                            # smart device
+                            clazz = _getClass(vendorPlugin, machineDeviceInfo["class"])
+                            assert issubclass(clazz, VendorPluginStandardMachineDevice)
+                            obj = clazz(sysSnapshot, vendorPlugin, self, machineDeviceInfo, i)
+                        else:
+                            # dumb device
+                            obj = Device(None,                                                             # vendor
+                                         None,                                                             # model
+                                         DeviceType(machineDeviceInfo["device_type"]),                     # deviceType
+                                         machineDeviceInfo.get("id", str(i)),                              # id, FIMXE, componentConnectInfo["id"] should have like %d
+                                         None)                                                             # offlineReason
+                    self._addDevice(obj)
+            else:
+                if "vendor" in machineDeviceInfo:
+                    assert "model" in machineDeviceInfo
+
+                    # FIXME: go to the corresponding vendor
+                    assert False
+                else:
+                    assert "model" not in machineDeviceInfo
+
+                    if "class" in machineDeviceInfo:
                         # smart device
                         clazz = _getClass(vendorPlugin, machineDeviceInfo["class"])
                         assert issubclass(clazz, VendorPluginStandardMachineDevice)
-                        obj = clazz(sysSnapshot, vendorPlugin, self, machineDeviceInfo, i)
+                        obj = clazz(sysSnapshot, vendorPlugin, self, machineDeviceInfo)
                     else:
                         # dumb device
-                        obj = Device(None,                                                             # vendor
-                                     None,                                                             # model
-                                     DeviceType(machineDeviceInfo["device_type"]),                     # deviceType
-                                     machineDeviceInfo.get("id", str(i)),                              # id, FIMXE, componentConnectInfo["id"] should have like %d
-                                     None)                                                             # offlineReason
-                    self._addDevice(obj)
-            else:
-                if "model" in machineDeviceInfo:
-                    # FIXME: go to the corresponding vendor
-                    assert False
-                elif "class" in machineDeviceInfo:
-                    # smart device
-                    clazz = _getClass(vendorPlugin, machineDeviceInfo["class"])
-                    assert issubclass(clazz, VendorPluginStandardMachineDevice)
-                    obj = clazz(sysSnapshot, vendorPlugin, self, machineDeviceInfo)
-                else:
-                    # dumb device
-                    obj = Device(None,                                                                 # vendor
-                                 None,                                                                 # model
-                                 DeviceType(machineDeviceInfo["device_type"]),                         # deviceType
-                                 machineDeviceInfo.get("id", "default"),                               # id
-                                 None)                                                                 # offlineReason
+                        obj = Device(None,                                                                 # vendor
+                                     None,                                                                 # model
+                                     DeviceType(machineDeviceInfo["device_type"]),                         # deviceType
+                                     machineDeviceInfo.get("id", "default"),                               # id
+                                     None)                                                                 # offlineReason
                 self._addDevice(obj)
 
         # add connectors
@@ -229,38 +239,48 @@ class VendorPluginStandardComponent(Component):
         for componentDeviceInfo in componentInfo.get("devices", []):
             if "count" in componentDeviceInfo:
                 for i in range(0, componentDeviceInfo["count"]):
-                    if "model" in componentDeviceInfo:
+                    if "vendor" in componentDeviceInfo:
+                        assert "model" in componentDeviceInfo
+
                         # FIXME: go to the corresponding vendor
                         assert False
-                    elif "class" in componentDeviceInfo:
+                    else:
+                        assert "model" not in componentDeviceInfo
+
+                        if "class" in componentDeviceInfo:
+                            # smart device
+                            clazz = _getClass(vendorPlugin, componentDeviceInfo["class"])
+                            assert issubclass(clazz, VendorPluginStandardComponentDevice)
+                            obj = clazz(sysSnapshot, vendorPlugin, self, componentDeviceInfo, i)
+                        else:
+                            # dumb device
+                            obj = Device(None,                                                               # vendor
+                                         None,                                                               # model
+                                         DeviceType(componentDeviceInfo["device_type"]),                     # deviceType
+                                         componentDeviceInfo.get("id", str(i)),                              # id, FIMXE, componentConnectInfo["id"] should have like %d
+                                         None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
+                    self._addDevice(obj)
+            else:
+                if "vendor" in componentDeviceInfo:
+                    assert "model" in componentDeviceInfo
+
+                    # FIXME: go to the corresponding vendor
+                    assert False
+                else:
+                    assert "model" not in componentDeviceInfo
+
+                    if "class" in componentDeviceInfo:
                         # smart device
                         clazz = _getClass(vendorPlugin, componentDeviceInfo["class"])
                         assert issubclass(clazz, VendorPluginStandardComponentDevice)
-                        obj = clazz(sysSnapshot, vendorPlugin, self, componentDeviceInfo, i)
+                        obj = clazz(sysSnapshot, vendorPlugin, self, componentDeviceInfo)
                     else:
                         # dumb device
-                        obj = Device(None,                                                               # vendor
-                                     None,                                                               # model
-                                     DeviceType(componentDeviceInfo["device_type"]),                     # deviceType
-                                     componentDeviceInfo.get("id", str(i)),                              # id, FIMXE, componentConnectInfo["id"] should have like %d
-                                     None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
-                    self._addDevice(obj)
-            else:
-                if "model" in componentDeviceInfo:
-                    # FIXME: go to the corresponding vendor
-                    assert False
-                elif "class" in componentDeviceInfo:
-                    # smart device
-                    clazz = _getClass(vendorPlugin, componentDeviceInfo["class"])
-                    assert issubclass(clazz, VendorPluginStandardComponentDevice)
-                    obj = clazz(sysSnapshot, vendorPlugin, self, componentDeviceInfo)
-                else:
-                    # dumb device
-                    obj = Device(None,                                                                   # vendor
-                                 None,                                                                   # model
-                                 DeviceType(componentDeviceInfo["device_type"]),                         # deviceType
-                                 componentDeviceInfo.get("id", "default"),                               # id
-                                 None if self.is_online() else OfflineReason.POWER_OFF)                  # offlineReason
+                        obj = Device(None,                                                                   # vendor
+                                     None,                                                                   # model
+                                     DeviceType(componentDeviceInfo["device_type"]),                         # deviceType
+                                     componentDeviceInfo.get("id", "default"),                               # id
+                                     None if self.is_online() else OfflineReason.POWER_OFF)                  # offlineReason
                 self._addDevice(obj)
 
         # add connectors

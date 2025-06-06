@@ -298,31 +298,7 @@ class _UtilHwDict:
                 if "Ryzen Threadripper 1920X" in m.group(1):
                     ret["cpu"]["model"] = "Ryzen Threadripper 1920X"
                 if "Ryzen Threadripper 2990WX" in m.group(1):
-                    ret["cpu"]["model"] = "Ryzen Threadripper 2990WX"
-
-        ret["cpu"]["cores"] = multiprocessing.cpu_count()
-
-    @staticmethod
-    def _getMemInfo(ret):
-        ret["memory"] = {
-            "size": Util.getPhysicalMemorySize(),         # memory size in GiB
-        }
-
-    @staticmethod
-    def _getSensorInfo(ret):
-        ret["sensor"] = dict()
-
-
-    def remove_device(self, device, pre_ready_call=False):
-        assert self.__readyCheck(pre_ready_call)
-
-        # pre-remove check
-        assert device.is_dumb() or not device.is_online()                     # only dumb or offline device can be removed
-
-        # do remove
-        device._parent = None
-        self._devices.remove(device)
-
+       cores
         # FIXME: how to identify which file should be write
         if not pre_ready_call:
             ComponentDeviceFile.write(self._components, self._devices)

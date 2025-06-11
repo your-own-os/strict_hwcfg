@@ -1,0 +1,24 @@
+{
+    "vendor_id": "toshiba",
+    "vendor_name": "TOSHIBA",
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "kbg40zns256g",
+            "model_name": "KBG40ZNS256G",
+            "component_type": "harddisk",
+            "component_class": "harddisk.Component",
+            "connectors": [
+                {
+                    "connector_type": "male_connector_pci_3"
+                }
+            ],
+            "properties": {
+                "write_safety": "safe-uncached"
+            }
+        }
+    ],
+    "devices": [
+    ]
+}

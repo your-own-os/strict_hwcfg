@@ -117,7 +117,7 @@ class Util:
         elif target == "pci-device-r":
             # pci bus can have bridges, go to the last level pci device
             assert cls.sysDevPathIsPci(devPath)
-            while devPath != "/" and re.fullmatch(r"[0-9]{4}:[0-9]{2}:[0-9]+\.[0-9]+", os.path.basename(devPath)) is None:
+            while devPath != "/" and re.fullmatch(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]+\.[0-9a-f]+", os.path.basename(devPath)) is None:
                 devPath = os.path.dirname(devPath)
         elif target == "pci-device-r2":
             # pci bus can have bridges, go to the last but one level pci device

@@ -340,8 +340,14 @@ class VendorPluginStandardDevice(Device):
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
     def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo, deviceId, offlineReason):
-        super().__init__(deviceInfo.get("vendor", None),                  # vendor
-                         deviceInfo.get("model", None),                   # model
+        if "model" in deviceInfo:
+            vendor = vendorPlugin.get_id()
+            model = deviceInfo["model"]
+        else:
+            vendor = None
+            model = None
+        super().__init__(vendor,                                          # vendor
+                         model,                                           # model
                          DeviceType(deviceInfo["device_type"]),           # deviceType
                          deviceId,                                        # id
                          offlineReason)                                   # offlineReason

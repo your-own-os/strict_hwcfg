@@ -447,13 +447,14 @@ def _assertComponentInfo(info, modelSet):
     for deviceInfo in info.pop("devices", []):
         deviceInfo = deviceInfo.copy()
 
-        assert "device_type" in deviceInfo
-        deviceInfo.pop("device_type")
-
         if "vendor" in deviceInfo:
             assert "model" in deviceInfo
             deviceInfo.pop("vendor")
-            deviceInfo.pop("model")
+
+        deviceInfo.pop("model", None)
+
+        assert "device_type" in deviceInfo
+        deviceInfo.pop("device_type")
 
         deviceInfo.pop("id", None)
 
@@ -492,6 +493,8 @@ def _assertDeviceInfo(info, modelSet):
     assert "model" in info
     assert info["model"] not in modelSet
     info.pop("model")
+
+    info.pop("model_name", None)
 
     info.pop("device_class", None)
 

@@ -192,7 +192,7 @@ class VendorPluginStandardMachine(Machine):
                     if "device_class" in realMachineDeviceInfo:
                         # smart device
                         clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
-                        assert issubclass(clazz, VendorPluginStandardMachineDevice)
+                        assert issubclass(clazz, VendorPluginStandardDevice)
                         obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo, i)
                     else:
                         # dumb device
@@ -217,7 +217,7 @@ class VendorPluginStandardMachine(Machine):
                 if "device_class" in realMachineDeviceInfo:
                     # smart device
                     clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
-                    assert issubclass(clazz, VendorPluginStandardMachineDevice)
+                    assert issubclass(clazz, VendorPluginStandardDevice)
                     obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo)
                 else:
                     # dumb device
@@ -230,28 +230,6 @@ class VendorPluginStandardMachine(Machine):
 
         # add connectors
         pass
-
-
-class VendorPluginStandardMachineDevice(Device):
-
-    ProbeFailed = VendorPluginStandard.ProbeFailed
-
-    def __init__(self, sysSnapshot, vendorPlugin, machine, machineDeviceInfo, deviceId, offlineReason):
-        super().__init__(machineDeviceInfo.get("vendor", None),           # vendor
-                         machineDeviceInfo.get("model", None),            # model
-                         DeviceType(machineDeviceInfo["device_type"]),    # deviceType
-                         deviceId,                                        # id
-                         offlineReason)                                   # offlineReason
-
-
-class VendorPluginStandardMachineConnector(Connector):
-
-    ProbeFailed = VendorPluginStandard.ProbeFailed
-
-    def __init__(self, sysSnapshot, vendorPlugin, machine, machineConnectorInfo, connectorId, offlineReason):
-        super().__init__(ConnectorType(machineConnectorInfo["connector_type"]),   # connectorType
-                         connectorId,                                             # id
-                         offlineReason)                                           # offlineReason
 
 
 class VendorPluginStandardComponent(Component):
@@ -286,7 +264,7 @@ class VendorPluginStandardComponent(Component):
                     if "device_class" in realComponentDeviceInfo:
                         # smart device
                         clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
-                        assert issubclass(clazz, VendorPluginStandardComponentDevice)
+                        assert issubclass(clazz, VendorPluginStandardDevice)
                         obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo, i)
                     else:
                         # dumb device
@@ -311,7 +289,7 @@ class VendorPluginStandardComponent(Component):
                 if "device_class" in realComponentDeviceInfo:
                     # smart device
                     clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
-                    assert issubclass(clazz, VendorPluginStandardComponentDevice)
+                    assert issubclass(clazz, VendorPluginStandardDevice)
                     obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo)
                 else:
                     # dumb device
@@ -329,7 +307,7 @@ class VendorPluginStandardComponent(Component):
                     if "connector_class" in componentConnectorInfo:
                         # smart connector
                         clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
-                        assert issubclass(clazz, VendorPluginStandardComponentConnector)
+                        assert issubclass(clazz, VendorPluginStandardConnector)
                         obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo, i)
                     else:
                         # dumb connector
@@ -341,7 +319,7 @@ class VendorPluginStandardComponent(Component):
                 if "connector_class" in componentConnectorInfo:
                     # smart connector
                     clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
-                    assert issubclass(clazz, VendorPluginStandardComponentConnector)
+                    assert issubclass(clazz, VendorPluginStandardConnector)
                     obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo)
                 else:
                     # dumb connector
@@ -357,26 +335,26 @@ class VendorPluginStandardComponent(Component):
             setattr(self, funcName, lambda v=v: v)
 
 
-class VendorPluginStandardComponentDevice(Device):
+class VendorPluginStandardDevice(Device):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, vendorPlugin, component, componentDeviceInfo, deviceId, offlineReason):
-        super().__init__(componentDeviceInfo.get("vendor", None),           # vendor
-                         componentDeviceInfo.get("model", None),            # model
-                         DeviceType(componentDeviceInfo["device_type"]),    # deviceType
-                         deviceId,                                          # id
-                         offlineReason)                                     # offlineReason
+    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo, deviceId, offlineReason):
+        super().__init__(deviceInfo.get("vendor", None),                  # vendor
+                         deviceInfo.get("model", None),                   # model
+                         DeviceType(deviceInfo["device_type"]),           # deviceType
+                         deviceId,                                        # id
+                         offlineReason)                                   # offlineReason
 
 
-class VendorPluginStandardComponentConnector(Connector):
+class VendorPluginStandardConnector(Connector):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, vendorPlugin, component, componentConnectorInfo, connectorId, offlineReason):
-        super().__init__(ConnectorType(componentConnectorInfo["connector_type"]),   # connectorType
-                         connectorId,                                               # id
-                         offlineReason)                                             # offlineReason
+    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, connectorInfo, connectorId, offlineReason):
+        super().__init__(ConnectorType(connectorInfo["connector_type"]),  # connectorType
+                         connectorId,                                     # id
+                         offlineReason)                                   # offlineReason
 
 
 class VendorPluginStandardSavedComponent(Component):

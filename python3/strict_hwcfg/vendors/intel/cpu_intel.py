@@ -22,7 +22,7 @@
 
 
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
+from ...vendor_plugin_standard import VendorPluginStandardDevice
 
 
 class Component(VendorPluginStandardComponent):
@@ -48,9 +48,9 @@ class Component(VendorPluginStandardComponent):
         return self.get_devices()
 
 
-class CpuCore(VendorPluginStandardComponentDevice):
+class CpuCore(VendorPluginStandardDevice):
 
-    def __init__(self, sysSnapshot, vendorPlugin, component, componentDeviceInfo, i=0):
+    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo, i=0):
         # probe
         cpuCore = sysSnapshot.cpu.query_core_by_index(i)
         if cpuCore is None:
@@ -64,7 +64,7 @@ class CpuCore(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, component, componentDeviceInfo,
+        super().__init__(sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo,
                          str(i),                                                            # deviceId
                          None)                                                              # offlineReason
         self._udevDev = udevDevice.dev

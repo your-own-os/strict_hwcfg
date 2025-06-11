@@ -22,7 +22,7 @@
 
 
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardComponentConnector
+from ...vendor_plugin_standard import VendorPluginStandardConnector
 
 
 class Component(VendorPluginStandardComponent):
@@ -78,12 +78,12 @@ class Component(VendorPluginStandardComponent):
         return self.__audioDev
 
 
-class Connector(VendorPluginStandardComponentConnector):
+class Connector(VendorPluginStandardConnector):
 
-    def __init__(self, sysSnapshot, vendorPlugin, component, componentConnectorInfo):
+    def __init__(self, sysSnapshot, vendorPlugin, component, connectorInfo):
         assert component.get_offline_reason() is None
 
-        connectorId = componentConnectorInfo["id"]
+        connectorId = connectorInfo["id"]
 
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
@@ -93,7 +93,7 @@ class Connector(VendorPluginStandardComponentConnector):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, component, componentConnectorInfo,
+        super().__init__(sysSnapshot, vendorPlugin, component, connectorInfo,
                          connectorId,       # connectorId
                          None)              # offlineReason
         self.__udevDev = udevDevice.dev

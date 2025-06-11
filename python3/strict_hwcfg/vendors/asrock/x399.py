@@ -25,7 +25,7 @@ import os
 from ...types import DeviceType
 from ...handy import Handy
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardComponentDevice
+from ...vendor_plugin_standard import VendorPluginStandardDevice
 
 
 class Component(VendorPluginStandardComponent):
@@ -59,9 +59,9 @@ class Component(VendorPluginStandardComponent):
         return self.__usbHostControllerDev
 
 
-class PowerSwitch(VendorPluginStandardComponentDevice):
+class PowerSwitch(VendorPluginStandardDevice):
 
-    def __init__(self, sysSnapshot, vendorPlugin, component, componentDeviceInfo):
+    def __init__(self, sysSnapshot, vendorPlugin, component, deviceInfo):
         assert component.get_offline_reason() is None
 
         # probe
@@ -91,7 +91,7 @@ class PowerSwitch(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, component, componentDeviceInfo,
+        super().__init__(sysSnapshot, vendorPlugin, component, deviceInfo,
                          component.get_id(),                                                # deviceId (same as componentId for this class)
                          None)                                                              # offlineReason
         self._udevInputDev = inputDev.dev
@@ -111,14 +111,14 @@ class PowerSwitch(VendorPluginStandardComponentDevice):
         return self.__udevWakeupDev
 
 
-class UsbHostController(VendorPluginStandardComponentDevice):
+class UsbHostController(VendorPluginStandardDevice):
 
-    def __init__(self, sysSnapshot, vendorPlugin, component, componentDeviceInfo):
+    def __init__(self, sysSnapshot, vendorPlugin, component, deviceInfo):
         assert component.get_offline_reason() is None
 
-        if DeviceType(componentDeviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_1:
+        if DeviceType(deviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_1:
             usbVer = "3.1"
-        elif DeviceType(componentDeviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_0:
+        elif DeviceType(deviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_0:
             usbVer = "3.0"
         else:
             assert False
@@ -132,7 +132,7 @@ class UsbHostController(VendorPluginStandardComponentDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, component, componentDeviceInfo,
+        super().__init__(sysSnapshot, vendorPlugin, component, deviceInfo,
                          udevDevice.dev['DEVPATH'],                                         # deviceId
                          None)                                                              # offlineReason
         self.__udevDev = udevDevice.dev

@@ -179,13 +179,13 @@ class VendorPluginStandardMachine(Machine):
             if "count" in machineDeviceInfo:
                 for i in range(0, machineDeviceInfo["count"]):
                     if "vendor" in machineDeviceInfo:
+                        # reference to other vendor's device
                         assert "model" in machineDeviceInfo
                         realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
                         assert isinstance(realVendorPlugin, VendorPluginStandard)
                         realMachineDeviceInfo = realVendorPlugin.get_device_info(machineDeviceInfo["model"])
                         assert machineDeviceInfo.get("device_type", realMachineDeviceInfo["device_type"]) == realMachineDeviceInfo["device_type"]
                     else:
-                        assert "model" not in machineDeviceInfo
                         realVendorPlugin = vendorPlugin
                         realMachineDeviceInfo = machineDeviceInfo
 
@@ -204,13 +204,13 @@ class VendorPluginStandardMachine(Machine):
                     self._addDevice(obj)
             else:
                 if "vendor" in machineDeviceInfo:
+                    # reference to other vendor's device
                     assert "model" in machineDeviceInfo
                     realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
                     assert isinstance(realVendorPlugin, VendorPluginStandard)
                     realMachineDeviceInfo = realVendorPlugin.get_device_info(machineDeviceInfo["model"])
                     assert machineDeviceInfo.get("device_type", realMachineDeviceInfo["device_type"]) == realMachineDeviceInfo["device_type"]
                 else:
-                    assert "model" not in machineDeviceInfo
                     realVendorPlugin = vendorPlugin
                     realMachineDeviceInfo = machineDeviceInfo
 
@@ -251,13 +251,13 @@ class VendorPluginStandardComponent(Component):
             if "count" in componentDeviceInfo:
                 for i in range(0, componentDeviceInfo["count"]):
                     if "vendor" in componentDeviceInfo:
+                        # reference to other vendor's device
                         assert "model" in componentDeviceInfo
                         realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
                         assert isinstance(realVendorPlugin, VendorPluginStandard)
                         realComponentDeviceInfo = realVendorPlugin.get_device_info(componentDeviceInfo["model"])
                         assert componentDeviceInfo.get("device_type", realComponentDeviceInfo["device_type"]) == realComponentDeviceInfo["device_type"]
                     else:
-                        assert "model" not in componentDeviceInfo
                         realVendorPlugin = vendorPlugin
                         realComponentDeviceInfo = componentDeviceInfo
 
@@ -276,13 +276,13 @@ class VendorPluginStandardComponent(Component):
                     self._addDevice(obj)
             else:
                 if "vendor" in componentDeviceInfo:
+                    # reference to other vendor's device
                     assert "model" in componentDeviceInfo
                     realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
                     assert isinstance(realVendorPlugin, VendorPluginStandard)
                     realComponentDeviceInfo = realVendorPlugin.get_device_info(componentDeviceInfo["model"])
                     assert componentDeviceInfo.get("device_type", realComponentDeviceInfo["device_type"]) == realComponentDeviceInfo["device_type"]
                 else:
-                    assert "model" not in componentDeviceInfo
                     realVendorPlugin = vendorPlugin
                     realComponentDeviceInfo = componentDeviceInfo
 
@@ -335,34 +335,6 @@ class VendorPluginStandardComponent(Component):
             setattr(self, funcName, lambda v=v: v)
 
 
-class VendorPluginStandardDevice(Device):
-
-    ProbeFailed = VendorPluginStandard.ProbeFailed
-
-    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo, deviceId, offlineReason):
-        if "model" in deviceInfo:
-            vendor = vendorPlugin.get_id()
-            model = deviceInfo["model"]
-        else:
-            vendor = None
-            model = None
-        super().__init__(vendor,                                          # vendor
-                         model,                                           # model
-                         DeviceType(deviceInfo["device_type"]),           # deviceType
-                         deviceId,                                        # id
-                         offlineReason)                                   # offlineReason
-
-
-class VendorPluginStandardConnector(Connector):
-
-    ProbeFailed = VendorPluginStandard.ProbeFailed
-
-    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, connectorInfo, connectorId, offlineReason):
-        super().__init__(ConnectorType(connectorInfo["connector_type"]),  # connectorType
-                         connectorId,                                     # id
-                         offlineReason)                                   # offlineReason
-
-
 class VendorPluginStandardSavedComponent(Component):
 
     def __init__(self, vendorPlugin, componentInfo, savedComponentData, offlineReason):
@@ -411,6 +383,34 @@ class VendorPluginStandardDumbComponent(Component):
                             componentConnectorInfo.get("id", "default"),                # id
                             None)                                                       # offlineReason
             self._addConnector(obj)
+
+
+class VendorPluginStandardDevice(Device):
+
+    ProbeFailed = VendorPluginStandard.ProbeFailed
+
+    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo, deviceId, offlineReason):
+        if "model" in deviceInfo:
+            vendor = vendorPlugin.get_id()
+            model = deviceInfo["model"]
+        else:
+            vendor = None
+            model = None
+        super().__init__(vendor,                                          # vendor
+                         model,                                           # model
+                         DeviceType(deviceInfo["device_type"]),           # deviceType
+                         deviceId,                                        # id
+                         offlineReason)                                   # offlineReason
+
+
+class VendorPluginStandardConnector(Connector):
+
+    ProbeFailed = VendorPluginStandard.ProbeFailed
+
+    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, connectorInfo, connectorId, offlineReason):
+        super().__init__(ConnectorType(connectorInfo["connector_type"]),  # connectorType
+                         connectorId,                                     # id
+                         offlineReason)                                   # offlineReason
 
 
 def _assertMachineInfo(info, modelSet):

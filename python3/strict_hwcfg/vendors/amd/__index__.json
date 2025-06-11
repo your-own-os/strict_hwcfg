@@ -11,6 +11,7 @@
             "component_class": "cpu_ryzen.Component",
             "devices": [
                 {
+                    "model": "ryzen-1920x",
                     "device_type": "cpu_core",
                     "device_class": "cpu_ryzen.CpuCore",
                     "count": 24
@@ -32,6 +33,7 @@
             "component_class": "cpu_ryzen.Component",
             "devices": [
                 {
+                    "model": "ryzen-2990wx",
                     "device_type": "cpu_core",
                     "device_class": "cpu_ryzen.CpuCore",
                     "count": 64

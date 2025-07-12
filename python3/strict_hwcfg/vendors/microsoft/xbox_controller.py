@@ -144,19 +144,6 @@ class Component(VendorPluginStandardComponent):
 
         raise self.ProbeFailed()
 
-    @property
-    def widgets(self):
-        return self._widgets.keys()
-
-    def get_keymap_sources(self, with_keyboard=True):
-        return self._keyMapSources.keys()
-
-    def get_widget_description(self, id):
-        return self._widgets[id]
-
-    def get_keymap_source_description(self, id):
-        return self._keyMapSources[id]
-
     def get_connection_type(self):
         if hasattr("__udevUsbDev"):
             return "usb-dongle"
@@ -164,6 +151,18 @@ class Component(VendorPluginStandardComponent):
             return "bluetooth"
         else:
             assert False
+
+    def get_widgets(self):
+        return self._widgets.keys()
+
+    def get_widget_description(self, id):
+        return self._widgets[id]
+
+    def get_keymap_sources(self, with_keyboard=True):
+        return self._keyMapSources.keys()
+
+    def get_keymap_source_description(self, id):
+        return self._keyMapSources[id]
 
     def get_udev_usb_dongle_device(self):
         return self.__udevUsbDev
@@ -218,8 +217,6 @@ class Component(VendorPluginStandardComponent):
         "right-stick-y-up": "Right Stick Y-axis Up",
         "right-stick-y-down": "Right Stick Y-axis Down",
         "right-stick-click": "Right Stick Click",
-        # "d-pad-x": "Directional Pad Left/Right",
-        # "d-pad-y": "Directional Pad Up/Down",
         "d-pad-left": "Directional Pad Left",
         "d-pad-right": "Directional Pad Right",
         "d-pad-up": "Directional Pad Up",

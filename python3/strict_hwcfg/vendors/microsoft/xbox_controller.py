@@ -37,57 +37,112 @@ class Component(VendorPluginStandardComponent):
         DOBE_TY_586 = "dobe-ty-586"
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
-        # probe
+        # probe USB device
         usbDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'usb',
                     lambda x: x.dev.get('ID_MODEL', '') == 'XBOX_ACC',
                 ])
-        if usbDevice is None:
-            raise self.ProbeFailed()
-        assert Util.sysDevPathGetMain("usb-device", usbDevice.dev["DEVPATH"]) == usbDevice.dev["DEVPATH"]
-        mainDevTree = sysSnapshot.udev.query_device_tree_by_dev(usbDevice)
+        if usbDevice is not None:
+            assert Util.sysDevPathGetMain("usb-device", usbDevice.dev["DEVPATH"]) == usbDevice.dev["DEVPATH"]
+            mainDevTree = sysSnapshot.udev.query_device_tree_by_dev(usbDevice)
 
-        # probe
-        inputDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
-                        lambda x: re.fullmatch(".*/input[0-9]+$", x.dev["DEVPATH"]),
+            # probe
+            inputDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
+                            lambda x: re.fullmatch(".*/input[0-9]+$", x.dev["DEVPATH"]),
+                        ])
+            eventDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
+                            lambda x: re.fullmatch(".*/event[0-9]+$", x.dev["DEVPATH"]),
+                        ])
+
+            # create online object
+            if inputDev is not None and eventDev is not None:
+                super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                                 None,                      # serial
+                                 usbDevice.dev["DEVPATH"],  # id
+                                 None,                      # offlineReason
+                                 None)                      # saveInfo
+                self.__udevUsbDev = usbDevice.dev
+                self.__udevInputDev = inputDev.dev
+                self.__udevEventDev = eventDev.dev
+
+                # use
+                sysSnapshot.udev.use_devices(mainDevTree)
+                return
+
+            # create offline object
+            if inputDev is None and eventDev is None:
+                super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                                 None,                      # serial
+                                 usbDevice.dev["DEVPATH"],  # id
+                                 OfflineReason.REMOVED,     # offlineReason
+                                 None)                      # saveInfo
+
+                self.__udevUsbDev = usbDevice.dev
+                self.__udevInputDev = None
+                self.__udevEventDev = None
+
+                # use
+                sysSnapshot.udev.use_devices(mainDevTree)
+                return
+
+            # error
+            assert False
+
+        # probe bluetooth device
+        btDev = sysSnapshot.bluetooth.query_first_device([
+                    lambda x: x.properties['Name'] == 'Xbox Wireless Controller',
+                ])
+        if btDev is not None:
+            hidDevice = sysSnapshot.udev.query_first_device([
+                        lambda x: x.dev['SUBSYSTEM'] == 'hid',
+                        lambda x: x.dev.get('HID_NAME', '') == 'Xbox Wireless Controller',
                     ])
-        eventDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
-                        lambda x: re.fullmatch(".*/event[0-9]+$", x.dev["DEVPATH"]),
-                    ])
+            if hidDevice is not None:
+                mainDevTree = sysSnapshot.udev.query_device_tree_by_dev(hidDevice)
 
-        # create online object
-        if inputDev is not None and eventDev is not None:
-            super().__init__(sysSnapshot, vendorPlugin, componentInfo,
-                             None,                      # serial
-                             usbDevice.dev["DEVPATH"],  # id
-                             None,                      # offlineReason
-                             None)                      # saveInfo
-            self.__udevUsbDev = usbDevice.dev
-            self.__udevInputDev = inputDev.dev
-            self.__udevEventDev = eventDev.dev
+                # probe
+                inputDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
+                                lambda x: re.fullmatch(".*/input[0-9]+$", x.dev["DEVPATH"]),
+                            ])
+                eventDev = sysSnapshot.udev.query_first_device_in_devices(mainDevTree, [
+                                lambda x: re.fullmatch(".*/event[0-9]+$", x.dev["DEVPATH"]),
+                            ])
 
-            # use
-            sysSnapshot.udev.use_devices(mainDevTree)
-            return
+                # create online object
+                if inputDev is not None and eventDev is not None:
+                    super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                                     None,                      # serial
+                                     hidDevice.dev["DEVPATH"],  # id
+                                     None,                      # offlineReason
+                                     None)                      # saveInfo
+                    self.__udevHidDev = hidDevice.dev
+                    self.__udevInputDev = inputDev.dev
+                    self.__udevEventDev = eventDev.dev
 
-        # create offline object
-        if inputDev is None and eventDev is None:
-            super().__init__(sysSnapshot, vendorPlugin, componentInfo,
-                             None,                      # serial
-                             usbDevice.dev["DEVPATH"],  # id
-                             OfflineReason.REMOVED,     # offlineReason
-                             None)                      # saveInfo
+                    # use
+                    sysSnapshot.udev.use_devices(mainDevTree)
+                    return
 
-            self.__udevUsbDev = usbDevice.dev
-            self.__udevInputDev = None
-            self.__udevEventDev = None
+                # create offline object
+                if inputDev is None and eventDev is None:
+                    super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                                     None,                      # serial
+                                     hidDevice.dev["DEVPATH"],  # id
+                                     OfflineReason.REMOVED,     # offlineReason
+                                     None)                      # saveInfo
 
-            # use
-            sysSnapshot.udev.use_devices(mainDevTree)
-            return
+                    self.__udevHidDev = hidDevice.dev
+                    self.__udevInputDev = None
+                    self.__udevEventDev = None
 
-        # error
-        assert False
+                    # use
+                    sysSnapshot.udev.use_devices(mainDevTree)
+                    return
+
+                # use
+                sysSnapshot.bluetooth.use_device(btDev)
+
+        raise self.ProbeFailed()
 
     @property
     def widgets(self):
@@ -102,8 +157,16 @@ class Component(VendorPluginStandardComponent):
     def get_keymap_source_description(self, id):
         return self._keyMapSources[id]
 
+    def get_connection_type(self):
+        if hasattr("__udevUsbDev"):
+            return "usb-dongle"
+        elif hasattr("__udevHidDev"):
+            return "bluetooth"
+        else:
+            assert False
+
     def get_udev_usb_dongle_device(self):
-        return self._udevUsbDev
+        return self.__udevUsbDev
 
     def get_udev_input_device(self):
         return self.__udevInputDev

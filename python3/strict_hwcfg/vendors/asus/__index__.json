@@ -7,5 +7,118 @@
             "machine_type": "tablet",
             "machine_class": "asus.Machine"
         }
+    ],
+    "components": [
+        {
+            "model": "x399e-gaming",
+            "model_name": "ROG STRIX X399-E GAMING",
+            "component_type": "mother_board",
+            "component_class": "x399.Component",
+            "devices": [
+                {
+                    "device_type": "power_button",
+                    "device_class": "x399.PowerSwitch"
+                },
+                {
+                    "device_type": "reset_button"
+                },
+                {
+                    "device_type": "wifi_chip"
+                },
+                {
+                    "device_type": "sound_chip"
+                },
+                {
+                    "device_type": "network_controller"
+                },
+                {
+                    "device_type": "usb_host_controller_3_1",
+                    "device_class": "x399.UsbHostController"
+                },
+                {
+                    "device_type": "usb_host_controller_3_0",
+                    "device_class": "x399.UsbHostController"
+                },
+                {
+                    "device_type": "usb_host_controller_3_0",
+                    "device_class": "x399.UsbHostController"
+                }
+            ],
+            "connectors": [
+                {
+                    "connector_type": "female_connector_cpu"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "1"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "2"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "3"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "4"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "5"
+                },
+                {
+                    "connector_type": "female_connector_pci_3",
+                    "id": "6"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "1",
+                    "description": "top 1 above"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "2",
+                    "description": "top 1 below"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "3",
+                    "description": "top 2 above"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "4",
+                    "description": "top 2 below"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "5",
+                    "description": "top 3 above"
+                },
+                {
+                    "connector_type": "female_connector_sata_3",
+                    "id": "6",
+                    "description": "top 3 below"
+                },
+                {
+                    "connector_type": "ethernet_port_ge"
+                },
+                {
+                    "connector_type": "wifi_attenna"
+                },
+                {
+                    "connector_type": "female_connector_usb_2_0",
+                    "id": "keyboard_mouse_1",
+                    "description": ""
+                },
+                {
+                    "connector_type": "female_connector_usb_2_0",
+                    "id": "keyboard_mouse_2",
+                    "description": ""
+                }
+            ]
+        }
     ]
 }

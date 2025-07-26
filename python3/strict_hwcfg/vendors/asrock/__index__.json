@@ -135,7 +135,10 @@
                     "id": "keyboard_mouse_2",
                     "description": ""
                 }
-            ]
+            ],
+            "properties": {
+                "numa": true
+            }
         }
     ],
     "devices": [

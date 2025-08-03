@@ -514,7 +514,7 @@ def _getClass(vendorPlugin, className):
     try:
         # className example: c3271u.Component
         idx = className.rindex(".")
-        relativeModulePath = f".vendors.{vendorPlugin.get_id()}.{className[:idx]}"
+        relativeModulePath = ".vendors.%s.%s" % (vendorPlugin.get_id(), className[:idx])
         className = className[idx+1:]
         return getattr(importlib.import_module(relativeModulePath, package=__package__), className)
     except ModuleNotFoundError:

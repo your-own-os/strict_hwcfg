@@ -22,6 +22,7 @@
 
 
 import platform
+import importlib
 from .errors import ConfigError
 from .vendor import VendorPlugin, VendorUtil
 from .types import MachineType, ComponentType, DeviceType, ConnectorType, OfflineReason
@@ -513,7 +514,8 @@ def _getClass(vendorPlugin, className):
     try:
         tlist = className.split(".")        # className example: c3271u.Component
         assert len(tlist) >= 2
-        exec("from .vendors.%s.%s import %s as TmpClass" % (vendorPlugin.get_id(), ".".join(tlist[:-1]), tlist[-1]))
-        return eval("TmpClass")
+        relativeModulePath = f".vendors.{vendorPlugin.get_id()}.{'.'.join(tlist[:-1])}"
+        baseClassName = tlist[-1]
+        return getattr(importlib.import_module(relativeModulePath, package=__package__), baseClassName)
     except ModuleNotFoundError:
         assert False

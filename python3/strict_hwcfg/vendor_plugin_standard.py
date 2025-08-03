@@ -512,10 +512,10 @@ def _assertConnectorInfo(info, modelSet):
 
 def _getClass(vendorPlugin, className):
     try:
-        tlist = className.split(".")        # className example: c3271u.Component
-        assert len(tlist) >= 2
-        relativeModulePath = f".vendors.{vendorPlugin.get_id()}.{'.'.join(tlist[:-1])}"
-        baseClassName = tlist[-1]
-        return getattr(importlib.import_module(relativeModulePath, package=__package__), baseClassName)
+        # className example: c3271u.Component
+        idx = className.rindex(".")
+        relativeModulePath = f".vendors.{vendorPlugin.get_id()}.{className[:idx]}"
+        className = className[idx+1:]
+        return getattr(importlib.import_module(relativeModulePath, package=__package__), className)
     except ModuleNotFoundError:
         assert False

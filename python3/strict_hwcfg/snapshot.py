@@ -23,7 +23,6 @@
 
 import os
 import re
-import cups
 import dbus
 import glob
 import pyudev
@@ -306,12 +305,17 @@ class SysSnapshotPrinter:
     def __init__(self):
         self._devs = []
         try:
-            conn = cups.Connection()
-            for name, info in conn.getPrinters().items():
-                dev = self.Device(name, info["printer-make-and-model"], info["device-uri"])
-                self._devs.append(dev)
-        except RuntimeError:
-            # cups daemon is not running, which means no printer
+            import cups
+            try:
+                conn = cups.Connection()
+                for name, info in conn.getPrinters().items():
+                    dev = self.Device(name, info["printer-make-and-model"], info["device-uri"])
+                    self._devs.append(dev)
+            except RuntimeError:
+                # cups daemon is not running, which means no printer
+                pass
+        except ModuleNotFoundError:
+            # pycups is not instlled
             pass
 
     def query_devices(self, filter_functions=[]):

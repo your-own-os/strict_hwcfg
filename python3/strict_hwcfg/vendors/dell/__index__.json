@@ -25,12 +25,12 @@
             ],
             "connectors": [
                 {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "DP-1"
+                    "connector_type": "female_connector_usb_c",
+                    "id": "up"
                 },
                 {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "DP-2"
+                    "connector_type": "female_connector_usb_c",
+                    "id": "down"
                 }
             ]
         },
@@ -57,12 +57,12 @@
             ],
             "connectors": [
                 {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "DP-1"
+                    "connector_type": "female_connector_usb_c",
+                    "id": "up"
                 },
                 {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "DP-2"
+                    "connector_type": "female_connector_usb_c",
+                    "id": "down"
                 }
             ]
         },
@@ -89,12 +89,12 @@
             ],
             "connectors": [
                 {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "DP-1"
+                    "connector_type": "female_connector_usb_c",
+                    "id": "up"
                 },
                 {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "DP-2"
+                    "connector_type": "female_connector_usb_c",
+                    "id": "down"
                 }
             ]
        },
@@ -121,12 +121,12 @@
             ],
             "connectors": [
                 {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "DP-1"
+                    "connector_type": "female_connector_usb_c",
+                    "id": "up"
                 },
                 {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "DP-2"
+                    "connector_type": "female_connector_usb_c",
+                    "id": "down"
                 }
             ]
         }

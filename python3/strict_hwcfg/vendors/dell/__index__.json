@@ -16,6 +16,7 @@
                 },
                 {
                     "device_type": "screen",
+                    "id": "eDP-1",
                     "properties": {
                         "aspect_ratio": "3:2",
                         "screen_diagonal": "12.3in",
@@ -48,6 +49,7 @@
                 },
                 {
                     "device_type": "screen",
+                    "id": "eDP-1",
                     "properties": {
                         "aspect_ratio": "3:2",
                         "screen_diagonal": "12.3in",
@@ -80,6 +82,7 @@
                 },
                 {
                     "device_type": "screen",
+                    "id": "eDP-1",
                     "properties": {
                         "aspect_ratio": "3:2",
                         "screen_diagonal": "12.3in",
@@ -112,6 +115,7 @@
                 },
                 {
                     "device_type": "screen",
+                    "id": "eDP-1",
                     "properties": {
                         "aspect_ratio": "3:2",
                         "screen_diagonal": "12.3in",

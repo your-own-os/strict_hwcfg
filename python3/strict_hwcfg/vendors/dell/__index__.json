@@ -31,10 +31,6 @@
                 {
                     "connector_type": "female_connector_dp_1_4",
                     "id": "DP-2"
-                },
-                {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "eDP-1"
                 }
             ]
         },
@@ -67,10 +63,6 @@
                 {
                     "connector_type": "female_connector_dp_1_4",
                     "id": "DP-2"
-                },
-                {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "eDP-1"
                 }
             ]
         },
@@ -103,10 +95,6 @@
                 {
                     "connector_type": "female_connector_dp_1_4",
                     "id": "DP-2"
-                },
-                {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "eDP-1"
                 }
             ]
        },
@@ -131,7 +119,7 @@
                     }
                 }
             ],
-             "connectors": [
+            "connectors": [
                 {
                     "connector_type": "female_connector_dp_1_4",
                     "id": "DP-1"
@@ -139,10 +127,6 @@
                 {
                     "connector_type": "female_connector_dp_1_4",
                     "id": "DP-2"
-                },
-                {
-                    "connector_type": "female_connector_dp_1_4",
-                    "id": "eDP-1"
                 }
             ]
         }

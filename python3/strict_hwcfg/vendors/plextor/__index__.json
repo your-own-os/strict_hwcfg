@@ -19,8 +19,8 @@
                     "connector_type": "male_connector_pci_3"
                 }
             ],
-            "properties": {
-                "write_safety": "safe-uncached"
+            "static_methods": {
+                "get_write_safety": "safe-uncached"
             }
         },
         {
@@ -38,8 +38,8 @@
                     "connector_type": "male_connector_pci_3"
                 }
             ],
-            "properties": {
-                "write_safety": "safe-uncached"
+            "static_methods": {
+                "get_write_safety": "safe-uncached"
             }
         }
     ],

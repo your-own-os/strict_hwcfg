@@ -16,11 +16,11 @@
                 },
                 {
                     "device_type": "screen",
-                    "id": "eDP-1",
-                    "properties": {
-                        "aspect_ratio": "3:2",
-                        "screen_diagonal": "12.3in",
-                        "resolution": "2880x1920"
+                    "static_methods": {
+                        "get_aspect_ratio": "3:2",
+                        "get_screen_diagonal": "12.3in",
+                        "get_resolution": "2880x1920",
+                        "get_drm_name": "eDP-1"
                     }
                 }
             ],
@@ -49,11 +49,11 @@
                 },
                 {
                     "device_type": "screen",
-                    "id": "eDP-1",
-                    "properties": {
-                        "aspect_ratio": "3:2",
-                        "screen_diagonal": "12.3in",
-                        "resolution": "2880x1920"
+                    "static_methods": {
+                        "get_aspect_ratio": "3:2",
+                        "get_screen_diagonal": "12.3in",
+                        "get_resolution": "2880x1920",
+                        "get_drm_name": "eDP-1"
                     }
                 }
             ],
@@ -82,11 +82,11 @@
                 },
                 {
                     "device_type": "screen",
-                    "id": "eDP-1",
-                    "properties": {
-                        "aspect_ratio": "3:2",
-                        "screen_diagonal": "12.3in",
-                        "resolution": "2880x1920"
+                    "static_methods": {
+                        "get_aspect_ratio": "3:2",
+                        "get_screen_diagonal": "12.3in",
+                        "get_resolution": "2880x1920",
+                        "get_drm_name": "eDP-1"
                     }
                 }
             ],
@@ -115,11 +115,11 @@
                 },
                 {
                     "device_type": "screen",
-                    "id": "eDP-1",
-                    "properties": {
-                        "aspect_ratio": "3:2",
-                        "screen_diagonal": "12.3in",
-                        "resolution": "2880x1920"
+                    "static_methods": {
+                        "get_aspect_ratio": "3:2",
+                        "get_screen_diagonal": "12.3in",
+                        "get_resolution": "2880x1920",
+                        "get_drm_name": "eDP-1"
                     }
                 }
             ],

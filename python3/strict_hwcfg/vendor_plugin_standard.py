@@ -329,11 +329,10 @@ class VendorPluginStandardComponent(Component):
                                     None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
                 self._addConnector(obj)
 
-        # add property methods
-        for k, v in componentInfo.get("properties", {}).items():
-            funcName = "get_" + k
+        # add static methods
+        for funcName, returnValue in componentInfo.get("static_methods", {}).items():
             assert not hasattr(self, funcName)
-            setattr(self, funcName, lambda v=v: v)
+            setattr(self, funcName, lambda v=returnValue: v)
 
 
 class VendorPluginStandardSavedComponent(Component):
@@ -483,7 +482,7 @@ def _assertComponentInfo(info, modelSet):
 
         assert len(connectorInfo) == 0
 
-    info.pop("properties", None)
+    info.pop("static_methods", None)
 
     assert len(info) == 0
 

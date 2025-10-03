@@ -136,8 +136,8 @@
                     "description": ""
                 }
             ],
-            "properties": {
-                "numa": true
+            "static_methods": {
+                "get_numa": true
             }
         }
     ],

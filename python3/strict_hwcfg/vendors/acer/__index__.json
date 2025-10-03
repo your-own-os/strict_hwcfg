@@ -12,7 +12,12 @@
             "saved_component_class": "cp5271uv.SavedComponent",
             "devices": [
                 {
-                    "device_type": "screen"
+                    "device_type": "screen",
+                    "static_methods": {
+                        "get_aspect_ratio": "16:10",
+                        "get_screen_diagonal": "27in",
+                        "get_resolution": "2560x1440"
+                    }
                 },
                 {
                     "device_type": "loudspeaker"
@@ -56,13 +61,10 @@
                     "connector_type": "male_connector_dp_1_4"
                 }
             ],
-            "properties": {
-                "width": "629mm",
-                "height": "374.7mm",
-                "depth": "86.3mm",
-                "aspect_ratio": "16:10",
-                "screen_diagonal": "27in",
-                "resolution": "2560x1440"
+            "static_methods": {
+                "get_width": "629mm",
+                "get_height": "374.7mm",
+                "get_depth": "86.3mm"
             }
         }
     ],

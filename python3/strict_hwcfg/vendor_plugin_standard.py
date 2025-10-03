@@ -437,6 +437,48 @@ def _assertMachineInfo(info, modelSet):
 
     info.pop("machine_class", None)
 
+    for deviceInfo in info.pop("devices", []):
+        deviceInfo = deviceInfo.copy()
+
+        if "vendor" in deviceInfo:
+            assert "model" in deviceInfo
+            deviceInfo.pop("vendor")
+
+        deviceInfo.pop("model", None)
+
+        assert "device_type" in deviceInfo
+        deviceInfo.pop("device_type")
+
+        deviceInfo.pop("id", None)
+
+        deviceInfo.pop("device_class", None)
+
+        deviceInfo.pop("description", None)     # FIXME: remove it?
+
+        deviceInfo.pop("count", None)
+
+        deviceInfo.pop("static_methods", None)
+
+        assert len(deviceInfo) == 0
+
+    for connectorInfo in info.pop("connectors", []):
+        connectorInfo = connectorInfo.copy()
+
+        assert "connector_type" in connectorInfo
+        connectorInfo.pop("connector_type")
+
+        connectorInfo.pop("id", None)
+
+        connectorInfo.pop("connector_class", None)
+
+        connectorInfo.pop("description", None)     # FIXME: remove it?
+
+        connectorInfo.pop("count", None)
+
+        connectorInfo.pop("static_methods", None)
+
+        assert len(connectorInfo) == 0
+
     info.pop("static_methods", None)
 
     # FIXME
@@ -481,6 +523,8 @@ def _assertComponentInfo(info, modelSet):
 
         deviceInfo.pop("count", None)
 
+        deviceInfo.pop("static_methods", None)
+
         assert len(deviceInfo) == 0
 
     for connectorInfo in info.pop("connectors", []):
@@ -496,6 +540,8 @@ def _assertComponentInfo(info, modelSet):
         connectorInfo.pop("description", None)     # FIXME: remove it?
 
         connectorInfo.pop("count", None)
+
+        connectorInfo.pop("static_methods", None)
 
         assert len(connectorInfo) == 0
 

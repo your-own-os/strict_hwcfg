@@ -232,6 +232,11 @@ class VendorPluginStandardMachine(Machine):
         # add connectors
         pass
 
+        # add static methods
+        for funcName, returnValue in machineInfo.get("static_methods", {}).items():
+            assert not hasattr(self, funcName)
+            setattr(self, funcName, lambda v=returnValue: v)
+
 
 class VendorPluginStandardComponent(Component):
 
@@ -402,6 +407,11 @@ class VendorPluginStandardDevice(Device):
                          deviceId,                                        # id
                          offlineReason)                                   # offlineReason
 
+        # add static methods
+        for funcName, returnValue in deviceInfo.get("static_methods", {}).items():
+            assert not hasattr(self, funcName)
+            setattr(self, funcName, lambda v=returnValue: v)
+
 
 class VendorPluginStandardConnector(Connector):
 
@@ -412,6 +422,11 @@ class VendorPluginStandardConnector(Connector):
                          connectorId,                                     # id
                          offlineReason)                                   # offlineReason
 
+        # add static methods
+        for funcName, returnValue in connectorInfo.get("static_methods", {}).items():
+            assert not hasattr(self, funcName)
+            setattr(self, funcName, lambda v=returnValue: v)
+
 
 def _assertMachineInfo(info, modelSet):
     info = info.copy()
@@ -421,6 +436,8 @@ def _assertMachineInfo(info, modelSet):
     info.pop("model")
 
     info.pop("machine_class", None)
+
+    info.pop("static_methods", None)
 
     # FIXME
     # assert len(info) == 0
@@ -498,12 +515,16 @@ def _assertDeviceInfo(info, modelSet):
 
     info.pop("device_class", None)
 
+    info.pop("static_methods", None)
+
     # FIXME
     # assert len(info) == 0
 
 
 def _assertConnectorInfo(info, modelSet):
     info.pop("device_class", None)
+
+    info.pop("static_methods", None)
 
     # FIXME
     # assert len(info) == 0

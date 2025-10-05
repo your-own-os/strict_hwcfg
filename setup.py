@@ -42,7 +42,4 @@ setup(
     package_data={
         'strict_hwcfg': ['vendors/*', 'vendors/*/*'],
     },
-    scripts=[
-        'tools/my-peripherals',
-    ],
 )

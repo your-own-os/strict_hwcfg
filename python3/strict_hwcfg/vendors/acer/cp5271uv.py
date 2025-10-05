@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from ...types import OfflineReason
+from ...types import DeviceType, OfflineReason
 from ...vendor_plugin_standard import VendorPluginStandardComponent
 from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
 
@@ -38,13 +38,21 @@ class Component(VendorPluginStandardComponent):
 
         # create object
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
-                         dev.serial,             # serial
+                         dev.edid.serial,        # serial
                          dev.connector,          # id
                          None,                   # offlineReason
-                         dev.serial)             # saveInfo
+                         dev.edid.serial)        # saveInfo
 
         # use
         sysSnapshot.monitor.use_device(dev)
+
+        # modify screen device
+        bFound = False
+        for d in self.get_devices():
+            if d.get_type() == DeviceType.SCREEN:
+                d.get_drm_name = screenDeviceGetDrmName
+                bFound = True
+        assert bFound
 
 
 class SavedComponent(VendorPluginStandardSavedComponent):
@@ -54,3 +62,7 @@ class SavedComponent(VendorPluginStandardSavedComponent):
         # create object
         super().__init__(vendorPlugin, componentInfo, savedComponentData,
                          OfflineReason.UNKNOWN)         # offlineReason
+
+
+def screenDeviceGetDrmName(obj):
+    return obj._parent._id

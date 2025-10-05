@@ -28,22 +28,22 @@ import strict_hwcfg
 
 def usage():
     print('Usage:')
-    print('   strict_hwcfg list-devices')
-    print('   strict_hwcfg list-connectors')
-    print('   strict_hwcfg device INDEX set [--name=NAME]')
-    print('   strict_hwcfg connector INDEX set [--name=NAME]')
+    print('   test list-devices')
+    print('   test list-connectors')
+    print('   test device INDEX set [--name=NAME]')
+    print('   test connector INDEX set [--name=NAME]')
     print('')
-    print('   strict_hwcfg list-components [--verbose]')
-    print('   strict_hwcfg component INDEX list-devices')
-    print('   strict_hwcfg component INDEX list-connectors')
-    print('   strict_hwcfg component INDEX set [--name=NAME]')
-    print('   strict_hwcfg component INDEX device INDEX set [--name=NAME]')
-    print('   strict_hwcfg component INDEX connector INDEX set [--name=NAME]')
+    print('   test list-components [--verbose]')
+    print('   test component INDEX list-devices')
+    print('   test component INDEX list-connectors')
+    print('   test component INDEX set [--name=NAME]')
+    print('   test component INDEX device INDEX set [--name=NAME]')
+    print('   test component INDEX connector INDEX set [--name=NAME]')
     print('')
-    print('   strict_hwcfg add-dumb-component [--id component-id] [--vendor VENDOR] [--model MODEL] [--type TYPE] [--name=NAME] [--is-peripheral=true|false]')
-    print('   strict_hwcfg del-component INDEX')
+    print('   test add-dumb-component [--id component-id] [--vendor VENDOR] [--model MODEL] [--type TYPE] [--name=NAME] [--is-peripheral=true|false]')
+    print('   test del-component INDEX')
     print('')
-    print('   strict_hwcfg check')
+    print('   test check')
     print('')
 
 
@@ -53,7 +53,7 @@ def die(msg):
 
 
 def machineListDevices():
-    machine = strict_hwcfg.probe()
+    machine = test.probe()
 
     print("Index          Device Id              Name           Status")
     tlist = sorted(machine.get_devices(), key=lambda x: x.get_type())
@@ -83,7 +83,7 @@ def machineSetConnector():
 
 
 def machineListConnectors():
-    machine = strict_hwcfg.probe()
+    machine = test.probe()
 
     print("Index          Connector Id           Name           Status")
     tlist = sorted(machine.get_connectors(), key=lambda x: x.get_type())
@@ -109,7 +109,7 @@ def machineListComponents():
     if len(sys.argv) >= 3 and sys.argv[2] == "--verbose":
         bVerbose = True
 
-    machine = strict_hwcfg.probe()
+    machine = test.probe()
 
     print("Index Vendor     Model               Component Type         Component Id                                                                       Name           Status")
     tlist = sorted(machine.get_components(), key=lambda x: x.get_type())
@@ -123,7 +123,7 @@ def machineListComponents():
 
         if c.is_online():
             strStatus = "Online"
-        elif c.get_offline_reason() == strict_hwcfg.OfflineReason.REMOVED:
+        elif c.get_offline_reason() == test.OfflineReason.REMOVED:
             strStatus = "Removed"
         elif c.get_offline_reason().is_disabled():
             strStatus = "Disabled"
@@ -154,8 +154,8 @@ def doListComponentDevices():
 
 
 def doAddDumbComponent():
-    machine = strict_hwcfg.probe()
-    c = strict_hwcfg.Component(None, None, None, strict_hwcfg.ComponentType())
+    machine = test.probe()
+    c = test.Component(None, None, None, test.ComponentType())
     machine.add_component(c)
 
 

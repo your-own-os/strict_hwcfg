@@ -53,7 +53,7 @@ def die(msg):
 
 
 def machineListDevices():
-    machine = test.probe()
+    machine = strict_hwcfg.probe()
 
     print("Index          Device Id              Name           Status")
     tlist = sorted(machine.get_devices(), key=lambda x: x.get_type())
@@ -83,7 +83,7 @@ def machineSetConnector():
 
 
 def machineListConnectors():
-    machine = test.probe()
+    machine = strict_hwcfg.probe()
 
     print("Index          Connector Id           Name           Status")
     tlist = sorted(machine.get_connectors(), key=lambda x: x.get_type())
@@ -109,7 +109,7 @@ def machineListComponents():
     if len(sys.argv) >= 3 and sys.argv[2] == "--verbose":
         bVerbose = True
 
-    machine = test.probe()
+    machine = strict_hwcfg.probe()
 
     print("Index Vendor     Model               Component Type         Component Id                                                                       Name           Status")
     tlist = sorted(machine.get_components(), key=lambda x: x.get_type())
@@ -123,7 +123,7 @@ def machineListComponents():
 
         if c.is_online():
             strStatus = "Online"
-        elif c.get_offline_reason() == test.OfflineReason.REMOVED:
+        elif c.get_offline_reason() == strict_hwcfg.OfflineReason.REMOVED:
             strStatus = "Removed"
         elif c.get_offline_reason().is_disabled():
             strStatus = "Disabled"
@@ -154,8 +154,8 @@ def doListComponentDevices():
 
 
 def doAddDumbComponent():
-    machine = test.probe()
-    c = test.Component(None, None, None, test.ComponentType())
+    machine = strict_hwcfg.probe()
+    c = strict_hwcfg.Component(None, None, None, strict_hwcfg.ComponentType())
     machine.add_component(c)
 
 

@@ -50,7 +50,8 @@ class Component(VendorPluginStandardComponent):
         bFound = False
         for d in self.get_devices():
             if d.get_type() == DeviceType.SCREEN:
-                d.get_drm_name = screenDeviceGetDrmName
+                assert not hasattr(d, "get_drm_name")
+                d.get_drm_name = lambda o, v=dev.connector: v
                 bFound = True
         assert bFound
 
@@ -62,7 +63,3 @@ class SavedComponent(VendorPluginStandardSavedComponent):
         # create object
         super().__init__(vendorPlugin, componentInfo, savedComponentData,
                          OfflineReason.UNKNOWN)         # offlineReason
-
-
-def screenDeviceGetDrmName(obj):
-    return obj._parent._id

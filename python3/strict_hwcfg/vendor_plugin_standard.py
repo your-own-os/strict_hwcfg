@@ -235,7 +235,7 @@ class VendorPluginStandardMachine(Machine):
         # add static methods
         for funcName, returnValue in machineInfo.get("static_methods", {}).items():
             assert not hasattr(self, funcName)
-            setattr(self, funcName, lambda v=returnValue: v)
+            setattr(self, funcName, lambda o, v=returnValue: v)
 
 
 class VendorPluginStandardComponent(Component):
@@ -337,7 +337,7 @@ class VendorPluginStandardComponent(Component):
         # add static methods
         for funcName, returnValue in componentInfo.get("static_methods", {}).items():
             assert not hasattr(self, funcName)
-            setattr(self, funcName, lambda v=returnValue: v)
+            setattr(self, funcName, lambda o, v=returnValue: v)
 
 
 class VendorPluginStandardSavedComponent(Component):
@@ -410,7 +410,7 @@ class VendorPluginStandardDevice(Device):
         # add static methods
         for funcName, returnValue in deviceInfo.get("static_methods", {}).items():
             assert not hasattr(self, funcName)
-            setattr(self, funcName, lambda v=returnValue: v)
+            setattr(self, funcName, lambda o, v=returnValue: v)
 
 
 class VendorPluginStandardConnector(Connector):
@@ -425,7 +425,7 @@ class VendorPluginStandardConnector(Connector):
         # add static methods
         for funcName, returnValue in connectorInfo.get("static_methods", {}).items():
             assert not hasattr(self, funcName)
-            setattr(self, funcName, lambda v=returnValue: v)
+            setattr(self, funcName, lambda o, v=returnValue: v)
 
 
 def _assertMachineInfo(info, modelSet):

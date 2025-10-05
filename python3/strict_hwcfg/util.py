@@ -147,7 +147,6 @@ class Util:
     def udevRuleGetMatchPart(udevRule):
         # FIXME
         assert False
-        return None
 
 
 class MachineIdFile:

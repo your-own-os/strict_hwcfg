@@ -50,6 +50,7 @@ class Component(VendorPluginStandardComponent):
         bFound = False
         for d in self.get_devices():
             if d.get_type() == DeviceType.SCREEN:
+                assert not bFound
                 assert not hasattr(d, "get_drm_name")
                 d.get_drm_name = lambda o, v=dev.connector: v
                 bFound = True

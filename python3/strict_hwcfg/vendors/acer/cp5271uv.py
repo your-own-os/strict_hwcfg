@@ -52,7 +52,7 @@ class Component(VendorPluginStandardComponent):
             if d.get_type() == DeviceType.SCREEN:
                 assert not bFound
                 assert not hasattr(d, "get_drm_name")
-                d.get_drm_name = lambda o, v=dev.connector: v
+                d.get_drm_name = lambda v=dev.connector: v
                 bFound = True
         assert bFound
 

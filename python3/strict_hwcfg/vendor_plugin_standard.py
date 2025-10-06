@@ -107,12 +107,12 @@ class VendorPluginStandard(VendorPlugin):
 
         if mObj is not None:
             for vendorName in VendorUtil.getVendorNames():
-                for c in VendorUtil.getVendorPlugin(vendorName).probe_components(sys_snapshot):
+                for c in VendorUtil.getVendorPlugin(vendorName).probe_machine_component(sys_snapshot):
                     mObj._addComponent(c)
 
         return mObj
 
-    def probe_components(self, sys_snapshot):
+    def probe_machine_component(self, sys_snapshot):
         ret = []
         for componentInfo in self._products["components"]:
             # smart component
@@ -150,9 +150,6 @@ class VendorPluginStandard(VendorPlugin):
                 sys_snapshot.dumb.use_component(c)
 
         return ret
-
-    def probe_devices(self, model, component_id):
-        pass
 
 
 class VendorPluginStandardMachine(Machine):
@@ -398,7 +395,7 @@ class VendorPluginStandardDevice(Device):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo, deviceId, offlineReason):
+    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo, id, offlineReason):
         if "model" in deviceInfo:
             vendor = vendorPlugin.get_id()
             model = deviceInfo["model"]
@@ -408,7 +405,7 @@ class VendorPluginStandardDevice(Device):
         super().__init__(vendor,                                          # vendor
                          model,                                           # model
                          DeviceType(deviceInfo["device_type"]),           # deviceType
-                         deviceId,                                        # id
+                         id,                                              # id
                          offlineReason)                                   # offlineReason
 
         # add property methods
@@ -421,9 +418,9 @@ class VendorPluginStandardConnector(Connector):
 
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
-    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, connectorInfo, connectorId, offlineReason):
+    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, connectorInfo, id, offlineReason):
         super().__init__(ConnectorType(connectorInfo["connector_type"]),  # connectorType
-                         connectorId,                                     # id
+                         id,                                              # id
                          offlineReason)                                   # offlineReason
 
         # add property methods

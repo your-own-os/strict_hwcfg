@@ -63,11 +63,15 @@ class VendorPlugin(abc.ABC):
         pass
 
     @abc.abstractmethod
-    def probe_components(self, sys_snapshot):
+    def probe_machine_component(self, sys_snapshot, model=None, id=None):
         pass
 
     @abc.abstractmethod
-    def probe_devices(self, sys_snapshot, model, component_id):
+    def probe_machine_device(self, sys_snapshot, model=None, id=None):
+        pass
+
+    @abc.abstractmethod
+    def probe_component_device(self, sys_snapshot, componnet_id, model=None, id=None):
         pass
 
 

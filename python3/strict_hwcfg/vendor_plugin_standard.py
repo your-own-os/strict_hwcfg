@@ -204,6 +204,7 @@ class VendorPluginStandardMachine(Machine):
                                      DeviceType(realMachineDeviceInfo["device_type"]),              # deviceType
                                      realMachineDeviceInfo.get("id", str(i)),                       # id, FIMXE, componentConnectInfo["id"] should have like %d
                                      None)                                                          # offlineReason
+
                     self._addDevice(obj)
             else:
                 # reference to other deviceInfo
@@ -230,10 +231,16 @@ class VendorPluginStandardMachine(Machine):
                                  DeviceType(realMachineDeviceInfo["device_type"]),                  # deviceType
                                  realMachineDeviceInfo.get("id", "default"),                        # id
                                  None)                                                              # offlineReason
+
                 self._addDevice(obj)
 
         # add connectors
-        pass
+        for machineConnectorInfo in machineInfo.get("connectors", []):
+            # dumb connector
+            obj = Connector(ConnectorType(machineConnectorInfo["connector_type"]),    # connectorType
+                            machineConnectorInfo.get("id", "default"),                # id
+                            None)                                                     # offlineReason
+            self._addConnector(obj)
 
         # add property methods for machine
         for funcName, returnValue in machineInfo.get("property_methods", {}).items():
@@ -379,7 +386,7 @@ class VendorPluginStandardDumbComponent(Component):
 
         # add devices
         for componentDeviceInfo in componentInfo.get("devices", []):
-            if "model" in componentDeviceInfo:
+            if "vendor" in componentDeviceInfo:
                 # FIXME: go to the corresponding vendor
                 assert False
             else:
@@ -474,7 +481,7 @@ def _assertMachineInfo(info, modelSet):
 
             deviceInfo.pop("device_class", None)
 
-            deviceInfo.pop("description", None)     # FIXME: remove it?
+            deviceInfo.pop("description", None)
 
             deviceInfo.pop("property_methods", None)
 
@@ -491,7 +498,7 @@ def _assertMachineInfo(info, modelSet):
 
         connectorInfo.pop("connector_class", None)
 
-        connectorInfo.pop("description", None)     # FIXME: remove it?
+        connectorInfo.pop("description", None)
 
         connectorInfo.pop("property_methods", None)
 
@@ -533,7 +540,7 @@ def _assertComponentInfo(info, modelSet):
 
             deviceInfo.pop("device_class", None)
 
-            deviceInfo.pop("description", None)     # FIXME: remove it?
+            deviceInfo.pop("description", None)
 
             deviceInfo.pop("property_methods", None)
 
@@ -550,7 +557,7 @@ def _assertComponentInfo(info, modelSet):
 
         connectorInfo.pop("connector_class", None)
 
-        connectorInfo.pop("description", None)     # FIXME: remove it?
+        connectorInfo.pop("description", None)
 
         connectorInfo.pop("property_methods", None)
 

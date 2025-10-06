@@ -8,7 +8,7 @@
             "model": "hdd_bracket",
             "model_name": "HDD Bracket",
             "component_type": "harddisk_bracket",
-            "allow_dumb": true,
+            "dumb_component_class": "default",
             "connectors": [
                 {
                     "connector_type": "male_connector_sata_3"

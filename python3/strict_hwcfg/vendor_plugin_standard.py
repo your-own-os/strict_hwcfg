@@ -141,16 +141,21 @@ class VendorPluginStandard(VendorPlugin):
                     clazz = VendorPluginStandardSavedComponent
                 else:
                     clazz = _getClass(self, componentInfo["saved_component_class"])
-                assert issubclass(clazz, VendorPluginStandardSavedComponent)
+                    assert issubclass(clazz, VendorPluginStandardSavedComponent)
                 for c in sys_snapshot.saved.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
                     ret.append(clazz(self, componentInfo, c.data))
                     sys_snapshot.saved.use_component(c)
 
             # dumb component
             for c in sys_snapshot.dumb.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
-                if not componentInfo.get("allow_dumb", False):
+                if "dumb_component_class" not in componentInfo:
                     raise ConfigError("invalid dumb component found")
-                ret.append(VendorPluginStandardDumbComponent(self, componentInfo, c.data))
+                if componentInfo["dumb_component_class"] == "default":
+                    clazz = VendorPluginStandardDumbComponent
+                else:
+                    clazz = _getClass(self, componentInfo["dumb_component_class"])
+                    assert issubclass(clazz, VendorPluginStandardDumbComponent)
+                ret.append(clazz(self, componentInfo, c.data))
                 sys_snapshot.dumb.use_component(c)
 
         return ret
@@ -526,9 +531,8 @@ def _assertComponentInfo(info, modelSet):
 
     info.pop("component_class", None)
     savedComponentClass = info.pop("saved_component_class", None)
-
-    allowDumb = info.pop("allow_dumb", False)
-    assert not (allowDumb and savedComponentClass is not None)
+    dumbComponentClass = info.pop("dumb_component_class", None)
+    assert not (savedComponentClass is not None and dumbComponentClass is not None)
 
     for deviceInfo in info.pop("devices", []):
         deviceInfo = deviceInfo.copy()

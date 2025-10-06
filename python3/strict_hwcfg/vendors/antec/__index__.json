@@ -8,7 +8,7 @@
             "model": "p101s",
             "model_name": "P101-S",
             "component_type": "chassis",
-            "allow_dumb": true,
+            "dumb_component_class": "default",
             "devices": [
                 {
                     "device_type": "power_button"

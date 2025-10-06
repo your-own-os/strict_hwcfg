@@ -107,14 +107,20 @@ class VendorPluginStandard(VendorPlugin):
 
         if mObj is not None:
             for vendorName in VendorUtil.getVendorNames():
-                for c in VendorUtil.getVendorPlugin(vendorName).probe_machine_component(sys_snapshot):
+                for c in VendorUtil.getVendorPlugin(vendorName).probe_machine_components(sys_snapshot):
                     mObj._addComponent(c)
 
         return mObj
 
-    def probe_machine_component(self, sys_snapshot):
+    def probe_machine_components(self, sys_snapshot, model=None, id=None):
+        assert id is None   # FIXME: it is complex to filter by id, must create object and relase it (clear use_component) if id not match
+
         ret = []
+
         for componentInfo in self._products["components"]:
+            if model is not None and componentInfo["model"] != model:
+                continue
+
             # smart component
             if "component_class" in componentInfo:
                 clazz = _getClass(self, componentInfo["component_class"])
@@ -150,6 +156,12 @@ class VendorPluginStandard(VendorPlugin):
                 sys_snapshot.dumb.use_component(c)
 
         return ret
+
+    def probe_machine_devices(self, sys_snapshot, model=None, id=None):
+        pass
+
+    def probe_component_devices(self, sys_snapshot, componnet_id, model=None, id=None):
+        pass
 
 
 class VendorPluginStandardMachine(Machine):

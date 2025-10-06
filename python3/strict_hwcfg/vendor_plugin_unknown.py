@@ -52,10 +52,16 @@ class VendorPluginUnknown(VendorPlugin):
 
         # DIY machine can have components from all vendors
         for vendorName in VendorUtil.getVendorNames():
-            for c in VendorUtil.getVendorPlugin(vendorName).probe_machine_component(sys_snapshot):
+            for c in VendorUtil.getVendorPlugin(vendorName).probe_machine_components(sys_snapshot):
                 mObj._addComponent(c)
 
         return mObj
 
-    def probe_machine_component(self, sys_snapshot):
+    def probe_machine_components(self, sys_snapshot, model=None, id=None):
+        return []
+
+    def probe_machine_devices(self, sys_snapshot, model=None, id=None):
+        return []
+
+    def probe_component_devices(self, sys_snapshot, componnet_id, model=None, id=None):
         return []

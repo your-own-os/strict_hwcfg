@@ -26,7 +26,6 @@ import enum
 from ...util import Util
 from ...types import OfflineReason
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
 
 
 class Component(VendorPluginStandardComponent):
@@ -233,12 +232,3 @@ class Component(VendorPluginStandardComponent):
         "left-trigger": "Left Trigger",
         "right-trigger": "Right Trigger",
     }
-
-
-class SavedComponent(VendorPluginStandardSavedComponent):
-
-    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
-
-        # create object
-        super().__init__(vendorPlugin, componentInfo, savedComponentData,
-                         OfflineReason.UNKNOWN)         # offlineReason

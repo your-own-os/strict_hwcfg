@@ -22,9 +22,7 @@
 
 
 from ...util import Util
-from ...types import OfflineReason
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
 
 
 class Component(VendorPluginStandardComponent):
@@ -53,12 +51,3 @@ class Component(VendorPluginStandardComponent):
 
     def get_udev_device(self):
         return self.__udevDev
-
-
-class SavedComponent(VendorPluginStandardSavedComponent):
-
-    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
-
-        # create object
-        super().__init__(vendorPlugin, componentInfo, savedComponentData,
-                         OfflineReason.UNKNOWN)         # offlineReason

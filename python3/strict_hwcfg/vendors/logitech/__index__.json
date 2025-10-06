@@ -9,7 +9,7 @@
             "model_name": "Logitech M705",
             "component_type": "mouse",
             "component_class": "m705.Component",
-            "saved_component_class": "m705.SavedComponent",
+            "saved_component_class": "default",
             "devices": [
                 {
                     "device_type": "battery"

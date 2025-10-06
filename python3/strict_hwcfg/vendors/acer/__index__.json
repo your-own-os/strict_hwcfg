@@ -9,7 +9,7 @@
             "model_name": "CP5271U V",
             "component_type": "monitor",
             "component_class": "cp5271uv.Component",
-            "saved_component_class": "cp5271uv.SavedComponent",
+            "saved_component_class": "default",
             "devices": [
                 {
                     "device_type": "screen",

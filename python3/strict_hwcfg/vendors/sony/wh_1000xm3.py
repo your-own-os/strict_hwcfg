@@ -92,11 +92,8 @@ class Component(VendorPluginStandardComponent):
 
 class SavedComponent(VendorPluginStandardSavedComponent):
 
-    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
-
-        # create object
-        super().__init__(vendorPlugin, componentInfo, savedComponentData,
-                         OfflineReason.UNKNOWN)         # offlineReason
+    def get_mac_address(self):
+        return self.get_id()
 
 
 # FIXME: get profile

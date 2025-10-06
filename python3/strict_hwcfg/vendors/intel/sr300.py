@@ -23,10 +23,8 @@
 
 from ...util import Util
 from ...types import DeviceType
-from ...types import OfflineReason
 from ...handy import Handy
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
 
 
 class Component(VendorPluginStandardComponent):
@@ -62,12 +60,3 @@ class Component(VendorPluginStandardComponent):
 
     def get_microphone_device(self):
         return self.__microphoneDev
-
-
-class SavedComponent(VendorPluginStandardSavedComponent):
-
-    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
-
-        # create object
-        super().__init__(vendorPlugin, componentInfo, savedComponentData,
-                         OfflineReason.UNKNOWN)         # offlineReason

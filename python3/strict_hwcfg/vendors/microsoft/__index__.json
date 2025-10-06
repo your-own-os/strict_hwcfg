@@ -9,7 +9,7 @@
             "model_name": "Xbox One Controller",
             "component_type": "gamepad",
             "component_class": "xbox_controller.Component",
-            "saved_component_class": "xbox_controller.SavedComponent",
+            "saved_component_class": "default",
             "connectors": [
                 {
                     "connector_type": "male_connector_usb_3_0"

@@ -21,9 +21,8 @@
 # THE SOFTWARE.
 
 
-from ...types import DeviceType, OfflineReason
+from ...types import DeviceType
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
 
 
 class Component(VendorPluginStandardComponent):
@@ -55,12 +54,3 @@ class Component(VendorPluginStandardComponent):
                 d.get_drm_name = lambda v=dev.connector: v
                 bFound = True
         assert bFound
-
-
-class SavedComponent(VendorPluginStandardSavedComponent):
-
-    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
-
-        # create object
-        super().__init__(vendorPlugin, componentInfo, savedComponentData,
-                         OfflineReason.UNKNOWN)         # offlineReason

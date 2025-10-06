@@ -9,7 +9,7 @@
             "model_name": "WKB-3150UB",
             "component_type": "keyboard",
             "component_class": "wkb_3150ub.Component",
-            "saved_component_class": "wkb_3150ub.SavedComponent",
+            "saved_component_class": "default",
             "connectors": [
                 {
                     "connector_type": "male_connector_usb_3_0"

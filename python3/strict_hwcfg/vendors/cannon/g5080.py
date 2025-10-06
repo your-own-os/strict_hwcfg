@@ -22,9 +22,7 @@
 
 
 import re
-from ...types import OfflineReason
 from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
 
 
 class Component(VendorPluginStandardComponent):
@@ -47,17 +45,8 @@ class Component(VendorPluginStandardComponent):
         super().__init__(sysSnapshot, vendorPlugin, componentInfo,
                          None,                   # serial
                          dev.name,               # id
-                         None,                   # offlineReason
+                         None,                   # offlineReason, FIXME: this component can be offline, cups records offline printer
                          sn)                     # saveInfo
 
         # use
         sysSnapshot.printer.use_device(dev)
-
-
-class SavedComponent(VendorPluginStandardSavedComponent):
-
-    def __init__(self, vendorPlugin, componentInfo, savedComponentData):
-
-        # create object
-        super().__init__(vendorPlugin, componentInfo, savedComponentData,
-                         OfflineReason.UNKNOWN)         # offlineReason

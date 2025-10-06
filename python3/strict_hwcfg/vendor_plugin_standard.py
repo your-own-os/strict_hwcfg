@@ -174,8 +174,10 @@ class VendorPluginStandardMachine(Machine):
         for machineDeviceInfo in machineInfo.get("devices", []):
             if "count" in machineDeviceInfo:
                 for i in range(0, machineDeviceInfo["count"]):
+                    # reference to other vendor's device
+                    # or
+                    # this vendor's device
                     if "vendor" in machineDeviceInfo:
-                        # reference to other deviceInfo
                         realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
                         assert isinstance(realVendorPlugin, VendorPluginStandard)
                         realMachineDeviceInfo = realVendorPlugin.get_device_info(machineDeviceInfo["model"])
@@ -198,8 +200,10 @@ class VendorPluginStandardMachine(Machine):
                                      None)                                                          # offlineReason
                     self._addDevice(obj)
             else:
+                # reference to other vendor's device
+                # or
+                # this vendor's device
                 if "vendor" in machineDeviceInfo:
-                    # reference to other deviceInfo
                     realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
                     assert isinstance(realVendorPlugin, VendorPluginStandard)
                     realMachineDeviceInfo = realVendorPlugin.get_device_info(machineDeviceInfo["model"])
@@ -225,7 +229,7 @@ class VendorPluginStandardMachine(Machine):
         # add connectors
         pass
 
-        # add property methods
+        # add property methods for machine
         for funcName, returnValue in machineInfo.get("property_methods", {}).items():
             assert not hasattr(self, funcName)
             setattr(self, funcName, lambda v=returnValue: v)
@@ -249,8 +253,10 @@ class VendorPluginStandardComponent(Component):
         for componentDeviceInfo in componentInfo.get("devices", []):
             if "count" in componentDeviceInfo:
                 for i in range(0, componentDeviceInfo["count"]):
+                    # reference to other vendor's device
+                    # or
+                    # this vendor's device
                     if "vendor" in componentDeviceInfo:
-                        # reference to other deviceInfo
                         realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
                         assert isinstance(realVendorPlugin, VendorPluginStandard)
                         realComponentDeviceInfo = realVendorPlugin.get_device_info(componentDeviceInfo["model"])
@@ -274,8 +280,10 @@ class VendorPluginStandardComponent(Component):
 
                     self._addDevice(obj)
             else:
+                # reference to other vendor's device
+                # or
+                # this vendor's device
                 if "vendor" in componentDeviceInfo:
-                    # reference to other deviceInfo
                     realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
                     assert isinstance(realVendorPlugin, VendorPluginStandard)
                     realComponentDeviceInfo = realVendorPlugin.get_device_info(componentDeviceInfo["model"])
@@ -305,7 +313,7 @@ class VendorPluginStandardComponent(Component):
                 for i in range(0, componentConnectorInfo["count"]):
                     # smart connector
                     # or
-                    # dumb conector
+                    # dumb connector
                     if "connector_class" in componentConnectorInfo:
                         clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
                         assert issubclass(clazz, VendorPluginStandardConnector)
@@ -330,7 +338,7 @@ class VendorPluginStandardComponent(Component):
                                     None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
                 self._addConnector(obj)
 
-        # add property methods
+        # add property methods for component
         for funcName, returnValue in componentInfo.get("property_methods", {}).items():
             assert not hasattr(self, funcName)
             setattr(self, funcName, lambda v=returnValue: v)

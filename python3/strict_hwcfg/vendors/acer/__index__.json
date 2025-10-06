@@ -13,7 +13,7 @@
             "devices": [
                 {
                     "device_type": "screen",
-                    "static_methods": {
+                    "property_methods": {
                         "get_aspect_ratio": "16:10",
                         "get_screen_diagonal": "27in",
                         "get_resolution": "2560x1440"
@@ -61,7 +61,7 @@
                     "connector_type": "male_connector_dp_1_4"
                 }
             ],
-            "static_methods": {
+            "property_methods": {
                 "get_width": "629mm",
                 "get_height": "374.7mm",
                 "get_depth": "86.3mm"

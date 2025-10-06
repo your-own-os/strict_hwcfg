@@ -10,7 +10,6 @@
             "component_type": "cpu",
             "devices": [
                 {
-                    "model": "i7-4600u",
                     "device_type": "cpu_core",
                     "device_class": "cpu_intel.CpuCore",
                     "count": 4
@@ -32,7 +31,6 @@
             "component_class": "cpu_intel.Component",
             "devices": [
                 {
-                    "model": "i7-6500u",
                     "device_type": "cpu_core",
                     "device_class": "cpu_intel.CpuCore",
                     "count": 4

@@ -45,7 +45,6 @@ class VendorPluginStandard(VendorPlugin):
             "machines": indexDict.get("machines", []),
             "components": indexDict.get("components", []),
             "devices": indexDict.get("devices", []),
-            "connectors": indexDict.get("connectors", []),
         }
 
         modelSet = set()
@@ -60,10 +59,6 @@ class VendorPluginStandard(VendorPlugin):
         modelSet = set()
         for info in self._products["devices"]:
             _assertDeviceInfo(info, modelSet)
-
-        modelSet = set()
-        for info in self._products["connectors"]:
-            _assertConnectorInfo(info, modelSet)
 
     def get_id(self):
         return self._id
@@ -180,12 +175,10 @@ class VendorPluginStandardMachine(Machine):
             if "count" in machineDeviceInfo:
                 for i in range(0, machineDeviceInfo["count"]):
                     if "vendor" in machineDeviceInfo:
-                        # reference to other vendor's device
-                        assert "model" in machineDeviceInfo
+                        # reference to other deviceInfo
                         realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
                         assert isinstance(realVendorPlugin, VendorPluginStandard)
                         realMachineDeviceInfo = realVendorPlugin.get_device_info(machineDeviceInfo["model"])
-                        assert machineDeviceInfo.get("device_type", realMachineDeviceInfo["device_type"]) == realMachineDeviceInfo["device_type"]
                     else:
                         realVendorPlugin = vendorPlugin
                         realMachineDeviceInfo = machineDeviceInfo
@@ -205,12 +198,10 @@ class VendorPluginStandardMachine(Machine):
                     self._addDevice(obj)
             else:
                 if "vendor" in machineDeviceInfo:
-                    # reference to other vendor's device
-                    assert "model" in machineDeviceInfo
+                    # reference to other deviceInfo
                     realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
                     assert isinstance(realVendorPlugin, VendorPluginStandard)
                     realMachineDeviceInfo = realVendorPlugin.get_device_info(machineDeviceInfo["model"])
-                    assert machineDeviceInfo.get("device_type", realMachineDeviceInfo["device_type"]) == realMachineDeviceInfo["device_type"]
                 else:
                     realVendorPlugin = vendorPlugin
                     realMachineDeviceInfo = machineDeviceInfo
@@ -232,8 +223,8 @@ class VendorPluginStandardMachine(Machine):
         # add connectors
         pass
 
-        # add static methods
-        for funcName, returnValue in machineInfo.get("static_methods", {}).items():
+        # add property methods
+        for funcName, returnValue in machineInfo.get("property_methods", {}).items():
             assert not hasattr(self, funcName)
             setattr(self, funcName, lambda v=returnValue: v)
 
@@ -257,12 +248,10 @@ class VendorPluginStandardComponent(Component):
             if "count" in componentDeviceInfo:
                 for i in range(0, componentDeviceInfo["count"]):
                     if "vendor" in componentDeviceInfo:
-                        # reference to other vendor's device
-                        assert "model" in componentDeviceInfo
+                        # reference to other deviceInfo
                         realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
                         assert isinstance(realVendorPlugin, VendorPluginStandard)
                         realComponentDeviceInfo = realVendorPlugin.get_device_info(componentDeviceInfo["model"])
-                        assert componentDeviceInfo.get("device_type", realComponentDeviceInfo["device_type"]) == realComponentDeviceInfo["device_type"]
                     else:
                         realVendorPlugin = vendorPlugin
                         realComponentDeviceInfo = componentDeviceInfo
@@ -282,12 +271,10 @@ class VendorPluginStandardComponent(Component):
                     self._addDevice(obj)
             else:
                 if "vendor" in componentDeviceInfo:
-                    # reference to other vendor's device
-                    assert "model" in componentDeviceInfo
+                    # reference to other deviceInfo
                     realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
                     assert isinstance(realVendorPlugin, VendorPluginStandard)
                     realComponentDeviceInfo = realVendorPlugin.get_device_info(componentDeviceInfo["model"])
-                    assert componentDeviceInfo.get("device_type", realComponentDeviceInfo["device_type"]) == realComponentDeviceInfo["device_type"]
                 else:
                     realVendorPlugin = vendorPlugin
                     realComponentDeviceInfo = componentDeviceInfo
@@ -334,8 +321,8 @@ class VendorPluginStandardComponent(Component):
                                     None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
                 self._addConnector(obj)
 
-        # add static methods
-        for funcName, returnValue in componentInfo.get("static_methods", {}).items():
+        # add property methods
+        for funcName, returnValue in componentInfo.get("property_methods", {}).items():
             assert not hasattr(self, funcName)
             setattr(self, funcName, lambda v=returnValue: v)
 
@@ -407,8 +394,8 @@ class VendorPluginStandardDevice(Device):
                          deviceId,                                        # id
                          offlineReason)                                   # offlineReason
 
-        # add static methods
-        for funcName, returnValue in deviceInfo.get("static_methods", {}).items():
+        # add property methods
+        for funcName, returnValue in deviceInfo.get("property_methods", {}).items():
             assert not hasattr(self, funcName)
             setattr(self, funcName, lambda v=returnValue: v)
 
@@ -422,8 +409,8 @@ class VendorPluginStandardConnector(Connector):
                          connectorId,                                     # id
                          offlineReason)                                   # offlineReason
 
-        # add static methods
-        for funcName, returnValue in connectorInfo.get("static_methods", {}).items():
+        # add property methods
+        for funcName, returnValue in connectorInfo.get("property_methods", {}).items():
             assert not hasattr(self, funcName)
             setattr(self, funcName, lambda v=returnValue: v)
 
@@ -431,9 +418,12 @@ class VendorPluginStandardConnector(Connector):
 def _assertMachineInfo(info, modelSet):
     info = info.copy()
 
-    assert "model" in info
-    assert info["model"] not in modelSet
-    info.pop("model")
+    x = info.pop("model")
+    assert x not in modelSet
+
+    info.pop("model_name", None)
+
+    info.pop("machine_type")
 
     info.pop("machine_class", None)
 
@@ -441,30 +431,26 @@ def _assertMachineInfo(info, modelSet):
         deviceInfo = deviceInfo.copy()
 
         if "vendor" in deviceInfo:
-            assert "model" in deviceInfo
             deviceInfo.pop("vendor")
+            deviceInfo.pop("model")
+        else:
+            deviceInfo.pop("device_type")
 
-        deviceInfo.pop("model", None)
+            deviceInfo.pop("id", None)
 
-        assert "device_type" in deviceInfo
-        deviceInfo.pop("device_type")
+            deviceInfo.pop("device_class", None)
 
-        deviceInfo.pop("id", None)
+            deviceInfo.pop("description", None)     # FIXME: remove it?
 
-        deviceInfo.pop("device_class", None)
-
-        deviceInfo.pop("description", None)     # FIXME: remove it?
+            deviceInfo.pop("property_methods", None)
 
         deviceInfo.pop("count", None)
-
-        deviceInfo.pop("static_methods", None)
 
         assert len(deviceInfo) == 0
 
     for connectorInfo in info.pop("connectors", []):
         connectorInfo = connectorInfo.copy()
 
-        assert "connector_type" in connectorInfo
         connectorInfo.pop("connector_type")
 
         connectorInfo.pop("id", None)
@@ -473,28 +459,25 @@ def _assertMachineInfo(info, modelSet):
 
         connectorInfo.pop("description", None)     # FIXME: remove it?
 
-        connectorInfo.pop("count", None)
+        connectorInfo.pop("property_methods", None)
 
-        connectorInfo.pop("static_methods", None)
+        connectorInfo.pop("count", None)
 
         assert len(connectorInfo) == 0
 
-    info.pop("static_methods", None)
+    info.pop("property_methods", None)
 
-    # FIXME
-    # assert len(info) == 0
+    assert len(info) == 0
 
 
 def _assertComponentInfo(info, modelSet):
     info = info.copy()
 
-    assert "model" in info
-    assert info["model"] not in modelSet
-    info.pop("model")
+    x = info.pop("model")
+    assert x not in modelSet
 
     info.pop("model_name", None)
 
-    assert "component_type" in info
     info.pop("component_type")
 
     info.pop("component_class", None)
@@ -507,30 +490,26 @@ def _assertComponentInfo(info, modelSet):
         deviceInfo = deviceInfo.copy()
 
         if "vendor" in deviceInfo:
-            assert "model" in deviceInfo
             deviceInfo.pop("vendor")
+            deviceInfo.pop("model")
+        else:
+            deviceInfo.pop("device_type")
 
-        deviceInfo.pop("model", None)
+            deviceInfo.pop("id", None)
 
-        assert "device_type" in deviceInfo
-        deviceInfo.pop("device_type")
+            deviceInfo.pop("device_class", None)
 
-        deviceInfo.pop("id", None)
+            deviceInfo.pop("description", None)     # FIXME: remove it?
 
-        deviceInfo.pop("device_class", None)
-
-        deviceInfo.pop("description", None)     # FIXME: remove it?
+            deviceInfo.pop("property_methods", None)
 
         deviceInfo.pop("count", None)
-
-        deviceInfo.pop("static_methods", None)
 
         assert len(deviceInfo) == 0
 
     for connectorInfo in info.pop("connectors", []):
         connectorInfo = connectorInfo.copy()
 
-        assert "connector_type" in connectorInfo
         connectorInfo.pop("connector_type")
 
         connectorInfo.pop("id", None)
@@ -539,13 +518,13 @@ def _assertComponentInfo(info, modelSet):
 
         connectorInfo.pop("description", None)     # FIXME: remove it?
 
-        connectorInfo.pop("count", None)
+        connectorInfo.pop("property_methods", None)
 
-        connectorInfo.pop("static_methods", None)
+        connectorInfo.pop("count", None)
 
         assert len(connectorInfo) == 0
 
-    info.pop("static_methods", None)
+    info.pop("property_methods", None)
 
     assert len(info) == 0
 
@@ -553,27 +532,18 @@ def _assertComponentInfo(info, modelSet):
 def _assertDeviceInfo(info, modelSet):
     info = info.copy()
 
-    assert "model" in info
-    assert info["model"] not in modelSet
-    info.pop("model")
+    x = info.pop("model")
+    assert x not in modelSet
 
     info.pop("model_name", None)
 
+    info.pop("device_type")
+
     info.pop("device_class", None)
 
-    info.pop("static_methods", None)
+    info.pop("property_methods", None)
 
-    # FIXME
-    # assert len(info) == 0
-
-
-def _assertConnectorInfo(info, modelSet):
-    info.pop("device_class", None)
-
-    info.pop("static_methods", None)
-
-    # FIXME
-    # assert len(info) == 0
+    assert len(info) == 0
 
 
 def _getClass(vendorPlugin, className):

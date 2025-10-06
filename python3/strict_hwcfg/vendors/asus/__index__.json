@@ -119,7 +119,7 @@
                     "description": ""
                 }
             ],
-            "static_methods": {
+            "property_methods": {
                 "get_numa": true
             }
         }

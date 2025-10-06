@@ -16,7 +16,7 @@
                 },
                 {
                     "device_type": "screen",
-                    "static_methods": {
+                    "property_methods": {
                         "get_aspect_ratio": "3:2",
                         "get_screen_diagonal": "12.3in",
                         "get_resolution": "2880x1920",
@@ -49,7 +49,7 @@
                 },
                 {
                     "device_type": "screen",
-                    "static_methods": {
+                    "property_methods": {
                         "get_aspect_ratio": "3:2",
                         "get_screen_diagonal": "12.3in",
                         "get_resolution": "2880x1920",
@@ -82,7 +82,7 @@
                 },
                 {
                     "device_type": "screen",
-                    "static_methods": {
+                    "property_methods": {
                         "get_aspect_ratio": "3:2",
                         "get_screen_diagonal": "12.3in",
                         "get_resolution": "2880x1920",
@@ -115,7 +115,7 @@
                 },
                 {
                     "device_type": "screen",
-                    "static_methods": {
+                    "property_methods": {
                         "get_aspect_ratio": "3:2",
                         "get_screen_diagonal": "12.3in",
                         "get_resolution": "2880x1920",

@@ -105,11 +105,6 @@ class VendorPluginStandard(VendorPlugin):
                 except clazz.ProbeFailed:
                     pass
 
-        if mObj is not None:
-            for vendorName in VendorUtil.getVendorNames():
-                for c in VendorUtil.getVendorPlugin(vendorName).probe_machine_components(sys_snapshot):
-                    mObj._addComponent(c)
-
         return mObj
 
     def probe_machine_components(self, sys_snapshot, model=None, id=None):
@@ -177,7 +172,9 @@ class VendorPluginStandardMachine(Machine):
                          platform.machine())                          # arch
 
         # add components
-        pass
+        for vendorName in VendorUtil.getVendorNames():
+            for c in VendorUtil.getVendorPlugin(vendorName).probe_machine_components(sysSnapshot):
+                self._addComponent(c)
 
         # add devices
         for machineDeviceInfo in machineInfo.get("devices", []):

@@ -174,9 +174,9 @@ class VendorPluginStandardMachine(Machine):
         for machineDeviceInfo in machineInfo.get("devices", []):
             if "count" in machineDeviceInfo:
                 for i in range(0, machineDeviceInfo["count"]):
-                    # reference to other vendor's device
+                    # reference to other deviceInfo
                     # or
-                    # this vendor's device
+                    # use this deviceInfo
                     if "vendor" in machineDeviceInfo:
                         realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
                         assert isinstance(realVendorPlugin, VendorPluginStandard)
@@ -200,9 +200,9 @@ class VendorPluginStandardMachine(Machine):
                                      None)                                                          # offlineReason
                     self._addDevice(obj)
             else:
-                # reference to other vendor's device
+                # reference to other deviceInfo
                 # or
-                # this vendor's device
+                # use this deviceInfo
                 if "vendor" in machineDeviceInfo:
                     realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
                     assert isinstance(realVendorPlugin, VendorPluginStandard)
@@ -253,9 +253,9 @@ class VendorPluginStandardComponent(Component):
         for componentDeviceInfo in componentInfo.get("devices", []):
             if "count" in componentDeviceInfo:
                 for i in range(0, componentDeviceInfo["count"]):
-                    # reference to other vendor's device
+                    # reference to other deviceInfo
                     # or
-                    # this vendor's device
+                    # use this deviceInfo
                     if "vendor" in componentDeviceInfo:
                         realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
                         assert isinstance(realVendorPlugin, VendorPluginStandard)
@@ -280,9 +280,9 @@ class VendorPluginStandardComponent(Component):
 
                     self._addDevice(obj)
             else:
-                # reference to other vendor's device
+                # reference to other deviceInfo
                 # or
-                # this vendor's device
+                # use this deviceInfo
                 if "vendor" in componentDeviceInfo:
                     realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
                     assert isinstance(realVendorPlugin, VendorPluginStandard)

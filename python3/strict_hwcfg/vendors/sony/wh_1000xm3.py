@@ -26,7 +26,7 @@ from ...vendor_plugin_standard import VendorPluginStandardComponent
 from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
 
 
-class HeadsetComponent(VendorPluginStandardComponent):
+class Component(VendorPluginStandardComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe

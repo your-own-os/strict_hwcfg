@@ -183,13 +183,14 @@ class VendorPluginStandardMachine(Machine):
                         realVendorPlugin = vendorPlugin
                         realMachineDeviceInfo = machineDeviceInfo
 
+                    # smart device
+                    # or
+                    # dumb device
                     if "device_class" in realMachineDeviceInfo:
-                        # smart device
                         clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
                         assert issubclass(clazz, VendorPluginStandardDevice)
                         obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo, i)
                     else:
-                        # dumb device
                         obj = Device(None,                                                          # vendor
                                      None,                                                          # model
                                      DeviceType(realMachineDeviceInfo["device_type"]),              # deviceType
@@ -206,13 +207,14 @@ class VendorPluginStandardMachine(Machine):
                     realVendorPlugin = vendorPlugin
                     realMachineDeviceInfo = machineDeviceInfo
 
+                # smart device
+                # or
+                # dumb device
                 if "device_class" in realMachineDeviceInfo:
-                    # smart device
                     clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
                     assert issubclass(clazz, VendorPluginStandardDevice)
                     obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo)
                 else:
-                    # dumb device
                     obj = Device(None,                                                              # vendor
                                  None,                                                              # model
                                  DeviceType(realMachineDeviceInfo["device_type"]),                  # deviceType
@@ -256,18 +258,20 @@ class VendorPluginStandardComponent(Component):
                         realVendorPlugin = vendorPlugin
                         realComponentDeviceInfo = componentDeviceInfo
 
+                    # smart device
+                    # or
+                    # dumb device
                     if "device_class" in realComponentDeviceInfo:
-                        # smart device
                         clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
                         assert issubclass(clazz, VendorPluginStandardDevice)
                         obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo, i)
                     else:
-                        # dumb device
                         obj = Device(None,                                                               # vendor
                                      None,                                                               # model
                                      DeviceType(realComponentDeviceInfo["device_type"]),                 # deviceType
                                      realComponentDeviceInfo.get("id", str(i)),                          # id, FIMXE, componentConnectInfo["id"] should have like %d
                                      None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
+
                     self._addDevice(obj)
             else:
                 if "vendor" in componentDeviceInfo:
@@ -279,43 +283,48 @@ class VendorPluginStandardComponent(Component):
                     realVendorPlugin = vendorPlugin
                     realComponentDeviceInfo = componentDeviceInfo
 
+                # smart device
+                # or
+                # dumb device
                 if "device_class" in realComponentDeviceInfo:
-                    # smart device
                     clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
                     assert issubclass(clazz, VendorPluginStandardDevice)
                     obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo)
                 else:
-                    # dumb device
                     obj = Device(None,                                                                   # vendor
                                  None,                                                                   # model
                                  DeviceType(realComponentDeviceInfo["device_type"]),                     # deviceType
                                  realComponentDeviceInfo.get("id", "default"),                           # id
                                  None if self.is_online() else OfflineReason.POWER_OFF)                  # offlineReason
+
                 self._addDevice(obj)
 
         # add connectors
         for componentConnectorInfo in componentInfo.get("connectors", []):
             if "count" in componentConnectorInfo:
                 for i in range(0, componentConnectorInfo["count"]):
+                    # smart connector
+                    # or
+                    # dumb conector
                     if "connector_class" in componentConnectorInfo:
-                        # smart connector
                         clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
                         assert issubclass(clazz, VendorPluginStandardConnector)
                         obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo, i)
                     else:
-                        # dumb connector
                         obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
                                         componentConnectorInfo.get("id", str(i)),                           # id, FIMXE, componentConnectInfo["id"] should have like %d
                                         None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
+
                     self._addConnector(obj)
             else:
+                # smart connector
+                # or
+                # dumb connector
                 if "connector_class" in componentConnectorInfo:
-                    # smart connector
                     clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
                     assert issubclass(clazz, VendorPluginStandardConnector)
                     obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo)
                 else:
-                    # dumb connector
                     obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
                                     componentConnectorInfo.get("id", "default"),                        # id
                                     None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason

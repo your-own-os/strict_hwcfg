@@ -427,6 +427,17 @@ def _assertMachineInfo(info, modelSet):
 
     info.pop("machine_class", None)
 
+    for componentInfo in info.pop("components", []):
+        componentInfo = componentInfo.copy()
+
+        if "vendor" in componentInfo:
+            componentInfo.pop("vendor")
+            componentInfo.pop("model")
+        else:
+            componentInfo.pop("component_type")
+
+        assert len(componentInfo) == 0
+
     for deviceInfo in info.pop("devices", []):
         deviceInfo = deviceInfo.copy()
 

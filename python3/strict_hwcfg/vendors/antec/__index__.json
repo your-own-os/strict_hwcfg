@@ -17,19 +17,19 @@
                     "device_type": "reset_button"
                 },
                 {
-                    "device_type": "fan",
+                    "device_type": "chassis_fan",
                     "id": "front_upper"
                 },
                 {
-                    "device_type": "fan",
+                    "device_type": "chassis_fan",
                     "id": "front_middle"
                 },
                 {
-                    "device_type": "fan",
+                    "device_type": "chassis_fan",
                     "id": "front_lower"
                 },
                 {
-                    "device_type": "fan",
+                    "device_type": "chassis_fan",
                     "id": "rear"
                 },
                 {

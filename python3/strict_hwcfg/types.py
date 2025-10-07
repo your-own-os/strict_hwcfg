@@ -58,7 +58,10 @@ class ComponentType(OrderedEnum):
     BLUETOOTH_DONGLE = "bluetooth_dongle"
 
     POWER = "power"
-    FAN = "fan"
+
+    CPU_FAN = "cpu_fan"
+    CHASSIS_FAN = "chassis_fan"
+
     PUMP = "pump"
 
     MONITOR = "monitor"
@@ -126,6 +129,8 @@ class DeviceType(OrderedEnum):
     INPUT = "input"
 
     RFKILL = "rfkill"
+
+    FAN = "fan"
 
 
 class ConnectorType(OrderedEnum):

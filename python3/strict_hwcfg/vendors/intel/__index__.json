@@ -5,28 +5,9 @@
     ],
     "components": [
         {
-            "model": "i7-4600u",
-            "model_name": "i7-4600U",
-            "component_type": "cpu",
-            "devices": [
-                {
-                    "device_type": "cpu_core",
-                    "device_class": "cpu_intel.CpuCore",
-                    "count": 4
-                }
-            ],
-            "connectors": [
-                {
-                    "connector_type": "female_connector_fan_cpu"
-                },
-                {
-                    "connector_type": "male_connector_cpu"
-                }
-            ]
-        },
-        {
+            "comment": "FIXME: it's a device, not component",
             "model": "i7-6500u",
-            "model_name": "i7-6500u",
+            "model_name": "i7-6500U",
             "component_type": "cpu",
             "component_class": "cpu_intel.Component",
             "devices": [
@@ -73,6 +54,18 @@
         {
             "model": "i5-7y57",
             "model_name": "i5-7Y57",
+            "device_type": "cpu_core",
+            "device_class": "cpu_intel.CpuCore"
+        },
+        {
+            "model": "i7-4600u",
+            "model_name": "i7-4600U",
+            "device_type": "cpu_core",
+            "device_class": "cpu_intel.CpuCore"
+        },
+        {
+            "model": "i7-6500u",
+            "model_name": "i7-6500U",
             "device_type": "cpu_core",
             "device_class": "cpu_intel.CpuCore"
         }

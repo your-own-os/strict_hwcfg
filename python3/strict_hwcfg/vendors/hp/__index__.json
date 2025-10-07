@@ -25,13 +25,14 @@
             "model_name": "HP EliteBook 840 G3",
             "machine_type": "laptop",
             "machine_class": "hp.Machine",
-            "components": [
+            "devices": [
                 {
                     "vendor": "intel",
-                    "model": "i7-4600u"
+                    "model": "i7-4600u",
+                    "count": 4
                 },
                 {
-                    "component_type": "fan"
+                    "device_type": "fan"
                 }
             ]
         },

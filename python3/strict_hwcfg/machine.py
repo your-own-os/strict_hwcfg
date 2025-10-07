@@ -42,16 +42,14 @@ class Machine:
         # ready state
         self._ready = False
 
-        # read:      self.get_vendor(), self.get_model(), self.get_serial()
-        # pre-ready: self._setSerial()
+        # read: self.get_vendor(), self.get_model()
         self._vendor = vendor
         self._model = model
+        assert self._vendor is not None and self._model is not None
+
+        # read:      self.get_serial()
+        # pre-ready: self._setSerial()
         self._serial = serial
-        if self._vendor is not None:
-            assert self._model is not None
-        else:
-            assert self._model is None
-            assert self._serial is None
 
         # read: self.get_type()
         self._machineType = machineType
@@ -245,7 +243,7 @@ class Component:
         self._model = model
         assert self._vendor is not None and self._model is not None
 
-        # read: self.get_serial()
+        # read:      self.get_serial()
         # pre-ready: self._setSerial()
         self._serial = serial
 
@@ -398,8 +396,7 @@ class Device:
         # parent machine or parent component
         self._parent = None
 
-        # read:  self.get_vendor(), self.get_model()
-        # write: not allowed
+        # read: self.get_vendor(), self.get_model()
         self._vendor = vendor
         self._model = model
         if self._vendor is not None:
@@ -407,18 +404,15 @@ class Device:
         else:
             assert self._model is None
 
-        # read:  self.get_type()
-        # write: not allowed
+        # read: self.get_type()
         self._deviceType = deviceType
         assert isinstance(self._deviceType, DeviceType)
 
-        # read:  self.get_id()
-        # write: not allowed
+        # read: self.get_id()
         self._id = id
         assert self._id is not None
 
         # read:      self.is_online(), self.get_offline_reason()
-        # write:     not allowed
         # pre-ready: self._setOfflineReason()
         self._offlineReason = offlineReason
         if self._offlineReason is not None:
@@ -508,18 +502,15 @@ class Connector:
         # parent machine or parent component
         self._parent = None
 
-        # read:  self.get_type(), self.is_male_connector(), self.is_female_connector()
-        # write: not allowed
+        # read: self.get_type(), self.is_male_connector(), self.is_female_connector()
         self._connectorType = connectorType
         assert isinstance(self._connectorType, ConnectorType)
 
-        # read:  self.get_id()
-        # write: not allowed
+        # read: self.get_id()
         self._id = id
         assert self._id is not None
 
         # read:      self.is_online(), self.is_disabled(), self.get_offline_reason()
-        # write:     not allowed
         # pre-ready: self._setOfflineReason()
         self._offlineReason = offlineReason
         if self._offlineReason is not None:

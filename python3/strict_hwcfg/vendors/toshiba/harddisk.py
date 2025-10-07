@@ -22,10 +22,10 @@
 
 
 from ...util import Util
-from ...vendor import VendorPluginStandardComponent
+from ...vendor import VendorPluginComponent
 
 
-class Component(VendorPluginStandardComponent):
+class Component(VendorPluginComponent):
 
     _MODEL_MAP = {
         "kbg40zns256g": "KBG40ZNS256G NVMe KIOXIA 256GB",

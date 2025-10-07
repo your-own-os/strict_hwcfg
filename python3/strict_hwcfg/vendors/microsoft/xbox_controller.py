@@ -25,10 +25,10 @@ import re
 import enum
 from ...util import Util
 from ...types import OfflineReason
-from ...vendor import VendorPluginStandardComponent
+from ...vendor import VendorPluginComponent
 
 
-class Component(VendorPluginStandardComponent):
+class Component(VendorPluginComponent):
 
     class KeyboardType(enum.Enum):
         MICROSOFT_CHATPAD = "microsoft-chatpad"

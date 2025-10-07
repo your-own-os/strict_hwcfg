@@ -149,13 +149,13 @@ class VendorPlugin:
         for machineInfo in self._products["machines"]:
             if "machine_class" in machineInfo:
                 clazz = _getClass(self, machineInfo["machine_class"])
-                assert issubclass(clazz, VendorPluginStandardMachine)
+                assert issubclass(clazz, VendorPluginMachine)
                 try:
                     return clazz(sys_snapshot, self, machineInfo)
                 except clazz.ProbeFailed:
                     pass
             else:
-                return VendorPluginStandardMachine(sys_snapshot, self, machineInfo)
+                return VendorPluginMachine(sys_snapshot, self, machineInfo)
         return None
 
     def probe_machine_components(self, sys_snapshot, model=None, id=None):
@@ -170,7 +170,7 @@ class VendorPlugin:
             # smart component
             if "component_class" in componentInfo:
                 clazz = _getClass(self, componentInfo["component_class"])
-                assert issubclass(clazz, VendorPluginStandardComponent)
+                assert issubclass(clazz, VendorPluginComponent)
                 while True:
                     try:
                         obj = clazz(sys_snapshot, self, componentInfo)
@@ -189,10 +189,10 @@ class VendorPlugin:
             # saved component
             if "saved_component_class" in componentInfo:
                 if componentInfo["saved_component_class"] == "default":
-                    clazz = VendorPluginStandardSavedComponent
+                    clazz = VendorPluginSavedComponent
                 else:
                     clazz = _getClass(self, componentInfo["saved_component_class"])
-                    assert issubclass(clazz, VendorPluginStandardSavedComponent)
+                    assert issubclass(clazz, VendorPluginSavedComponent)
                 for c in sys_snapshot.saved.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
                     ret.append(clazz(self, componentInfo, c.data))
                     sys_snapshot.saved.use_component(c)
@@ -202,10 +202,10 @@ class VendorPlugin:
                 if "dumb_component_class" not in componentInfo:
                     raise ConfigError("invalid dumb component found")
                 if componentInfo["dumb_component_class"] == "default":
-                    clazz = VendorPluginStandardDumbComponent
+                    clazz = VendorPluginDumbComponent
                 else:
                     clazz = _getClass(self, componentInfo["dumb_component_class"])
-                    assert issubclass(clazz, VendorPluginStandardDumbComponent)
+                    assert issubclass(clazz, VendorPluginDumbComponent)
                 ret.append(clazz(self, componentInfo, c.data))
                 sys_snapshot.dumb.use_component(c)
 
@@ -218,7 +218,7 @@ class VendorPlugin:
         pass
 
 
-class VendorPluginStandardMachine(Machine):
+class VendorPluginMachine(Machine):
 
     ProbeFailed = VendorPlugin.ProbeFailed
 
@@ -260,7 +260,7 @@ class VendorPluginStandardMachine(Machine):
                     # dumb device
                     if "device_class" in realMachineDeviceInfo:
                         clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
-                        assert issubclass(clazz, VendorPluginStandardDevice)
+                        assert issubclass(clazz, VendorPluginDevice)
                         obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo, i)
                     else:
                         obj = Device(None,                                                          # vendor
@@ -287,7 +287,7 @@ class VendorPluginStandardMachine(Machine):
                 # dumb device
                 if "device_class" in realMachineDeviceInfo:
                     clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
-                    assert issubclass(clazz, VendorPluginStandardDevice)
+                    assert issubclass(clazz, VendorPluginDevice)
                     obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo)
                 else:
                     obj = Device(None,                                                              # vendor
@@ -312,7 +312,7 @@ class VendorPluginStandardMachine(Machine):
             setattr(self, funcName, lambda v=returnValue: v)
 
 
-class VendorPluginStandardComponent(Component):
+class VendorPluginComponent(Component):
 
     ProbeFailed = VendorPlugin.ProbeFailed
 
@@ -346,7 +346,7 @@ class VendorPluginStandardComponent(Component):
                     # dumb device
                     if "device_class" in realComponentDeviceInfo:
                         clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
-                        assert issubclass(clazz, VendorPluginStandardDevice)
+                        assert issubclass(clazz, VendorPluginDevice)
                         obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo, i)
                     else:
                         obj = Device(None,                                                               # vendor
@@ -373,7 +373,7 @@ class VendorPluginStandardComponent(Component):
                 # dumb device
                 if "device_class" in realComponentDeviceInfo:
                     clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
-                    assert issubclass(clazz, VendorPluginStandardDevice)
+                    assert issubclass(clazz, VendorPluginDevice)
                     obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo)
                 else:
                     obj = Device(None,                                                                   # vendor
@@ -393,7 +393,7 @@ class VendorPluginStandardComponent(Component):
                     # dumb connector
                     if "connector_class" in componentConnectorInfo:
                         clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
-                        assert issubclass(clazz, VendorPluginStandardConnector)
+                        assert issubclass(clazz, VendorPluginConnector)
                         obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo, i)
                     else:
                         obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
@@ -407,7 +407,7 @@ class VendorPluginStandardComponent(Component):
                 # dumb connector
                 if "connector_class" in componentConnectorInfo:
                     clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
-                    assert issubclass(clazz, VendorPluginStandardConnector)
+                    assert issubclass(clazz, VendorPluginConnector)
                     obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo)
                 else:
                     obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
@@ -421,7 +421,7 @@ class VendorPluginStandardComponent(Component):
             setattr(self, funcName, lambda v=returnValue: v)
 
 
-class VendorPluginStandardSavedComponent(Component):
+class VendorPluginSavedComponent(Component):
 
     def __init__(self, vendorPlugin, componentInfo, savedComponentData, offlineReason=OfflineReason.UNKNOWN):
         # create instance
@@ -434,7 +434,7 @@ class VendorPluginStandardSavedComponent(Component):
                          savedComponentData["save_info"])                   # saveInfo
 
 
-class VendorPluginStandardDumbComponent(Component):
+class VendorPluginDumbComponent(Component):
 
     ProbeFailed = VendorPlugin.ProbeFailed
 
@@ -471,7 +471,7 @@ class VendorPluginStandardDumbComponent(Component):
             self._addConnector(obj)
 
 
-class VendorPluginStandardDevice(Device):
+class VendorPluginDevice(Device):
 
     ProbeFailed = VendorPlugin.ProbeFailed
 
@@ -494,7 +494,7 @@ class VendorPluginStandardDevice(Device):
             setattr(self, funcName, lambda v=returnValue: v)
 
 
-class VendorPluginStandardConnector(Connector):
+class VendorPluginConnector(Connector):
 
     ProbeFailed = VendorPlugin.ProbeFailed
 

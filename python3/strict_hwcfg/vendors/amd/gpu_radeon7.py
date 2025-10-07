@@ -21,11 +21,11 @@
 # THE SOFTWARE.
 
 
-from ...vendor import VendorPluginStandardComponent
-from ...vendor import VendorPluginStandardConnector
+from ...vendor import VendorPluginComponent
+from ...vendor import VendorPluginConnector
 
 
-class Component(VendorPluginStandardComponent):
+class Component(VendorPluginComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         # probe
@@ -78,7 +78,7 @@ class Component(VendorPluginStandardComponent):
         return self.__audioDev
 
 
-class Connector(VendorPluginStandardConnector):
+class Connector(VendorPluginConnector):
 
     def __init__(self, sysSnapshot, vendorPlugin, component, connectorInfo):
         assert component.get_offline_reason() is None

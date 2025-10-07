@@ -22,10 +22,10 @@
 
 
 from ...util import Util
-from ...vendor import VendorPluginStandardComponent
+from ...vendor import VendorPluginComponent
 
 
-class Component(VendorPluginStandardComponent):
+class Component(VendorPluginComponent):
 
     _MODEL_MAP = {
         "pm871b-256gb": "SAMSUNG_MZNLN256HAJQ-000H1",

@@ -21,10 +21,10 @@
 # THE SOFTWARE.
 
 
-from ...vendor import VendorPluginStandardMachine
+from ...vendor import VendorPluginMachine
 
 
-class Machine(VendorPluginStandardMachine):
+class Machine(VendorPluginMachine):
 
     def __init__(self, sysSnapshot, vendorPlugin, machineInfo):
         manuStrList = [

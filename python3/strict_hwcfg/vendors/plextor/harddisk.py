@@ -22,10 +22,10 @@
 
 
 from ...util import Util
-from ...vendor import VendorPluginStandardComponent
+from ...vendor import VendorPluginComponent
 
 
-class Component(VendorPluginStandardComponent):
+class Component(VendorPluginComponent):
 
     _MODEL_MAP = {
         "px-512m9pegn": "PLEXTOR_PX-512M9PeGN",

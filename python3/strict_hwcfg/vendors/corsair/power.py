@@ -24,10 +24,10 @@
 from ...util import Util
 from ...types import DeviceType
 from ...machine import Device
-from ...vendor import VendorPluginStandardComponent
+from ...vendor import VendorPluginComponent
 
 
-class Component(VendorPluginStandardComponent):
+class Component(VendorPluginComponent):
 
     def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
         if componentInfo["model"] == "hx1200i":

@@ -190,12 +190,12 @@ class VendorImpl:
                     clazz = VendorImplSavedComponent
                 else:
                     clazz = _getClass(self, VendorImplSavedComponent, componentInfo["saved_component_class"])
-                for c in sys_snapshot.saved.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
+                for c in sys_snapshot.saved.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
                     ret.append(clazz(self, componentInfo, c.data))
                     sys_snapshot.saved.use_component(c)
 
             # dumb component
-            for c in sys_snapshot.dumb.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
+            for c in sys_snapshot.dumb.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
                 if "dumb_component_class" not in componentInfo:
                     raise ConfigError("invalid dumb component found")
                 if componentInfo["dumb_component_class"] == "default":
@@ -234,7 +234,7 @@ class VendorImplMachine(Machine):
                          platform.machine())                          # arch
 
         # add components
-        for vendorName in VendorUtil.getVendorNames():
+        for vendorName in VendorUtil.getVendorNames() + ["unknown"]:
             for c in VendorUtil.getVendorImpl(vendorName).probe_machine_components(sysSnapshot):
                 self._addComponent(c)
 
@@ -244,7 +244,7 @@ class VendorImplMachine(Machine):
                 for i in range(0, machineDeviceInfo["count"]):
                     # reference to other deviceInfo
                     # or
-                    # use this deviceInfo
+                    # use inline deviceInfo
                     if "vendor" in machineDeviceInfo:
                         realVendorImpl = VendorUtil.getVendorImpl(machineDeviceInfo["vendor"])
                         assert isinstance(realVendorImpl, VendorImpl)
@@ -270,7 +270,7 @@ class VendorImplMachine(Machine):
             else:
                 # reference to other deviceInfo
                 # or
-                # use this deviceInfo
+                # use inline deviceInfo
                 if "vendor" in machineDeviceInfo:
                     realVendorImpl = VendorUtil.getVendorImpl(machineDeviceInfo["vendor"])
                     assert isinstance(realVendorImpl, VendorImpl)
@@ -328,7 +328,7 @@ class VendorImplComponent(Component):
                 for i in range(0, componentDeviceInfo["count"]):
                     # reference to other deviceInfo
                     # or
-                    # use this deviceInfo
+                    # use inline deviceInfo
                     if "vendor" in componentDeviceInfo:
                         realVendorImpl = VendorUtil.getVendorImpl(componentDeviceInfo["vendor"])
                         assert isinstance(realVendorImpl, VendorImpl)
@@ -354,7 +354,7 @@ class VendorImplComponent(Component):
             else:
                 # reference to other deviceInfo
                 # or
-                # use this deviceInfo
+                # use inline deviceInfo
                 if "vendor" in componentDeviceInfo:
                     realVendorImpl = VendorUtil.getVendorImpl(componentDeviceInfo["vendor"])
                     assert isinstance(realVendorImpl, VendorImpl)

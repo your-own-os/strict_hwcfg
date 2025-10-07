@@ -115,17 +115,6 @@ def probe():
                     break
             assert mObj is not None
 
-    # add dumb component without vendor/model
-    for c in sysSnapshot.dumb.query_components([lambda x: "vendor" not in x.data or "model" not in x.data]):
-        mObj._addComponent(Component(None,                                       # vendor
-                                     None,                                       # model
-                                     None,                                       # serial
-                                     ComponentType(c.data["component_type"]),    # componentType
-                                     c.data.get("id", "default"),                # id
-                                     None,                                       # offlineReason
-                                     None))                                      # saveInfo
-        sysSnapshot.dumb.use_component(c)
-
     # saved components and dumb components should be exhausted
     if len(sysSnapshot.saved.query_components()) > 0:
         raise ConfigError("redundant saved component exists")

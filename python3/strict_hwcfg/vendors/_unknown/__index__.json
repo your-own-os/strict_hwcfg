@@ -9,6 +9,21 @@
             "comment": "machine_type in this model is only a default value, the real machine type should be specified in /etc/machine-info"
         }
     ],
-    "devices": [
+    "components": [
+        {
+            "model": "cpu-fan",
+            "model_name": "CPU Cooler Fan",
+            "component_type": "cpu_fan",
+            "connectors": [
+                {
+                    "connector_type": "male_connector_fan_cpu"
+                }
+            ]
+        },
+        {
+            "model": "chassis-fan",
+            "model_name": "Chassis Cooler Fan",
+            "component_type": "chassis_fan"
+        }
     ]
 }

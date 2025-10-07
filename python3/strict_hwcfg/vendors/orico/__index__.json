@@ -5,7 +5,7 @@
     ],
     "components": [
         {
-            "model": "hdd_bracket",
+            "model": "hdd-bracket",
             "model_name": "HDD Bracket",
             "component_type": "harddisk_bracket",
             "dumb_component_class": "default",

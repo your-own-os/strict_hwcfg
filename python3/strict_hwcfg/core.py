@@ -33,12 +33,12 @@ from .vendor import Vendor, VendorUtil
 def get_all_vendors():
     ret = []
     for vendorName in VendorUtil.getVendorNames():
-        ret.append(Vendor(VendorUtil.getVendorPlugin(vendorName)))
+        ret.append(Vendor(VendorUtil.getVendorImpl(vendorName)))
     return ret
 
 
 def get_vendor(vendor_id):
-    return Vendor(VendorUtil.getVendorPlugin(vendor_id))
+    return Vendor(VendorUtil.getVendorImpl(vendor_id))
 
 
 def init_machine_branded(vendor, model, serial, machine_id):
@@ -104,13 +104,13 @@ def probe():
         if vendor is not None:
             if model is None:
                 raise ConfigError("HARDWARE_VENDOR property is present but HARDWARE_MODEL property is missing in %s" % (MachineInfoFile.PATH))
-            mObj = VendorUtil.getVendorPlugin(vendor).probe_machine(sysSnapshot, model=model)
+            mObj = VendorUtil.getVendorImpl(vendor).probe_machine(sysSnapshot, model=model)
         else:
             if model is not None:
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in %s" % (MachineInfoFile.PATH))
             # try each vendor one by one, fallback to "unknown" vendor
             for vendorName in VendorUtil.getVendorNames() + ["unknown"]:
-                mObj = VendorUtil.getVendorPlugin(vendorName).probe_machine(sysSnapshot)
+                mObj = VendorUtil.getVendorImpl(vendorName).probe_machine(sysSnapshot)
                 if mObj is not None:
                     break
             assert mObj is not None

@@ -21,13 +21,13 @@
 # THE SOFTWARE.
 
 
-from ...vendor import VendorPluginComponent
-from ...vendor import VendorPluginDevice
+from ...vendor import VendorImplComponent
+from ...vendor import VendorImplDevice
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe, can not use udev devices here because they lack model information
         if componentInfo["model"] == "ryzen-1920x":
             c = sysSnapshot.cpu.query_core_by_index(0)
@@ -41,7 +41,7 @@ class Component(VendorPluginComponent):
             assert False
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+        super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          None,                                      # serial
                          "primary",                                 # id
                          None,                                      # offlineReason
@@ -52,9 +52,9 @@ class Component(VendorPluginComponent):
         return self.get_devices()
 
 
-class CpuCore(VendorPluginDevice):
+class CpuCore(VendorImplDevice):
 
-    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo, i=0):
+    def __init__(self, sysSnapshot, vendorImpl, machineOrComponent, deviceInfo, i=0):
         # probe
         cpuCore = sysSnapshot.cpu.query_core_by_index(i)
         if cpuCore is None:
@@ -68,7 +68,7 @@ class CpuCore(VendorPluginDevice):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo,
+        super().__init__(sysSnapshot, vendorImpl, machineOrComponent, deviceInfo,
                          str(i),                                                            # deviceId
                          None)                                                              # offlineReason
         self._udevDev = udevDevice.dev

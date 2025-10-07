@@ -22,10 +22,10 @@
 
 
 from ...util import Util
-from ...vendor import VendorPluginComponent
+from ...vendor import VendorImplComponent
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
     _MODEL_MAP = {
         "WDC_WUH721816ALE6L4": "hc550-16t",
@@ -33,7 +33,7 @@ class Component(VendorPluginComponent):
         "WUH721818ALE6L4":     "hc550-18t",
     }
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("DEVTYPE", "") == 'disk',
@@ -44,7 +44,7 @@ class Component(VendorPluginComponent):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+        super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          udevDevice.dev["ID_SERIAL"],                                           # serial
                          Util.sysDevPathGetMain("sata-target", udevDevice.dev["DEVPATH"]),      # id
                          None,                                                                  # offlineReason

@@ -22,16 +22,16 @@
 
 
 from ...util import Util
-from ...vendor import VendorPluginComponent
+from ...vendor import VendorImplComponent
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
     _MODEL_MAP = {
         "pm871b-256gb": "SAMSUNG_MZNLN256HAJQ-000H1",
     }
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         model = componentInfo["model"]
 
         # probe
@@ -43,7 +43,7 @@ class Component(VendorPluginComponent):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+        super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          udevDevice.dev["ID_SERIAL_SHORT"],                                  # serial
                          Util.sysDevPathGetMain("pci-device-r", udevDevice.dev["DEVPATH"]),  # id
                          None,                                                               # offlineReason

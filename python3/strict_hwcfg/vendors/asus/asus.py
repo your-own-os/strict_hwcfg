@@ -21,12 +21,12 @@
 # THE SOFTWARE.
 
 
-from ...vendor import VendorPluginMachine
+from ...vendor import VendorImplMachine
 
 
-class Machine(VendorPluginMachine):
+class Machine(VendorImplMachine):
 
-    def __init__(self, sysSnapshot, vendorPlugin, machineInfo):
+    def __init__(self, sysSnapshot, vendorImpl, machineInfo):
         manuStrList = [
             "ASUSTeK COMPUTER INC.",
         ]
@@ -40,5 +40,5 @@ class Machine(VendorPluginMachine):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, machineInfo,
+        super().__init__(sysSnapshot, vendorImpl, machineInfo,
                          udevDevice.dev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"))   # serial

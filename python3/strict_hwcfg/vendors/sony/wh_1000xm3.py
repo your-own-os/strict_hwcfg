@@ -22,13 +22,13 @@
 
 
 from ...types import OfflineReason
-from ...vendor import VendorPluginComponent
-from ...vendor import VendorPluginSavedComponent
+from ...vendor import VendorImplComponent
+from ...vendor import VendorImplSavedComponent
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe
         btDev = sysSnapshot.bluetooth.query_first_device([
                     lambda x: x.properties['Name'] == 'WH-1000XM3',
@@ -56,7 +56,7 @@ class Component(VendorPluginComponent):
                 touchKeyDev = touchKeyDevList[0]
 
             # create online object
-            super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+            super().__init__(sysSnapshot, vendorImpl, componentInfo,
                              None,               # serial
                              btDev.mac_address,  # id
                              None,               # offlineReason
@@ -67,7 +67,7 @@ class Component(VendorPluginComponent):
             sysSnapshot.udev.use_device(touchKeyDev)
         else:
             # create offline object
-            super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+            super().__init__(sysSnapshot, vendorImpl, componentInfo,
                              None,                                # serial
                              btDev.mac_address,                   # id
                              OfflineReason.REMOVED,               # offlineReason
@@ -90,7 +90,7 @@ class Component(VendorPluginComponent):
         return super().__getattribute__(name)
 
 
-class SavedComponent(VendorPluginSavedComponent):
+class SavedComponent(VendorImplSavedComponent):
 
     def get_mac_address(self):
         return self.get_id()

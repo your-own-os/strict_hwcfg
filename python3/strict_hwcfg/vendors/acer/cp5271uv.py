@@ -22,12 +22,12 @@
 
 
 from ...types import DeviceType
-from ...vendor import VendorPluginComponent
+from ...vendor import VendorImplComponent
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe
         dev = sysSnapshot.monitor.query_first_device([
                     lambda x: x.edid.name == componentInfo["model_name"],
@@ -36,7 +36,7 @@ class Component(VendorPluginComponent):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+        super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          dev.edid.serial,        # serial
                          dev.connector,          # id
                          None,                   # offlineReason

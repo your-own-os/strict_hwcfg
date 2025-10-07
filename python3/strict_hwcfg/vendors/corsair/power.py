@@ -24,12 +24,12 @@
 from ...util import Util
 from ...types import DeviceType
 from ...machine import Device
-from ...vendor import VendorPluginComponent
+from ...vendor import VendorImplComponent
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         if componentInfo["model"] == "hx1200i":
             model = 'HX1200i Power Supply'
         else:
@@ -45,7 +45,7 @@ class Component(VendorPluginComponent):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+        super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          None,         # serial
                          "0",          # id
                          None,         # offlineReason

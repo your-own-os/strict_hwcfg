@@ -22,12 +22,12 @@
 
 
 from ...util import Util
-from ...vendor import VendorPluginComponent
+from ...vendor import VendorImplComponent
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
@@ -39,7 +39,7 @@ class Component(VendorPluginComponent):
         mainDevTree = sysSnapshot.udev.query_device_tree_by_devpath(mainDevPath)
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+        super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          None,                               # serial
                          "default",                          # id, this hardware has no unique information, so we have to assume there is only one this component, sucks
                          None,                               # offlineReason

@@ -24,12 +24,12 @@
 from ...util import Util
 from ...types import DeviceType
 from ...handy import Handy
-from ...vendor import VendorPluginComponent
+from ...vendor import VendorImplComponent
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("DEVTYPE", "") == 'usb_device',
@@ -40,7 +40,7 @@ class Component(VendorPluginComponent):
         assert Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"]) == udevDevice.dev["DEVPATH"]
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+        super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          udevDevice.dev["ID_SERIAL_SHORT"],         # serial
                          udevDevice.dev["DEVPATH"],                 # id
                          None,                                      # offlineReason

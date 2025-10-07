@@ -25,17 +25,17 @@ import re
 import enum
 from ...util import Util
 from ...types import OfflineReason
-from ...vendor import VendorPluginComponent
+from ...vendor import VendorImplComponent
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
     class KeyboardType(enum.Enum):
         MICROSOFT_CHATPAD = "microsoft-chatpad"
         DOBE_TY_538 = "dobe-ty-538"
         DOBE_TY_586 = "dobe-ty-586"
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe USB device
         usbDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'usb',
@@ -55,7 +55,7 @@ class Component(VendorPluginComponent):
 
             # create online object
             if inputDev is not None and eventDev is not None:
-                super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                super().__init__(sysSnapshot, vendorImpl, componentInfo,
                                  None,                      # serial
                                  usbDevice.dev["DEVPATH"],  # id
                                  None,                      # offlineReason
@@ -70,7 +70,7 @@ class Component(VendorPluginComponent):
 
             # create offline object
             if inputDev is None and eventDev is None:
-                super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                super().__init__(sysSnapshot, vendorImpl, componentInfo,
                                  None,                      # serial
                                  usbDevice.dev["DEVPATH"],  # id
                                  OfflineReason.REMOVED,     # offlineReason
@@ -109,7 +109,7 @@ class Component(VendorPluginComponent):
 
                 # create online object
                 if inputDev is not None and eventDev is not None:
-                    super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                    super().__init__(sysSnapshot, vendorImpl, componentInfo,
                                      None,                      # serial
                                      hidDevice.dev["DEVPATH"],  # id
                                      None,                      # offlineReason
@@ -124,7 +124,7 @@ class Component(VendorPluginComponent):
 
                 # create offline object
                 if inputDev is None and eventDev is None:
-                    super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+                    super().__init__(sysSnapshot, vendorImpl, componentInfo,
                                      None,                      # serial
                                      hidDevice.dev["DEVPATH"],  # id
                                      OfflineReason.REMOVED,     # offlineReason

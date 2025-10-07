@@ -21,13 +21,13 @@
 # THE SOFTWARE.
 
 
-from ...vendor import VendorPluginComponent
-from ...vendor import VendorPluginConnector
+from ...vendor import VendorImplComponent
+from ...vendor import VendorImplConnector
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
@@ -59,7 +59,7 @@ class Component(VendorPluginComponent):
                 raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+        super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          None,         # serial
                          mainDevPath,  # id
                          None,         # offlineReason
@@ -78,9 +78,9 @@ class Component(VendorPluginComponent):
         return self.__audioDev
 
 
-class Connector(VendorPluginConnector):
+class Connector(VendorImplConnector):
 
-    def __init__(self, sysSnapshot, vendorPlugin, component, connectorInfo):
+    def __init__(self, sysSnapshot, vendorImpl, component, connectorInfo):
         assert component.get_offline_reason() is None
 
         connectorId = connectorInfo["id"]
@@ -93,7 +93,7 @@ class Connector(VendorPluginConnector):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, component, connectorInfo,
+        super().__init__(sysSnapshot, vendorImpl, component, connectorInfo,
                          connectorId,       # connectorId
                          None)              # offlineReason
         self.__udevDev = udevDevice.dev

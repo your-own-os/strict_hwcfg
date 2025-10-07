@@ -22,12 +22,12 @@
 
 
 import re
-from ...vendor import VendorPluginComponent
+from ...vendor import VendorImplComponent
 
 
-class Component(VendorPluginComponent):
+class Component(VendorImplComponent):
 
-    def __init__(self, sysSnapshot, vendorPlugin, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe
         dev = sysSnapshot.printer.query_first_device([
                     lambda x: "G5080 series" in x.make_and_model,
@@ -42,7 +42,7 @@ class Component(VendorPluginComponent):
             sn = m.group(1)
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, componentInfo,
+        super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          None,                   # serial
                          dev.name,               # id
                          None,                   # offlineReason, FIXME: this component can be offline, cups records offline printer

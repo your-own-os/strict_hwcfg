@@ -148,11 +148,10 @@ class VendorPlugin:
 
         for machineInfo in self._products["machines"]:
             if "machine_class" in machineInfo:
-                clazz = _getClass(self, machineInfo["machine_class"])
-                assert issubclass(clazz, VendorPluginMachine)
+                clazz = _getClass(self, VendorPluginMachine, machineInfo["machine_class"])
                 try:
                     return clazz(sys_snapshot, self, machineInfo)
-                except clazz.ProbeFailed:
+                except self.ProbeFailed:
                     pass
             else:
                 return VendorPluginMachine(sys_snapshot, self, machineInfo)
@@ -169,8 +168,7 @@ class VendorPlugin:
 
             # smart component
             if "component_class" in componentInfo:
-                clazz = _getClass(self, componentInfo["component_class"])
-                assert issubclass(clazz, VendorPluginComponent)
+                clazz = _getClass(self, VendorPluginComponent, componentInfo["component_class"])
                 while True:
                     try:
                         obj = clazz(sys_snapshot, self, componentInfo)
@@ -182,7 +180,7 @@ class VendorPlugin:
                         else:
                             assert obj.get_save_info() is None
                         ret.append(obj)
-                    except clazz.ProbeFailed:
+                    except self.ProbeFailed:
                         # keep probing until failure, which means no more component left
                         break
 
@@ -191,8 +189,7 @@ class VendorPlugin:
                 if componentInfo["saved_component_class"] == "default":
                     clazz = VendorPluginSavedComponent
                 else:
-                    clazz = _getClass(self, componentInfo["saved_component_class"])
-                    assert issubclass(clazz, VendorPluginSavedComponent)
+                    clazz = _getClass(self, VendorPluginSavedComponent, componentInfo["saved_component_class"])
                 for c in sys_snapshot.saved.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
                     ret.append(clazz(self, componentInfo, c.data))
                     sys_snapshot.saved.use_component(c)
@@ -204,8 +201,7 @@ class VendorPlugin:
                 if componentInfo["dumb_component_class"] == "default":
                     clazz = VendorPluginDumbComponent
                 else:
-                    clazz = _getClass(self, componentInfo["dumb_component_class"])
-                    assert issubclass(clazz, VendorPluginDumbComponent)
+                    clazz = _getClass(self, VendorPluginDumbComponent, componentInfo["dumb_component_class"])
                 ret.append(clazz(self, componentInfo, c.data))
                 sys_snapshot.dumb.use_component(c)
 
@@ -259,8 +255,7 @@ class VendorPluginMachine(Machine):
                     # or
                     # dumb device
                     if "device_class" in realMachineDeviceInfo:
-                        clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
-                        assert issubclass(clazz, VendorPluginDevice)
+                        clazz = _getClass(realVendorPlugin, VendorPluginDevice, realMachineDeviceInfo["device_class"])
                         obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo, i)
                     else:
                         obj = Device(None,                                                          # vendor
@@ -286,8 +281,7 @@ class VendorPluginMachine(Machine):
                 # or
                 # dumb device
                 if "device_class" in realMachineDeviceInfo:
-                    clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
-                    assert issubclass(clazz, VendorPluginDevice)
+                    clazz = _getClass(realVendorPlugin, VendorPluginDevice, realMachineDeviceInfo["device_class"])
                     obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo)
                 else:
                     obj = Device(None,                                                              # vendor
@@ -345,8 +339,7 @@ class VendorPluginComponent(Component):
                     # or
                     # dumb device
                     if "device_class" in realComponentDeviceInfo:
-                        clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
-                        assert issubclass(clazz, VendorPluginDevice)
+                        clazz = _getClass(realVendorPlugin, VendorPluginDevice, realComponentDeviceInfo["device_class"])
                         obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo, i)
                     else:
                         obj = Device(None,                                                               # vendor
@@ -372,8 +365,7 @@ class VendorPluginComponent(Component):
                 # or
                 # dumb device
                 if "device_class" in realComponentDeviceInfo:
-                    clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
-                    assert issubclass(clazz, VendorPluginDevice)
+                    clazz = _getClass(realVendorPlugin, VendorPluginDevice, realComponentDeviceInfo["device_class"])
                     obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo)
                 else:
                     obj = Device(None,                                                                   # vendor
@@ -392,8 +384,7 @@ class VendorPluginComponent(Component):
                     # or
                     # dumb connector
                     if "connector_class" in componentConnectorInfo:
-                        clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
-                        assert issubclass(clazz, VendorPluginConnector)
+                        clazz = _getClass(vendorPlugin, VendorPluginConnector, componentConnectorInfo["connector_class"])
                         obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo, i)
                     else:
                         obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
@@ -406,8 +397,7 @@ class VendorPluginComponent(Component):
                 # or
                 # dumb connector
                 if "connector_class" in componentConnectorInfo:
-                    clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
-                    assert issubclass(clazz, VendorPluginConnector)
+                    clazz = _getClass(vendorPlugin, VendorPluginConnector, componentConnectorInfo["connector_class"])
                     obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo)
                 else:
                     obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
@@ -664,12 +654,17 @@ def _assertDeviceInfo(info, modelSet):
     assert len(info) == 0
 
 
-def _getClass(vendorPlugin, className):
+def _getClass(vendorPlugin, baseClass, className):
+    ret = None
+
     try:
         # className example: c3271u.Component
         idx = className.rindex(".")
         relativeModulePath = ".vendors.%s.%s" % (vendorPlugin.get_id(), className[:idx])
         className = className[idx+1:]
-        return getattr(importlib.import_module(relativeModulePath, package=__package__), className)
+        ret = getattr(importlib.import_module(relativeModulePath, package=__package__), className)
     except ModuleNotFoundError:
         assert False
+
+    assert issubclass(ret, baseClass)
+    return ret

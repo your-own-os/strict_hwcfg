@@ -12,7 +12,7 @@
     "components": [
         {
             "model": "cpu-fan",
-            "model_name": "CPU Cooler Fan",
+            "model_name": "CPU Cooling Fan",
             "component_type": "cpu_fan",
             "connectors": [
                 {
@@ -22,7 +22,7 @@
         },
         {
             "model": "chassis-fan",
-            "model_name": "Chassis Cooler Fan",
+            "model_name": "Chassis Cooling Fan",
             "component_type": "chassis_fan"
         }
     ]

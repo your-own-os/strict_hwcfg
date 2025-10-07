@@ -2,6 +2,11 @@
     "vendor_id": "unknown",
     "vendor_name": "Unknown",
     "machines": [
+        {
+            "model": "assembled",
+            "model_name": "Assembled PC",
+            "machine_type": "computer"
+        }
     ],
     "devices": [
     ]

@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from ...vendor_plugin_standard import VendorPluginStandardMachine
+from ...vendor import VendorPluginStandardMachine
 
 
 class Machine(VendorPluginStandardMachine):

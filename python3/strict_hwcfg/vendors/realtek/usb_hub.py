@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from ...vendor_plugin_standard import VendorPluginStandardComponent
+from ...vendor import VendorPluginStandardComponent
 
 
 class Component(VendorPluginStandardComponent):

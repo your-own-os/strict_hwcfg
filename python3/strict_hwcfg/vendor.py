@@ -22,57 +22,14 @@
 
 
 import os
-import abc
 import json
+import platform
 import functools
-
-
-class Vendor:
-
-    def __init__(self, vendorPlugin):
-        self._i = vendorPlugin
-
-    @property
-    def id(self):
-        return self._i.get_id()
-
-    @property
-    def name(self):
-        return self._i.get_name()
-
-    def get_all_products(self):
-        return self._i.get_all_products()
-
-
-class VendorPlugin(abc.ABC):
-
-    @abc.abstractmethod
-    def get_id(self):
-        pass
-
-    @abc.abstractmethod
-    def get_name(self):
-        pass
-
-    @abc.abstractmethod
-    def get_all_products(self):
-        pass
-
-    @abc.abstractmethod
-    def probe_machine(self, sys_snapshot, model=None):
-        pass
-
-    @abc.abstractmethod
-    def probe_machine_components(self, sys_snapshot, model=None, id=None):
-        pass
-
-    @abc.abstractmethod
-    def probe_machine_devices(self, sys_snapshot, model=None, id=None):
-        pass
-
-    @abc.abstractmethod
-    def probe_component_devices(self, sys_snapshot, componnet_id, model=None, id=None):
-        pass
+import importlib
+from .errors import ConfigError
+from .types import MachineType, ComponentType, DeviceType, ConnectorType, OfflineReason
+from .handy import MachineInfoFile
+from .machine import Machine, Component, Device, Connector
 
 
 class VendorUtil:
@@ -103,5 +60,616 @@ class VendorUtil:
         except FileNotFoundError:
             raise ValueError('invalid vendor "%s"' % (vendorName))
 
-        from .vendor_plugin_standard import VendorPluginStandard
-        return VendorPluginStandard(vendorDir, indexDict)
+        from .vendor import VendorPlugin
+        return VendorPlugin(vendorDir, indexDict)
+
+
+class Vendor:
+
+    def __init__(self, vendorPlugin):
+        self._i = vendorPlugin
+
+    @property
+    def id(self):
+        return self._i.get_id()
+
+    @property
+    def name(self):
+        return self._i.get_name()
+
+    def get_all_products(self):
+        return self._i.get_all_products()
+
+
+class VendorPlugin:
+
+    class ProbeFailed(Exception):
+        pass
+
+    def __init__(self, vendor_dir, indexDict):
+        self._dir = vendor_dir
+
+        self._id = indexDict["vendor_id"]
+
+        self._name = indexDict["vendor_name"]
+
+        self._products = {
+            "machines": indexDict.get("machines", []),
+            "components": indexDict.get("components", []),
+            "devices": indexDict.get("devices", []),
+        }
+
+        modelSet = set()
+        for info in self._products["machines"]:
+            _assertMachineInfo(info, modelSet)
+            modelSet.add(info["model"])
+
+        modelSet = set()
+        for info in self._products["components"]:
+            _assertComponentInfo(info, modelSet)
+
+        modelSet = set()
+        for info in self._products["devices"]:
+            _assertDeviceInfo(info, modelSet)
+
+    def get_id(self):
+        return self._id
+
+    def get_name(self):
+        return self._name
+
+    def get_all_products(self):
+        ret = []
+        for category, infoList in self._products:
+            for info in infoList:
+                ret.append((category, info["model"]))
+        return ret
+
+    def get_machine_info(self, model):
+        for info in self._products["machines"]:
+            if info["model"] == model:
+                return info
+        return None
+
+    def get_component_info(self, model):
+        for info in self._products["components"]:
+            if info["model"] == model:
+                return info
+        return None
+
+    def get_device_info(self, model):
+        for info in self._products["devices"]:
+            if info["model"] == model:
+                return info
+        return None
+
+    def probe_machine(self, sys_snapshot, model=None):
+        assert model is None    # FIXME: it is complex to filter by model, must create object and relase it if id not match
+
+        for machineInfo in self._products["machines"]:
+            if "machine_class" in machineInfo:
+                clazz = _getClass(self, machineInfo["machine_class"])
+                assert issubclass(clazz, VendorPluginStandardMachine)
+                try:
+                    return clazz(sys_snapshot, self, machineInfo)
+                except clazz.ProbeFailed:
+                    pass
+            else:
+                return VendorPluginStandardMachine(sys_snapshot, self, machineInfo)
+        return None
+
+    def probe_machine_components(self, sys_snapshot, model=None, id=None):
+        assert id is None   # FIXME: it is complex to filter by id, must create object and relase it (clear use_component) if id not match
+
+        ret = []
+
+        for componentInfo in self._products["components"]:
+            if model is not None and componentInfo["model"] != model:
+                continue
+
+            # smart component
+            if "component_class" in componentInfo:
+                clazz = _getClass(self, componentInfo["component_class"])
+                assert issubclass(clazz, VendorPluginStandardComponent)
+                while True:
+                    try:
+                        obj = clazz(sys_snapshot, self, componentInfo)
+                        if "saved_component_class" in componentInfo:
+                            # use saved components
+                            c = sys_snapshot.saved.query_component_by_save_info(self.get_id(), componentInfo["model"], None, obj.get_save_info())
+                            if c is not None:
+                                sys_snapshot.saved.use_component(c)
+                        else:
+                            assert obj.get_save_info() is None
+                        ret.append(obj)
+                    except clazz.ProbeFailed:
+                        # keep probing until failure, which means no more component left
+                        break
+
+            # saved component
+            if "saved_component_class" in componentInfo:
+                if componentInfo["saved_component_class"] == "default":
+                    clazz = VendorPluginStandardSavedComponent
+                else:
+                    clazz = _getClass(self, componentInfo["saved_component_class"])
+                    assert issubclass(clazz, VendorPluginStandardSavedComponent)
+                for c in sys_snapshot.saved.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
+                    ret.append(clazz(self, componentInfo, c.data))
+                    sys_snapshot.saved.use_component(c)
+
+            # dumb component
+            for c in sys_snapshot.dumb.query_components([lambda x: x.data.get("vendor", None) == self.get_id() and x.data.get("model", None) == componentInfo["model"]]):
+                if "dumb_component_class" not in componentInfo:
+                    raise ConfigError("invalid dumb component found")
+                if componentInfo["dumb_component_class"] == "default":
+                    clazz = VendorPluginStandardDumbComponent
+                else:
+                    clazz = _getClass(self, componentInfo["dumb_component_class"])
+                    assert issubclass(clazz, VendorPluginStandardDumbComponent)
+                ret.append(clazz(self, componentInfo, c.data))
+                sys_snapshot.dumb.use_component(c)
+
+        return ret
+
+    def probe_machine_devices(self, sys_snapshot, model=None, id=None):
+        pass
+
+    def probe_component_devices(self, sys_snapshot, componnet_id, model=None, id=None):
+        pass
+
+
+class VendorPluginStandardMachine(Machine):
+
+    ProbeFailed = VendorPlugin.ProbeFailed
+
+    def __init__(self, sysSnapshot, vendorPlugin, machineInfo, serial):
+        if "machine_type" in machineInfo:
+            machineType = MachineType(machineInfo["machine_type"])
+        else:
+            machineType = MachineInfoFile.getChassisType()
+
+        # create instance
+        super().__init__(vendorPlugin.get_id(),                       # vendor
+                         machineInfo["model"],                        # model
+                         serial,                                      # serial
+                         machineType,                                 # machineType
+                         platform.machine())                          # arch
+
+        # add components
+        for vendorName in VendorUtil.getVendorNames():
+            for c in VendorUtil.getVendorPlugin(vendorName).probe_machine_components(sysSnapshot):
+                self._addComponent(c)
+
+        # add devices
+        for machineDeviceInfo in machineInfo.get("devices", []):
+            if "count" in machineDeviceInfo:
+                for i in range(0, machineDeviceInfo["count"]):
+                    # reference to other deviceInfo
+                    # or
+                    # use this deviceInfo
+                    if "vendor" in machineDeviceInfo:
+                        realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
+                        assert isinstance(realVendorPlugin, VendorPlugin)
+                        realMachineDeviceInfo = realVendorPlugin.get_device_info(machineDeviceInfo["model"])
+                    else:
+                        realVendorPlugin = vendorPlugin
+                        realMachineDeviceInfo = machineDeviceInfo
+
+                    # smart device
+                    # or
+                    # dumb device
+                    if "device_class" in realMachineDeviceInfo:
+                        clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
+                        assert issubclass(clazz, VendorPluginStandardDevice)
+                        obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo, i)
+                    else:
+                        obj = Device(None,                                                          # vendor
+                                     None,                                                          # model
+                                     DeviceType(realMachineDeviceInfo["device_type"]),              # deviceType
+                                     realMachineDeviceInfo.get("id", str(i)),                       # id, FIMXE, componentConnectInfo["id"] should have like %d
+                                     None)                                                          # offlineReason
+
+                    self._addDevice(obj)
+            else:
+                # reference to other deviceInfo
+                # or
+                # use this deviceInfo
+                if "vendor" in machineDeviceInfo:
+                    realVendorPlugin = VendorUtil.getVendorPlugin(machineDeviceInfo["vendor"])
+                    assert isinstance(realVendorPlugin, VendorPlugin)
+                    realMachineDeviceInfo = realVendorPlugin.get_device_info(machineDeviceInfo["model"])
+                else:
+                    realVendorPlugin = vendorPlugin
+                    realMachineDeviceInfo = machineDeviceInfo
+
+                # smart device
+                # or
+                # dumb device
+                if "device_class" in realMachineDeviceInfo:
+                    clazz = _getClass(realVendorPlugin, realMachineDeviceInfo["device_class"])
+                    assert issubclass(clazz, VendorPluginStandardDevice)
+                    obj = clazz(sysSnapshot, realVendorPlugin, self, realMachineDeviceInfo)
+                else:
+                    obj = Device(None,                                                              # vendor
+                                 None,                                                              # model
+                                 DeviceType(realMachineDeviceInfo["device_type"]),                  # deviceType
+                                 realMachineDeviceInfo.get("id", "default"),                        # id
+                                 None)                                                              # offlineReason
+
+                self._addDevice(obj)
+
+        # add connectors
+        for machineConnectorInfo in machineInfo.get("connectors", []):
+            # dumb connector
+            obj = Connector(ConnectorType(machineConnectorInfo["connector_type"]),    # connectorType
+                            machineConnectorInfo.get("id", "default"),                # id
+                            None)                                                     # offlineReason
+            self._addConnector(obj)
+
+        # add property methods for machine
+        for funcName, returnValue in machineInfo.get("property_methods", {}).items():
+            assert not hasattr(self, funcName)
+            setattr(self, funcName, lambda v=returnValue: v)
+
+
+class VendorPluginStandardComponent(Component):
+
+    ProbeFailed = VendorPlugin.ProbeFailed
+
+    def __init__(self, sysSnapshot, vendorPlugin, componentInfo, serial, id, offlineReason, saveInfo):
+        # create instance
+        super().__init__(vendorPlugin.get_id(),                             # vendor
+                         componentInfo["model"],                            # model
+                         serial,                                            # serial
+                         ComponentType(componentInfo["component_type"]),    # componentType
+                         id,                                                # id
+                         offlineReason,                                     # offlineReason
+                         saveInfo)                                          # saveInfo
+
+        # add devices
+        for componentDeviceInfo in componentInfo.get("devices", []):
+            if "count" in componentDeviceInfo:
+                for i in range(0, componentDeviceInfo["count"]):
+                    # reference to other deviceInfo
+                    # or
+                    # use this deviceInfo
+                    if "vendor" in componentDeviceInfo:
+                        realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
+                        assert isinstance(realVendorPlugin, VendorPlugin)
+                        realComponentDeviceInfo = realVendorPlugin.get_device_info(componentDeviceInfo["model"])
+                    else:
+                        realVendorPlugin = vendorPlugin
+                        realComponentDeviceInfo = componentDeviceInfo
+
+                    # smart device
+                    # or
+                    # dumb device
+                    if "device_class" in realComponentDeviceInfo:
+                        clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
+                        assert issubclass(clazz, VendorPluginStandardDevice)
+                        obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo, i)
+                    else:
+                        obj = Device(None,                                                               # vendor
+                                     None,                                                               # model
+                                     DeviceType(realComponentDeviceInfo["device_type"]),                 # deviceType
+                                     realComponentDeviceInfo.get("id", str(i)),                          # id, FIMXE, componentConnectInfo["id"] should have like %d
+                                     None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
+
+                    self._addDevice(obj)
+            else:
+                # reference to other deviceInfo
+                # or
+                # use this deviceInfo
+                if "vendor" in componentDeviceInfo:
+                    realVendorPlugin = VendorUtil.getVendorPlugin(componentDeviceInfo["vendor"])
+                    assert isinstance(realVendorPlugin, VendorPlugin)
+                    realComponentDeviceInfo = realVendorPlugin.get_device_info(componentDeviceInfo["model"])
+                else:
+                    realVendorPlugin = vendorPlugin
+                    realComponentDeviceInfo = componentDeviceInfo
+
+                # smart device
+                # or
+                # dumb device
+                if "device_class" in realComponentDeviceInfo:
+                    clazz = _getClass(realVendorPlugin, realComponentDeviceInfo["device_class"])
+                    assert issubclass(clazz, VendorPluginStandardDevice)
+                    obj = clazz(sysSnapshot, realVendorPlugin, self, realComponentDeviceInfo)
+                else:
+                    obj = Device(None,                                                                   # vendor
+                                 None,                                                                   # model
+                                 DeviceType(realComponentDeviceInfo["device_type"]),                     # deviceType
+                                 realComponentDeviceInfo.get("id", "default"),                           # id
+                                 None if self.is_online() else OfflineReason.POWER_OFF)                  # offlineReason
+
+                self._addDevice(obj)
+
+        # add connectors
+        for componentConnectorInfo in componentInfo.get("connectors", []):
+            if "count" in componentConnectorInfo:
+                for i in range(0, componentConnectorInfo["count"]):
+                    # smart connector
+                    # or
+                    # dumb connector
+                    if "connector_class" in componentConnectorInfo:
+                        clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
+                        assert issubclass(clazz, VendorPluginStandardConnector)
+                        obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo, i)
+                    else:
+                        obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
+                                        componentConnectorInfo.get("id", str(i)),                           # id, FIMXE, componentConnectInfo["id"] should have like %d
+                                        None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
+
+                    self._addConnector(obj)
+            else:
+                # smart connector
+                # or
+                # dumb connector
+                if "connector_class" in componentConnectorInfo:
+                    clazz = _getClass(vendorPlugin, componentConnectorInfo["connector_class"])
+                    assert issubclass(clazz, VendorPluginStandardConnector)
+                    obj = clazz(sysSnapshot, vendorPlugin, self, componentConnectorInfo)
+                else:
+                    obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
+                                    componentConnectorInfo.get("id", "default"),                        # id
+                                    None if self.is_online() else OfflineReason.POWER_OFF)              # offlineReason
+                self._addConnector(obj)
+
+        # add property methods for component
+        for funcName, returnValue in componentInfo.get("property_methods", {}).items():
+            assert not hasattr(self, funcName)
+            setattr(self, funcName, lambda v=returnValue: v)
+
+
+class VendorPluginStandardSavedComponent(Component):
+
+    def __init__(self, vendorPlugin, componentInfo, savedComponentData, offlineReason=OfflineReason.UNKNOWN):
+        # create instance
+        super().__init__(vendorPlugin.get_id(),                             # vendor
+                         componentInfo["model"],                            # model
+                         savedComponentData.get("serial", None),            # serial
+                         ComponentType(componentInfo["component_type"]),    # componentType
+                         savedComponentData.get("id", "default"),           # id
+                         offlineReason,                                     # offlineReason
+                         savedComponentData["save_info"])                   # saveInfo
+
+
+class VendorPluginStandardDumbComponent(Component):
+
+    ProbeFailed = VendorPlugin.ProbeFailed
+
+    def __init__(self, vendorPlugin, componentInfo, dumbComponentData):
+        # create instance
+        super().__init__(vendorPlugin.get_id(),                             # vendor
+                         componentInfo["model"],                            # model
+                         dumbComponentData.get("serial", None),             # serial
+                         ComponentType(componentInfo["component_type"]),    # componentType
+                         dumbComponentData.get("id", "default"),            # id
+                         None,                                              # offlineReason
+                         None)                                              # saveInfo
+
+        # add devices
+        for componentDeviceInfo in componentInfo.get("devices", []):
+            if "vendor" in componentDeviceInfo:
+                # FIXME: go to the corresponding vendor
+                assert False
+            else:
+                # dumb device
+                obj = Device(None,                                              # vendor
+                             None,                                              # model
+                             DeviceType(componentDeviceInfo["device_type"]),    # deviceType
+                             componentDeviceInfo.get("id", "default"),          # id
+                             None)                                              # offlineReason
+            self._addDevice(obj)
+
+        # add connectors
+        for componentConnectorInfo in componentInfo.get("connectors", []):
+            # dumb connector
+            obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),    # connectorType
+                            componentConnectorInfo.get("id", "default"),                # id
+                            None)                                                       # offlineReason
+            self._addConnector(obj)
+
+
+class VendorPluginStandardDevice(Device):
+
+    ProbeFailed = VendorPlugin.ProbeFailed
+
+    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, deviceInfo, id, offlineReason):
+        if "model" in deviceInfo:
+            vendor = vendorPlugin.get_id()
+            model = deviceInfo["model"]
+        else:
+            vendor = None
+            model = None
+        super().__init__(vendor,                                          # vendor
+                         model,                                           # model
+                         DeviceType(deviceInfo["device_type"]),           # deviceType
+                         id,                                              # id
+                         offlineReason)                                   # offlineReason
+
+        # add property methods
+        for funcName, returnValue in deviceInfo.get("property_methods", {}).items():
+            assert not hasattr(self, funcName)
+            setattr(self, funcName, lambda v=returnValue: v)
+
+
+class VendorPluginStandardConnector(Connector):
+
+    ProbeFailed = VendorPlugin.ProbeFailed
+
+    def __init__(self, sysSnapshot, vendorPlugin, machineOrComponent, connectorInfo, id, offlineReason):
+        super().__init__(ConnectorType(connectorInfo["connector_type"]),  # connectorType
+                         id,                                              # id
+                         offlineReason)                                   # offlineReason
+
+        # add property methods
+        for funcName, returnValue in connectorInfo.get("property_methods", {}).items():
+            assert not hasattr(self, funcName)
+            setattr(self, funcName, lambda v=returnValue: v)
+
+
+def _assertMachineInfo(info, modelSet):
+    info = info.copy()
+
+    x = info.pop("model")
+    assert x not in modelSet
+
+    info.pop("model_name", None)
+
+    info.pop("machine_type", None)
+
+    info.pop("machine_class", None)
+
+    for componentInfo in info.pop("components", []):
+        componentInfo = componentInfo.copy()
+
+        if "vendor" in componentInfo:
+            componentInfo.pop("vendor")
+            componentInfo.pop("model")
+        else:
+            componentInfo.pop("component_type")
+
+        assert len(componentInfo) == 0
+
+    for deviceInfo in info.pop("devices", []):
+        deviceInfo = deviceInfo.copy()
+
+        if "vendor" in deviceInfo:
+            deviceInfo.pop("vendor")
+            deviceInfo.pop("model")
+        else:
+            deviceInfo.pop("device_type")
+
+            deviceInfo.pop("id", None)
+
+            deviceInfo.pop("device_class", None)
+
+            deviceInfo.pop("description", None)
+
+            deviceInfo.pop("property_methods", None)
+
+        deviceInfo.pop("count", None)
+
+        deviceInfo.pop("comment", None)
+
+        assert len(deviceInfo) == 0
+
+    for connectorInfo in info.pop("connectors", []):
+        connectorInfo = connectorInfo.copy()
+
+        connectorInfo.pop("connector_type")
+
+        connectorInfo.pop("id", None)
+
+        connectorInfo.pop("connector_class", None)
+
+        connectorInfo.pop("description", None)
+
+        connectorInfo.pop("property_methods", None)
+
+        connectorInfo.pop("count", None)
+
+        connectorInfo.pop("comment", None)
+
+        assert len(connectorInfo) == 0
+
+    info.pop("property_methods", None)
+
+    info.pop("comment", None)
+
+    assert len(info) == 0
+
+
+def _assertComponentInfo(info, modelSet):
+    info = info.copy()
+
+    x = info.pop("model")
+    assert x not in modelSet
+
+    info.pop("model_name", None)
+
+    info.pop("component_type")
+
+    info.pop("component_class", None)
+    savedComponentClass = info.pop("saved_component_class", None)
+    dumbComponentClass = info.pop("dumb_component_class", None)
+    assert not (savedComponentClass is not None and dumbComponentClass is not None)
+
+    for deviceInfo in info.pop("devices", []):
+        deviceInfo = deviceInfo.copy()
+
+        if "vendor" in deviceInfo:
+            deviceInfo.pop("vendor")
+            deviceInfo.pop("model")
+        else:
+            deviceInfo.pop("device_type")
+
+            deviceInfo.pop("id", None)
+
+            deviceInfo.pop("device_class", None)
+
+            deviceInfo.pop("description", None)
+
+            deviceInfo.pop("property_methods", None)
+
+        deviceInfo.pop("count", None)
+
+        deviceInfo.pop("comment", None)
+
+        assert len(deviceInfo) == 0
+
+    for connectorInfo in info.pop("connectors", []):
+        connectorInfo = connectorInfo.copy()
+
+        connectorInfo.pop("connector_type")
+
+        connectorInfo.pop("id", None)
+
+        connectorInfo.pop("connector_class", None)
+
+        connectorInfo.pop("description", None)
+
+        connectorInfo.pop("property_methods", None)
+
+        connectorInfo.pop("count", None)
+
+        connectorInfo.pop("comment", None)
+
+        assert len(connectorInfo) == 0
+
+    info.pop("property_methods", None)
+
+    info.pop("comment", None)
+
+    assert len(info) == 0
+
+
+def _assertDeviceInfo(info, modelSet):
+    info = info.copy()
+
+    x = info.pop("model")
+    assert x not in modelSet
+
+    info.pop("model_name", None)
+
+    info.pop("device_type")
+
+    info.pop("device_class", None)
+
+    info.pop("property_methods", None)
+
+    info.pop("comment", None)
+
+    assert len(info) == 0
+
+
+def _getClass(vendorPlugin, className):
+    try:
+        # className example: c3271u.Component
+        idx = className.rindex(".")
+        relativeModulePath = ".vendors.%s.%s" % (vendorPlugin.get_id(), className[:idx])
+        className = className[idx+1:]
+        return getattr(importlib.import_module(relativeModulePath, package=__package__), className)
+    except ModuleNotFoundError:
+        assert False

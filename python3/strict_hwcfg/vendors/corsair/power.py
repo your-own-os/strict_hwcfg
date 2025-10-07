@@ -24,7 +24,7 @@
 from ...util import Util
 from ...types import DeviceType
 from ...machine import Device
-from ...vendor_plugin_standard import VendorPluginStandardComponent
+from ...vendor import VendorPluginStandardComponent
 
 
 class Component(VendorPluginStandardComponent):

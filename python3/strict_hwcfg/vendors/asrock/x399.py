@@ -24,8 +24,8 @@
 import os
 from ...types import DeviceType
 from ...handy import Handy
-from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardDevice
+from ...vendor import VendorPluginStandardComponent
+from ...vendor import VendorPluginStandardDevice
 
 
 class Component(VendorPluginStandardComponent):

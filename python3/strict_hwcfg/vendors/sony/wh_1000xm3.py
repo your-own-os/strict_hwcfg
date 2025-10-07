@@ -22,8 +22,8 @@
 
 
 from ...types import OfflineReason
-from ...vendor_plugin_standard import VendorPluginStandardComponent
-from ...vendor_plugin_standard import VendorPluginStandardSavedComponent
+from ...vendor import VendorPluginStandardComponent
+from ...vendor import VendorPluginStandardSavedComponent
 
 
 class Component(VendorPluginStandardComponent):

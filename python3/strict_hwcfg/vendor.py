@@ -82,7 +82,7 @@ class VendorUtil:
     def getVendorNames():
         selfDir = os.path.dirname(os.path.realpath(__file__))
         vendorsDir = os.path.join(selfDir, "vendors")
-        ret = [x for x in os.listdir(vendorsDir) if not x.startswith("__")]
+        ret = [x for x in os.listdir(vendorsDir) if not x.startswith("_")]      # excludes "_unknown" and "__init__.py"
         assert all([os.path.isdir(os.path.join(vendorsDir, x)) for x in ret])
         ret.sort()
         return ret
@@ -90,16 +90,18 @@ class VendorUtil:
     @functools.cache
     @staticmethod
     def getVendorPlugin(vendorName):
-        if vendorName == "unknown":
-            from .vendor_plugin_unknown import VendorPluginUnknown
-            return VendorPluginUnknown()
-        else:
+        vendorDir = None
+        if True:
             selfDir = os.path.dirname(os.path.realpath(__file__))
-            vendorDir = os.path.join(selfDir, "vendors", vendorName)
+            realVendorName = vendorName if vendorName != "unknown" else "_unknown"
+            vendorDir = os.path.join(selfDir, "vendors", realVendorName)
 
-            indexDict = None
+        indexDict = None
+        try:
             with open(os.path.join(vendorDir, "__index__.json")) as f:
                 indexDict = json.load(f)
+        except FileNotFoundError:
+            raise ValueError('invalid vendor "%s"' % (vendorName))
 
-            from .vendor_plugin_standard import VendorPluginStandard
-            return VendorPluginStandard(vendorDir, indexDict)
+        from .vendor_plugin_standard import VendorPluginStandard
+        return VendorPluginStandard(vendorDir, indexDict)

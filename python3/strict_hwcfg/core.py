@@ -21,18 +21,13 @@
 # THE SOFTWARE.
 
 
-from .util import Util
-from .util import MachineIdFile
+from .util import Util, MachineIdFile
 from .errors import ConfigError
-from .types import MachineType
-from .types import ComponentType
-from .handy import MachineInfoFile
-from .handy import MachineHwcfgFile
+from .types import MachineType, ComponentType
+from .handy import MachineInfoFile, MachineHwcfgFile
 from .snapshot import SysSnapshot
 from .machine import Component
-from .vendor import Vendor
-from .vendor import VendorUtil
-from .vendor_plugin_unknown import VendorPluginUnknown
+from .vendor import Vendor, VendorUtil
 
 
 def get_all_vendors():
@@ -113,15 +108,12 @@ def probe():
         else:
             if model is not None:
                 raise ConfigError("HARDWARE_MODEL property is present but HARDWARE_VENDOR property is missing in %s" % (MachineInfoFile.PATH))
-            # try each vendor one by one
-            for vendorName in VendorUtil.getVendorNames():
+            # try each vendor one by one, fallback to "unknown" vendor
+            for vendorName in VendorUtil.getVendorNames() + ["unknown"]:
                 mObj = VendorUtil.getVendorPlugin(vendorName).probe_machine(sysSnapshot)
                 if mObj is not None:
                     break
-            # fallback to plugin "unknown" if neccessary
-            if mObj is None:
-                mObj = VendorPluginUnknown().probe_machine(sysSnapshot)
-                assert mObj is not None
+            assert mObj is not None
 
     # add dumb component without vendor/model
     for c in sysSnapshot.dumb.query_components([lambda x: "vendor" not in x.data or "model" not in x.data]):

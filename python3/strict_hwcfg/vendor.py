@@ -510,7 +510,6 @@ def _assertMachineInfo(info, modelSet):
 
     x = info.pop("model")
     assert x not in modelSet
-
     info.pop("model_name", None)
 
     machineType = info.pop("machine_type", None)
@@ -522,11 +521,8 @@ def _assertMachineInfo(info, modelSet):
     for componentInfo in info.pop("components", []):
         componentInfo = componentInfo.copy()
 
-        if "vendor" in componentInfo:
-            componentInfo.pop("vendor")
-            componentInfo.pop("model")
-        else:
-            componentInfo.pop("component_type")
+        componentInfo.pop("vendor")
+        componentInfo.pop("model")
 
         assert len(componentInfo) == 0
 
@@ -537,14 +533,11 @@ def _assertMachineInfo(info, modelSet):
             deviceInfo.pop("vendor")
             deviceInfo.pop("model")
         else:
+            # inline device
             deviceInfo.pop("device_type")
-
             deviceInfo.pop("id", None)
-
-            deviceInfo.pop("device_class", None)
-
+            deviceInfo.pop("device_class", None)        # this is a dumb device if "device_class" property is not set
             deviceInfo.pop("description", None)
-
             deviceInfo.pop("property_methods", None)
 
         deviceInfo.pop("count", None)
@@ -556,14 +549,11 @@ def _assertMachineInfo(info, modelSet):
     for connectorInfo in info.pop("connectors", []):
         connectorInfo = connectorInfo.copy()
 
+        # all connectors are inline
         connectorInfo.pop("connector_type")
-
         connectorInfo.pop("id", None)
-
-        connectorInfo.pop("connector_class", None)
-
+        connectorInfo.pop("connector_class", None)      # this is a dumb connector if "connector_class" property is not set
         connectorInfo.pop("description", None)
-
         connectorInfo.pop("property_methods", None)
 
         connectorInfo.pop("count", None)
@@ -584,16 +574,18 @@ def _assertComponentInfo(info, modelSet):
 
     x = info.pop("model")
     assert x not in modelSet
-
     info.pop("model_name", None)
 
     info.pop("component_type")
 
     componentClass = info.pop("component_class", None)
     if componentClass is not None:
+        # only with "saved_component_class" property set, we can save this component, "saved_component_class" property can have value "default" or a class identifier
         info.pop("saved_component_class", None)
+        # only with "dumb_component_class" property set, this component can be a dumb component, "dumb_component_class" property can have value "default" or a class identifier
         info.pop("dumb_component_class", None)
     else:
+        # this component is a dumb component when "component_class" is not set, dumb component can't be saved
         assert "saved_component_class" not in info
         assert "dumb_component_class" not in info
 
@@ -604,14 +596,11 @@ def _assertComponentInfo(info, modelSet):
             deviceInfo.pop("vendor")
             deviceInfo.pop("model")
         else:
+            # inline device
             deviceInfo.pop("device_type")
-
             deviceInfo.pop("id", None)
-
-            deviceInfo.pop("device_class", None)
-
+            deviceInfo.pop("device_class", None)        # this is a dumb device if "device_class" property is not set
             deviceInfo.pop("description", None)
-
             deviceInfo.pop("property_methods", None)
 
         deviceInfo.pop("count", None)
@@ -623,14 +612,11 @@ def _assertComponentInfo(info, modelSet):
     for connectorInfo in info.pop("connectors", []):
         connectorInfo = connectorInfo.copy()
 
+        # all connectors are inline
         connectorInfo.pop("connector_type")
-
         connectorInfo.pop("id", None)
-
-        connectorInfo.pop("connector_class", None)
-
+        connectorInfo.pop("connector_class", None)      # this is a dumb connector if "connector_class" property is not set
         connectorInfo.pop("description", None)
-
         connectorInfo.pop("property_methods", None)
 
         connectorInfo.pop("count", None)
@@ -651,13 +637,10 @@ def _assertDeviceInfo(info, modelSet):
 
     x = info.pop("model")
     assert x not in modelSet
-
     info.pop("model_name", None)
 
     info.pop("device_type")
-
-    info.pop("device_class", None)
-
+    info.pop("device_class", None)                      # this is a dumb device if "device_class" property is not set
     info.pop("property_methods", None)
 
     info.pop("comment", None)

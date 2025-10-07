@@ -36,7 +36,7 @@ class Machine(VendorPluginMachine):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorPlugin, machineInfo, None)   # serial
+        super().__init__(sysSnapshot, vendorPlugin, machineInfo)
 
         # probe
         # if Util.dmiDecodeWithCache("system-manufacturer") != "Alibaba Cloud":

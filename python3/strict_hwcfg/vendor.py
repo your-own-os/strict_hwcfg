@@ -218,7 +218,7 @@ class VendorPluginMachine(Machine):
 
     ProbeFailed = VendorPlugin.ProbeFailed
 
-    def __init__(self, sysSnapshot, vendorPlugin, machineInfo, serial):
+    def __init__(self, sysSnapshot, vendorPlugin, machineInfo, serial=None):
         if "machine_type" in machineInfo:
             machineType = MachineType(machineInfo["machine_type"])
         else:

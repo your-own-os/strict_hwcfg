@@ -24,8 +24,9 @@
 import platform
 import importlib
 from .errors import ConfigError
-from .vendor import VendorPlugin, VendorUtil
 from .types import MachineType, ComponentType, DeviceType, ConnectorType, OfflineReason
+from .vendor import VendorPlugin, VendorUtil
+from .handy import MachineInfoFile
 from .machine import Machine, Component, Device, Connector
 
 
@@ -172,11 +173,16 @@ class VendorPluginStandardMachine(Machine):
     ProbeFailed = VendorPluginStandard.ProbeFailed
 
     def __init__(self, sysSnapshot, vendorPlugin, machineInfo, serial):
+        if "machine_type" in machineInfo:
+            machineType = MachineType(machineInfo["machine_type"])
+        else:
+            machineType = MachineInfoFile.getChassisType()
+
         # create instance
         super().__init__(vendorPlugin.get_id(),                       # vendor
                          machineInfo["model"],                        # model
                          serial,                                      # serial
-                         MachineType(machineInfo["machine_type"]),    # machineType
+                         machineType,                                 # machineType
                          platform.machine())                          # arch
 
         # add components
@@ -461,7 +467,7 @@ def _assertMachineInfo(info, modelSet):
 
     info.pop("model_name", None)
 
-    info.pop("machine_type")
+    info.pop("machine_type", None)
 
     info.pop("machine_class", None)
 

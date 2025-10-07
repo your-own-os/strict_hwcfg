@@ -5,7 +5,8 @@
         {
             "model": "assembled",
             "model_name": "Assembled PC",
-            "machine_type": "computer"
+            "machine_type": "computer",
+            "comment": "machine_type in this model is only a default value, the real machine type should be specified in /etc/machine-info"
         }
     ],
     "devices": [

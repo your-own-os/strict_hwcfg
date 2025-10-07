@@ -495,6 +495,8 @@ def _assertMachineInfo(info, modelSet):
 
         deviceInfo.pop("count", None)
 
+        deviceInfo.pop("comment", None)
+
         assert len(deviceInfo) == 0
 
     for connectorInfo in info.pop("connectors", []):
@@ -512,9 +514,13 @@ def _assertMachineInfo(info, modelSet):
 
         connectorInfo.pop("count", None)
 
+        connectorInfo.pop("comment", None)
+
         assert len(connectorInfo) == 0
 
     info.pop("property_methods", None)
+
+    info.pop("comment", None)
 
     assert len(info) == 0
 
@@ -553,6 +559,8 @@ def _assertComponentInfo(info, modelSet):
 
         deviceInfo.pop("count", None)
 
+        deviceInfo.pop("comment", None)
+
         assert len(deviceInfo) == 0
 
     for connectorInfo in info.pop("connectors", []):
@@ -570,9 +578,13 @@ def _assertComponentInfo(info, modelSet):
 
         connectorInfo.pop("count", None)
 
+        connectorInfo.pop("comment", None)
+
         assert len(connectorInfo) == 0
 
     info.pop("property_methods", None)
+
+    info.pop("comment", None)
 
     assert len(info) == 0
 
@@ -590,6 +602,8 @@ def _assertDeviceInfo(info, modelSet):
     info.pop("device_class", None)
 
     info.pop("property_methods", None)
+
+    info.pop("comment", None)
 
     assert len(info) == 0
 

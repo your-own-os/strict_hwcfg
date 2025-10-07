@@ -224,7 +224,7 @@ class VendorPluginMachine(Machine):
         else:
             machineType = MachineInfoFile.getChassisType()
             if machineType is None:
-                machineType = machineInfo["default_machine_type"]
+                machineType = MachineType(machineInfo["default_machine_type"])
 
         # create instance
         super().__init__(vendorPlugin.get_id(),                       # vendor

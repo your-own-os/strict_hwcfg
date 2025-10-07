@@ -213,10 +213,12 @@ class MachineInfoFile:
             return None
 
         patternDict = {
-            "computer": MachineType.COMPUTER,       # keys are regex patterns
+            "desjtop": MachineType.DESKTOP,       # keys are regex patterns
             "laptop": MachineType.LAPTOP,
             "tablet": MachineType.TABLET,
+            "convertible": MachineType.CONVERTIBLE,
             "handset": MachineType.HANDSET,
+            "watch": MachineType.WATCH,
             "server": MachineType.SERVER,
             "vm": MachineType.VM,
             "container": MachineType.CONTAINER,
@@ -261,12 +263,15 @@ class MachineInfoFile:
     @classmethod
     def saveChassisType(cls, chassis_type):
         _valueDict = {
-            MachineType.COMPUTER: "computer",
+            MachineType.DESKTOP: "desktop",
             MachineType.LAPTOP: "laptop",
             MachineType.TABLET: "tablet",
+            MachineType.CONVERTIBLE: "convertible",
             MachineType.HANDSET: "handset",
+            MachineType.WATCH: "watch",
             MachineType.SERVER: "server",
             MachineType.VM: "vm",
+            MachineType.CONTAINER: "container",
         }
 
         with open(cls.PATH, 'r') as f:

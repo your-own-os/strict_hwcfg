@@ -27,13 +27,17 @@ from .util import OrderedEnum
 
 class MachineType(OrderedEnum):
 
-    COMPUTER  = "computer"
-    LAPTOP    = "laptop"
-    TABLET    = "tablet"
-    HANDSET   = "handset"
-    SERVER    = "server"
-    VM        = "vm"
-    CONTAINER = "container"
+    # these are a subset of CHASSIS value range in /etc/machine-info
+
+    DESKTOP     = "desktop"
+    LAPTOP      = "laptop"
+    TABLET      = "tablet"
+    CONVERTIBLE = "convertible"
+    HANDSET     = "handset"
+    WATCH       = "watch"
+    SERVER      = "server"
+    VM          = "vm"
+    CONTAINER   = "container"
 
 
 class ComponentType(OrderedEnum):

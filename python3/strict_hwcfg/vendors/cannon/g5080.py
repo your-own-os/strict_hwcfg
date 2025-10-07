@@ -37,16 +37,18 @@ class Component(VendorImplComponent):
 
         # try to find sn
         sn = None
-        m = re.search(r"\?uuid=(.\S+)", dev.url)
-        if m is not None:
-            sn = m.group(1)
+        if False:
+            # FIXME
+            m = re.search(r"\?uuid=(.\S+)", dev.url)
+            if m is not None:
+                sn = m.group(1)
 
         # create object
         super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         None,                   # serial
+                         sn,                     # serial
                          dev.name,               # id
                          None,                   # offlineReason, FIXME: this component can be offline, cups records offline printer
-                         sn)                     # saveInfo
+                         None)                   # saveInfo
 
         # use
         sysSnapshot.printer.use_device(dev)

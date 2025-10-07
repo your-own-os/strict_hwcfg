@@ -45,8 +45,7 @@ class Machine:
 
         # read: self.get_type()
         self._machineType = machineType
-        if self._machineType is not None:
-            assert isinstance(self._machineType, MachineType)
+        assert isinstance(self._machineType, MachineType)
 
         # read: self.get_arch()
         self._arch = arch
@@ -158,11 +157,14 @@ class Machine:
 
         machineInfoDict = MachineInfoFile.getMachineInfo()
         if "HARDWARE_VENDOR" in machineInfoDict:
-            if self._vendor is None or self._vendor != machineInfoDict["HARDWARE_VENDOR"]:
+            if machineInfoDict["HARDWARE_VENDOR"] != self._vendor:
                 errCb("invalid HARDWARE_VENDOR property in %s." % (MachineInfoFile.PATH))
         if "HARDWARE_MODEL" in machineInfoDict:
-            if self._model != machineInfoDict["HARDWARE_MODEL"]:
+            if machineInfoDict["HARDWARE_MODEL"] != self._model:
                 errCb("invalid HARDWARE_MODEL property in %s." % (MachineInfoFile.PATH))
+        if "CHASSIS" in machineInfoDict:
+            if machineInfoDict["CHASSIS"] != self._machineType.value:
+                errCb("invalid CHASSIS property in %s." % (MachineInfoFile.PATH))
 
         # FIXME
         # fpemud-os: kill CONFIG_VT, use seat-main instead of seat0

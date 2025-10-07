@@ -223,6 +223,8 @@ class VendorPluginMachine(Machine):
             machineType = MachineType(machineInfo["machine_type"])
         else:
             machineType = MachineInfoFile.getChassisType()
+            if machineType is None:
+                machineType = machineInfo["default_machine_type"]
 
         # create instance
         super().__init__(vendorPlugin.get_id(),                       # vendor
@@ -507,7 +509,9 @@ def _assertMachineInfo(info, modelSet):
 
     info.pop("model_name", None)
 
-    info.pop("machine_type", None)
+    machineType = info.pop("machine_type", None)
+    defaultMachineType = info.pop("default_machine_type", None)
+    assert (machineType is not None and defaultMachineType is None) or (machineType is None and defaultMachineType is not None)
 
     info.pop("machine_class", None)
 

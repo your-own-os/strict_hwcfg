@@ -4,7 +4,8 @@
     "machines": [
         {
             "model": "assembled",
-            "model_name": "Assembled PC"
+            "model_name": "Assembled PC",
+            "default_machine_type": "desktop"
         }
     ],
     "components": [

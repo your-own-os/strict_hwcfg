@@ -531,7 +531,7 @@ def _assertMachineInfo(info, modelSet):
             # inline device
             deviceInfo.pop("device_type")
             deviceInfo.pop("id", None)
-            deviceInfo.pop("device_class", None)        # this is a dumb device if "device_class" property is not set, dumb device always uses the default dumb device class
+            deviceInfo.pop("device_class", None)    # this is a dumb device if "device_class" property is not set, dumb device always uses the default dumb device class
             deviceInfo.pop("description", None)
             deviceInfo.pop("property_methods", None)
 
@@ -547,7 +547,7 @@ def _assertMachineInfo(info, modelSet):
         # all connectors are inline
         connectorInfo.pop("connector_type")
         connectorInfo.pop("id", None)
-        connectorInfo.pop("connector_class", None)      # this is a dumb connector if "connector_class" property is not set, dumb connector always uses the default dumb connector class
+        connectorInfo.pop("connector_class", None)  # this is a dumb connector if "connector_class" property is not set, dumb connector always uses the default dumb connector class
         connectorInfo.pop("description", None)
         connectorInfo.pop("property_methods", None)
 
@@ -593,7 +593,7 @@ def _assertComponentInfo(info, modelSet):
             # inline device
             deviceInfo.pop("device_type")
             deviceInfo.pop("id", None)
-            deviceInfo.pop("device_class", None)        # this is a dumb device if "device_class" property is not set, dumb device always uses the default dumb device class
+            deviceInfo.pop("device_class", None)    # this is a dumb device if "device_class" property is not set, dumb device always uses the default dumb device class
             deviceInfo.pop("description", None)
             deviceInfo.pop("property_methods", None)
 
@@ -609,7 +609,7 @@ def _assertComponentInfo(info, modelSet):
         # all connectors are inline
         connectorInfo.pop("connector_type")
         connectorInfo.pop("id", None)
-        connectorInfo.pop("connector_class", None)      # this is a dumb connector if "connector_class" property is not set, dumb connector always uses the default dumb connector class
+        connectorInfo.pop("connector_class", None)  # this is a dumb connector if "connector_class" property is not set, dumb connector always uses the default dumb connector class
         connectorInfo.pop("description", None)
         connectorInfo.pop("property_methods", None)
 

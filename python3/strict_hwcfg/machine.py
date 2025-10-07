@@ -28,6 +28,7 @@ from .util import MachineIdFile
 from .types import MachineType
 from .types import ComponentType
 from .types import DeviceType
+from .types import ConnectorType
 from .types import OfflineReason
 from .handy import Handy
 from .handy import MachineInfoFile
@@ -239,16 +240,14 @@ class Component:
         # parent machine
         self._parent = None
 
-        # read:      self.get_vendor(), self.get_model(), self.get_serial()
-        # pre-ready: self._setSerial()
+        # read: self.get_vendor(), self.get_model()
         self._vendor = vendor
         self._model = model
+        assert self._vendor is not None and self._model is not None
+
+        # read: self.get_serial()
+        # pre-ready: self._setSerial()
         self._serial = serial
-        if self._vendor is not None:
-            assert self._model is not None
-        else:
-            assert self._model is None
-            assert self._serial is None
 
         # read: self.get_type()
         self._componentType = componentType
@@ -512,7 +511,7 @@ class Connector:
         # read:  self.get_type(), self.is_male_connector(), self.is_female_connector()
         # write: not allowed
         self._connectorType = connectorType
-        assert self._connectorType is not None
+        assert isinstance(self._connectorType, ConnectorType)
 
         # read:  self.get_id()
         # write: not allowed

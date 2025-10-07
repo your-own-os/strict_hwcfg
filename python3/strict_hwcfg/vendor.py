@@ -637,10 +637,10 @@ def _assertDeviceInfo(info, modelSet):
 
     deviceClass = info.pop("device_class", None)
     if deviceClass is not None:
-        # only with "dumb_device_class" property set, this device can be a dumb device (so that be used in dumb component), "dumb_device_class" property can have value "default" or a class identifier
+        # only with "dumb_device_class" property set, this device can be a dumb device (so that can be used in dumb component), "dumb_device_class" property can have value "default" or a class identifier
         info.pop("dumb_device_class", None)
     else:
-        # when "device_class" is not set, this device is a dumb device which uses the default dumb component class
+        # when "device_class" is not set, this device is a dumb device which uses the default dumb device class
         pass
 
     info.pop("property_methods", None)

@@ -251,7 +251,6 @@ class VendorImplMachine(Machine):
                     # use inline deviceInfo
                     if "vendor" in machineDeviceInfo:
                         realVendorImpl = VendorUtil.getVendorImpl(machineDeviceInfo["vendor"])
-                        assert isinstance(realVendorImpl, VendorImpl)
                         realMachineDeviceInfo = realVendorImpl.get_device_info(machineDeviceInfo["model"])
                     else:
                         realVendorImpl = vendorImpl
@@ -277,7 +276,6 @@ class VendorImplMachine(Machine):
                 # use inline deviceInfo
                 if "vendor" in machineDeviceInfo:
                     realVendorImpl = VendorUtil.getVendorImpl(machineDeviceInfo["vendor"])
-                    assert isinstance(realVendorImpl, VendorImpl)
                     realMachineDeviceInfo = realVendorImpl.get_device_info(machineDeviceInfo["model"])
                 else:
                     realVendorImpl = vendorImpl
@@ -335,7 +333,6 @@ class VendorImplComponent(Component):
                     # use inline deviceInfo
                     if "vendor" in componentDeviceInfo:
                         realVendorImpl = VendorUtil.getVendorImpl(componentDeviceInfo["vendor"])
-                        assert isinstance(realVendorImpl, VendorImpl)
                         realComponentDeviceInfo = realVendorImpl.get_device_info(componentDeviceInfo["model"])
                     else:
                         realVendorImpl = vendorImpl
@@ -361,7 +358,6 @@ class VendorImplComponent(Component):
                 # use inline deviceInfo
                 if "vendor" in componentDeviceInfo:
                     realVendorImpl = VendorUtil.getVendorImpl(componentDeviceInfo["vendor"])
-                    assert isinstance(realVendorImpl, VendorImpl)
                     realComponentDeviceInfo = realVendorImpl.get_device_info(componentDeviceInfo["model"])
                 else:
                     realVendorImpl = vendorImpl
@@ -460,7 +456,6 @@ class VendorImplDumbComponent(Component):
 
         # add connectors
         for componentConnectorInfo in componentInfo.get("connectors", []):
-            # dumb connector
             obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),    # connectorType
                             componentConnectorInfo.get("id", "default"),                # id
                             None)                                                       # offlineReason
@@ -536,7 +531,7 @@ def _assertMachineInfo(info, modelSet):
             # inline device
             deviceInfo.pop("device_type")
             deviceInfo.pop("id", None)
-            deviceInfo.pop("device_class", None)        # this is a dumb device if "device_class" property is not set
+            deviceInfo.pop("device_class", None)        # this is a dumb device if "device_class" property is not set, dumb device always uses the default dumb device class
             deviceInfo.pop("description", None)
             deviceInfo.pop("property_methods", None)
 
@@ -552,7 +547,7 @@ def _assertMachineInfo(info, modelSet):
         # all connectors are inline
         connectorInfo.pop("connector_type")
         connectorInfo.pop("id", None)
-        connectorInfo.pop("connector_class", None)      # this is a dumb connector if "connector_class" property is not set
+        connectorInfo.pop("connector_class", None)      # this is a dumb connector if "connector_class" property is not set, dumb connector always uses the default dumb connector class
         connectorInfo.pop("description", None)
         connectorInfo.pop("property_methods", None)
 
@@ -585,9 +580,8 @@ def _assertComponentInfo(info, modelSet):
         # only with "dumb_component_class" property set, this component can be a dumb component, "dumb_component_class" property can have value "default" or a class identifier
         info.pop("dumb_component_class", None)
     else:
-        # this component is a dumb component when "component_class" is not set, dumb component can't be saved
-        assert "saved_component_class" not in info
-        assert "dumb_component_class" not in info
+        # when "component_class" is not set, this component can't be saved, and is a dumb component which uses the default dumb component class
+        pass
 
     for deviceInfo in info.pop("devices", []):
         deviceInfo = deviceInfo.copy()
@@ -599,7 +593,7 @@ def _assertComponentInfo(info, modelSet):
             # inline device
             deviceInfo.pop("device_type")
             deviceInfo.pop("id", None)
-            deviceInfo.pop("device_class", None)        # this is a dumb device if "device_class" property is not set
+            deviceInfo.pop("device_class", None)        # this is a dumb device if "device_class" property is not set, dumb device always uses the default dumb device class
             deviceInfo.pop("description", None)
             deviceInfo.pop("property_methods", None)
 
@@ -615,7 +609,7 @@ def _assertComponentInfo(info, modelSet):
         # all connectors are inline
         connectorInfo.pop("connector_type")
         connectorInfo.pop("id", None)
-        connectorInfo.pop("connector_class", None)      # this is a dumb connector if "connector_class" property is not set
+        connectorInfo.pop("connector_class", None)      # this is a dumb connector if "connector_class" property is not set, dumb connector always uses the default dumb connector class
         connectorInfo.pop("description", None)
         connectorInfo.pop("property_methods", None)
 
@@ -640,7 +634,15 @@ def _assertDeviceInfo(info, modelSet):
     info.pop("model_name", None)
 
     info.pop("device_type")
-    info.pop("device_class", None)                      # this is a dumb device if "device_class" property is not set
+
+    deviceClass = info.pop("device_class", None)
+    if deviceClass is not None:
+        # only with "dumb_device_class" property set, this device can be a dumb device (so that be used in dumb component), "dumb_device_class" property can have value "default" or a class identifier
+        info.pop("dumb_device_class", None)
+    else:
+        # when "device_class" is not set, this device is a dumb device which uses the default dumb component class
+        pass
+
     info.pop("property_methods", None)
 
     info.pop("comment", None)

@@ -23,10 +23,9 @@
 
 from .util import Util, MachineIdFile
 from .errors import ConfigError
-from .types import MachineType, ComponentType
+from .types import MachineType
 from .handy import MachineInfoFile, MachineHwcfgFile
 from .snapshot import SysSnapshot
-from .machine import Component
 from .vendor import Vendor, VendorUtil
 
 

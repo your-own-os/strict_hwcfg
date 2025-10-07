@@ -8,8 +8,8 @@
             "model": "hx1200i",
             "model_name": "HX1200i",
             "component_type": "power",
-            "dumb_component_class": "default",
-            "component_class": "power.Component"
+            "component_class": "power.Component",
+            "dumb_component_class": "default"
         }
     ],
     "devices": [

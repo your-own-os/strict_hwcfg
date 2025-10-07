@@ -6,7 +6,6 @@
             "model": "table",
             "model_name": "Vivistand Table",
             "component_type": "table",
-            "dumb_component_class": "default"
         }
     ]
 }

@@ -196,12 +196,16 @@ class VendorImpl:
 
             # dumb component
             for c in sys_snapshot.dumb.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
-                if "dumb_component_class" not in componentInfo:
-                    raise ConfigError("invalid dumb component found")
-                if componentInfo["dumb_component_class"] == "default":
-                    clazz = VendorImplDumbComponent
+                if "component_class" in componentInfo:
+                    if "dumb_component_class" in componentInfo:
+                        if componentInfo["dumb_component_class"] == "default":
+                            clazz = VendorImplDumbComponent
+                        else:
+                            clazz = _getClass(self, VendorImplDumbComponent, componentInfo["dumb_component_class"])
+                    else:
+                        raise ConfigError("invalid dumb component found")
                 else:
-                    clazz = _getClass(self, VendorImplDumbComponent, componentInfo["dumb_component_class"])
+                    clazz = VendorImplDumbComponent
                 ret.append(clazz(self, componentInfo, c.data))
                 sys_snapshot.dumb.use_component(c)
 
@@ -585,10 +589,13 @@ def _assertComponentInfo(info, modelSet):
 
     info.pop("component_type")
 
-    info.pop("component_class", None)
-    savedComponentClass = info.pop("saved_component_class", None)
-    dumbComponentClass = info.pop("dumb_component_class", None)
-    assert not (savedComponentClass is not None and dumbComponentClass is not None)
+    componentClass = info.pop("component_class", None)
+    if componentClass is not None:
+        info.pop("saved_component_class", None)
+        info.pop("dumb_component_class", None)
+    else:
+        assert "saved_component_class" not in info
+        assert "dumb_component_class" not in info
 
     for deviceInfo in info.pop("devices", []):
         deviceInfo = deviceInfo.copy()

@@ -28,7 +28,6 @@ import functools
 import importlib
 from .errors import ConfigError
 from .types import MachineType, ComponentType, DeviceType, ConnectorType, OfflineReason
-from .handy import MachineInfoFile
 from .machine import Machine, Component, Device, Connector
 
 
@@ -61,7 +60,7 @@ class VendorUtil:
             raise ValueError('invalid vendor "%s"' % (vendorName))
 
         from .vendor import VendorImpl
-        return VendorImpl(vendorDir, indexDict)
+        return VendorImpl(realVendorName, indexDict)
 
 
 class Vendor:
@@ -86,8 +85,8 @@ class VendorImpl:
     class ProbeFailed(Exception):
         pass
 
-    def __init__(self, vendor_dir, indexDict):
-        self._dir = vendor_dir
+    def __init__(self, realVendorName, indexDict):
+        self._realVendorName = realVendorName
 
         self._id = indexDict["vendor_id"]
 
@@ -147,7 +146,7 @@ class VendorImpl:
         assert model is None    # FIXME: it is complex to filter by model, must create object and relase it if id not match
 
         for machineInfo in self._products["machines"]:
-            clazz = _getClass(self, VendorImplMachine, machineInfo["machine_class"])
+            clazz = self._getClass(VendorImplMachine, machineInfo["machine_class"])
             try:
                 return clazz(sys_snapshot, self, machineInfo)
             except self.ProbeFailed:
@@ -165,7 +164,7 @@ class VendorImpl:
 
             # smart component
             if "component_class" in componentInfo:
-                clazz = _getClass(self, VendorImplComponent, componentInfo["component_class"])
+                clazz = self._getClass(VendorImplComponent, componentInfo["component_class"])
                 while True:
                     try:
                         obj = clazz(sys_snapshot, self, componentInfo)
@@ -186,7 +185,7 @@ class VendorImpl:
                 if componentInfo["saved_component_class"] == "default":
                     clazz = VendorImplSavedComponent
                 else:
-                    clazz = _getClass(self, VendorImplSavedComponent, componentInfo["saved_component_class"])
+                    clazz = self._getClass(self, VendorImplSavedComponent, componentInfo["saved_component_class"])
                 for c in sys_snapshot.saved.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
                     ret.append(clazz(self, componentInfo, c.data))
                     sys_snapshot.saved.use_component(c)
@@ -198,7 +197,7 @@ class VendorImpl:
                         if componentInfo["dumb_component_class"] == "default":
                             clazz = VendorImplDumbComponent
                         else:
-                            clazz = _getClass(self, VendorImplDumbComponent, componentInfo["dumb_component_class"])
+                            clazz = self._getClass(self, VendorImplDumbComponent, componentInfo["dumb_component_class"])
                     else:
                         raise ConfigError("invalid dumb component found")
                 else:
@@ -213,6 +212,21 @@ class VendorImpl:
 
     def probe_component_devices(self, sys_snapshot, componnet_id, model=None, id=None):
         pass
+
+    def _getClass(self, baseClass, className):
+        ret = None
+
+        try:
+            # className example: c3271u.Component
+            idx = className.rindex(".")
+            relativeModulePath = ".vendors.%s.%s" % (self._realVendorName, className[:idx])
+            className = className[idx+1:]
+            ret = getattr(importlib.import_module(relativeModulePath, package=__package__), className)
+        except ModuleNotFoundError:
+            assert False
+
+        assert issubclass(ret, baseClass)
+        return ret
 
 
 class VendorImplMachine(Machine):
@@ -253,7 +267,7 @@ class VendorImplMachine(Machine):
                     # or
                     # dumb device
                     if "device_class" in realMachineDeviceInfo:
-                        clazz = _getClass(realVendorImpl, VendorImplDevice, realMachineDeviceInfo["device_class"])
+                        clazz = realVendorImpl._getClass(VendorImplDevice, realMachineDeviceInfo["device_class"])
                         obj = clazz(sysSnapshot, realVendorImpl, self, realMachineDeviceInfo, i)
                     else:
                         obj = Device(None,                                                          # vendor
@@ -278,7 +292,7 @@ class VendorImplMachine(Machine):
                 # or
                 # dumb device
                 if "device_class" in realMachineDeviceInfo:
-                    clazz = _getClass(realVendorImpl, VendorImplDevice, realMachineDeviceInfo["device_class"])
+                    clazz = realVendorImpl._getClass(VendorImplDevice, realMachineDeviceInfo["device_class"])
                     obj = clazz(sysSnapshot, realVendorImpl, self, realMachineDeviceInfo)
                 else:
                     obj = Device(None,                                                              # vendor
@@ -335,7 +349,7 @@ class VendorImplComponent(Component):
                     # or
                     # dumb device
                     if "device_class" in realComponentDeviceInfo:
-                        clazz = _getClass(realVendorImpl, VendorImplDevice, realComponentDeviceInfo["device_class"])
+                        clazz = realVendorImpl._getClass(VendorImplDevice, realComponentDeviceInfo["device_class"])
                         obj = clazz(sysSnapshot, realVendorImpl, self, realComponentDeviceInfo, i)
                     else:
                         obj = Device(None,                                                               # vendor
@@ -360,7 +374,7 @@ class VendorImplComponent(Component):
                 # or
                 # dumb device
                 if "device_class" in realComponentDeviceInfo:
-                    clazz = _getClass(realVendorImpl, VendorImplDevice, realComponentDeviceInfo["device_class"])
+                    clazz = realVendorImpl._getClass(VendorImplDevice, realComponentDeviceInfo["device_class"])
                     obj = clazz(sysSnapshot, realVendorImpl, self, realComponentDeviceInfo)
                 else:
                     obj = Device(None,                                                                   # vendor
@@ -379,7 +393,7 @@ class VendorImplComponent(Component):
                     # or
                     # dumb connector
                     if "connector_class" in componentConnectorInfo:
-                        clazz = _getClass(vendorImpl, VendorImplConnector, componentConnectorInfo["connector_class"])
+                        clazz = vendorImpl._getClass(VendorImplConnector, componentConnectorInfo["connector_class"])
                         obj = clazz(sysSnapshot, vendorImpl, self, componentConnectorInfo, i)
                     else:
                         obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
@@ -392,7 +406,7 @@ class VendorImplComponent(Component):
                 # or
                 # dumb connector
                 if "connector_class" in componentConnectorInfo:
-                    clazz = _getClass(vendorImpl, VendorImplConnector, componentConnectorInfo["connector_class"])
+                    clazz = vendorImpl._getClass(VendorImplConnector, componentConnectorInfo["connector_class"])
                     obj = clazz(sysSnapshot, vendorImpl, self, componentConnectorInfo)
                 else:
                     obj = Connector(ConnectorType(componentConnectorInfo["connector_type"]),            # connectorType
@@ -682,19 +696,3 @@ def _assertDeviceInfo(info, modelSet):
     info.pop("comment", None)
 
     assert len(info) == 0
-
-
-def _getClass(vendorImpl, baseClass, className):
-    ret = None
-
-    try:
-        # className example: c3271u.Component
-        idx = className.rindex(".")
-        relativeModulePath = ".vendors.%s.%s" % (vendorImpl.get_id(), className[:idx])
-        className = className[idx+1:]
-        ret = getattr(importlib.import_module(relativeModulePath, package=__package__), className)
-    except ModuleNotFoundError:
-        assert False
-
-    assert issubclass(ret, baseClass)
-    return ret

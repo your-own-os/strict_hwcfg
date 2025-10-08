@@ -169,7 +169,7 @@ class VendorImpl:
                     clazz = self._getClass(ComponentImpl, componentInfo["dumb_component_class"])
                 else:
                     raise ConfigError("invalid saved component found")
-                ret.append(clazz(None, self, componentInfo, c.data, isDumb=True))
+                ret.append(clazz(None, self, componentInfo, c.data))
                 sys_snapshot.saved.use_component(c)
 
             # use all dumb components
@@ -181,7 +181,7 @@ class VendorImpl:
                         raise ConfigError("invalid dumb component found")
                 else:
                     clazz = ComponentImpl
-                ret.append(clazz(None, self, componentInfo, c.data, isDumb=True))
+                ret.append(clazz(None, self, componentInfo, c.data))
                 sys_snapshot.dumb.use_component(c)
 
         return ret

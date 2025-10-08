@@ -318,7 +318,7 @@ class ComponentImpl(Component):
                         obj = clazz(sysSnapshot, realVendorImpl, self, realComponentDeviceInfo, componentDeviceInfo, idx=i)
                         self._addDevice(obj)
                     else:
-                        if "device_class" in realComponentDeviceInfo:
+                        if "device_class" in componentDeviceInfo:
                             if sysSnapshot is not None:
                                 clazz = realVendorImpl._getClass(DeviceImpl, componentDeviceInfo["device_class"])
                             else:
@@ -344,7 +344,7 @@ class ComponentImpl(Component):
                     obj = clazz(sysSnapshot, realVendorImpl, self, realComponentDeviceInfo, componentDeviceInfo)
                     self._addDevice(obj)
                 else:
-                    if "device_class" in realComponentDeviceInfo:
+                    if "device_class" in componentDeviceInfo:
                         if sysSnapshot is not None:
                             clazz = realVendorImpl._getClass(DeviceImpl, componentDeviceInfo["device_class"])
                         else:

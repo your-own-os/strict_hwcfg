@@ -169,7 +169,7 @@ class VendorImpl:
                     clazz = self._getClass(ComponentImpl, componentInfo["dumb_component_class"])
                 else:
                     raise ConfigError("invalid saved component found")
-                ret.append(clazz(sys_snapshot, self, componentInfo, c.data, isDumb=True))
+                ret.append(clazz(None, self, componentInfo, c.data, isDumb=True))
                 sys_snapshot.saved.use_component(c)
 
             # use all dumb components
@@ -181,7 +181,7 @@ class VendorImpl:
                         raise ConfigError("invalid dumb component found")
                 else:
                     clazz = ComponentImpl
-                ret.append(clazz(sys_snapshot, self, componentInfo, c.data, isDumb=True))
+                ret.append(clazz(None, self, componentInfo, c.data, isDumb=True))
                 sys_snapshot.dumb.use_component(c)
 
         return ret
@@ -320,9 +320,9 @@ class ComponentImpl(Component):
                     else:
                         if "device_class" in componentDeviceInfo:
                             if sysSnapshot is not None:
-                                clazz = realVendorImpl._getClass(DeviceImpl, componentDeviceInfo["device_class"])
+                                clazz = vendorImpl._getClass(DeviceImpl, componentDeviceInfo["device_class"])
                             else:
-                                clazz = realVendorImpl._getClass(DeviceImpl, componentDeviceInfo["dumb_device_class"])
+                                clazz = vendorImpl._getClass(DeviceImpl, componentDeviceInfo["dumb_device_class"])
                         else:
                             clazz = DeviceImpl
                         obj = clazz(sysSnapshot, None, self, None, componentDeviceInfo, idx=i)
@@ -346,9 +346,9 @@ class ComponentImpl(Component):
                 else:
                     if "device_class" in componentDeviceInfo:
                         if sysSnapshot is not None:
-                            clazz = realVendorImpl._getClass(DeviceImpl, componentDeviceInfo["device_class"])
+                            clazz = vendorImpl._getClass(DeviceImpl, componentDeviceInfo["device_class"])
                         else:
-                            clazz = realVendorImpl._getClass(DeviceImpl, componentDeviceInfo["dumb_device_class"])
+                            clazz = vendorImpl._getClass(DeviceImpl, componentDeviceInfo["dumb_device_class"])
                     else:
                         clazz = DeviceImpl
                     obj = clazz(sysSnapshot, None, self, None, componentDeviceInfo)
@@ -361,9 +361,9 @@ class ComponentImpl(Component):
                 for i in range(0, componentConnectorInfo["count"]):
                     if "connector_class" in componentConnectorInfo:
                         if sysSnapshot is not None:
-                            clazz = realVendorImpl._getClass(DeviceImpl, componentConnectorInfo["connector_class"])
+                            clazz = vendorImpl._getClass(DeviceImpl, componentConnectorInfo["connector_class"])
                         else:
-                            clazz = realVendorImpl._getClass(DeviceImpl, componentConnectorInfo["dumb_connector_class"])
+                            clazz = vendorImpl._getClass(DeviceImpl, componentConnectorInfo["dumb_connector_class"])
                     else:
                         clazz = ConnectorImpl
                     obj = clazz(sysSnapshot, self, componentConnectorInfo, idx=i)
@@ -371,9 +371,9 @@ class ComponentImpl(Component):
             else:
                 if "connector_class" in componentConnectorInfo:
                     if sysSnapshot is not None:
-                        clazz = realVendorImpl._getClass(DeviceImpl, componentConnectorInfo["connector_class"])
+                        clazz = vendorImpl._getClass(DeviceImpl, componentConnectorInfo["connector_class"])
                     else:
-                        clazz = realVendorImpl._getClass(DeviceImpl, componentConnectorInfo["dumb_connector_class"])
+                        clazz = vendorImpl._getClass(DeviceImpl, componentConnectorInfo["dumb_connector_class"])
                 else:
                     clazz = ConnectorImpl
                 obj = clazz(sysSnapshot, self, componentConnectorInfo)

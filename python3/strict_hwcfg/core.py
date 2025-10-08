@@ -23,7 +23,7 @@
 
 from .util import Util, MachineIdFile
 from .errors import ConfigError
-from .types import MachineType
+from .const import MachineType
 from .handy import MachineInfoFile, MachineHwcfgFile
 from .snapshot import SysSnapshot
 from .vendor import Vendor, VendorUtil

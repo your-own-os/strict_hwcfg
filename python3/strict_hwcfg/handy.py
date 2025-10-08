@@ -28,7 +28,7 @@ import functools
 import atomicwrites
 from .util import Util, Expression
 from .errors import ConfigError
-from .types import MachineType, OfflineReason
+from .const import MachineType, OfflineReason
 
 
 class Handy:

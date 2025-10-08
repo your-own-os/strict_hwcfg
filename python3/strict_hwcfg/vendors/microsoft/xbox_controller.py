@@ -24,7 +24,7 @@
 import re
 import enum
 from ...util import Util
-from ...types import OfflineReason
+from ...const import OfflineReason
 from ...vendor import ComponentImpl
 
 

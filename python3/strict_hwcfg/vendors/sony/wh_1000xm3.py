@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 
 
-from ...types import OfflineReason
+from ...const import OfflineReason
 from ...vendor import ComponentImpl
 
 

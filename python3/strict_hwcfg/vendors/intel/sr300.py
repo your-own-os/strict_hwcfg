@@ -22,7 +22,7 @@
 
 
 from ...util import Util
-from ...types import DeviceType
+from ...const import DeviceType
 from ...handy import Handy
 from ...vendor import ComponentImpl
 

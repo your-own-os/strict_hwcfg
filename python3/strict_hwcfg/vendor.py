@@ -27,7 +27,7 @@ import platform
 import functools
 import importlib
 from .errors import ConfigError
-from .types import MachineType, ComponentType, DeviceType, ConnectorType, OfflineReason
+from .const import MachineType, ComponentType, DeviceType, ConnectorType, OfflineReason
 from .machine import Machine, Component, Device, Connector
 
 

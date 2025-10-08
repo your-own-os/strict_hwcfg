@@ -35,11 +35,11 @@ __author__ = "fpemud@sina.com (Fpemud)"
 __version__ = "0.0.1"
 
 
-from .types import MachineType
-from .types import ComponentType
-from .types import DeviceType
-from .types import ConnectorType
-from .types import OfflineReason
+from .const import MachineType
+from .const import ComponentType
+from .const import DeviceType
+from .const import ConnectorType
+from .const import OfflineReason
 
 from .errors import ConfigError
 from .errors import CheckError

@@ -57,6 +57,7 @@ class Component(ComponentImpl):
 class PowerSwitch(DeviceImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo, inlineData):
+        assert vendorImpl is None and deviceInfo is None
         assert component.get_offline_reason() is None
 
         # probe
@@ -107,11 +108,12 @@ class PowerSwitch(DeviceImpl):
 class UsbHostController(DeviceImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo, inlineData):
+        assert vendorImpl is None and deviceInfo is None
         assert component.get_offline_reason() is None
 
-        if DeviceType(deviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_1:
+        if DeviceType(inlineData["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_1:
             usbVer = "3.1"
-        elif DeviceType(deviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_0:
+        elif DeviceType(inlineData["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_0:
             usbVer = "3.0"
         else:
             assert False

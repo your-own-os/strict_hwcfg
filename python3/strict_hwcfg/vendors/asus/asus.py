@@ -21,10 +21,10 @@
 # THE SOFTWARE.
 
 
-from ...vendor import VendorImplMachine
+from ...vendor import ImplMachine
 
 
-class Machine(VendorImplMachine):
+class Machine(ImplMachine):
 
     def __init__(self, sysSnapshot, vendorImpl, machineInfo):
         manuStrList = [
@@ -40,5 +40,4 @@ class Machine(VendorImplMachine):
             raise self.ProbeFailed()
 
         # create object
-        super().__init__(sysSnapshot, vendorImpl, machineInfo,
-                         udevDevice.dev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"))   # serial
+        super().__init__(sysSnapshot, vendorImpl, machineInfo, serial=udevDevice.dev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"))

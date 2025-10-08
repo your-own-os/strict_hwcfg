@@ -21,10 +21,10 @@
 # THE SOFTWARE.
 
 
-from ...vendor import VendorImplMachine
+from ...vendor import ImplMachine
 
 
-class Machine(VendorImplMachine):
+class Machine(ImplMachine):
 
     def __init__(self, sysSnapshot, vendorImpl, machineInfo):
         # probe

@@ -21,10 +21,10 @@
 # THE SOFTWARE.
 
 
-from ...vendor import VendorImplComponent, VendorImplDevice
+from ...vendor import ImplComponent, ImplDevice
 
 
-class Component(VendorImplComponent):
+class Component(ImplComponent):
 
     def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe
@@ -45,7 +45,7 @@ class Component(VendorImplComponent):
         sysSnapshot.monitor.use_device(dev)
 
 
-class DeviceScreen(VendorImplDevice):
+class DeviceScreen(ImplDevice):
 
     def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo):
         # create object

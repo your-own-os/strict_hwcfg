@@ -31,7 +31,7 @@
             "model_name": "SR300",
             "component_type": "webcam",
             "component_class": "sr300.Component",
-            "saved_component_class": "default",
+            "dumb_component_class": "default",
             "devices": [
                 {
                     "device_type": "camera"

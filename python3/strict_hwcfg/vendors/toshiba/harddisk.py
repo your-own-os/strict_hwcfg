@@ -22,10 +22,10 @@
 
 
 from ...util import Util
-from ...vendor import VendorImplComponent
+from ...vendor import ImplComponent
 
 
-class Component(VendorImplComponent):
+class Component(ImplComponent):
 
     _MODEL_MAP = {
         "kbg40zns256g": "KBG40ZNS256G NVMe KIOXIA 256GB",

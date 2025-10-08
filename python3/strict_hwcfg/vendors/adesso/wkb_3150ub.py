@@ -22,10 +22,10 @@
 
 
 from ...util import Util
-from ...vendor import VendorImplComponent
+from ...vendor import ImplComponent
 
 
-class Component(VendorImplComponent):
+class Component(ImplComponent):
 
     def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe

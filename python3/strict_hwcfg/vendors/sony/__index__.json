@@ -9,7 +9,7 @@
             "model_name": "WH-1000XM3",
             "component_type": "headset",
             "component_class": "wh_1000xm3.Component",
-            "saved_component_class": "wh_1000xm3.SavedComponent",
+            "dumb_component_class": "wh_1000xm3.DumbComponent",
             "devices": [
                 {
                     "device_type": "loudspeaker"

@@ -268,7 +268,7 @@ class MachineImpl(Machine):
                     self._addConnector(obj)
             else:
                 clazz = vendorImpl._getClass(ConnectorImpl, machineConnectorInfo["connector_class"]) if "connector_class" in machineConnectorInfo else ConnectorImpl
-                obj = clazz(sysSnapshot, self, machineDeviceInfo)
+                obj = clazz(sysSnapshot, self, machineConnectorInfo)
                 self._addConnector(obj)
 
         # add property methods

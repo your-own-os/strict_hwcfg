@@ -164,7 +164,7 @@ class VendorImpl:
                         break
 
             # use all saved components
-            for c in sys_snapshot.saved.query_components([lambda x: x.data["vendor"] == componentInfo["vendor"] and x.data["model"] == componentInfo["model"]]):
+            for c in sys_snapshot.saved.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
                 if "component_class" in componentInfo and "dumb_component_class" in componentInfo:
                     clazz = self._getClass(ComponentImpl, componentInfo["dumb_component_class"])
                 else:
@@ -173,7 +173,7 @@ class VendorImpl:
                 sys_snapshot.saved.use_component(c)
 
             # use all dumb components
-            for c in sys_snapshot.dumb.query_components([lambda x: x.data["vendor"] == componentInfo["vendor"] and x.data["model"] == componentInfo["model"]]):
+            for c in sys_snapshot.dumb.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
                 if "component_class" in componentInfo:
                     if "dumb_component_class" in componentInfo:
                         clazz = self._getClass(ComponentImpl, componentInfo["dumb_component_class"])

@@ -27,7 +27,7 @@ from ...vendor import ComponentImpl
 
 class Component(ComponentImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'hid',
@@ -39,11 +39,7 @@ class Component(ComponentImpl):
         mainDevTree = sysSnapshot.udev.query_device_tree_by_devpath(mainDevPath)
 
         # create instance
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         None,                          # serial
-                         "default",                     # id, this hardware has no unique information, so we have to assume there is only one this component, sucks
-                         None,                          # offlineReason
-                         None)                          # saveInfo
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id="default")
         self.__udevDev = mainDevTree[0].dev
 
         # use

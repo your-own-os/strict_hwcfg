@@ -31,23 +31,18 @@ class Component(ComponentImpl):
         "kbg40zns256g": "KBG40ZNS256G NVMe KIOXIA 256GB",
     }
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
-        model = componentInfo["model"]
-
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("DEVTYPE", "") == 'disk',
-                        lambda x: x.dev.get("ID_MODEL", "") == self._MODEL_MAP[model],
+                        lambda x: x.dev.get("ID_MODEL", "") == self._MODEL_MAP[componentInfo["model"]],
                     ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create instance
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         udevDevice.dev["ID_SERIAL_SHORT"],                                  # serial
-                         Util.sysDevPathGetMain("pci-device-r", udevDevice.dev["DEVPATH"]),  # id
-                         None,                                                               # offlineReason
-                         None)                                                               # saveInfo
+        myId = Util.sysDevPathGetMain("pci-device-r", udevDevice.dev["DEVPATH"])
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, serial=udevDevice.dev["ID_SERIAL_SHORT"], id=myId)
         self.__udevDev = udevDevice.dev
 
         # use

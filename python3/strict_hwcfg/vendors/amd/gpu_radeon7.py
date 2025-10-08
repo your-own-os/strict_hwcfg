@@ -27,7 +27,7 @@ from ...vendor import ConnectorImpl
 
 class Component(ComponentImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("ID_PCI_CLASS_FROM_DATABASE", "") == 'Display controller',
@@ -59,11 +59,7 @@ class Component(ComponentImpl):
                 raise self.ProbeFailed()
 
         # create instance
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         None,         # serial
-                         mainDevPath,  # id
-                         None,         # offlineReason
-                         None)         # saveInfo
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id=mainDevPath)
         self.__renderDev = rendererDev.dev
         self.__audioDev = audioDev.dev
 

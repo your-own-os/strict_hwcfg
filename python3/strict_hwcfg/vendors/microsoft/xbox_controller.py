@@ -35,7 +35,7 @@ class Component(ComponentImpl):
         DOBE_TY_538 = "dobe-ty-538"
         DOBE_TY_586 = "dobe-ty-586"
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe USB device
         usbDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev['SUBSYSTEM'] == 'usb',
@@ -55,11 +55,7 @@ class Component(ComponentImpl):
 
             # create online object
             if inputDev is not None and eventDev is not None:
-                super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                                 None,                      # serial
-                                 usbDevice.dev["DEVPATH"],  # id
-                                 None,                      # offlineReason
-                                 None)                      # saveInfo
+                super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id=usbDevice.dev["DEVPATH"])
                 self.__udevUsbDev = usbDevice.dev
                 self.__udevInputDev = inputDev.dev
                 self.__udevEventDev = eventDev.dev
@@ -70,12 +66,7 @@ class Component(ComponentImpl):
 
             # create offline object
             if inputDev is None and eventDev is None:
-                super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                                 None,                      # serial
-                                 usbDevice.dev["DEVPATH"],  # id
-                                 OfflineReason.REMOVED,     # offlineReason
-                                 None)                      # saveInfo
-
+                super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id=usbDevice.dev["DEVPATH"], offlineReason=OfflineReason.REMOVED)
                 self.__udevUsbDev = usbDevice.dev
                 self.__udevInputDev = None
                 self.__udevEventDev = None
@@ -109,11 +100,7 @@ class Component(ComponentImpl):
 
                 # create online object
                 if inputDev is not None and eventDev is not None:
-                    super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                                     None,                      # serial
-                                     hidDevice.dev["DEVPATH"],  # id
-                                     None,                      # offlineReason
-                                     None)                      # saveInfo
+                    super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id=hidDevice.dev["DEVPATH"])
                     self.__udevHidDev = hidDevice.dev
                     self.__udevInputDev = inputDev.dev
                     self.__udevEventDev = eventDev.dev
@@ -124,12 +111,7 @@ class Component(ComponentImpl):
 
                 # create offline object
                 if inputDev is None and eventDev is None:
-                    super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                                     None,                      # serial
-                                     hidDevice.dev["DEVPATH"],  # id
-                                     OfflineReason.REMOVED,     # offlineReason
-                                     None)                      # saveInfo
-
+                    super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id=hidDevice.dev["DEVPATH"], offlineReason=OfflineReason.REMOVED)
                     self.__udevHidDev = hidDevice.dev
                     self.__udevInputDev = None
                     self.__udevEventDev = None

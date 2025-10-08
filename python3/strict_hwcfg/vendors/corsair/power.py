@@ -29,7 +29,7 @@ from ...vendor import ComponentImpl
 
 class Component(ComponentImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         if componentInfo["model"] == "hx1200i":
             model = 'HX1200i Power Supply'
         else:
@@ -45,11 +45,7 @@ class Component(ComponentImpl):
             raise self.ProbeFailed()
 
         # create instance
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         None,         # serial
-                         "0",          # id
-                         None,         # offlineReason
-                         None)         # saveInfo
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id="0")
         self.__mainDevPath = udevDevice.dev["DEVPATH"]
 
         # add devices programatically

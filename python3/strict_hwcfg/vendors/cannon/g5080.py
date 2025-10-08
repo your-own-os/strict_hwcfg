@@ -27,7 +27,7 @@ from ...vendor import ComponentImpl
 
 class Component(ComponentImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         dev = sysSnapshot.printer.query_first_device([
                     lambda x: "G5080 series" in x.make_and_model,
@@ -44,11 +44,8 @@ class Component(ComponentImpl):
                 sn = m.group(1)
 
         # create instance
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         sn,                     # serial
-                         dev.name,               # id
-                         None,                   # offlineReason, FIXME: this component can be offline, cups records offline printer
-                         None)                   # saveInfo
+        # FIXME: this component can be offline, cups records offline printer
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, serial=sn, id=dev.name)
 
         # use
         sysSnapshot.printer.use_device(dev)

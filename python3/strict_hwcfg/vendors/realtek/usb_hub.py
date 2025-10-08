@@ -26,7 +26,7 @@ from ...vendor import ComponentImpl
 
 class Component(ComponentImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get('ID_MODEL_FROM_DATABASE', '') == 'RTS5411 Hub'
@@ -35,11 +35,7 @@ class Component(ComponentImpl):
             raise self.ProbeFailed()
 
         # create instance
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         None,                       # serial
-                         udevDevice.dev['DEVPATH'],  # id
-                         None,                       # offlineReason
-                         None)                       # saveInfo
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id=udevDevice.dev['DEVPATH'])
 
         # use
         sysSnapshot.udev.use_device(udevDevice)

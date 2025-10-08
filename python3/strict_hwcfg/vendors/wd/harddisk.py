@@ -33,7 +33,7 @@ class Component(ComponentImpl):
         "WUH721818ALE6L4":     "hc550-18t",
     }
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                         lambda x: x.dev.get("DEVTYPE", "") == 'disk',
@@ -44,11 +44,8 @@ class Component(ComponentImpl):
             raise self.ProbeFailed()
 
         # create instance
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         udevDevice.dev["ID_SERIAL"],                                           # serial
-                         Util.sysDevPathGetMain("sata-target", udevDevice.dev["DEVPATH"]),      # id
-                         None,                                                                  # offlineReason
-                         None)                                                                  # saveInfo
+        myId = Util.sysDevPathGetMain("sata-target", udevDevice.dev["DEVPATH"])
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, serial=udevDevice.dev["ID_SERIAL"], id=myId)
         self.__udevDev = udevDevice.dev
 
         # use

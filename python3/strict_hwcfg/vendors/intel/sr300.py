@@ -29,7 +29,7 @@ from ...vendor import ComponentImpl
 
 class Component(ComponentImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("DEVTYPE", "") == 'usb_device',
@@ -40,11 +40,7 @@ class Component(ComponentImpl):
         assert Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"]) == udevDevice.dev["DEVPATH"]
 
         # create instance
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         udevDevice.dev["ID_SERIAL_SHORT"],         # serial
-                         udevDevice.dev["DEVPATH"],                 # id
-                         None,                                      # offlineReason
-                         udevDevice.dev["ID_SERIAL_SHORT"])         # saveInfo
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, serial=udevDevice.dev["ID_SERIAL_SHORT"], id=udevDevice.dev["DEVPATH"], saveInfo=udevDevice.dev["ID_SERIAL_SHORT"])
         self.__cameraDev = Handy.componentGetDeviceByType(self, DeviceType.CAMERA)
         self.__sensorDev = Handy.componentGetDeviceByType(self, DeviceType.TREE_DIMENSION_SENSOR)
         self.__microphoneDev = Handy.componentGetDeviceByType(self, DeviceType.MICROPHONE)

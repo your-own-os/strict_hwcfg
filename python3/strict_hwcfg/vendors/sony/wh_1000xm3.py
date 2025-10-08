@@ -27,7 +27,7 @@ from ...vendor import ComponentImpl
 
 class Component(ComponentImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         btDev = sysSnapshot.bluetooth.query_first_device([
                     lambda x: x.properties['Name'] == 'WH-1000XM3',
@@ -55,22 +55,14 @@ class Component(ComponentImpl):
                 touchKeyDev = touchKeyDevList[0]
 
             # create online object
-            super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                             None,               # serial
-                             btDev.mac_address,  # id
-                             None,               # offlineReason
-                             None)               # saveInfo
+            super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id=btDev.mac_address)
             self.__touchKeyDev = touchKeyDev
 
             # use
             sysSnapshot.udev.use_device(touchKeyDev)
         else:
             # create offline object
-            super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                             None,                                # serial
-                             btDev.mac_address,                   # id
-                             OfflineReason.REMOVED,               # offlineReason
-                             None)                                # saveInfo
+            super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id=btDev.mac_address, offlineReason=OfflineReason.REMOVED)
 
         # use
         sysSnapshot.bluetooth.use_device(btDev)

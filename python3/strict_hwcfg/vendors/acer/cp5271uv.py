@@ -21,8 +21,7 @@
 # THE SOFTWARE.
 
 
-from ...types import DeviceType
-from ...vendor import VendorImplComponent
+from ...vendor import VendorImplComponent, VendorImplDevice
 
 
 class Component(VendorImplComponent):
@@ -45,12 +44,11 @@ class Component(VendorImplComponent):
         # use
         sysSnapshot.monitor.use_device(dev)
 
-        # modify screen device
-        bFound = False
-        for d in self.get_devices():
-            if d.get_type() == DeviceType.SCREEN:
-                assert not bFound
-                assert not hasattr(d, "get_drm_name")
-                d.get_drm_name = lambda v=dev.connector: v
-                bFound = True
-        assert bFound
+
+class DeviceScreen(VendorImplDevice):
+
+    def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo):
+        self.__drmName = component.get_id()
+
+    def get_drm_name(self):
+        return self.__drmName

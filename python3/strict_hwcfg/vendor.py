@@ -28,7 +28,7 @@ import functools
 import importlib
 from .errors import ConfigError
 from .const import MachineType, ComponentType, DeviceType, ConnectorType, OfflineReason
-from .machine import Machine, Component, Device, Connector
+from .prototypes import Machine, Component, Device, Connector
 
 
 class VendorUtil:
@@ -61,23 +61,6 @@ class VendorUtil:
 
         from .vendor import VendorImpl
         return VendorImpl(realVendorName, indexDict)
-
-
-class Vendor:
-
-    def __init__(self, vendorImpl):
-        self._i = vendorImpl
-
-    @property
-    def id(self):
-        return self._i.get_id()
-
-    @property
-    def name(self):
-        return self._i.get_name()
-
-    def get_all_products(self):
-        return self._i.get_all_products()
 
 
 class VendorImpl:

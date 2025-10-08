@@ -44,12 +44,11 @@ from .const import OfflineReason
 from .errors import ConfigError
 from .errors import CheckError
 
-from .machine import Machine
-from .machine import Component
-from .machine import Device
-from .machine import Connector
-
-from .vendor import Vendor
+from .prototypes import Vendor
+from .prototypes import Machine
+from .prototypes import Component
+from .prototypes import Device
+from .prototypes import Connector
 
 from .core import get_all_vendors
 from .core import get_vendor

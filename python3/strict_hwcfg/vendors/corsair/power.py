@@ -23,7 +23,7 @@
 
 from ...util import Util
 from ...const import DeviceType
-from ...machine import Device
+from ...prototypes import Device
 from ...vendor import ComponentImpl
 
 

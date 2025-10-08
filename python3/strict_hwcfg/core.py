@@ -25,8 +25,9 @@ from .util import Util, MachineIdFile
 from .errors import ConfigError
 from .const import MachineType
 from .handy import MachineInfoFile, MachineHwcfgFile
+from .prototypes import Vendor
 from .snapshot import SysSnapshot
-from .vendor import Vendor, VendorUtil
+from .vendor import VendorUtil
 
 
 def get_all_vendors():

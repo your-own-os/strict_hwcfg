@@ -21,8 +21,7 @@
 # THE SOFTWARE.
 
 
-from ...vendor import ComponentImpl
-from ...vendor import ConnectorImpl
+from ...vendor import ComponentImpl, ConnectorImpl
 
 
 class Component(ComponentImpl):

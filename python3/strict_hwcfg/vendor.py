@@ -361,9 +361,9 @@ class ComponentImpl(Component):
                 for i in range(0, componentConnectorInfo["count"]):
                     if "connector_class" in componentConnectorInfo:
                         if sysSnapshot is not None:
-                            clazz = vendorImpl._getClass(DeviceImpl, componentConnectorInfo["connector_class"])
+                            clazz = vendorImpl._getClass(ConnectorImpl, componentConnectorInfo["connector_class"])
                         else:
-                            clazz = vendorImpl._getClass(DeviceImpl, componentConnectorInfo["dumb_connector_class"])
+                            clazz = vendorImpl._getClass(ConnectorImpl, componentConnectorInfo["dumb_connector_class"])
                     else:
                         clazz = ConnectorImpl
                     obj = clazz(sysSnapshot, self, componentConnectorInfo, idx=i)
@@ -371,9 +371,9 @@ class ComponentImpl(Component):
             else:
                 if "connector_class" in componentConnectorInfo:
                     if sysSnapshot is not None:
-                        clazz = vendorImpl._getClass(DeviceImpl, componentConnectorInfo["connector_class"])
+                        clazz = vendorImpl._getClass(ConnectorImpl, componentConnectorInfo["connector_class"])
                     else:
-                        clazz = vendorImpl._getClass(DeviceImpl, componentConnectorInfo["dumb_connector_class"])
+                        clazz = vendorImpl._getClass(ConnectorImpl, componentConnectorInfo["dumb_connector_class"])
                 else:
                     clazz = ConnectorImpl
                 obj = clazz(sysSnapshot, self, componentConnectorInfo)

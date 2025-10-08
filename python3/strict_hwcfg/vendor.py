@@ -185,7 +185,7 @@ class VendorImpl:
                 if componentInfo["saved_component_class"] == "default":
                     clazz = VendorImplSavedComponent
                 else:
-                    clazz = self._getClass(self, VendorImplSavedComponent, componentInfo["saved_component_class"])
+                    clazz = self._getClass(VendorImplSavedComponent, componentInfo["saved_component_class"])
                 for c in sys_snapshot.saved.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
                     ret.append(clazz(self, componentInfo, c.data))
                     sys_snapshot.saved.use_component(c)
@@ -197,7 +197,7 @@ class VendorImpl:
                         if componentInfo["dumb_component_class"] == "default":
                             clazz = VendorImplDumbComponent
                         else:
-                            clazz = self._getClass(self, VendorImplDumbComponent, componentInfo["dumb_component_class"])
+                            clazz = self._getClass(VendorImplDumbComponent, componentInfo["dumb_component_class"])
                     else:
                         raise ConfigError("invalid dumb component found")
                 else:

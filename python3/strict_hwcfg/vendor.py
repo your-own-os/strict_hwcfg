@@ -518,6 +518,7 @@ def _assertMachineInfo(info, modelSet):
 
     machineClass = info.pop("machine_class")
 
+    # components
     for componentInfo in info.pop("components", []):
         componentInfo = componentInfo.copy()
 
@@ -526,6 +527,7 @@ def _assertMachineInfo(info, modelSet):
 
         assert len(componentInfo) == 0
 
+    # devices
     for deviceInfo in info.pop("devices", []):
         deviceInfo = deviceInfo.copy()
 
@@ -535,6 +537,7 @@ def _assertMachineInfo(info, modelSet):
         else:
             # inline device
             deviceInfo.pop("device_type")
+
             deviceInfo.pop("id", None)
 
             deviceClass = deviceInfo.pop("device_class", None)
@@ -546,6 +549,7 @@ def _assertMachineInfo(info, modelSet):
                 pass
 
             deviceInfo.pop("description", None)
+
             deviceInfo.pop("property_methods", None)
 
         deviceInfo.pop("count", None)
@@ -554,11 +558,12 @@ def _assertMachineInfo(info, modelSet):
 
         assert len(deviceInfo) == 0
 
+    # connectors, all connectors are inline
     for connectorInfo in info.pop("connectors", []):
         connectorInfo = connectorInfo.copy()
 
-        # all connectors are inline
         connectorInfo.pop("connector_type")
+
         connectorInfo.pop("id", None)
 
         connectorClass = connectorInfo.pop("connector_class", None)
@@ -570,6 +575,7 @@ def _assertMachineInfo(info, modelSet):
             pass
 
         connectorInfo.pop("description", None)
+
         connectorInfo.pop("property_methods", None)
 
         connectorInfo.pop("count", None)
@@ -604,6 +610,7 @@ def _assertComponentInfo(info, modelSet):
         # when "component_class" is not set, this component can't be saved, and is a dumb component which uses the default dumb component class
         dumbComponentClass = None
 
+    # devices
     for deviceInfo in info.pop("devices", []):
         deviceInfo = deviceInfo.copy()
 
@@ -614,6 +621,7 @@ def _assertComponentInfo(info, modelSet):
         else:
             # inline device
             deviceInfo.pop("device_type")
+
             deviceInfo.pop("id", None)
 
             deviceClass = deviceInfo.pop("device_class", None)
@@ -630,6 +638,7 @@ def _assertComponentInfo(info, modelSet):
                 pass
 
             deviceInfo.pop("description", None)
+
             deviceInfo.pop("property_methods", None)
 
         deviceInfo.pop("count", None)
@@ -638,11 +647,12 @@ def _assertComponentInfo(info, modelSet):
 
         assert len(deviceInfo) == 0
 
+    # connectors, all connectors are linline
     for connectorInfo in info.pop("connectors", []):
         connectorInfo = connectorInfo.copy()
 
-        # all connectors are inline
         connectorInfo.pop("connector_type")
+
         connectorInfo.pop("id", None)
 
         connectorClass = connectorInfo.pop("connector_class", None)
@@ -659,6 +669,7 @@ def _assertComponentInfo(info, modelSet):
             pass
 
         connectorInfo.pop("description", None)
+
         connectorInfo.pop("property_methods", None)
 
         connectorInfo.pop("count", None)

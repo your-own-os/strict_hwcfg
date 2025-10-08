@@ -21,11 +21,11 @@
 # THE SOFTWARE.
 
 
-from ...vendor import ImplComponent
-from ...vendor import ImplDevice
+from ...vendor import ComponentImpl
+from ...vendor import DeviceImpl
 
 
-class Component(ImplComponent):
+class Component(ComponentImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe, can not use udev devices here because they lack model information
@@ -48,7 +48,7 @@ class Component(ImplComponent):
         return self.get_devices()
 
 
-class CpuCore(ImplDevice):
+class CpuCore(DeviceImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, machineOrComponent, deviceInfo, i=0):
         # probe

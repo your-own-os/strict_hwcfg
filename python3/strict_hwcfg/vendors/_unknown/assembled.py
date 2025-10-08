@@ -22,10 +22,10 @@
 
 
 from ...handy import MachineInfoFile
-from ...vendor import ImplMachine
+from ...vendor import MachineImpl
 
 
-class Machine(ImplMachine):
+class Machine(MachineImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, machineInfo):
         super().__init__(sysSnapshot, vendorImpl, machineInfo, machineType=MachineInfoFile.getChassisType())

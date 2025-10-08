@@ -21,10 +21,10 @@
 # THE SOFTWARE.
 
 
-from ...vendor import ImplMachine
+from ...vendor import MachineImpl
 
 
-class Machine(ImplMachine):
+class Machine(MachineImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, machineInfo):
         manuStrList = [

@@ -22,10 +22,10 @@
 
 
 from ...util import Util
-from ...vendor import ImplComponent
+from ...vendor import ComponentImpl
 
 
-class Component(ImplComponent):
+class Component(ComponentImpl):
 
     _MODEL_MAP = {
         "pm871b-256gb": "SAMSUNG_MZNLN256HAJQ-000H1",

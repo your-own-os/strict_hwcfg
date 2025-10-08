@@ -22,10 +22,10 @@
 
 
 from ...util import Util
-from ...vendor import ImplComponent
+from ...vendor import ComponentImpl
 
 
-class Component(ImplComponent):
+class Component(ComponentImpl):
 
     _MODEL_MAP = {
         "px-512m9pegn": "PLEXTOR_PX-512M9PeGN",

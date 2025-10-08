@@ -24,11 +24,11 @@
 import os
 from ...types import DeviceType
 from ...handy import Handy
-from ...vendor import ImplComponent
-from ...vendor import ImplDevice
+from ...vendor import ComponentImpl
+from ...vendor import DeviceImpl
 
 
-class Component(ImplComponent):
+class Component(ComponentImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe
@@ -59,7 +59,7 @@ class Component(ImplComponent):
         return self.__usbHostControllerDev
 
 
-class PowerSwitch(ImplDevice):
+class PowerSwitch(DeviceImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo):
         assert component.get_offline_reason() is None
@@ -111,7 +111,7 @@ class PowerSwitch(ImplDevice):
         return self.__udevWakeupDev
 
 
-class UsbHostController(ImplDevice):
+class UsbHostController(DeviceImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo):
         assert component.get_offline_reason() is None

@@ -22,10 +22,10 @@
 
 
 from ...util import Util
-from ...vendor import ImplComponent
+from ...vendor import ComponentImpl
 
 
-class Component(ImplComponent):
+class Component(ComponentImpl):
 
     _MODEL_MAP = {
         "WDC_WUH721816ALE6L4": "hc550-16t",

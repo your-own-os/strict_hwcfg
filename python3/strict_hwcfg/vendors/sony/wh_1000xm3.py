@@ -22,10 +22,10 @@
 
 
 from ...types import OfflineReason
-from ...vendor import ImplComponent
+from ...vendor import ComponentImpl
 
 
-class Component(ImplComponent):
+class Component(ComponentImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe
@@ -89,7 +89,7 @@ class Component(ImplComponent):
         return super().__getattribute__(name)
 
 
-class DumbComponent(ImplComponent):
+class DumbComponent(ComponentImpl):
 
     def get_mac_address(self):
         return self.get_id()

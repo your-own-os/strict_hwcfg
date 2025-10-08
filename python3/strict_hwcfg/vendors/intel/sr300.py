@@ -24,10 +24,10 @@
 from ...util import Util
 from ...types import DeviceType
 from ...handy import Handy
-from ...vendor import ImplComponent
+from ...vendor import ComponentImpl
 
 
-class Component(ImplComponent):
+class Component(ComponentImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, componentInfo):
         # probe

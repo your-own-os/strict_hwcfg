@@ -147,14 +147,11 @@ class VendorImpl:
         assert model is None    # FIXME: it is complex to filter by model, must create object and relase it if id not match
 
         for machineInfo in self._products["machines"]:
-            if "machine_class" in machineInfo:
-                clazz = _getClass(self, VendorImplMachine, machineInfo["machine_class"])
-                try:
-                    return clazz(sys_snapshot, self, machineInfo)
-                except self.ProbeFailed:
-                    pass
-            else:
-                return VendorImplMachine(sys_snapshot, self, machineInfo)
+            clazz = _getClass(self, VendorImplMachine, machineInfo["machine_class"])
+            try:
+                return clazz(sys_snapshot, self, machineInfo)
+            except self.ProbeFailed:
+                pass
         return None
 
     def probe_machine_components(self, sys_snapshot, model=None, id=None):

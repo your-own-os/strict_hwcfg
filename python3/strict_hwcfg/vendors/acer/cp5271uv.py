@@ -36,10 +36,10 @@ class Component(VendorImplComponent):
 
         # create object
         super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         dev.edid.serial,        # serial
-                         dev.connector,          # id
-                         None,                   # offlineReason
-                         dev.edid.serial)        # saveInfo
+                         dev.edid.serial,                                                   # serial
+                         dev.connector,                                                     # id
+                         None,                                                              # offlineReason
+                         dev.edid.serial)                                                   # saveInfo
 
         # use
         sysSnapshot.monitor.use_device(dev)
@@ -48,6 +48,11 @@ class Component(VendorImplComponent):
 class DeviceScreen(VendorImplDevice):
 
     def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo):
+        # create object
+        super().__init__(sysSnapshot, vendorImpl, component, deviceInfo,
+                         component.get_id(),                                                # deviceId (same as componentId for this class)
+                         None)                                                              # offlineReason
+
         self.__drmName = component.get_id()
 
     def get_drm_name(self):

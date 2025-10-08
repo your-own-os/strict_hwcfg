@@ -240,11 +240,11 @@ class MachineImpl(Machine):
                         # smart device use a derived class, which should skip the default logic in DeviceImpl (by feeding enough arguments to base class)
                         # dumb device use DeviceImpl class directly, which embeddeds some default logic
                         clazz = realVendorImpl._getClass(DeviceImpl, realMachineDeviceInfo["device_class"]) if "device_class" in realMachineDeviceInfo else DeviceImpl
-                        obj = clazz(realVendorImpl, self, realMachineDeviceInfo, machineDeviceInfo, idx=i)
+                        obj = clazz(sysSnapshot, realVendorImpl, self, realMachineDeviceInfo, machineDeviceInfo, idx=i)
                         self._addDevice(obj)
                     else:
                         clazz = vendorImpl._getClass(DeviceImpl, machineDeviceInfo["device_class"]) if "device_class" in machineDeviceInfo else DeviceImpl
-                        obj = clazz(None, self, None, machineDeviceInfo, idx=i)
+                        obj = clazz(sysSnapshot, None, self, None, machineDeviceInfo, idx=i)
                         self._addDevice(obj)
             else:
                 # same as above
@@ -252,11 +252,11 @@ class MachineImpl(Machine):
                     realVendorImpl = VendorUtil.getVendorImpl(machineDeviceInfo["vendor"])
                     realMachineDeviceInfo = realVendorImpl.get_device_info(machineDeviceInfo["model"])
                     clazz = realVendorImpl._getClass(DeviceImpl, realMachineDeviceInfo["device_class"]) if "device_class" in realMachineDeviceInfo else DeviceImpl
-                    obj = clazz(realVendorImpl, self, realMachineDeviceInfo, machineDeviceInfo)
+                    obj = clazz(sysSnapshot, realVendorImpl, self, realMachineDeviceInfo, machineDeviceInfo)
                     self._addDevice(obj)
                 else:
                     clazz = vendorImpl._getClass(DeviceImpl, machineDeviceInfo["device_class"]) if "device_class" in machineDeviceInfo else DeviceImpl
-                    obj = clazz(None, self, None, machineDeviceInfo)
+                    obj = clazz(sysSnapshot, None, self, None, machineDeviceInfo)
                     self._addDevice(obj)
 
         # add connectors, all connectors are inline
@@ -264,11 +264,11 @@ class MachineImpl(Machine):
             if "count" in machineConnectorInfo:
                 for i in range(0, machineConnectorInfo["count"]):
                     clazz = vendorImpl._getClass(ConnectorImpl, machineConnectorInfo["connector_class"]) if "connector_class" in machineConnectorInfo else ConnectorImpl
-                    obj = clazz(self, machineConnectorInfo, idx=i)
+                    obj = clazz(sysSnapshot, self, machineConnectorInfo, idx=i)
                     self._addConnector(obj)
             else:
                 clazz = vendorImpl._getClass(ConnectorImpl, machineConnectorInfo["connector_class"]) if "connector_class" in machineConnectorInfo else ConnectorImpl
-                obj = clazz(self, machineDeviceInfo)
+                obj = clazz(sysSnapshot, self, machineDeviceInfo)
                 self._addConnector(obj)
 
         # add property methods
@@ -281,15 +281,16 @@ class ComponentImpl(Component):
 
     ProbeFailed = VendorImpl.ProbeFailed
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData, serial=None, id=None, offlineReason=None, saveInfo=None, isDumb=False):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData, serial=None, id=None, offlineReason=None, saveInfo=None):
         if serial is None:
             serial = inlineData.get("serial", None)
 
         if id is None:
             id = inlineData.get("id", "default")
 
-        if isDumb:
-            assert saveInfo is None         # dumb components need not to be saved
+        if sysSnapshot is None:
+            # this is a dumb component, dumb components need not to be saved
+            assert saveInfo is None
 
         # create instance
         super().__init__(vendorImpl.get_id(), componentInfo["model"], serial,  ComponentType(componentInfo["component_type"]), id, offlineReason, saveInfo)
@@ -308,23 +309,23 @@ class ComponentImpl(Component):
                         # smart device use a derived class, which should skip the default logic in DeviceImpl (by feeding enough arguments to base class)
                         # dumb device use DeviceImpl class directly, which embeddeds some default logic
                         if "device_class" in realComponentDeviceInfo:
-                            if not isDumb:
+                            if sysSnapshot is not None:
                                 clazz = realVendorImpl._getClass(DeviceImpl, realComponentDeviceInfo["device_class"])
                             else:
                                 clazz = realVendorImpl._getClass(DeviceImpl, realComponentDeviceInfo["dumb_device_class"])
                         else:
                             clazz = DeviceImpl
-                        obj = clazz(realVendorImpl, self, realComponentDeviceInfo, componentDeviceInfo, idx=i)
+                        obj = clazz(sysSnapshot, realVendorImpl, self, realComponentDeviceInfo, componentDeviceInfo, idx=i)
                         self._addDevice(obj)
                     else:
                         if "device_class" in realComponentDeviceInfo:
-                            if not isDumb:
+                            if sysSnapshot is not None:
                                 clazz = realVendorImpl._getClass(DeviceImpl, componentDeviceInfo["device_class"])
                             else:
                                 clazz = realVendorImpl._getClass(DeviceImpl, componentDeviceInfo["dumb_device_class"])
                         else:
                             clazz = DeviceImpl
-                        obj = clazz(None, self, None, componentDeviceInfo, idx=i)
+                        obj = clazz(sysSnapshot, None, self, None, componentDeviceInfo, idx=i)
                         self._addDevice(obj)
             else:
                 # same as above
@@ -334,23 +335,23 @@ class ComponentImpl(Component):
                     # smart device use a derived class, which should skip the default logic in DeviceImpl (by feeding enough arguments to base class)
                     # dumb device use DeviceImpl class directly, which embeddeds some default logic
                     if "device_class" in realComponentDeviceInfo:
-                        if not isDumb:
+                        if sysSnapshot is not None:
                             clazz = realVendorImpl._getClass(DeviceImpl, realComponentDeviceInfo["device_class"])
                         else:
                             clazz = realVendorImpl._getClass(DeviceImpl, realComponentDeviceInfo["dumb_device_class"])
                     else:
                         clazz = DeviceImpl
-                    obj = clazz(realVendorImpl, self, realComponentDeviceInfo, componentDeviceInfo)
+                    obj = clazz(sysSnapshot, realVendorImpl, self, realComponentDeviceInfo, componentDeviceInfo)
                     self._addDevice(obj)
                 else:
                     if "device_class" in realComponentDeviceInfo:
-                        if not isDumb:
+                        if sysSnapshot is not None:
                             clazz = realVendorImpl._getClass(DeviceImpl, componentDeviceInfo["device_class"])
                         else:
                             clazz = realVendorImpl._getClass(DeviceImpl, componentDeviceInfo["dumb_device_class"])
                     else:
                         clazz = DeviceImpl
-                    obj = clazz(None, self, None, componentDeviceInfo)
+                    obj = clazz(sysSnapshot, None, self, None, componentDeviceInfo)
                     self._addDevice(obj)
 
         # add connectors, all connectors are inline
@@ -359,23 +360,23 @@ class ComponentImpl(Component):
             if "count" in componentConnectorInfo:
                 for i in range(0, componentConnectorInfo["count"]):
                     if "connector_class" in componentConnectorInfo:
-                        if not isDumb:
+                        if sysSnapshot is not None:
                             clazz = realVendorImpl._getClass(DeviceImpl, componentConnectorInfo["connector_class"])
                         else:
                             clazz = realVendorImpl._getClass(DeviceImpl, componentConnectorInfo["dumb_connector_class"])
                     else:
                         clazz = ConnectorImpl
-                    obj = clazz(self, componentConnectorInfo, idx=i)
+                    obj = clazz(sysSnapshot, self, componentConnectorInfo, idx=i)
                     self._addConnector(obj)
             else:
                 if "connector_class" in componentConnectorInfo:
-                    if not isDumb:
+                    if sysSnapshot is not None:
                         clazz = realVendorImpl._getClass(DeviceImpl, componentConnectorInfo["connector_class"])
                     else:
                         clazz = realVendorImpl._getClass(DeviceImpl, componentConnectorInfo["dumb_connector_class"])
                 else:
                     clazz = ConnectorImpl
-                obj = clazz(self, componentConnectorInfo)
+                obj = clazz(sysSnapshot, self, componentConnectorInfo)
                 self._addConnector(obj)
 
         # add property methods
@@ -388,7 +389,7 @@ class DeviceImpl(Device):
 
     ProbeFailed = VendorImpl.ProbeFailed
 
-    def __init__(self, vendorImpl, machineOrComponent, deviceInfo, inlineData, idx=None, id=None, offlineReason=None):
+    def __init__(self, sysSnapshot, vendorImpl, machineOrComponent, deviceInfo, inlineData, idx=None, id=None, offlineReason=None):
         if vendorImpl is not None:
             vendor = vendorImpl.get_id()
             model = deviceInfo["model"]
@@ -429,7 +430,7 @@ class ConnectorImpl(Connector):
 
     ProbeFailed = VendorImpl.ProbeFailed
 
-    def __init__(self, machineOrComponent, inlineData, idx=None, id=None, offlineReason=None):
+    def __init__(self, sysSnapshot, machineOrComponent, inlineData, idx=None, id=None, offlineReason=None):
         if id is None:
             id = inlineData.get("id", "default")
             if "%i" in id:

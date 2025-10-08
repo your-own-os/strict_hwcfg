@@ -39,7 +39,7 @@ class Component(ComponentImpl):
             raise self.ProbeFailed()
         assert Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"]) == udevDevice.dev["DEVPATH"]
 
-        # create object
+        # create instance
         super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          udevDevice.dev["ID_SERIAL_SHORT"],         # serial
                          udevDevice.dev["DEVPATH"],                 # id

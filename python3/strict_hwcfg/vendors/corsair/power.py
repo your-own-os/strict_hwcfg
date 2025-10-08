@@ -44,7 +44,7 @@ class Component(ComponentImpl):
         if udevDevice is None:
             raise self.ProbeFailed()
 
-        # create object
+        # create instance
         super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          None,         # serial
                          "0",          # id
@@ -77,7 +77,7 @@ class HwmonDevice(Device):
         if udevDevice is None:
             raise self.ProbeFailed()
 
-        # create object
+        # create instance
         super().__init__(None,                                # vendor
                          None,                                # model
                          DeviceType.HWMON,                    # deviceType

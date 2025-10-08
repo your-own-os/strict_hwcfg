@@ -38,7 +38,7 @@ class Component(ComponentImpl):
         mainDevPath = Util.sysDevPathGetMain("usb-device", udevDevice.dev["DEVPATH"])
         mainDevTree = sysSnapshot.udev.query_device_tree_by_devpath(mainDevPath)
 
-        # create object
+        # create instance
         super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          None,                          # serial
                          "default",                     # id, this hardware has no unique information, so we have to assume there is only one this component, sucks

@@ -21,13 +21,12 @@
 # THE SOFTWARE.
 
 
-from ...vendor import ComponentImpl
-from ...vendor import DeviceImpl
+from ...vendor import ComponentImpl, DeviceImpl
 
 
 class Component(ComponentImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe, can not use udev devices here because they lack model information
         if componentInfo["model"] == "i7-6500u":
             c = sysSnapshot.cpu.query_core_by_index(0)
@@ -36,12 +35,8 @@ class Component(ComponentImpl):
         else:
             assert False
 
-        # create object
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         None,                                      # serial
-                         "primary",                                 # id
-                         None,                                      # offlineReason
-                         None)                                      # saveInfo
+        # create instance
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id="primary")
 
     @property
     def cores(self):
@@ -50,23 +45,23 @@ class Component(ComponentImpl):
 
 class CpuCore(DeviceImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, machineOrComponent, deviceInfo, i=0):
+    def __init__(self, sysSnapshot, vendorImpl, machineOrComponent, deviceInfo, inlineData, idx=None):
+        assert idx is not None
+
         # probe
-        cpuCore = sysSnapshot.cpu.query_core_by_index(i)
+        cpuCore = sysSnapshot.cpu.query_core_by_index(idx)
         if cpuCore is None:
             raise self.ProbeFailed()
 
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
-                        lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%d' % (i),
+                        lambda x: x.dev["DEVPATH"] == '/devices/system/cpu/cpu%d' % (idx),
                     ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
-        # create object
-        super().__init__(sysSnapshot, vendorImpl, machineOrComponent, deviceInfo,
-                         str(i),                                                            # deviceId
-                         None)                                                              # offlineReason
+        # create instance
+        super().__init__(sysSnapshot, vendorImpl, machineOrComponent, deviceInfo, inlineData, id=str(idx))
         self._udevDev = udevDevice.dev
 
         # use

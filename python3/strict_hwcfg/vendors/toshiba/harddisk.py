@@ -42,7 +42,7 @@ class Component(ComponentImpl):
         if udevDevice is None:
             raise self.ProbeFailed()
 
-        # create object
+        # create instance
         super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          udevDevice.dev["ID_SERIAL_SHORT"],                                  # serial
                          Util.sysDevPathGetMain("pci-device-r", udevDevice.dev["DEVPATH"]),  # id

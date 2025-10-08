@@ -26,7 +26,7 @@ from ...vendor import ComponentImpl, DeviceImpl
 
 class Component(ComponentImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         dev = sysSnapshot.monitor.query_first_device([
                     lambda x: x.edid.name == componentInfo["model_name"],
@@ -34,12 +34,8 @@ class Component(ComponentImpl):
         if dev is None:
             raise self.ProbeFailed()
 
-        # create object
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         dev.edid.serial,                                                   # serial
-                         dev.connector,                                                     # id
-                         None,                                                              # offlineReason
-                         dev.edid.serial)                                                   # saveInfo
+        # create instance
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, serial=dev.edid.serial, id=dev.connector, saveInfo=dev.edid.serial)
 
         # use
         sysSnapshot.monitor.use_device(dev)
@@ -47,12 +43,8 @@ class Component(ComponentImpl):
 
 class DeviceScreen(DeviceImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo):
-        # create object
-        super().__init__(sysSnapshot, vendorImpl, component, deviceInfo,
-                         component.get_id(),                                                # deviceId (same as componentId for this class)
-                         None)                                                              # offlineReason
-
+    def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo, inlineData):
+        super().__init__(sysSnapshot, vendorImpl, component, deviceInfo, inlineData, id=component.get_id())
         self.__drmName = component.get_id()
 
     def get_drm_name(self):

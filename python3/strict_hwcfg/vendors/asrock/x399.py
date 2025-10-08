@@ -24,13 +24,12 @@
 import os
 from ...const import DeviceType
 from ...handy import Handy
-from ...vendor import ComponentImpl
-from ...vendor import DeviceImpl
+from ...vendor import ComponentImpl, DeviceImpl
 
 
 class Component(ComponentImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo):
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("ID_MODEL", "") == 'X399 Professional Gaming',
@@ -38,12 +37,8 @@ class Component(ComponentImpl):
         if udevDevice is None:
             raise self.ProbeFailed()
 
-        # create object
-        super().__init__(sysSnapshot, vendorImpl, componentInfo,
-                         None,         # serial
-                         "0",          # id
-                         None,         # offlineReason
-                         None)         # saveInfo
+        # create instance
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id="0")
         self.__powerSwitchDev = Handy.componentGetDeviceByType(self, DeviceType.POWER_BUTTON)
         self.__usbHostControllerDev = Handy.componentGetDeviceByType(self, DeviceType.USB_HOST_CONTROLLER_3_1)
 
@@ -61,7 +56,7 @@ class Component(ComponentImpl):
 
 class PowerSwitch(DeviceImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo):
+    def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo, inlineData):
         assert component.get_offline_reason() is None
 
         # probe
@@ -90,10 +85,8 @@ class PowerSwitch(DeviceImpl):
         if wakeupDev is None:
             raise self.ProbeFailed()
 
-        # create object
-        super().__init__(sysSnapshot, vendorImpl, component, deviceInfo,
-                         component.get_id(),                                                # deviceId (same as componentId for this class)
-                         None)                                                              # offlineReason
+        # create instance
+        super().__init__(sysSnapshot, vendorImpl, component, deviceInfo, inlineData, id=component.get_id())
         self._udevInputDev = inputDev.dev
         self._udevEventDev = eventDev.dev
         self._udevWaktupDev = wakeupDev.dev
@@ -113,7 +106,7 @@ class PowerSwitch(DeviceImpl):
 
 class UsbHostController(DeviceImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo):
+    def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo, inlineData):
         assert component.get_offline_reason() is None
 
         if DeviceType(deviceInfo["device_type"]) == DeviceType.USB_HOST_CONTROLLER_3_1:
@@ -131,10 +124,8 @@ class UsbHostController(DeviceImpl):
         if udevDevice is None:
             raise self.ProbeFailed()
 
-        # create object
-        super().__init__(sysSnapshot, vendorImpl, component, deviceInfo,
-                         udevDevice.dev['DEVPATH'],                                         # deviceId
-                         None)                                                              # offlineReason
+        # create instance
+        super().__init__(sysSnapshot, vendorImpl, component, deviceInfo, inlineData, id=udevDevice.dev['DEVPATH'])
         self.__udevDev = udevDevice.dev
 
         # use

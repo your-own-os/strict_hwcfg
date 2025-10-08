@@ -35,7 +35,7 @@ class Machine(MachineImpl):
         if udevDevice is None:
             raise self.ProbeFailed()
 
-        # create object
+        # create instance
         super().__init__(sysSnapshot, vendorImpl, machineInfo)
 
         # probe

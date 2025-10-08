@@ -58,7 +58,7 @@ class Component(ComponentImpl):
             if audioDev is None:
                 raise self.ProbeFailed()
 
-        # create object
+        # create instance
         super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          None,         # serial
                          mainDevPath,  # id
@@ -80,22 +80,16 @@ class Component(ComponentImpl):
 
 class Connector(ConnectorImpl):
 
-    def __init__(self, sysSnapshot, vendorImpl, component, connectorInfo):
-        assert component.get_offline_reason() is None
-
-        connectorId = connectorInfo["id"]
-
+    def __init__(self, sysSnapshot, machineOrComponent, inlineData):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
-                        lambda x: x.dev["DEVPATH"] == component.get_id() + "/drm/card0/card0-" + connectorId,
+                        lambda x: x.dev["DEVPATH"] == machineOrComponent.get_id() + "/drm/card0/card0-" + inlineData["id"],
                     ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
-        # create object
-        super().__init__(sysSnapshot, vendorImpl, component, connectorInfo,
-                         connectorId,       # connectorId
-                         None)              # offlineReason
+        # create instance
+        super().__init__(sysSnapshot, machineOrComponent, inlineData, id=inlineData["id"])
         self.__udevDev = udevDevice.dev
 
         # we don't use it since it is in mainDevTree

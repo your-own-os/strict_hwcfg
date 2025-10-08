@@ -34,7 +34,7 @@ class Component(ComponentImpl):
         if udevDevice is None:
             raise self.ProbeFailed()
 
-        # create object
+        # create instance
         super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          None,                       # serial
                          udevDevice.dev['DEVPATH'],  # id

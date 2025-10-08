@@ -43,7 +43,7 @@ class Component(ComponentImpl):
             if m is not None:
                 sn = m.group(1)
 
-        # create object
+        # create instance
         super().__init__(sysSnapshot, vendorImpl, componentInfo,
                          sn,                     # serial
                          dev.name,               # id

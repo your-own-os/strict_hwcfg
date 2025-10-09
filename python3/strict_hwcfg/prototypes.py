@@ -237,9 +237,6 @@ class Machine:
         # calculate connections
         pass
 
-        # make ready
-        if MachineHwcfgFile.catSaved().flush(self):
-            MachineHwcfgFile.save()
         self._ready = True
 
 

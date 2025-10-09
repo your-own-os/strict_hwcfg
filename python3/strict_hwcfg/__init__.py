@@ -55,6 +55,7 @@ from .core import get_vendor
 
 from .core import init_machine_branded
 from .core import init_machine_assembled
+from .core import update_machine
 from .core import reset_machine
 
 from .core import probe
@@ -77,6 +78,7 @@ __all__ = [
     "get_vendor",
     "init_machine_branded",
     "init_machine_assembled",
+    "update_machine",
     "reset_machine",
     "probe",
 ]

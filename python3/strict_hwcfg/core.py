@@ -85,6 +85,12 @@ def init_machine_assembled(machine_type, machine_id):
         MachineHwcfgFile.save()
 
 
+def update_machine():
+    mObj = probe()
+    if MachineHwcfgFile.catSaved().flush(mObj):
+        MachineHwcfgFile.save()
+
+
 def reset_machine():
     Util.forceDelete(MachineIdFile.PATH)
     Util.forceDelete(MachineInfoFile.PATH)

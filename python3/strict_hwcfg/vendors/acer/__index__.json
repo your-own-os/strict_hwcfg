@@ -9,7 +9,7 @@
             "model_name": "CP5271U V",
             "component_type": "monitor",
             "component_class": "cp5271uv.Component",
-            "dumb_component_class": "cp5271uv.DumbComponent",
+            "dumb_component_class": "cp5271uv.Component",
             "devices": [
                 {
                     "device_type": "screen",

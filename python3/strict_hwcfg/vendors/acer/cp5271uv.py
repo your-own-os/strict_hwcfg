@@ -27,36 +27,31 @@ from ...vendor import ComponentImpl, DeviceImpl
 class Component(ComponentImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
-        # probe
-        dev = sysSnapshot.monitor.query_first_device([
-                    lambda x: x.edid.name == componentInfo["model_name"],
-                ])
-        if dev is None:
-            raise self.ProbeFailed()
-
-        # create instance
-        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData,
-                         serial=dev.edid.serial,
-                         id=dev.connector,
-                         saveInfo={"serial": dev.edid.serial, "connector": dev.connector})
-
-        # use
-        sysSnapshot.monitor.use_device(dev)
-
-
-class DumbComponent(ComponentImpl):
-
-    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
-        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData,
-                         serial=inlineData.get("serial", None),
-                         id=inlineData["connector"])
+        if sysSnapshot is not None:
+            # probe
+            dev = sysSnapshot.monitor.query_first_device([
+                        lambda x: x.edid.name == componentInfo["model_name"],
+                    ])
+            if dev is None:
+                raise self.ProbeFailed()
+            # create instance
+            super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData,
+                            serial=dev.edid.serial,
+                            id=dev.connector,
+                            saveInfo={"serial": dev.edid.serial, "connector": dev.connector})
+            # use
+            sysSnapshot.monitor.use_device(dev)
+        else:
+            # create instance
+            super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData,
+                            serial=inlineData.get("serial", None),
+                            id=inlineData["connector"])
 
 
 class DeviceScreen(DeviceImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo, inlineData):
         super().__init__(sysSnapshot, vendorImpl, component, deviceInfo, inlineData, id=component.get_id())
-        self.__drmName = component.get_id()
 
     def get_drm_name(self):
-        return self.__drmName
+        return self.parent.get_id()

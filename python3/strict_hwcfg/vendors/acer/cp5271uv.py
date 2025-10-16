@@ -35,10 +35,21 @@ class Component(ComponentImpl):
             raise self.ProbeFailed()
 
         # create instance
-        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, serial=dev.edid.serial, id=dev.connector, saveInfo=dev.edid.serial)
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData,
+                         serial=dev.edid.serial,
+                         id=dev.connector,
+                         saveInfo=dev.edid.serial)
 
         # use
         sysSnapshot.monitor.use_device(dev)
+
+
+class DumbComponent(ComponentImpl):
+
+    def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
+        super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData,
+                         serial=inlineData.get("serial"),
+                         id=inlineData.get("id"))
 
 
 class DeviceScreen(DeviceImpl):

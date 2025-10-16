@@ -9,12 +9,12 @@
             "model_name": "CP5271U V",
             "component_type": "monitor",
             "component_class": "cp5271uv.Component",
-            "dumb_component_class": "default",
+            "dumb_component_class": "cp5271uv.DumbComponent",
             "devices": [
                 {
                     "device_type": "screen",
                     "device_class": "cp5271uv.DeviceScreen",
-                    "dumb_device_class": "default",
+                    "dumb_device_class": "cp5271uv.DeviceScreen",
                     "property_methods": {
                         "get_aspect_ratio": "16:10",
                         "get_screen_diagonal": "27in",

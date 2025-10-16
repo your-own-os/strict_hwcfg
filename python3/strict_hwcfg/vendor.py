@@ -162,23 +162,6 @@ class VendorImpl:
                         # keep probing until failure, which means no more component left
                         break
 
-            # use all saved components
-            savedComponentTypeIdSet = set()
-            for c in sys_snapshot.saved.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
-                if "dumb_component_class" not in componentInfo:
-                    raise ConfigError("invalid saved component found")
-                clazz = self._getClass(ComponentImpl, componentInfo["dumb_component_class"])
-                sys_snapshot.saved.use_component(c)
-                obj = clazz(None, self, componentInfo, c.data)
-                if (obj.get_type(), obj.get_id()) in savedComponentTypeIdSet:
-                    raise SystemError("duplicate saved component type %s id %s" % (obj.get_type(), obj.get_id()))
-                if (obj.get_type(), obj.get_id()) in componentTypeIdSet:
-                    # the saved component has been replaced
-                    continue
-                ret.append(obj)
-                savedComponentTypeIdSet.add((obj.get_type(), obj.get_id()))
-            componentInfo |= savedComponentTypeIdSet
-
             # use all dumb components
             for c in sys_snapshot.dumb.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
                 if "component_class" in componentInfo:
@@ -194,6 +177,22 @@ class VendorImpl:
                     raise SystemError("duplicate component type %s id %s" % (obj.get_type(), obj.get_id()))
                 ret.append(obj)
                 componentTypeIdSet.add((obj.get_type(), obj.get_id()))
+
+            # use all saved components
+            savedComponentTypeIdSet = set()
+            for c in sys_snapshot.saved.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
+                if "dumb_component_class" not in componentInfo:
+                    raise ConfigError("invalid saved component found")
+                clazz = self._getClass(ComponentImpl, componentInfo["dumb_component_class"])
+                sys_snapshot.saved.use_component(c)
+                obj = clazz(None, self, componentInfo, c.data)
+                if (obj.get_type(), obj.get_id()) in savedComponentTypeIdSet:
+                    raise SystemError("duplicate saved component type %s id %s" % (obj.get_type(), obj.get_id()))
+                if (obj.get_type(), obj.get_id()) in componentTypeIdSet:
+                    # the saved component has been replaced
+                    continue
+                ret.append(obj)
+                savedComponentTypeIdSet.add((obj.get_type(), obj.get_id()))
 
         return ret
 

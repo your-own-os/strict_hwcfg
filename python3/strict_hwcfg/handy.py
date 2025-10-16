@@ -522,6 +522,10 @@ class MachineHwcfgFileSaved:
                 if c.get_save_info() is None:
                     continue
 
+                assert "vendor" not in c.get_save_info()
+                assert "model" not in c.get_save_info()
+                assert "component_type" not in c.get_save_info()
+
                 if c.get_vendor() is not None:
                     item = {
                         "vendor": c.get_vendor(),
@@ -531,10 +535,8 @@ class MachineHwcfgFileSaved:
                     item = {
                         "component_type": c.get_type(),
                     }
-                if c.get_serial() is not None:
-                    item["serial"] = c.get_serial()
-                item["save_info"] = c.get_save_info()
 
+                item.update(c.get_save_info())
                 savedComponentInfoDataList.append(item)
 
             # same

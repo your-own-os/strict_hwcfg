@@ -27,6 +27,7 @@ import dbus
 import glob
 import pyudev
 import pathlib
+from .util import Util
 from .util_edid import EdidUtil
 from .handy import MachineHwcfgFile
 
@@ -220,12 +221,11 @@ class SysSnapshotMonitor:
             self.used = False
 
     def __init__(self):
+        Util.drmProbe()
+
         # FIXME: change to python-drm?
         self._devs = []
         for fullfn in glob.glob("/sys/class/drm/card*/card*/status"):
-            if pathlib.Path(fullfn).read_text().rstrip() == "unknown":
-                pathlib.Path(fullfn).write_text("detect")
-                assert pathlib.Path(fullfn).read_text().rstrip() != "unknown"       # FIXME
             if pathlib.Path(fullfn).read_text().rstrip() == "connected":
                 connectorDir = os.path.dirname(fullfn)
                 connector = os.path.basename(connectorDir)

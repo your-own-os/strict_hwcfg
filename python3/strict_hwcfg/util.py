@@ -24,6 +24,9 @@
 import os
 import re
 import enum
+import glob
+import ctypes
+import ctypes.util
 import random
 import shutil
 import pathlib
@@ -147,6 +150,72 @@ class Util:
     def udevRuleGetMatchPart(udevRule):
         # FIXME
         assert False
+
+    @staticmethod
+    def drmProbe():
+        class drmModeRes(ctypes.Structure):
+            _fields_ = [
+                ("count_fbs", ctypes.c_int),
+                ("fbs", ctypes.POINTER(ctypes.c_uint32)),
+                ("count_crtcs", ctypes.c_int),
+                ("crtcs", ctypes.POINTER(ctypes.c_uint32)),
+                ("count_connectors", ctypes.c_int),
+                ("connectors", ctypes.POINTER(ctypes.c_uint32)),
+                ("count_encoders", ctypes.c_int),
+                ("encoders", ctypes.POINTER(ctypes.c_uint32)),
+                ("min_width", ctypes.c_uint32),
+                ("max_width", ctypes.c_uint32),
+                ("min_height", ctypes.c_uint32),
+                ("max_height", ctypes.c_uint32),
+            ]
+
+        class drmModeConnector(ctypes.Structure):
+            _fields_ = [
+                ("connector_id", ctypes.c_uint32),
+                ("encoder_id", ctypes.c_uint32),
+                ("connector_type", ctypes.c_uint32),
+                ("connector_type_id", ctypes.c_uint32),
+                ("connection", ctypes.c_uint32),
+                ("mmWidth", ctypes.c_uint32),
+                ("mmHeight", ctypes.c_uint32),
+                ("subpixel", ctypes.c_uint32),
+                ("count_modes", ctypes.c_int),
+                ("modes", ctypes.c_void_p),  # drmModeModeInfo*
+                ("count_props", ctypes.c_int),
+                ("props", ctypes.POINTER(ctypes.c_uint32)),
+                ("prop_values", ctypes.POINTER(ctypes.c_uint64)),
+                ("count_encoders", ctypes.c_int),
+                ("encoders", ctypes.POINTER(ctypes.c_uint32)),
+            ]
+
+        libdrm = ctypes.CDLL(ctypes.util.find_library('drm'))
+
+        libdrm.drmModeGetResources.argtypes = [ctypes.c_int]
+        libdrm.drmModeGetResources.restype = ctypes.POINTER(drmModeRes)
+
+        libdrm.drmModeFreeResources.argtypes = [ctypes.POINTER(drmModeRes)]
+        libdrm.drmModeFreeResources.restype = None
+
+        libdrm.drmModeGetConnector.argtypes = [ctypes.c_int, ctypes.c_uint32]
+        libdrm.drmModeGetConnector.restype = ctypes.POINTER(drmModeConnector)
+
+        libdrm.drmModeFreeConnector.argtypes = [ctypes.POINTER(drmModeConnector)]
+        libdrm.drmModeFreeConnector.restype = None
+
+        for fullfn in glob.glob("/dev/dri/card*"):
+            fd = os.open(fullfn, os.O_RDWR)
+            if fd >= 0:
+                try:
+                    res = libdrm.drmModeGetResources(fd)
+                    if res is not None:
+                        try:
+                            for i in range(res.contents.count_connectors):
+                                drm_conn = libdrm.drmModeGetConnector(fd, res.contents.connectors[i])
+                                libdrm.drmModeFreeConnector(drm_conn)
+                        finally:
+                            libdrm.drmModeFreeResources(res)
+                finally:
+                    os.close(fd)
 
 
 class MachineIdFile:

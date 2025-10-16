@@ -140,6 +140,7 @@ class VendorImpl:
         assert id is None   # FIXME: it is complex to filter by id, must create object and relase it (clear use_component) if id not match
 
         ret = []
+        typeIdSet = set()
 
         for componentInfo in self._products["components"]:
             if model is not None and componentInfo["model"] != model:
@@ -169,8 +170,12 @@ class VendorImpl:
                     clazz = self._getClass(ComponentImpl, componentInfo["dumb_component_class"])
                 else:
                     raise ConfigError("invalid saved component found")
-                ret.append(clazz(None, self, componentInfo, c.data))
                 sys_snapshot.saved.use_component(c)
+                obj = clazz(None, self, componentInfo, c.data)
+                if any(obj.component_type() == x.component_type() and obj.get_id() == x.get_id() for x in ret):
+                    # the saved component has been replaced
+                    continue
+                ret.append(obj)
 
             # use all dumb components
             for c in sys_snapshot.dumb.query_components([lambda x: x.data["vendor"] == self.get_id() and x.data["model"] == componentInfo["model"]]):
@@ -181,8 +186,8 @@ class VendorImpl:
                         raise ConfigError("invalid dumb component found")
                 else:
                     clazz = ComponentImpl
-                ret.append(clazz(None, self, componentInfo, c.data))
                 sys_snapshot.dumb.use_component(c)
+                ret.append(clazz(None, self, componentInfo, c.data))
 
         return ret
 

@@ -38,7 +38,7 @@ class Component(ComponentImpl):
         super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData,
                          serial=dev.edid.serial,
                          id=dev.connector,
-                         saveInfo=dev.edid.serial)
+                         saveInfo={"serial": dev.edid.serial, "connector": dev.connector})
 
         # use
         sysSnapshot.monitor.use_device(dev)
@@ -48,8 +48,8 @@ class DumbComponent(ComponentImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData,
-                         serial=inlineData.get("serial"),
-                         id=inlineData.get("id"))
+                         serial=inlineData.get("serial", None),
+                         id=inlineData["connector"])
 
 
 class DeviceScreen(DeviceImpl):

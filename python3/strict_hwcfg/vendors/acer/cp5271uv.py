@@ -36,22 +36,23 @@ class Component(ComponentImpl):
                 raise self.ProbeFailed()
             # create instance
             super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData,
-                            serial=dev.edid.serial,
-                            id=dev.connector,
-                            saveInfo={"serial": dev.edid.serial, "connector": dev.connector})
+                             serial=dev.edid.serial,
+                             id=dev.connector,
+                             saveInfo={"serial": dev.edid.serial, "connector": dev.connector})
             # use
             sysSnapshot.monitor.use_device(dev)
         else:
-            # create instance
+            # create dumb instance
             super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData,
-                            serial=inlineData.get("serial", None),
-                            id=inlineData["connector"])
+                             serial=inlineData.get("serial", None),
+                             id=inlineData["connector"])
 
 
 class DeviceScreen(DeviceImpl):
 
     def __init__(self, sysSnapshot, vendorImpl, component, deviceInfo, inlineData):
-        super().__init__(sysSnapshot, vendorImpl, component, deviceInfo, inlineData, id=component.get_id())
+        super().__init__(sysSnapshot, vendorImpl, component, deviceInfo, inlineData,
+                         id=component.get_id())
 
     def get_drm_name(self):
         return self.parent.get_id()

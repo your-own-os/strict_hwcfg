@@ -223,6 +223,9 @@ class SysSnapshotMonitor:
         # FIXME: change to python-drm?
         self._devs = []
         for fullfn in glob.glob("/sys/class/drm/card*/card*/status"):
+            if pathlib.Path(fullfn).read_text().rstrip() == "unknown":
+                pathlib.Path(fullfn).write_text("detect")
+                assert pathlib.Path(fullfn).read_text().rstrip() != "unknown"       # FIXME
             if pathlib.Path(fullfn).read_text().rstrip() == "connected":
                 connectorDir = os.path.dirname(fullfn)
                 connector = os.path.basename(connectorDir)

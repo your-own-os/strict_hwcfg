@@ -221,6 +221,8 @@ class SysSnapshotMonitor:
             self.used = False
 
     def __init__(self):
+        # FIXME: this is bad, drmProbe() can not probe device of other seat
+        # should write an udev rule to probe after /dev/dri/card device appears
         Util.drmProbe()
 
         # FIXME: change to python-drm?

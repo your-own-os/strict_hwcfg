@@ -25,7 +25,22 @@ from ...const import OfflineReason
 from ...vendor import ComponentImpl
 
 
-class Component(ComponentImpl):
+class Common:
+
+    def get_data_service_uuid(self):
+        return '49535343-fe7d-4ae5-8fa9-9fafd205e455'
+
+    def get_receive_characteristic_uuid(self):
+        return '49535343-1e4d-4bd9-ba61-23c647249616'
+
+    def get_rename_characteristic_uuid(self):
+        return '00005343-0000-1000-8000-00805f9b34fb'
+
+    def get_mac_address(self):
+        return self.get_id()
+
+
+class Component(ComponentImpl, Common):
 
     def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
@@ -37,22 +52,14 @@ class Component(ComponentImpl):
 
         if btDev.is_connected:
             # create online object
-            super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id=btDev.mac_address)
+            ComponentImpl.__init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData, id=btDev.mac_address)
         else:
             # create offline object
-            super().__init__(sysSnapshot, vendorImpl, componentInfo, inlineData, id=btDev.mac_address, offlineReason=OfflineReason.REMOVED)
+            ComponentImpl.__init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData, id=btDev.mac_address, offlineReason=OfflineReason.REMOVED)
 
         # use
         sysSnapshot.bluetooth.use_device(btDev)
 
-    def get_mac_address(self):
-        return self.get_id()
 
-
-class DumbComponent(ComponentImpl):
-
-    def get_mac_address(self):
-        return self.get_id()
-
-
-# FIXME: get profile
+class DumbComponent(ComponentImpl, Common):
+    pass

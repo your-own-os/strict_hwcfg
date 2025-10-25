@@ -30,7 +30,7 @@ class Component(ComponentImpl):
     def __init__(self, sysSnapshot, vendorImpl, componentInfo, inlineData):
         # probe
         btDev = sysSnapshot.bluetooth.query_first_device([
-                    lambda x: x.properties['Name'] == 'BM1000',
+                    lambda x: x.properties['Name'] == 'BerryMed',           # FIXME: how to differentiate with other berrymed devices?
                 ])
         if btDev is None:
             raise self.ProbeFailed()

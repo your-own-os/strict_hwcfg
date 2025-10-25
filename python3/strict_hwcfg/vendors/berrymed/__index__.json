@@ -1,0 +1,22 @@
+{
+    "vendor_id": "berrymed",
+    "vendor_name": "BerryMed",
+    "machines": [
+    ],
+    "components": [
+        {
+            "model": "bm1000",
+            "model_name": "BM1000",
+            "component_type": "pulse_oximeter",
+            "component_class": "bm1000.Component",
+            "dumb_component_class": "bm1000.DumbComponent",
+            "connectors": [
+                {
+                    "connector_type": "male_connector_bluetooth_4_2"
+                }
+            ]
+        }
+    ],
+    "devices": [
+    ]
+}

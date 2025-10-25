@@ -88,6 +88,8 @@ class ComponentType(OrderedEnum):
 
     TABLE = "table"
 
+    PULSE_OXIMETER = "pulse_oximeter"
+
 
 class DeviceType(OrderedEnum):
 

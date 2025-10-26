@@ -519,12 +519,12 @@ class MachineHwcfgFileSaved:
             # generate savedComponentInfoData list
             savedComponentInfoDataList = []
             for c in machine.get_components():
-                if c.get_save_info() is None:
+                if c._getSaveInfo() is None:
                     continue
 
-                assert "vendor" not in c.get_save_info()
-                assert "model" not in c.get_save_info()
-                assert "component_type" not in c.get_save_info()
+                assert "vendor" not in c._getSaveInfo()
+                assert "model" not in c._getSaveInfo()
+                assert "component_type" not in c._getSaveInfo()
 
                 if c.get_vendor() is not None:
                     item = {
@@ -536,7 +536,7 @@ class MachineHwcfgFileSaved:
                         "component_type": c.get_type(),
                     }
 
-                item.update(c.get_save_info())
+                item.update(c._getSaveInfo())
                 savedComponentInfoDataList.append(item)
 
             # same

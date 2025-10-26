@@ -155,7 +155,7 @@ class VendorImpl:
                         if (obj.get_type(), obj.get_id()) in componentTypeIdSet:
                             raise SystemError("duplicate component type %s id %s" % (obj.get_type(), obj.get_id()))
                         if "dumb_component_class" not in componentInfo:
-                            assert obj.get_save_info() is None
+                            assert obj._getSaveInfo() is None
                         ret.append(obj)
                         componentTypeIdSet.add((obj.get_type(), obj.get_id()))
                     except self.ProbeFailed:

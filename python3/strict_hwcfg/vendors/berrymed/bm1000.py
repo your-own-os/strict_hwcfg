@@ -27,6 +27,9 @@ from ...vendor import ComponentImpl
 
 class Common:
 
+    def get_mac_address(self):
+        return self.get_id()
+
     def get_data_service_uuid(self):
         return '49535343-fe7d-4ae5-8fa9-9fafd205e455'
 
@@ -35,9 +38,6 @@ class Common:
 
     def get_rename_characteristic_uuid(self):
         return '00005343-0000-1000-8000-00805f9b34fb'
-
-    def get_mac_address(self):
-        return self.get_id()
 
 
 class Component(ComponentImpl, Common):

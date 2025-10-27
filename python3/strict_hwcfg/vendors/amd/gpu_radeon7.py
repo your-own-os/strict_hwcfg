@@ -72,6 +72,19 @@ class Component(ComponentImpl):
     def get_audio_udev_device(self):
         return self.__audioDev
 
+    def get_memory_size_in_gb(self):
+        return 16                                       # 16GiB
+
+    def get_flops_in_gb(self, flops_type):
+        if flops_type == "fp64":
+            return int(3.46 * 1024)                     # 3.46 TFLOPs
+        elif flops_type == "fp32":
+            return int(13.8 * 1024)                     # 13.8 TFLOPs
+        elif flops_type == "fp16":
+            return int(27.7 * 1024)                     # 27.7 TFLOPs
+        else:
+            assert False
+
 
 class Connector(ConnectorImpl):
 

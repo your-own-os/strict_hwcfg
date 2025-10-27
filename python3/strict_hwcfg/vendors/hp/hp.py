@@ -30,10 +30,13 @@ class Machine(MachineImpl):
         # probe
         udevDevice = sysSnapshot.udev.query_first_device([
                     lambda x: x.dev.get("DEVPATH", "") == '/devices/virtual/dmi/id',
-                    lambda x: x.dev.get("ID_MODEL", "") == 'HP EliteBook 840 G3',
+                    lambda x: x.dev.get("ID_MODEL", "") == machineInfo["model_name"],
                 ])
         if udevDevice is None:
             raise self.ProbeFailed()
 
         # create instance
         super().__init__(sysSnapshot, vendorImpl, machineInfo, serial=udevDevice.dev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"))
+
+# self.manu = Util.dmiDecodeWithCache("system-manufacturer")
+# if self.manu not in ["Hewlett-Packard", "HP"]:

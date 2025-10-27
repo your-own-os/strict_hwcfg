@@ -88,9 +88,9 @@ class PowerSwitch(DeviceImpl):
 
         # create instance
         super().__init__(sysSnapshot, vendorImpl, component, deviceInfo, inlineData, id=component.get_id())
-        self._udevInputDev = inputDev.dev
-        self._udevEventDev = eventDev.dev
-        self._udevWaktupDev = wakeupDev.dev
+        self.__udevInputDev = inputDev.dev
+        self.__udevEventDev = eventDev.dev
+        self.__udevWakeupDev = wakeupDev.dev
 
         # use
         sysSnapshot.udev.use_devices(sysSnapshot.udev.query_devices([lambda x: "LNXPWRBN" in x.dev["DEVPATH"]]))

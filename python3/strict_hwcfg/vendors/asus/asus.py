@@ -41,3 +41,7 @@ class Machine(MachineImpl):
 
         # create instance
         super().__init__(sysSnapshot, vendorImpl, machineInfo, serial=udevDevice.dev.get("MEMORY_DEVICE_0_SERIAL_NUMBER"))
+
+# self.model = Util.dmiDecodeWithCache("system-product-name")
+# self.sn = Util.dmiDecodeWithCache("system-serial-number")
+# self.model == "T300CHI"
